@@ -17,7 +17,7 @@ use tt_vector::geom::P;
 
 use crate::camera_view::{self, Chain, Matrix};
 use crate::commands::anim_common::{eval_error, evaluator};
-use crate::commands::render_list::{self, Overrides, RenderList, Request, Verdict};
+use crate::commands::render_list::{self, Entry, Overrides, RenderList, Request, Verdict};
 use crate::cx::Cx;
 use crate::gesture::{Gesture, HANDLE_PX, InputSpace, Mods, ROTATE_PX};
 use crate::scene_mapping::SceneMapping;
@@ -151,6 +151,8 @@ pub(crate) enum Grab {
     Indicator { node: Id },
     /// The Motion tool: a selected node's path between its points, at the curve location picked (segment, parameter).
     PathAt { node: Id, segment: u32, s: f64 },
+    /// A Drop Shadow's handle, or inside its box (06 §3.4; `shadow_gesture`).
+    Shadow(Box<crate::shadow_gesture::Shadow>, crate::shadow_gesture::Part),
     /// A bone tool's grab (05 §13.4; `bone_gesture`).
     Bone(crate::bone_gesture::BoneGrab),
     /// Nothing a drag acts on (a rubber band).
@@ -177,6 +179,7 @@ impl Grab {
                 }
             }
             Self::Inside => json!({ "kind": "inside" }),
+            Self::Shadow(s, part) => part.to_json(&s.effect),
             Self::Bone(b) => b.to_json(),
             Self::Arm { peg } => json!({ "kind": "arm", "pegId": peg.as_str() }),
             Self::Ghost { child } => json!({ "kind": "ghost", "childId": child.as_str() }),
@@ -362,6 +365,8 @@ fn render_list(cx: &Cx, chain: &Chain) -> Result<std::rc::Rc<RenderList>, Comman
         only: None,
         overrides: &overrides,
         never_wait: true,
+        effects: crate::commands::anim_display::effects_shown(cx),
+        stand: None,
     };
     let mut ev = evaluator(doc, "picking in the scene view");
     render_list::shared(cx, &req, &mut ev)
@@ -370,9 +375,25 @@ fn render_list(cx: &Cx, chain: &Chain) -> Result<std::rc::Rc<RenderList>, Comman
 /// The Camera view's shown elements and their boxes in view pixels (drawn or around the frame), front-most last: one
 /// function for the furniture drawn and the furniture hit.
 pub(crate) fn camera_boxes(chain: &Chain, list: &RenderList) -> Vec<(Id, [f64; 4])> {
+    boxes_where(chain, list, |en| matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame))
+}
+
+/// The boxes the furniture stands on and a press on it finds: the shown ones, and a selected element's that shapes a
+/// clip or only casts a shadow (M7 design note 5 §7.5). It is moved by its handles as any element is, though neither a
+/// click nor a rubber band finds what the picture does not show (06 §6.8).
+pub(crate) fn furniture_boxes(cx: &Cx, chain: &Chain, list: &RenderList) -> Vec<(Id, [f64; 4])> {
+    let selected = editable_selected(cx);
+    boxes_where(chain, list, |en| match en.verdict {
+        Verdict::Drawn | Verdict::OutOfFrame => true,
+        Verdict::Mask | Verdict::ShadowOnly => selected.contains(&en.id),
+        _ => false,
+    })
+}
+
+fn boxes_where(chain: &Chain, list: &RenderList, shown: impl Fn(&Entry) -> bool) -> Vec<(Id, [f64; 4])> {
     list.entries
         .iter()
-        .filter(|en| matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame))
+        .filter(|en| shown(en))
         .filter_map(|en| {
             let (t, b) = (en.to_pixel?, en.bounds?);
             Some((en.id.clone(), rect_of(&camera_view::compose(&chain.output_to_view, &t.0), &b)))
@@ -598,6 +619,9 @@ pub(crate) fn target_state(doc: &Document, ids: &[Id]) -> Value {
                         "parent": parent.map(|p| p.as_str().to_owned()),
                         "transform": raw.get("transform"),
                         "channels": raw.get("channels"),
+                        // An effect's own values (a shadow's transform).
+                        "params": crate::commands::fx_params::FxType::of(*e.element_type())
+                            .map(|ty| crate::commands::fx_params::constants(e, ty)),
                     })
                 }
             })
@@ -663,6 +687,7 @@ fn pick_content(
     composition: Option<&crate::canvas::Scene>,
     v: Point,
 ) -> Result<Option<Id>, CommandError> {
+    use crate::commands::inspect::{Steps, hits_in};
     let doc = cx.document()?;
     match (m, list) {
         (SceneMapping::Camera(chain), Some(list)) => {
@@ -674,7 +699,7 @@ fn pick_content(
             });
             for q in std::iter::once(v).chain(ring) {
                 let o = camera_view::apply(&inv, q);
-                for h in crate::commands::inspect::hits_in(cx, doc, list, P::new(o.x, o.y), true)? {
+                for h in hits_in(cx, doc, list, P::new(o.x, o.y), true, Steps::Kept)? {
                     if let Ok(id) = Id::parse(h.element_id())
                         && !locked(doc, &id)
                     {
@@ -686,7 +711,7 @@ fn pick_content(
         }
         (SceneMapping::Ortho(o), _) => {
             let hits = match composition {
-                Some(scene) => crate::commands::inspect::ortho_hits_in(cx, scene, v)?,
+                Some(scene) => crate::commands::inspect::ortho_hits_in(cx, scene, v, PICK_PX)?,
                 None => {
                     let win = cx.ui().shell().view(&o.view_id)?.clone();
                     crate::commands::inspect::ortho_hits(cx, &win, v)?
@@ -724,17 +749,35 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
     let ortho = matches!(m, SceneMapping::Ortho(_));
     let peg_only = crate::commands::anim_display::peg_only(cx);
     let (boxes, list, composition) = shown_boxes(cx, &m)?;
-    let sel = editable_selected(cx);
-    let bbox = union(sel.iter().filter_map(|id| node_box(doc, id, &boxes)));
+    // A Drop Shadow's handles are shown in the selection's place (`shadow_gesture`), so they are grabbed in its place.
+    let shadow = match (&m, &list) {
+        (SceneMapping::Camera(chain), Some(list)) => crate::shadow_gesture::shown(cx, chain, list, tool)?,
+        _ => None,
+    };
+    let sel = match &shadow {
+        Some(s) => vec![s.effect.clone()],
+        None => editable_selected(cx),
+    };
+    let boxes = match (&m, &list) {
+        (SceneMapping::Camera(chain), Some(list)) => furniture_boxes(cx, chain, list),
+        _ => boxes,
+    };
+    let bbox = match &shadow {
+        Some(_) => None,
+        None => union(sel.iter().filter_map(|id| node_box(doc, id, &boxes))),
+    };
     let pivot = match pivot_kind(tool) {
-        Some(k) if !ortho && !sel.is_empty() => pivot_marker(cx, &m, &sel[0], k)?,
+        Some(k) if !ortho && !sel.is_empty() && shadow.is_none() => pivot_marker(cx, &m, &sel[0], k)?,
         _ => None,
     };
     // 05 line 354: handle of the current tool > motion point of the selected node (C6.2) > frame marker > motion point
     // of another node (C6.2) > path (C6.2; a peg ghost is an element's path) > bone (C6.3) > content > camera. A drag
     // takes the furniture (its handles, the arms, the box's inside: the current tool's handle) or a ghost; a click takes
     // a frame marker, else content (design note 2 §3).
-    let mut grab = Grab::Empty;
+    let mut grab = match shadow {
+        Some(s) => s.part_at(v).map_or(Grab::Empty, |part| Grab::Shadow(Box::new(s), part)),
+        None => Grab::Empty,
+    };
     // The bone tools act in the Camera view only (05 §13.4): their own pick (`bone_gesture`); none in Top or Side.
     if SCENE_BONE_TOOLS.contains(&tool) {
         if !ortho {
@@ -1057,6 +1100,9 @@ pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>,
         return Ok(Vec::new());
     }
     match pr.grab.clone() {
+        Grab::Shadow(s, part) if !is_click => {
+            return Ok(s.command(part, p0, pn.v, st.mods.constrain).into_iter().collect());
+        }
         Grab::Ghost { child } if !is_click => {
             let d = pr.mapping.delta_to_parent(cx, &child, p0, pn.v)?;
             let fields = json!({ "position": position(d, ortho), "relative": true });
@@ -1686,7 +1732,9 @@ pub(crate) fn parent_delta(cx: &Cx, chain: &Chain, node: &Id, a: Point, b: Point
     let mut ev = evaluator(doc, "moving in the Camera view");
     let f = f64::from(chain.frame);
     let world = ev.world(node, f).map_err(eval_error)?;
-    let depth = chain.view.project(world.translation()).depth;
+    let effects = crate::commands::anim_display::effects_shown(cx);
+    let shift = if effects { crate::commands::render_tree::shift_above(doc, &mut ev, node, f)? } else { [0.0; 3] };
+    let depth = chain.view.project(crate::commands::render_list::moved_by(&world, shift).translation()).depth;
     if depth <= tt_anim::camera::NEAR_PLANE {
         return Err(camera_view::behind(node));
     }

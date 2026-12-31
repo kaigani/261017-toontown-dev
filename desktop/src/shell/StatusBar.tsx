@@ -333,6 +333,7 @@ export const AgentIndicator = memo(function AgentIndicator() {
   const { engine } = useShell();
   const [open, setOpen] = useState(false);
   const indicator = useRef<HTMLSpanElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
   const [activity, setActivity] = useState<readonly Record<string, unknown>[]>([]);
   const sessions = status?.sessions ?? [];
   if (sessions.length === 0) {
@@ -357,8 +358,18 @@ export const AgentIndicator = memo(function AgentIndicator() {
       data-tt-id="agent"
       data-tt-value={busy ? 'acting' : 'connected'}
       data-tt-label={names}
+      onKeyDown={(e) => {
+        // From the toggle and from inside the popover (a portal's events come here too). Elsewhere Escape keeps its own
+        // meaning: the popover can stay open beside a gesture, which Escape cancels.
+        if (!open || e.key !== 'Escape') return;
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+        toggle.current?.focus();
+      }}
     >
       <button
+        ref={toggle}
         type="button"
         aria-expanded={open}
         data-tt-role="button"
@@ -366,6 +377,8 @@ export const AgentIndicator = memo(function AgentIndicator() {
         data-tt-gui-only="disclose"
         onClick={() => {
           setOpen(!open);
+          // Not every web view focuses a clicked button, and Escape is heard from here.
+          toggle.current?.focus();
           if (!open) {
             void engine.run('agent.activity.list', { limit: 20 }).done.then((env) => {
               setActivity(Array.isArray(env.result) ? (env.result as Record<string, unknown>[]) : []);
@@ -444,12 +457,15 @@ export const AgentIndicator = memo(function AgentIndicator() {
             >
               Activity…
             </button>
-            {activity.map((a) => (
-              <span key={String(a['seq'])} className="activity-entry" data-tt-role="text">
-                {typeof a['commandId'] === 'string' ? commandLabel(a['commandId'], a['params']) : ''} —{' '}
-                {typeof a['status'] === 'string' ? a['status'] : ''}
-              </span>
-            ))}
+            {activity.map((a) => {
+              const did = typeof a['commandId'] === 'string' ? commandLabel(a['commandId'], a['params']) : '';
+              const line = `${did} — ${typeof a['status'] === 'string' ? a['status'] : ''}`;
+              return (
+                <span key={String(a['seq'])} className="activity-entry" data-tt-role="text" title={line}>
+                  {line}
+                </span>
+              );
+            })}
           </span>
         </StatusPopup>
       )}

@@ -1,13 +1,20 @@
 //! # tt-colour — colour engine
 //!
-//! **Status: M0 skeleton.** This crate has no functionality yet; it fixes the crate's place in the dependency
-//! graph so later milestones add code without restructuring the workspace.
+//! The pure colour library of 03 (no document access): RGB ↔ HSB conversion ([`hsb`]), Tint Offset and Tint Blend
+//! ([`tint`], 03 §4.5–§4.6), gradient stops ([`gradient`], 03 §6.4) and the palette JSON of 03 §12.3 read with its
+//! rules and bounds ([`value`]). The commands over palettes, styles and swatches live in the executor
+//! (`commands/colour_*.rs`) and call these functions, so the window's preview (`dryRun`) and the commit are one
+//! computation.
 //!
-//! Palettes, styles and swatches (solid, linear/radial gradient, texture), colour IDs, colour recovery, tint
-//! offset/blend, gradient and texture mapping, `.animpal` content.
+//! Every function uses only `+ − × ÷` and rounding on finite values: the same inputs give the same outputs on every
+//! platform (determinism, 06 §4.6 and 09 §11).
 //!
-//! Spec sections it will implement: 03 §1; 03 §3–§5; 03 §7; 03 §9–§12. Milestone: M2 (model and paint), M7
-//! (complete).
+//! Spec sections: 03 §1; 03 §3–§5; 03 §7; 03 §9–§12. Milestones: M2 (model and paint), M7 (complete).
+
+pub mod gradient;
+pub mod hsb;
+pub mod tint;
+pub mod value;
 
 /// Crate name as linked into the engine (the headless self-test lists it to prove the crate is present).
 pub const NAME: &str = env!("CARGO_PKG_NAME");

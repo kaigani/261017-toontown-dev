@@ -66,6 +66,14 @@ struct RunRequest {
     /// in the same trip when the call made a step.
     #[serde(default)]
     scenes: Option<Vec<SceneAsk>>,
+    /// The colour editor window's own commits name the session they belong to (ruling G-34 item 1): the number that came
+    /// with its target. Not a parameter of the command; another window's is not taken.
+    #[serde(default)]
+    editor_session: Option<u64>,
+    /// The release of an effect's slider names its press (ruling G-46 item 1): the number `fx_preview` answered. Not a
+    /// parameter of the command.
+    #[serde(default)]
+    effect_press: Option<u64>,
 }
 
 /// One open canvas view in a window commit's trip (ruling F-75): its id and the stamps of the parts it holds (§13.1).
@@ -94,10 +102,12 @@ fn window_scene(host: &Host, view_id: &str, known: Option<&Value>) -> Result<Val
 
 /// The window's form of a built scene: the plane conversion, the cut by `known` and the build sequence (§13, §14, §16).
 fn window_value(generation: u64, scene: tt_executor::canvas::Scene, seq: u64, known: Option<&Value>) -> Value {
+    let opening = scene.opening;
     let mut v = json!({ "generation": generation, "scene": scene });
     tt_executor::canvas::plane_answer(&mut v["scene"]);
     tt_executor::canvas::cut_answer(&mut v["scene"], known);
     v["scene"]["buildSeq"] = json!(seq);
+    v["scene"]["opening"] = json!(opening);
     v
 }
 
@@ -156,6 +166,7 @@ pub async fn run_command(app: AppHandle, window: tauri::Window, json: String) ->
             Value::Object(req.params),
             req.options.unwrap_or_default().dry_run,
             req.request_token.as_deref(),
+            crate::host::Beside { editor_session: req.editor_session, effect_press: req.effect_press },
         );
         let ok = env.is_ok();
         // F-75: the window's undo or redo brings its views' scenes back in the same trip. Every other command's
@@ -337,7 +348,11 @@ pub async fn pick_path(app: AppHandle, window: tauri::WebviewWindow, json: Strin
 pub fn startup(host: State<'_, Host>) -> Result<Response, String> {
     let open: Vec<String> = host.take_pending_open().iter().map(|p| p.to_string_lossy().into_owned()).collect();
     // The canvas's launch options (M4 C4.2b measurements): metrics published, a forced back end.
-    let canvas = json!({ "metrics": host.options.canvas_metrics, "backend": host.options.canvas_backend });
+    let canvas = json!({
+        "metrics": host.options.canvas_metrics,
+        "backend": host.options.canvas_backend,
+        "effectBytes": host.options.canvas_effect_bytes,
+    });
     respond(&json!({ "open": open, "canvas": canvas }))
 }
 
@@ -504,6 +519,38 @@ pub async fn canvas_load(app: AppHandle, json: String) -> Result<Response, Strin
     answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
 }
 
+/// Answers a request for binary data from a blocking task, the reading of the request included, so that every one ends
+/// in an answer or an error: work that panics fails its task, and the failure is the `internal` error (ruling G-41 item
+/// 2). What the work asks of the engine has its own bound and its own refusals (`command.timeout`, a stopped engine).
+async fn answered(work: impl FnOnce() -> Result<Vec<u8>, String> + Send + 'static) -> Result<Response, String> {
+    tauri::async_runtime::spawn_blocking(work).await.map_err(|e| internal(e.to_string()))?.map(Response::new)
+}
+
+/// `canvas_image` request (`docs/canvas-format.md` §23).
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct CanvasImageRequest {
+    /// The image entry id, as a texture mesh names it (§4.5).
+    image: String,
+    /// The longest side the canvas takes, in pixels.
+    max_side: u32,
+}
+
+/// A texture image's premultiplied pixels for the interactive canvas (M7 ruling G-28 item 3), binary (TTIM, §23), read
+/// and decoded off the main thread and off the document thread.
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a malformed request, or of the kernel's refusal (`ref.notFound`, ...).
+#[tauri::command]
+pub async fn canvas_image(app: AppHandle, json: String) -> Result<Response, String> {
+    answered(move || {
+        let req: CanvasImageRequest = parse(&json)?;
+        let exec = app.state::<Host>().exec();
+        exec.canvas_image(&req.image, req.max_side).map_err(|e| error_json(&engine_error(&e)))
+    })
+    .await
+}
+
 /// `canvas_skin` request (`docs/canvas-format.md` §19.4; design note 13 §1.2).
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -538,6 +585,96 @@ pub async fn canvas_skin(app: AppHandle, json: String) -> Result<Response, Strin
     .await
     .map_err(|e| internal(e.to_string()))?;
     answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
+}
+
+/// The final renderer's picture of a Camera view (TTPX, `docs/canvas-format.md` §24.6; M7 design note 5 §7.4), for a
+/// canvas that cannot draw the scene's effects itself: `{viewId, width, height, scale}`, the canvas in device pixels. A
+/// newer request of the view ends an older one.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `view.notFound`, `canvas.stale`, the renderer's `limit.exceeded`, `command.timeout`.
+#[tauri::command]
+pub async fn canvas_picture(app: AppHandle, json: String) -> Result<Response, String> {
+    let req: tt_executor::PictureRequest = parse(&json)?;
+    let answer = tauri::async_runtime::spawn_blocking(move || {
+        let host = app.state::<Host>();
+        let generation = host.generation();
+        host.exec().canvas_picture(req).map(|p| p.to_bytes(generation))
+    })
+    .await
+    .map_err(|e| internal(e.to_string()))?;
+    answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
+}
+
+/// The effect preview's kept picture of a frame of the current scene (TTPX with flags, `docs/canvas-format.md` §25.9; M7
+/// design note 7 §8): `{frame, size}`. Nothing is rendered for it.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `project.none`, `fx.previewSizeUnavailable`, `command.timeout`.
+#[tauri::command]
+pub async fn preview_picture(app: AppHandle, json: String) -> Result<Response, String> {
+    let req: tt_executor::KeptRequest = parse(&json)?;
+    let answer = tauri::async_runtime::spawn_blocking(move || {
+        let host = app.state::<Host>();
+        let generation = host.generation();
+        host.exec().preview_picture(req).map(|p| p.to_bytes(generation))
+    })
+    .await
+    .map_err(|e| internal(e.to_string()))?;
+    answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
+}
+
+/// The places of the particles a Camera view shows (TTPP, `docs/canvas-format.md` §25.2; M7 design note 7 §3):
+/// `{viewId, stamps, opening, generation}`, the stamps of one scene answer's particle draws with that answer's `opening`
+/// and `generation`. A newer request of the view ends an older one.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `canvas.stale` (another engine or project, or the view shows others by now),
+/// `limit.exceeded`, `command.timeout`.
+#[tauri::command]
+pub async fn canvas_particles(app: AppHandle, json: String) -> Result<Response, String> {
+    of_engine(app, &json, |host, request, generation| {
+        host.exec().canvas_particles(request).map(|p| p.to_bytes(generation))
+    })
+    .await
+}
+
+/// Answers a request that names the `generation` of the engine its view's scene came from.
+async fn of_engine<R: serde::de::DeserializeOwned>(
+    app: AppHandle,
+    json: &str,
+    answer: impl FnOnce(&Host, R, u64) -> Result<Vec<u8>, tt_executor::CommandError> + Send + 'static,
+) -> Result<Response, String> {
+    let mut request: Value = parse(json)?;
+    answered(move || {
+        let generation = generation_of(&mut request)?;
+        let request = serde_json::from_value(request).map_err(|e| arg_invalid("", &e.to_string()))?;
+        let host = app.state::<Host>();
+        if generation != host.generation() {
+            return Err(error_json(&tt_engine::ErrorInfo {
+                code: "canvas.stale".into(),
+                message: "the engine was started again since this view's scene was made".into(),
+                details: json!({}),
+            }));
+        }
+        answer(&host, request, generation).map_err(|e| error_json(&engine_error(&e)))
+    })
+    .await
+}
+
+/// The pictures of a particle block's sprites (TTSP, `docs/canvas-format.md` §25.6; M7 design note 7 §4.2): `{viewId,
+/// sprites, step, mostBytes, opening, generation}`, the artwork of one of a scene answer's particle draws with that
+/// answer's `opening` and `generation`. A newer request of the view for the artwork ends an older one.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `canvas.stale` (another engine or project, or the view shows others by now),
+/// `limit.exceeded`, `command.timeout`.
+#[tauri::command]
+pub async fn canvas_sprites(app: AppHandle, json: String) -> Result<Response, String> {
+    of_engine(app, &json, |host, request, generation| {
+        host.exec().canvas_sprites(request).map(|s| s.to_bytes(generation))
+    })
+    .await
 }
 
 /// A gesture the user made in a Drawing view window (M4 C4.2b; design note 2 §6): the `pointer` request's events,
@@ -850,6 +987,29 @@ pub async fn scene_path_preview(app: AppHandle, json: String) -> Result<Response
     window_read(app, json, |h, r| h.scene_path_preview(r)).await
 }
 
+/// The Edit Texture tool's press in a Drawing or Camera view (M7 design note 3 §6; docs/canvas-format.md §20.2):
+/// `{generation, view, x, y, modifiers?}` records the manipulated object, its matrix and the handle under the press
+/// and answers `{grabId, handle, objectId}`. The release is `gesture_commit` with the grab id; `scene_gesture` with
+/// `phase: "abort"` drops it.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, the press's refusals, or of a stale generation.
+#[tauri::command]
+pub async fn fill_press(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.fill_press(r)).await
+}
+
+/// The Edit Texture tool's drag preview (canvas-format §20.2): `{generation, grabId, x, y, samples?}` answers
+/// `{commandId, matrix}`, the command a release at the point would send and the object's matrix after it, from that
+/// command's dry run. Nothing is committed.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `gesture.targetChanged`, the previewed command's refusals, or of a stale generation.
+#[tauri::command]
+pub async fn fill_preview(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.fill_preview(r)).await
+}
+
 /// A bone tool's drag preview (ruling F-131 item 1; design note 13 §11): `{generation, view, grabId, x, y, modifiers}`
 /// answers the bone overlay, the bone furniture, the skins' stamps and the skeletons' matrices as a release there would
 /// show them. Nothing is committed.
@@ -859,6 +1019,26 @@ pub async fn scene_path_preview(app: AppHandle, json: String) -> Result<Response
 #[tauri::command]
 pub async fn scene_bone_preview(app: AppHandle, json: String) -> Result<Response, String> {
     window_read(app, json, |h, r| h.scene_bone_preview(r)).await
+}
+
+/// The value a drag on an effect's control holds before its release (M7 C7.2b; design note 5 §2): `{generation, value}`,
+/// `value` `{effectId, frame, values}`, `{effectId, frame, transform}`, `{effectId, frame, matrix}` or `null` to drop it.
+/// The Camera view's next scene answers show it. `{effectId, frame, press: true}` is the drag's press, whose number the
+/// release names ([`RunRequest::effect_press`]). Nothing is committed.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `gesture.targetChanged`, the held command's refusals, or of a stale generation.
+#[tauri::command]
+pub async fn fx_preview(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| match r.get("value") {
+        Some(v) => h.fx_preview(v.clone()),
+        None => Err(tt_executor::CommandError::with_details(
+            "arg.invalid",
+            "`value` is required: the value to hold, or null",
+            json!({ "pointer": "/value" }),
+        )),
+    })
+    .await
 }
 
 /// The motion recording's dots while dragging (ruling F-34; design note 7 §4): the samples so far with the window's
@@ -879,6 +1059,179 @@ pub async fn record_dots(app: AppHandle, json: String) -> Result<Response, Strin
 #[tauri::command]
 pub async fn motion_points(app: AppHandle, json: String) -> Result<Response, String> {
     window_read(app, json, |h, r| h.motion_points(r)).await
+}
+
+/// The page of a particle effect (M7 C7.3b, design note 7 §6.1): the block at a frame with its values, with the window's
+/// generation.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, the read's refusals, or of a stale generation.
+#[tauri::command]
+pub async fn effect_page(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.effect_page(r)).await
+}
+
+/// Event name of the relay that asks for a Properties page.
+pub const PROPERTIES_PAGE_EVENT: &str = "properties-page";
+
+/// `properties_page` request.
+#[derive(Debug, Deserialize, serde::Serialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct PropertiesPage {
+    page: SelectionPage,
+}
+
+/// The pages a person's own act may ask for (`desktop/src/panels/propertiesPage.ts`).
+#[derive(Debug, Deserialize, serde::Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+enum SelectionPage {
+    Element,
+    MotionPoint,
+}
+
+/// A person's act in one window asks for a page of the Properties panel, which may stand in another (a floated palette or
+/// view; ruling G-47 item 10): sent on to every window. It stores nothing, the kernel does not see it, and no MCP client
+/// can send it.
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a malformed request.
+#[tauri::command]
+pub fn properties_page(app: AppHandle, json: String) -> Result<Response, String> {
+    use tauri::Emitter;
+    let p: PropertiesPage = parse(&json)?;
+    app.emit(PROPERTIES_PAGE_EVENT, to_wire_json(&p).map_err(|e| error_json(&e))?)
+        .map_err(|e| internal(e.to_string()))?;
+    respond(&json!({}))
+}
+
+/// Event name of the colour preview relay (M7 design note 3 §2, §4.2).
+pub const COLOUR_PREVIEW_EVENT: &str = "colour-preview";
+
+/// The largest relay text: a gradient at spec A's stop bound (100,000 stops) with its ids fits.
+const COLOUR_PREVIEW_MAX: usize = 8 << 20;
+
+/// The longest colour or style id a relay names.
+const COLOUR_PREVIEW_ID_MAX: usize = 256;
+
+/// `colour_preview` request: the pending value of one colour in one style, or `null` to clear it.
+#[derive(Debug, Deserialize, serde::Serialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ColourPreview {
+    colour_id: String,
+    style_id: String,
+    /// Required: the value, an object, or `null` to clear.
+    value: Value,
+}
+
+/// The relay's checked request and its text as it is sent on, or `arg.invalid`.
+fn colour_preview_checked(json: &str) -> Result<(String, ColourPreview), String> {
+    let refuse = |message: String, details: Value| {
+        error_json(&tt_engine::ErrorInfo { code: "arg.invalid".into(), message, details })
+    };
+    if json.len() > COLOUR_PREVIEW_MAX {
+        return Err(refuse(
+            format!("a colour preview is at most {COLOUR_PREVIEW_MAX} bytes"),
+            json!({ "pointer": "", "max": COLOUR_PREVIEW_MAX }),
+        ));
+    }
+    let p: ColourPreview = parse(json)?;
+    if !(p.value.is_null() || p.value.is_object()) {
+        return Err(refuse("`/value` is an object or null".into(), json!({ "pointer": "/value" })));
+    }
+    for (id, pointer) in [(&p.colour_id, "/colourId"), (&p.style_id, "/styleId")] {
+        if id.is_empty() || id.len() > COLOUR_PREVIEW_ID_MAX {
+            return Err(refuse(
+                format!("`{pointer}` is 1 to {COLOUR_PREVIEW_ID_MAX} bytes"),
+                json!({ "pointer": pointer, "max": COLOUR_PREVIEW_ID_MAX }),
+            ));
+        }
+    }
+    let text = to_wire_json(&p).map_err(|e| error_json(&e))?;
+    Ok((text, p))
+}
+
+/// The colour editor's preview relay (M7 design note 3 §2, §4.2; ruling G-5's reduced form): the editor's pending
+/// value, sent on to every window as [`COLOUR_PREVIEW_EVENT`], where each canvas draws it in place of the committed
+/// value; `value: null` clears it. It stores nothing: the kernel, its reads, renders, export and save see the committed
+/// value only (G-5 condition 1), so it is a host relay, as the agent input events are, and not a command.
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a malformed or oversized request.
+#[tauri::command]
+pub fn colour_preview(app: AppHandle, json: String) -> Result<Response, String> {
+    use tauri::Emitter;
+    let (text, p) = colour_preview_checked(&json)?;
+    // The editor window's host share: a preview it leaves when it goes is cleared everywhere.
+    crate::colour_editor::relayed(&p.colour_id, &p.style_id, &p.value);
+    app.emit(COLOUR_PREVIEW_EVENT, text).map_err(|e| internal(e.to_string()))?;
+    respond(&json!({}))
+}
+
+/// The colour editor's target as the kernel last told it (`shell.colourEditor`; M7 design note 3 §4.1):
+/// `{paletteId, colourId, styleId}`, or `null` when the editor is closed. The editor window reads it once it has
+/// subscribed to the engine events, so a re-target between its opening and its subscription is not lost.
+///
+/// # Errors
+/// Never in practice (the answer's serialisation).
+#[tauri::command]
+pub fn colour_editor_target() -> Result<Response, String> {
+    respond(&crate::colour_editor::target())
+}
+
+/// The editor window committed or dropped its pending value and relayed `null` after `{open: false}`: the host closes
+/// the window, unless the editor was opened again meanwhile (design note 3 §4.2).
+///
+/// # Errors
+/// Never in practice (the answer's serialisation).
+#[tauri::command]
+pub fn colour_editor_done(app: AppHandle) -> Result<Response, String> {
+    crate::colour_editor::done(&app);
+    respond(&json!({}))
+}
+
+/// The longest swatch name and reason a [`colour_editor_refused`] request carries, in characters.
+const REFUSED_TEXT_MAX: usize = 1500;
+
+/// `colour_editor_refused` request.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EditorRefused {
+    name: String,
+    part: RefusedPart,
+    message: String,
+}
+
+/// What of an edit was not kept.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum RefusedPart {
+    Edit,
+    Name,
+    Cancel,
+}
+
+/// The main window's line for a refused commit: the swatch's name and the kernel's reason, each cut to
+/// [`REFUSED_TEXT_MAX`] characters.
+fn refused_line(json: &str) -> Result<String, String> {
+    let r: EditorRefused = parse(json)?;
+    let cut = |t: &str| t.chars().take(REFUSED_TEXT_MAX).collect::<String>();
+    let (name, message) = (cut(&r.name), cut(&r.message));
+    Ok(match r.part {
+        RefusedPart::Edit => format!("The edit of the colour \"{name}\" was not kept: {message}"),
+        RefusedPart::Name => format!("The new name of the colour \"{name}\" was not kept: {message}"),
+        RefusedPart::Cancel => format!("The colour \"{name}\" was not put back as it was: {message}"),
+    })
+}
+
+/// The kernel refused a commit the editor's window made while it closed or moved to another swatch (ruling G-34 item 3):
+/// the main window says so, since a message in a window that is closing is not seen.
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a malformed request.
+#[tauri::command]
+pub fn colour_editor_refused(app: AppHandle, json: String) -> Result<Response, String> {
+    crate::shell::notice(&app, "colour.editRefused", "warning", &refused_line(&json)?);
+    respond(&json!({}))
 }
 
 /// A user press during an agent gesture the window was playing (P2; SI-135): the agent's call answers `ui.busy` with
@@ -1078,10 +1431,10 @@ fn stale_gesture(made_on: u64, now: u64) -> tt_executor::Envelope {
     )
 }
 
-/// The `generation` member of a `gesture_commit` request, removed from it (D-7e): required, the engine generation the
-/// window made the gesture on (a non-negative integer); absent, `null` or anything else is refused.
+/// The `generation` member of a request, removed from it (D-7e): required, the engine generation the window made it on (a
+/// non-negative integer); absent, `null` or anything else is refused.
 fn generation_of(request: &mut Value) -> Result<u64, String> {
-    let what = "the engine generation the gesture was made on (a non-negative integer)";
+    let what = "the engine generation the request was made on (a non-negative integer)";
     let m = request.as_object_mut().ok_or_else(|| arg_invalid("", "an object"))?;
     m.remove("generation").and_then(|v| v.as_u64()).ok_or_else(|| arg_invalid("/generation", what))
 }
@@ -1150,6 +1503,93 @@ mod tests {
             .err()
             .and_then(|e| serde_json::from_str::<Value>(e).ok())
             .and_then(|v| v["code"].as_str().map(str::to_owned))
+    }
+
+    /// The relay's checked text: the request as it is sent on, or `arg.invalid`.
+    fn colour_preview_text(json: &str) -> Result<String, String> {
+        colour_preview_checked(json).map(|(text, _)| text)
+    }
+
+    /// Ruling G-41 item 2: a request for binary data ends in its bytes, in the refusal, or, when the work behind it
+    /// panics, in an error; it never stays unanswered.
+    #[test]
+    fn a_binary_request_is_answered_whatever_its_work_does() {
+        let ask = |work: fn() -> Result<Vec<u8>, String>| {
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || tx.send(tauri::async_runtime::block_on(answered(work)).map(|_| ())));
+            rx.recv_timeout(std::time::Duration::from_secs(30)).unwrap()
+        };
+        assert_eq!(ask(|| Ok(vec![1, 2, 3])), Ok(()));
+        assert_eq!(code(&ask(|| parse::<CanvasImageRequest>("{").map(|_| Vec::new()))).as_deref(), Some("arg.invalid"));
+        assert_eq!(code(&ask(|| Err(internal("refused")))).as_deref(), Some("internal"));
+        let died = ask(|| std::panic::panic_any("test: the decoder panics"));
+        assert_eq!(code(&died).as_deref(), Some("internal"), "{died:?}");
+    }
+
+    /// Ruling G-34 item 3: the main window's line names the swatch, what was not kept and the kernel's reason; a long name
+    /// or reason is cut, so the notice stays within the front end's bound (4,096 characters).
+    #[test]
+    fn a_refused_commit_is_told_with_the_swatch_and_the_reason() {
+        let line = |part: &str, name: &str, message: &str| {
+            refused_line(&json!({ "name": name, "part": part, "message": message }).to_string())
+        };
+        let told = line("edit", "Skin", "the palette is locked").unwrap();
+        assert_eq!(told, "The edit of the colour \"Skin\" was not kept: the palette is locked");
+        assert!(line("name", "Skin", "x").unwrap().starts_with("The new name of the colour \"Skin\""));
+        assert!(line("cancel", "Skin", "x").unwrap().contains("not put back"));
+        let long = "\u{e9}".repeat(REFUSED_TEXT_MAX + 1);
+        let told = line("cancel", &long, &long).unwrap();
+        assert!(told.chars().count() < 4096 && told.matches('\u{e9}').count() == 2 * REFUSED_TEXT_MAX);
+        for bad in [json!({ "name": "S", "part": "all", "message": "x" }), json!({ "name": "S", "part": "edit" })] {
+            assert!(refused_line(&bad.to_string()).is_err(), "{bad}");
+        }
+    }
+
+    /// Ruling G-47 item 10: the two pages a person's act asks for, by the names the window listens for; nothing else.
+    #[test]
+    fn the_properties_page_relay_takes_the_two_pages() {
+        for page in ["element", "motionPoint"] {
+            let p: PropertiesPage = parse(&json!({ "page": page }).to_string()).unwrap();
+            assert_eq!(serde_json::to_value(&p).unwrap(), json!({ "page": page }));
+        }
+        for bad in [json!({}), json!({ "page": null }), json!({ "page": "pen" }), json!({ "page": "element", "x": 1 })]
+        {
+            assert_eq!(code(&parse::<PropertiesPage>(&bad.to_string())).as_deref(), Some("arg.invalid"), "{bad}");
+        }
+    }
+
+    /// M7 design note 3 §2: the colour preview relay sends a well-formed request on unchanged, and refuses a malformed
+    /// or oversized one with `arg.invalid`, at its bounds and one past them.
+    #[test]
+    fn the_colour_preview_relay_checks_its_request() {
+        let solid =
+            json!({ "colourId": "c1", "styleId": "s1", "value": { "kind": "solid", "colour": [1, 2, 3, 255] } });
+        let sent: Value = serde_json::from_str(&colour_preview_text(&solid.to_string()).unwrap()).unwrap();
+        assert_eq!(sent, solid);
+        let clear = json!({ "colourId": "c1", "styleId": "s1", "value": null });
+        let sent: Value = serde_json::from_str(&colour_preview_text(&clear.to_string()).unwrap()).unwrap();
+        assert_eq!(sent, clear);
+        let at = "x".repeat(COLOUR_PREVIEW_ID_MAX);
+        assert!(colour_preview_text(&json!({ "colourId": at, "styleId": "s", "value": null }).to_string()).is_ok());
+        let past = "x".repeat(COLOUR_PREVIEW_ID_MAX + 1);
+        for bad in [
+            json!({ "colourId": past, "styleId": "s", "value": null }),
+            json!({ "colourId": "c", "styleId": "", "value": null }),
+            json!({ "colourId": "c", "styleId": "s" }),
+            json!({ "colourId": "c", "styleId": "s", "value": 3 }),
+            json!({ "colourId": "c", "styleId": "s", "value": null, "x": 1 }),
+            json!({ "colourId": 1, "styleId": "s", "value": null }),
+        ] {
+            assert_eq!(code(&colour_preview_text(&bad.to_string())).as_deref(), Some("arg.invalid"), "{bad}");
+        }
+        // The text bound: a request of exactly the bound passes, one byte more is refused.
+        let head = json!({ "colourId": "c", "styleId": "s", "value": { "pad": "" } }).to_string();
+        let fill = COLOUR_PREVIEW_MAX - head.len();
+        let at = json!({ "colourId": "c", "styleId": "s", "value": { "pad": "y".repeat(fill) } }).to_string();
+        assert_eq!(at.len(), COLOUR_PREVIEW_MAX);
+        assert!(colour_preview_text(&at).is_ok());
+        let past = json!({ "colourId": "c", "styleId": "s", "value": { "pad": "y".repeat(fill + 1) } }).to_string();
+        assert_eq!(code(&colour_preview_text(&past)).as_deref(), Some("arg.invalid"));
     }
 
     /// D-7e: every field of every new message, in every state (absent, null, a value, an empty value), through the real
@@ -1265,6 +1705,27 @@ mod tests {
         ] {
             assert_eq!(code(&presence(bad.clone())).as_deref(), Some("arg.invalid"), "{bad}");
         }
+    }
+
+    /// Ruling G-47 item 1 (`docs/canvas-format.md` §24.8): the window's answer names the project's opening, 0 included, so
+    /// the canvas never orders two projects by their revisions.
+    #[test]
+    fn every_scene_answer_names_the_projects_opening() {
+        let h = tt_executor::ExecutorHandle::spawn(tt_executor::ExecutorConfig::default()).unwrap();
+        let openings: Vec<u64> = (0..2)
+            .map(|_| {
+                let made = h.invoke(tt_executor::Invocation::user(
+                    "project.create",
+                    json!({ "name": "Walk", "onUnsaved": "discard" }),
+                ));
+                assert!(made.is_ok(), "{made:?}");
+                let (scene, seq) = h.canvas_scene_numbered("cameraView").unwrap();
+                let answer = window_value(1, scene, seq, None);
+                assert_eq!(answer["scene"]["buildSeq"], json!(seq));
+                answer["scene"]["opening"].as_u64().unwrap()
+            })
+            .collect();
+        assert!(openings[0] < openings[1], "{openings:?}");
     }
 
     /// F-75 (design note 4 §8.5): a call made a step when it succeeded and changed the document; the `scenes` ask is

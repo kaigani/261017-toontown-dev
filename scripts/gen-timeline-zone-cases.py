@@ -29,7 +29,7 @@ def x_of(l, z, first, frame):
     return math.floor((frame - first) / per) * zoom(l, z)["cellWidth"]
 
 
-def zone(l, z, first, x, upper, bar, loopable, keys):
+def zone(l, z, first, x, upper, bar, loopable, keys, edges=()):
     cw = zoom(l, z)["cellWidth"]
     for k in keys:
         if abs(x - (x_of(l, z, first, k) + cw / 2)) <= l["keyframeRadius"]:
@@ -40,9 +40,34 @@ def zone(l, z, first, x, upper, bar, loopable, keys):
             return {"zone": "loopHandle" if upper and loopable else "barEnd"}
         if abs(x - xs) <= l["startHandleWidth"]:
             return {"zone": "barStart"}
+        # The blocks' lines: each takes a quarter of the shorter block beside it at most, and none beside one too short.
+        at = [xs, *(x_of(l, z, first, e) for e in edges), xe]
+        for i, e in enumerate(edges, start=1):
+            least = min(at[i] - at[i - 1], at[i + 1] - at[i])
+            if least >= l["blockEdgeLeast"] and abs(x - at[i]) <= min(l["endHandleWidth"], least / 4):
+                return {"zone": "blockEdge", "frame": e}
         if xs < x < xe:
             return {"zone": "barBody"}
     return {"zone": "cell"}
+
+
+def blocks(l, add):
+    """A particle effect's bar (ruling G-58 condition 8): the lines between its blocks at every zoom, with a short block
+    beside a long one, a keyframe on a line, and forty blocks of three frames whose bar can still be moved and sized."""
+    for z in (0, 2, 3, 4, 6, 9):
+        cw = zoom(l, z)["cellWidth"]
+        for bar, edges in (([1, 48], [13, 25]), ([1, 48], [2, 25]), ([1, 120], list(range(4, 121, 3)))):
+            xs, xe = x_of(l, z, 1, bar[0]), x_of(l, z, 1, bar[1]) + cw
+            at = [xs, *(x_of(l, z, 1, e) for e in edges), xe]
+            points = {xs, xe}
+            for i in (1, len(edges)):
+                half = min(l["endHandleWidth"], min(at[i] - at[i - 1], at[i + 1] - at[i]) / 4)
+                points.update([at[i] - half - 0.5, at[i] - half, at[i], at[i] + half, at[i] + half + 0.5])
+            for x in sorted(points):
+                add(z, 1, x, False, bar, False, [], edges)
+        at = x_of(l, z, 1, 13)
+        for x in (at - l["endHandleWidth"], at, at + cw / 2):
+            add(z, 1, x, False, [1, 48], False, [13], [13, 25])
 
 
 def main():
@@ -50,9 +75,10 @@ def main():
     table = json.loads(CASES.read_text(encoding="utf-8"))
     cases = []
 
-    def add(z, first, x, upper, bar, loopable, keys):
-        cases.append({"zoomLevel": z, "firstFrame": first, "x": x, "upper": upper, "bar": bar, "loopable": loopable,
-                      "keys": keys, "zone": zone(l, z, first, x, upper, bar, loopable, keys)})
+    def add(z, first, x, upper, bar, loopable, keys, edges=None):
+        case = {"zoomLevel": z, "firstFrame": first, "x": x, "upper": upper, "bar": bar, "loopable": loopable,
+                "keys": keys, "zone": zone(l, z, first, x, upper, bar, loopable, keys, edges or ())}
+        cases.append({**case, "edges": edges} if edges else case)
 
     for z in (3, 6, 9):
         cw = zoom(l, z)["cellWidth"]
@@ -76,6 +102,7 @@ def main():
         add(z, 1, x_of(l, z, 1, 10) + cw, True, None, True, [10, 11])
         # No bar: a cell.
         add(z, 1, 40.0, False, None, False, [])
+    blocks(l, add)
     table["zones"] = cases
     text = json.dumps(table, indent=1, ensure_ascii=True)
     CASES.write_text(text + "\n", encoding="utf-8", newline="\n")

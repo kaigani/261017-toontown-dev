@@ -9,6 +9,7 @@
 //   (`anim.skeleton.set`), and Copy Rest Pose to Current Frame / to All Keyframes (`anim.skeleton.restPose.apply`).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { ColourChooserButton } from '../colour/ColourChooser';
 import type { Envelope } from '../ipc';
 import { useActions } from '../shell/actionsApi';
 import type { CommandRef } from '../shell/availability';
@@ -25,7 +26,13 @@ import { distanceField, useDistanceUnits } from './useDistanceUnits';
 
 type Obj = Record<string, unknown>;
 /** Events after which the skeleton is read again. */
-const REREAD = new Set(['anim.changed', 'doc.changed', 'element.state.changed', 'project.opened']);
+const REREAD = new Set([
+  'anim.changed',
+  'doc.changed',
+  'element.state.changed',
+  'project.opened',
+  'project.closed',
+]);
 /** The length's floor in fields, itself refused (05 line 989: "distance > 0.01"; ruling F-130 item 2). */
 const MIN_LENGTH = 0.01;
 
@@ -73,7 +80,7 @@ function useSkeletonRead(ref: string, frame: number, tool: boolean) {
     void engine
       .onEvent((e) => {
         if (REREAD.has(e.name)) queue(() => readers.current.read());
-        if (e.name === 'anim.tool.changed') readers.current.readTool();
+        if (e.name === 'anim.tool.changed' || e.name === 'project.opened') readers.current.readTool();
       })
       .then((u) => {
         if (stopped) {
@@ -122,7 +129,8 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
   if (!bone || !shown) return null;
   const [valueRef, influenceRef, editorRef] = refs;
   const enabled = valueRef ? enabledIn(availability(valueRef)) : false;
-  const influenceEnabled = influenceRef ? enabledIn(availability(influenceRef)) : false;
+  const influenceFacts = influenceRef ? availability(influenceRef) : undefined;
+  const influenceEnabled = enabledIn(influenceFacts);
   const editorFacts = editorRef ? availability(editorRef) : undefined;
   const prefix = 'properties.bone';
   const field = (
@@ -147,7 +155,7 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
     return (
       <div key={id} className="field">
         <label>
-          {d ? `${label} (${d.unit})` : label}{' '}
+          <span className="field-label">{d ? `${label} (${d.unit})` : label}</span>{' '}
           <NumericField
             id={`${prefix}.${id}`}
             label={label}
@@ -179,11 +187,12 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
       <fieldset className="field-group" data-tt-role="group" data-tt-id={`${prefix}.influence`}>
         <legend>Influence</legend>
         <label className="field">
-          Type{' '}
+          <span className="field-label">Type</span>{' '}
           <select
             aria-label="Influence type"
             value={bone.influence.type}
             disabled={!influenceEnabled}
+            {...(influenceFacts?.reason ? { title: influenceFacts.reason } : {})}
             data-tt-role="field"
             data-tt-id={`${prefix}.influenceType`}
             data-tt-command="anim.bone.influence.set"
@@ -221,7 +230,7 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
           on: influenceEnabled,
         })}
         <div className="field">
-          Region{' '}
+          <span className="field-label">Region</span>{' '}
           <span data-tt-role="text" data-tt-id={`${prefix}.region`}>
             {bone.influence.regionVertices > 0 ? `${String(bone.influence.regionVertices)} vertices` : 'None'}
           </span>{' '}
@@ -262,13 +271,11 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
 }
 
 /** `#RRGGBB` of a `#RRGGBBAA` (the colour input's form). */
-const rgbOf = (c: string | null) => (c ?? '#7FA3C8FF').slice(0, 7).toLowerCase();
-
-/** The Bone colour swatch (ruling F-132 item 3, C63B-R1B-01; 01 lines 494-495: "A multi-step interaction ... is
- *  recorded as one step"). The picker's changes while it is open are a draft the swatch shows; the visit's end, the
- *  native `change` when the picker closes or the swatch losing focus, sends one `anim.skeleton.set` with the colour the
- *  swatch holds, unless it is the colour already set or already sent. The draft stays until the skeleton is read again
- *  with another colour, or the command is refused. */
+/** The Bone colour chip (ruling F-132 item 3, C63B-R1B-01; 01 lines 494-495: "A multi-step interaction ... is recorded
+ *  as one step"), the colour chooser's field (M7 design note 3 §4.4). The chooser's changes while it is open are its
+ *  draft; its OK, or its close by a press outside, sends one `anim.skeleton.set` with the draft, unless it is the colour
+ *  the chip shows; Cancel and Escape send nothing. The chip shows the colour sent until the skeleton is read again with
+ *  another colour, or the command is refused. */
 function BoneColourField(props: {
   colour: string | null;
   disabled: boolean;
@@ -277,52 +284,23 @@ function BoneColourField(props: {
   onCommit: (rgb: string) => Promise<Envelope | null>;
 }) {
   const { colour, disabled, id, command, onCommit } = props;
-  const current = rgbOf(colour);
-  // The draft and what was sent hold the colour read when they were made: a new read with another colour ends both.
-  const [draft, setDraft] = useState<{ base: string; value: string } | null>(null);
-  const input = useRef<HTMLInputElement>(null);
-  const sentRef = useRef<{ base: string; value: string } | null>(null);
-  const latest = useRef({ current, onCommit });
-  useEffect(() => {
-    latest.current = { current, onCommit };
-  });
-  const commit = useCallback(() => {
-    const el = input.current;
-    if (!el) return;
-    const v = el.value.toLowerCase();
-    const { current: now, onCommit: send } = latest.current;
-    const sent = sentRef.current;
-    if (v === now || (sent?.base === now && sent.value === v)) return;
-    sentRef.current = { base: now, value: v };
-    void send(v.toUpperCase()).then((env) => {
-      if (env?.status !== 'ok') {
-        sentRef.current = null;
-        setDraft(null);
-      }
-    });
-  }, []);
-  useEffect(() => {
-    const el = input.current;
-    if (!el) return;
-    el.addEventListener('change', commit);
-    return () => {
-      el.removeEventListener('change', commit);
-    };
-  }, [commit]);
+  const current = (colour ?? '#7FA3C8FF').slice(0, 7).toUpperCase();
+  // The colour sent holds the colour read when it was sent: a new read with another colour ends it.
+  const [sent, setSent] = useState<{ base: string; value: string } | null>(null);
   return (
-    <input
-      ref={input}
-      type="color"
-      aria-label="Bone colour"
-      value={draft?.base === current ? draft.value : current}
+    <ColourChooserButton
+      id={id}
+      value={sent?.base === current ? sent.value : current}
+      alpha={false}
+      label="Bone colour"
       disabled={disabled}
-      data-tt-role="field"
-      data-tt-id={id}
-      data-tt-command={command}
-      onChange={(e) => {
-        setDraft({ base: current, value: e.currentTarget.value.toLowerCase() });
+      command={command}
+      onPick={(v) => {
+        setSent({ base: current, value: v });
+        void onCommit(v).then((env) => {
+          if (env?.status !== 'ok') setSent(null);
+        });
       }}
-      onBlur={commit}
     />
   );
 }
@@ -348,7 +326,8 @@ export function SkeletonFields({ skeletonId, frame }: { skeletonId: string; fram
   const availability = useAvailability(refs);
   if (!skeleton) return null;
   const [setRef, frameRef, allRef] = refs;
-  const enabled = setRef ? enabledIn(availability(setRef)) : false;
+  const setFacts = setRef ? availability(setRef) : undefined;
+  const enabled = enabledIn(setFacts);
   const prefix = 'properties.skeleton';
   const toggle = (
     id: 'showTrack' | 'showRoot' | 'showBones' | 'showInfluence' | 'deformationEnabled',
@@ -356,7 +335,7 @@ export function SkeletonFields({ skeletonId, frame }: { skeletonId: string; fram
   ) => {
     const p = { skeletonId, [id]: !skeleton[id] };
     return (
-      <label key={id} className="field">
+      <label key={id} className="field check-field">
         <input
           type="checkbox"
           checked={skeleton[id]}
@@ -395,7 +374,7 @@ export function SkeletonFields({ skeletonId, frame }: { skeletonId: string; fram
   return (
     <>
       <label className="field">
-        Bone colour{' '}
+        <span className="field-label">Bone colour</span>{' '}
         <BoneColourField
           colour={skeleton.boneColour}
           disabled={!enabled}
@@ -410,11 +389,12 @@ export function SkeletonFields({ skeletonId, frame }: { skeletonId: string; fram
       {toggle('showBones', 'Show bones')}
       {toggle('showInfluence', 'Show influence')}
       <label className="field">
-        Vector quality{' '}
+        <span className="field-label">Vector quality</span>{' '}
         <select
           aria-label="Vector quality"
           value={skeleton.vectorQuality}
           disabled={!enabled}
+          {...(setFacts?.reason ? { title: setFacts.reason } : {})}
           data-tt-role="field"
           data-tt-id={`${prefix}.vectorQuality`}
           data-tt-command={SET}

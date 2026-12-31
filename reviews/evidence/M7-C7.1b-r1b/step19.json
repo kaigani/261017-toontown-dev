@@ -1,0 +1,2639 @@
+{
+  "step": 19,
+  "checks": [],
+  "assertions": [],
+  "ids": {
+    "pal": "pal_01K7JJN800TF4NEAGP381ZA6BM",
+    "day": "sty_01K7JJN8010G5S1QKZDYJVNHMW",
+    "night": "sty_01K7JJN8024H6H3XV9T72TC6YR",
+    "Red": "col_01K7JJN8034G3DZRA6SWZ98GGV",
+    "Green": "col_01K7JJN8046R3XTWFPGSANFV1C",
+    "Glass": "col_01K7JJN805W40D33Q6P0AKCPE0",
+    "Fade": "col_01K7JJN806WJ15RN3N4KGCQPDH",
+    "Glow": "col_01K7JJN807HSWZWEXS1MF6YS0Z",
+    "Tex": "col_01K7JJN808HZXJEW3V186JNQMJ",
+    "el": "el_01K7JJN800AHD0XE1D9VPS5D2Y",
+    "drawing": "dr_01K7JJN800VQR6DHZDSWDC96JH",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_9QR40BJKMCPKET4JKRH5HDKCPH",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_AK4KSRJC27NJRN7VAD7XC87EA8",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_TS7QG9YKFNQ259PVQTHH3N73R5",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_DFCKRK41A3QQ01FH9QS1Q4MM9S",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_8AQ0MNCJZW2XETA1CJQGVAPH8P",
+    "sk": "el_01K7JJN800G31W9K4ZH7ZFHJCT"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "before": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:06.862Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:06.929Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.020Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.076Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.184Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.227Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.272Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.316Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.361Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.400Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.446Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.491Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.539Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.584Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  },
+  "properties": [
+    {
+      "id": "properties",
+      "text": "Properties",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 790.078125,
+        "y": 425,
+        "width": 490,
+        "height": 346,
+        "top": 425,
+        "right": 1280.078125,
+        "bottom": 771,
+        "left": 790.078125
+      }
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "text": "Tool options",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": "false",
+      "pressed": null,
+      "rect": {
+        "x": 790.078125,
+        "y": 425,
+        "width": 88.796875,
+        "height": 23,
+        "top": 425,
+        "right": 878.875,
+        "bottom": 448,
+        "left": 790.078125
+      }
+    },
+    {
+      "id": "properties.page.pen",
+      "text": "Pen",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": "false",
+      "pressed": null,
+      "rect": {
+        "x": 878.875,
+        "y": 425,
+        "width": 38.96875,
+        "height": 23,
+        "top": 425,
+        "right": 917.84375,
+        "bottom": 448,
+        "left": 878.875
+      }
+    },
+    {
+      "id": "properties.page.drawing",
+      "text": "Drawing",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": "false",
+      "pressed": null,
+      "rect": {
+        "x": 917.84375,
+        "y": 425,
+        "width": 65.8125,
+        "height": 23,
+        "top": 425,
+        "right": 983.65625,
+        "bottom": 448,
+        "left": 917.84375
+      }
+    },
+    {
+      "id": "properties.page.element",
+      "text": "Element",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": "true",
+      "pressed": null,
+      "rect": {
+        "x": 983.65625,
+        "y": 425,
+        "width": 64.28125,
+        "height": 23,
+        "top": 425,
+        "right": 1047.9375,
+        "bottom": 448,
+        "left": 983.65625
+      }
+    },
+    {
+      "id": "properties.page.cells",
+      "text": "Cells",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": "false",
+      "pressed": null,
+      "rect": {
+        "x": 1047.9375,
+        "y": 425,
+        "width": 44.671875,
+        "height": 23,
+        "top": 425,
+        "right": 1092.609375,
+        "bottom": 448,
+        "left": 1047.9375
+      }
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "text": "Motion point",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": "false",
+      "pressed": null,
+      "rect": {
+        "x": 1092.609375,
+        "y": 425,
+        "width": 93.5625,
+        "height": 23,
+        "top": 425,
+        "right": 1186.171875,
+        "bottom": 448,
+        "left": 1092.609375
+      }
+    },
+    {
+      "id": "properties.skeleton",
+      "text": "Skeleton",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 790.078125,
+        "y": 454,
+        "width": 475,
+        "height": 1078.015625,
+        "top": 454,
+        "right": 1265.078125,
+        "bottom": 1532.015625,
+        "left": 790.078125
+      }
+    },
+    {
+      "id": "properties.element.name",
+      "text": "Review skeleton",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 920.078125,
+        "y": 454,
+        "width": 345,
+        "height": 17,
+        "top": 454,
+        "right": 1265.078125,
+        "bottom": 471,
+        "left": 920.078125
+      }
+    },
+    {
+      "id": "properties.element.start",
+      "text": "1",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 920.078125,
+        "y": 477,
+        "width": 345,
+        "height": 17,
+        "top": 477,
+        "right": 1265.078125,
+        "bottom": 494,
+        "left": 920.078125
+      }
+    },
+    {
+      "id": "properties.element.duration",
+      "text": "24",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 920.078125,
+        "y": 500,
+        "width": 345,
+        "height": 17,
+        "top": 500,
+        "right": 1265.078125,
+        "bottom": 517,
+        "left": 920.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.velocity",
+      "text": "Velocity\u2026",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 790.078125,
+        "y": 523,
+        "width": 72.203125,
+        "height": 23,
+        "top": 523,
+        "right": 862.28125,
+        "bottom": 546,
+        "left": 790.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.loops",
+      "text": "",
+      "value": "1",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 920.078125,
+        "y": 557.5,
+        "width": 345,
+        "height": 23,
+        "top": 557.5,
+        "right": 1265.078125,
+        "bottom": 580.5,
+        "left": 920.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.constantZ",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 794.078125,
+        "y": 595,
+        "width": 113,
+        "height": 13,
+        "top": 595,
+        "right": 907.078125,
+        "bottom": 608,
+        "left": 794.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.transformation",
+      "text": "TransformationOffset EW (fields) f(x)Offset NS (fields) f(x)Offset FB (fields) f(x)Rotation (\u00b0) f(x)Skew (\u00b0) f(x)Scale EW f(x)Scale NS f(x)",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 792.078125,
+        "y": 617,
+        "width": 471,
+        "height": 359.671875,
+        "top": 617,
+        "right": 1263.078125,
+        "bottom": 976.671875,
+        "left": 792.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.offsetEW",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 803.828125,
+        "y": 661.546875,
+        "width": 165,
+        "height": 23,
+        "top": 661.546875,
+        "right": 968.828125,
+        "bottom": 684.546875,
+        "left": 803.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.offsetEW.function",
+      "text": "f(x)",
+      "value": "",
+      "title": "Edit Offset EW in the function editor \u2014 arrives with M6 C6.2",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 933.828125,
+        "y": 653.046875,
+        "width": 317.5,
+        "height": 23,
+        "top": 653.046875,
+        "right": 1251.328125,
+        "bottom": 676.046875,
+        "left": 933.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.offsetNS",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 803.828125,
+        "y": 707.546875,
+        "width": 165,
+        "height": 23,
+        "top": 707.546875,
+        "right": 968.828125,
+        "bottom": 730.546875,
+        "left": 803.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.offsetNS.function",
+      "text": "f(x)",
+      "value": "",
+      "title": "Edit Offset NS in the function editor \u2014 arrives with M6 C6.2",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 933.828125,
+        "y": 699.046875,
+        "width": 317.5,
+        "height": 23,
+        "top": 699.046875,
+        "right": 1251.328125,
+        "bottom": 722.046875,
+        "left": 933.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.offsetFB",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 803.828125,
+        "y": 753.546875,
+        "width": 165,
+        "height": 23,
+        "top": 753.546875,
+        "right": 968.828125,
+        "bottom": 776.546875,
+        "left": 803.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.offsetFB.function",
+      "text": "f(x)",
+      "value": "",
+      "title": "Edit Offset FB in the function editor \u2014 arrives with M6 C6.2",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 933.828125,
+        "y": 745.046875,
+        "width": 317.5,
+        "height": 23,
+        "top": 745.046875,
+        "right": 1251.328125,
+        "bottom": 768.046875,
+        "left": 933.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.rotation",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 803.828125,
+        "y": 799.546875,
+        "width": 165,
+        "height": 23,
+        "top": 799.546875,
+        "right": 968.828125,
+        "bottom": 822.546875,
+        "left": 803.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.rotation.function",
+      "text": "f(x)",
+      "value": "",
+      "title": "Edit Rotation in the function editor \u2014 arrives with M6 C6.2",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 933.828125,
+        "y": 791.046875,
+        "width": 317.5,
+        "height": 23,
+        "top": 791.046875,
+        "right": 1251.328125,
+        "bottom": 814.046875,
+        "left": 933.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.skew",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 803.828125,
+        "y": 845.546875,
+        "width": 165,
+        "height": 23,
+        "top": 845.546875,
+        "right": 968.828125,
+        "bottom": 868.546875,
+        "left": 803.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.skew.function",
+      "text": "f(x)",
+      "value": "",
+      "title": "Edit Skew in the function editor \u2014 arrives with M6 C6.2",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 933.828125,
+        "y": 837.046875,
+        "width": 317.5,
+        "height": 23,
+        "top": 837.046875,
+        "right": 1251.328125,
+        "bottom": 860.046875,
+        "left": 933.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.scaleEW",
+      "text": "",
+      "value": "1",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 803.828125,
+        "y": 891.546875,
+        "width": 165,
+        "height": 23,
+        "top": 891.546875,
+        "right": 968.828125,
+        "bottom": 914.546875,
+        "left": 803.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.scaleEW.function",
+      "text": "f(x)",
+      "value": "",
+      "title": "Edit Scale EW in the function editor \u2014 arrives with M6 C6.2",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 933.828125,
+        "y": 883.046875,
+        "width": 317.5,
+        "height": 23,
+        "top": 883.046875,
+        "right": 1251.328125,
+        "bottom": 906.046875,
+        "left": 933.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.scaleNS",
+      "text": "",
+      "value": "1",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 803.828125,
+        "y": 937.546875,
+        "width": 165,
+        "height": 23,
+        "top": 937.546875,
+        "right": 968.828125,
+        "bottom": 960.546875,
+        "left": 803.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.scaleNS.function",
+      "text": "f(x)",
+      "value": "",
+      "title": "Edit Scale NS in the function editor \u2014 arrives with M6 C6.2",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 933.828125,
+        "y": 929.046875,
+        "width": 317.5,
+        "height": 23,
+        "top": 929.046875,
+        "right": 1251.328125,
+        "bottom": 952.046875,
+        "left": 933.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.controls",
+      "text": "Controls Keep proportions Use child drawing pivot Orient to pathPivot EW (fields) f(x)Pivot NS (fields) f(x)Apply pivot to RotationScalingBoth",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 792.078125,
+        "y": 976.671875,
+        "width": 471,
+        "height": 235.671875,
+        "top": 976.671875,
+        "right": 1263.078125,
+        "bottom": 1212.34375,
+        "left": 792.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.keepProportions",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 807.828125,
+        "y": 1007.21875,
+        "width": 113,
+        "height": 13,
+        "top": 1007.21875,
+        "right": 920.828125,
+        "bottom": 1020.21875,
+        "left": 807.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.useChildDrawingPivot",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 807.828125,
+        "y": 1032.21875,
+        "width": 113,
+        "height": 13,
+        "top": 1032.21875,
+        "right": 920.828125,
+        "bottom": 1045.21875,
+        "left": 807.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.orientToPath",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 807.828125,
+        "y": 1057.21875,
+        "width": 113,
+        "height": 13,
+        "top": 1057.21875,
+        "right": 920.828125,
+        "bottom": 1070.21875,
+        "left": 807.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.pivotEW",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 803.828125,
+        "y": 1096.21875,
+        "width": 165,
+        "height": 23,
+        "top": 1096.21875,
+        "right": 968.828125,
+        "bottom": 1119.21875,
+        "left": 803.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.pivotEW.function",
+      "text": "f(x)",
+      "value": "",
+      "title": "Edit Pivot EW in the function editor \u2014 arrives with M6 C6.2",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 933.828125,
+        "y": 1087.71875,
+        "width": 317.5,
+        "height": 23,
+        "top": 1087.71875,
+        "right": 1251.328125,
+        "bottom": 1110.71875,
+        "left": 933.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.pivotNS",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 803.828125,
+        "y": 1142.21875,
+        "width": 165,
+        "height": 23,
+        "top": 1142.21875,
+        "right": 968.828125,
+        "bottom": 1165.21875,
+        "left": 803.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.pivotNS.function",
+      "text": "f(x)",
+      "value": "",
+      "title": "Edit Pivot NS in the function editor \u2014 arrives with M6 C6.2",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 933.828125,
+        "y": 1133.71875,
+        "width": 317.5,
+        "height": 23,
+        "top": 1133.71875,
+        "right": 1251.328125,
+        "bottom": 1156.71875,
+        "left": 933.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.pivotAppliesTo",
+      "text": "RotationScalingBoth",
+      "value": "rotation",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 933.828125,
+        "y": 1171.21875,
+        "width": 317.5,
+        "height": 25,
+        "top": 1171.21875,
+        "right": 1251.328125,
+        "bottom": 1196.21875,
+        "left": 933.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.pivotAppliesTo.rotation",
+      "text": "Rotation",
+      "value": "rotation",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "properties.skeleton.pivotAppliesTo.scaling",
+      "text": "Scaling",
+      "value": "scaling",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "properties.skeleton.pivotAppliesTo.both",
+      "text": "Both",
+      "value": "both",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "properties.skeleton.advanced",
+      "text": "Advanced Group on vector export Add composite for export group",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 792.078125,
+        "y": 1212.34375,
+        "width": 471,
+        "height": 87.671875,
+        "top": 1212.34375,
+        "right": 1263.078125,
+        "bottom": 1300.015625,
+        "left": 792.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.groupOnExport",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 807.828125,
+        "y": 1242.890625,
+        "width": 113,
+        "height": 13,
+        "top": 1242.890625,
+        "right": 920.828125,
+        "bottom": 1255.890625,
+        "left": 807.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.compositeForExportGroup",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 807.828125,
+        "y": 1267.890625,
+        "width": 113,
+        "height": 13,
+        "top": 1267.890625,
+        "right": 920.828125,
+        "bottom": 1280.890625,
+        "left": 807.828125
+      }
+    },
+    {
+      "id": "properties.skeleton.boneColour",
+      "text": "",
+      "value": "",
+      "title": "Bone colour: #7FA3C8",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 920.078125,
+        "y": 1306.015625,
+        "width": 22,
+        "height": 18,
+        "top": 1306.015625,
+        "right": 942.078125,
+        "bottom": 1324.015625,
+        "left": 920.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.showTrack",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 794.078125,
+        "y": 1356.015625,
+        "width": 113,
+        "height": 13,
+        "top": 1356.015625,
+        "right": 907.078125,
+        "bottom": 1369.015625,
+        "left": 794.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.showRoot",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 794.078125,
+        "y": 1381.015625,
+        "width": 113,
+        "height": 13,
+        "top": 1381.015625,
+        "right": 907.078125,
+        "bottom": 1394.015625,
+        "left": 794.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.showBones",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 794.078125,
+        "y": 1406.015625,
+        "width": 113,
+        "height": 13,
+        "top": 1406.015625,
+        "right": 907.078125,
+        "bottom": 1419.015625,
+        "left": 794.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.showInfluence",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 794.078125,
+        "y": 1431.015625,
+        "width": 113,
+        "height": 13,
+        "top": 1431.015625,
+        "right": 907.078125,
+        "bottom": 1444.015625,
+        "left": 794.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.vectorQuality",
+      "text": "LowMediumHighHighest",
+      "value": "medium",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 920.078125,
+        "y": 1453.015625,
+        "width": 345,
+        "height": 25,
+        "top": 1453.015625,
+        "right": 1265.078125,
+        "bottom": 1478.015625,
+        "left": 920.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.vectorQuality.low",
+      "text": "Low",
+      "value": "low",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "properties.skeleton.vectorQuality.medium",
+      "text": "Medium",
+      "value": "medium",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "properties.skeleton.vectorQuality.high",
+      "text": "High",
+      "value": "high",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "properties.skeleton.vectorQuality.highest",
+      "text": "Highest",
+      "value": "highest",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "properties.skeleton.deformationEnabled",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 794.078125,
+        "y": 1487.015625,
+        "width": 113,
+        "height": 13,
+        "top": 1487.015625,
+        "right": 907.078125,
+        "bottom": 1500.015625,
+        "left": 794.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.restPoseFrame",
+      "text": "Copy Rest Pose to Current Frame",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 790.078125,
+        "y": 1509.015625,
+        "width": 206.765625,
+        "height": 23,
+        "top": 1509.015625,
+        "right": 996.84375,
+        "bottom": 1532.015625,
+        "left": 790.078125
+      }
+    },
+    {
+      "id": "properties.skeleton.restPoseAll",
+      "text": "Copy Rest Pose to All Keyframes",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 996.84375,
+        "y": 1509.015625,
+        "width": 202.140625,
+        "height": 23,
+        "top": 1509.015625,
+        "right": 1198.984375,
+        "bottom": 1532.015625,
+        "left": 996.84375
+      }
+    }
+  ],
+  "skeletonBefore": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:06.862Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:06.929Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.020Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.076Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.184Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.227Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.272Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.316Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.361Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.400Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.446Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.491Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.539Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.584Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Add Skeleton",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:09.423Z",
+        "objectCount": 4
+      }
+    ],
+    "position": 15,
+    "cleanPosition": 0,
+    "total": 15
+  },
+  "captures": [
+    "step19-bone-chooser.png"
+  ],
+  "pixelSamples": {
+    "bone-chooser": {
+      "chips": {
+        "Red": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              255,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              255,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              255,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              255,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              255,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              255,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              255,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              255,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              255,
+              0,
+              0
+            ]
+          }
+        ],
+        "Green": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              0,
+              255,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              0,
+              255,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              0,
+              255,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              0,
+              255,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              0,
+              255,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              0,
+              255,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              0,
+              255,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              0,
+              255,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              0,
+              255,
+              0
+            ]
+          }
+        ],
+        "Glass": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              221,
+              221,
+              221
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              221,
+              221,
+              221
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              221,
+              221,
+              221
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              221,
+              221,
+              221
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              221,
+              221,
+              221
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              221,
+              221,
+              221
+            ]
+          }
+        ],
+        "Fade": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              223,
+              0,
+              32
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              134,
+              0,
+              121
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              19,
+              0,
+              236
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              224,
+              0,
+              32
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              134,
+              0,
+              121
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              20,
+              0,
+              236
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              224,
+              0,
+              32
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              134,
+              0,
+              121
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              20,
+              0,
+              236
+            ]
+          }
+        ],
+        "Glow": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              7,
+              7,
+              7
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              127,
+              127,
+              127
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              39,
+              39,
+              39
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              210,
+              210,
+              210
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              11,
+              11,
+              11
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              99,
+              99,
+              99
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "Tex": [
+          {
+            "fraction": [
+              0.15,
+              0.25
+            ],
+            "rgb": [
+              229,
+              102,
+              102
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.25
+            ],
+            "rgb": [
+              255,
+              127,
+              127
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.25
+            ],
+            "rgb": [
+              102,
+              229,
+              102
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.55
+            ],
+            "rgb": [
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.55
+            ],
+            "rgb": [
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.55
+            ],
+            "rgb": [
+              255,
+              255,
+              0
+            ]
+          },
+          {
+            "fraction": [
+              0.15,
+              0.75
+            ],
+            "rgb": [
+              224,
+              224,
+              224
+            ]
+          },
+          {
+            "fraction": [
+              0.45,
+              0.75
+            ],
+            "rgb": [
+              235,
+              235,
+              235
+            ]
+          },
+          {
+            "fraction": [
+              0.85,
+              0.75
+            ],
+            "rgb": [
+              224,
+              224,
+              224
+            ]
+          }
+        ]
+      },
+      "size": [
+        1280,
+        800
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "rectangles": {
+        "Red": [
+          240,
+          240,
+          240
+        ],
+        "Green": [
+          240,
+          240,
+          240
+        ]
+      }
+    }
+  },
+  "picked": {
+    "skeletonId": "el_01K7JJN800G31W9K4ZH7ZFHJCT",
+    "boneGroupId": "el_01K7JJN8019X5STW44VH8JH292",
+    "skinGroupId": "el_01K7JJN8023029HNFK0JK6D3N8",
+    "skinIds": [],
+    "boneColour": "#112233FF",
+    "showTrack": false,
+    "showRoot": true,
+    "showBones": true,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": []
+  },
+  "boneCommitted": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:06.862Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:06.929Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.020Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.076Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.184Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.227Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.272Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.316Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.361Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.400Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.446Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.491Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.539Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.584Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Add Skeleton",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:09.423Z",
+        "objectCount": 4
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Set Skeleton",
+        "source": "user",
+        "time": "2026-12-15T15:49:18.975Z",
+        "objectCount": 1
+      }
+    ],
+    "position": 16,
+    "cleanPosition": 0,
+    "total": 16
+  },
+  "cancelled": {
+    "skeletonId": "el_01K7JJN800G31W9K4ZH7ZFHJCT",
+    "boneGroupId": "el_01K7JJN8019X5STW44VH8JH292",
+    "skinGroupId": "el_01K7JJN8023029HNFK0JK6D3N8",
+    "skinIds": [],
+    "boneColour": "#112233FF",
+    "showTrack": false,
+    "showRoot": true,
+    "showBones": true,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": []
+  },
+  "boneCancelled": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:06.862Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:06.929Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.020Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.076Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.184Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.227Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.272Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.316Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.361Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.400Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.446Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.491Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.539Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.584Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Add Skeleton",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:09.423Z",
+        "objectCount": 4
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Set Skeleton",
+        "source": "user",
+        "time": "2026-12-15T15:49:18.975Z",
+        "objectCount": 1
+      }
+    ],
+    "position": 16,
+    "cleanPosition": 0,
+    "total": 16
+  },
+  "afterHistory": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:06.862Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:06.929Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.020Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.076Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.184Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.227Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.272Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.316Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.361Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.400Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.446Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.491Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.539Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:07.584Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Add Skeleton",
+        "source": "agent",
+        "agentSessionId": "s1-560428",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:49:09.423Z",
+        "objectCount": 4
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Set Skeleton",
+        "source": "user",
+        "time": "2026-12-15T15:49:18.975Z",
+        "objectCount": 1
+      }
+    ],
+    "position": 16,
+    "cleanPosition": 0,
+    "total": 16
+  }
+}

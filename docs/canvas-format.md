@@ -1,10 +1,15 @@
-# TTRD 1.0: the interactive canvas's render-list format
+# TTRD 1.1: the interactive canvas's render-list format
 
 Status: normative (ruling D-18, M4 C4.2b). This document is the single source for the byte layout, the validation
 rules, the version rule and the numeric rules. The encoder (`crates/render/src/canvas.rs`, `encode`), the decoders
 (`desktop/src/canvas/format.ts`, `decodeDrawing`; `crates/render/src/canvas.rs`, `decode`, used by the tests) and the
 transport note (`reviews/M4-design-render-transport.md` §2, §8) cite it; where they differ from it, this document holds
 and the difference is a defect.
+
+**1.1 (M7 C7.1b fix round, ruling G-28 item 3)** gives two reserved fields a meaning, under §7's rule for a minor
+version: a gradient record may name an image and is then a texture mesh (§4.5), and a gradient or texture record's flags
+carry its object's tag (§4.6). The encoder writes minor 1 only for a payload that uses either; every other payload is
+1.0's, byte for byte.
 
 One payload is one drawing at one revision, tessellated for one zoom bucket of one view (ADR-0007 decisions 1, 2 and
 4). It travels as the binary answer of the host command `canvas_load` (transport note §9).
@@ -30,7 +35,7 @@ One payload is one drawing at one revision, tessellated for one zoom bucket of o
 |---|---|---|---|---|
 | 0 | 4 | `bytes[4]` | magic | the ASCII bytes `TTRD` (`54 54 52 44`) |
 | 4 | 2 | `u16` | major | 1 |
-| 6 | 2 | `u16` | minor | 0 (§7: any minor is read by a 1.x reader) |
+| 6 | 2 | `u16` | minor | 0, or 1 when a record is a texture mesh or carries an object tag (§4.5, §4.6; §7: any minor is read by a 1.x reader) |
 | 8 | 2 | `u16` | header length | 80 |
 | 10 | 2 | `i16` | zoom bucket | log2 of the bucket's top zoom (§8.4); the host asks for buckets -8 to 8 |
 | 12 | 4 | `u32` | colour slot count | the number of colour-table entries (§3) |
@@ -68,7 +73,7 @@ top (06 §6.1, the final renderer's walk). Each record starts with an 8-byte rec
 | Offset in record | Size | Type | Field | Meaning |
 |---|---|---|---|---|
 | 0 | 2 | `u16` | kind | 1 solid mesh, 2 gradient mesh, 3 bitmap reference; any other value is refused (V8) |
-| 2 | 2 | `u16` | record flags | reserved |
+| 2 | 2 | `u16` | record flags | bits 1-15 of a gradient or texture mesh: its object's tag (1.1, §4.6); every other bit reserved |
 | 4 | 4 | `u32` | record length | the whole record's length in bytes, its header included (at least 8) |
 
 The record body follows at offset 8. The next record starts at the record's first byte plus its record length.
@@ -101,7 +106,7 @@ Record length = 8 + 8 + 12 `V` + 4 `I`.
 |---|---|---|---|---|
 | 8 | 1 | `u8` | gradient kind | 0 linear, 1 radial; any other value is refused (V8) |
 | 9 | 1 | `u8` | stop count `S` | 0 to 255 |
-| 10 | 2 | `u16` | reserved | |
+| 10 | 2 | `u16` | image slot | 0, or (1.1) 1 + the slot of the image a texture mesh draws (§4.5); reserved in 1.0 |
 | 12 | 24 | 6 × `f32` | drawing → unit space `a, b, c, d, e, f` | a point `(x, y)` in drawing units maps to `u = a x + c y + e`, `v = b x + d y + f` |
 | 36 | 8 × `S` | | stops, each: position (`f32`), RGBA (4 × `u8`, straight) | |
 | 36 + 8 `S` | | | mesh body (§4.1) | the area the gradient fills |
@@ -111,7 +116,8 @@ Record length = 36 + 8 `S` + 8 + 12 `V` + 4 `I`.
 Each fragment of the mesh is coloured per fragment from its unit-space point `(u, v)`: `t = u` for a linear gradient,
 `t = 2 · sqrt((u − 0.5)² + (v − 0.5)²)` for a radial one; `t` is clamped to 0-1 and the stops are interpolated
 linearly between neighbours in their stored order (before the first stop: the first stop's colour; after the last:
-the last's). The vertices' slots name the gradient's colour slot (kind 1). The stored positions are not required to be
+the last's). Alpha is interpolated linearly, and a colour weighted by its alpha (premultiplied), as the final renderer
+does (SI-271; until M7 C7.2b the views weighted the colours alike, which differs where two stops' alphas do). The vertices' slots name the gradient's colour slot (kind 1). The stored positions are not required to be
 sorted or in 0-1; the product writes them as the palette stores them. The back ends evaluate the first 16 stops (a
 preview limit; 06 §6.10).
 
@@ -130,6 +136,42 @@ preview limit; 06 §6.10).
 
 Record length = 52 + pad4(`L`), exactly (V4). Until bitmap pixels are transported, the quad is drawn with its slot's
 colour (SI-137).
+
+### 4.5 Texture mesh (1.1; M7 design note 3 §6.1)
+
+A texture fill is a kind 2 record (§4.3) whose *image slot* names an entry of the colour table. It is a texture mesh
+when all of these hold, and the gradient §4.3 describes otherwise:
+
+- the image slot is not 0, and entry `image slot − 1` exists and has kind 2; its id is the image entry's id;
+- the stop count is 2, and both stop positions are whole numbers from 1 to 65,535.
+
+| Field of the record | Meaning in a texture mesh |
+|---|---|
+| gradient kind | 0 the image once, over the unit square; 1 tiled |
+| drawing → unit space | a point in drawing units to the image's unit space: `(0, 0)` to `(1, 1)` is the image, `v` rising from its first row to its last |
+| stop 0, stop 1 | the image's width and its height in pixels, as the positions; both colours are the image's mean colour |
+| mesh body | the area filled; its vertices keep the fill's own colour slot |
+
+- **A 1.0 reader** ignores the image slot and draws a gradient of one colour: the mean colour, which is what 1.0 drew
+  for the fill (SI-137). Nothing 1.0 accepts is refused by 1.1, and nothing 1.0 refuses is accepted.
+- **The pixels** travel apart (§23). Until they are there, and when they are refused, the mesh is drawn in the mean
+  colour.
+- **Sampling**, as the final renderer samples a texture: premultiplied; linear between texel centres, or the nearest
+  texel with `display.smoothBitmaps` off; tiled, the image repeats in both directions; once, the part of the mesh inside
+  the unit square alone is drawn, its edge antialiased over a pixel.
+- **Tolerance**: with the image at its full size, each channel within 6 of 255 of the final renderer's picture, more
+  than a pixel from an edge, on both back ends.
+
+### 4.6 The object tag (1.1)
+
+Bits 1-15 of the flags of a gradient or texture mesh hold the *tag* of the object the fill belongs to: with `h` the
+32-bit FNV-1a hash of the object's local id (UTF-8), `((h >> 16) xor h) and 0x7fff`, and 1 where that is 0. A tag of 0
+(1.0's) says nothing.
+
+The window reads it for one thing: while a drag of the Edit Texture tool is held, the records whose tag is the
+manipulated object's (§20.2) are drawn through the held mapping. Two objects of one drawing may share a tag (1 in 32,767
+for a pair); both then follow the drag until its release, and the released picture is right. `object-tags.json` of the
+corpus holds ids and their tags for both sides.
 
 ## 5. Payload length
 
@@ -157,7 +199,9 @@ The payload is exactly the header, the colour table and the records: nothing may
   of a field's size, offset, type or meaning, of the header length, or of a validation rule is a new major version.
 - **Minor** (offset 6): a 1.x reader accepts every minor version and reads the payload as 1.0. A later minor version
   may only give a meaning to what 1.0 reserves (reserved fields, header flag bits 2-15, vertex flag bits 1-15, record
-  flags), each with a value of zero meaning 1.0's behaviour; a 1.0 reader ignores them and draws the 1.0 picture.
+  flags), each with a value of zero meaning 1.0's behaviour; a 1.0 reader ignores them and draws the 1.0 picture. Minor
+  1 gives one to a gradient's reserved field (§4.5) and to its record flags (§4.6). A reader tells them by their
+  values, not by the minor.
 - **Trailing fields:** there are none in 1.x. The header length is 80 in every 1.x payload (V3), a record's length is
   its kind's exact length (V4 for meshes and bitmap references), and nothing follows the last record (V5); so a reader
   never meets unknown trailing bytes it should skip: any it meets are refused under those rules.
@@ -201,6 +245,9 @@ breaks, in the order below (the order fixes which rule a payload that breaks sev
 | V9 | a non-finite float |
 | V10 | a drawing id that is not 26 Crockford base-32 characters |
 
+**1.1 adds no rule and changes none.** An image slot that names no image, or stops that are no size, make an ordinary
+gradient (§4.5), as a reader of 1.0 reads them.
+
 ## 9. Meaning for a renderer
 
 - Coordinates are drawing units; the view's drawing → view mapping (`draw.viewMapping.get`, `shell.view`) places them.
@@ -220,11 +267,12 @@ breaks, in the order below (the order fixes which rule a payload that breaks sev
 `desktop/src/canvas/testdata/`: valid payloads with the JSON of what they decode to, payloads that vary every header
 field, and one corrupt payload per rule V1-V10 (`corrupt.json` lists each file and the rule it must be refused
 under). `cargo test -p tt-render --test c42_canvas` encodes the valid ones byte for byte and refuses the corrupt ones;
-`desktop/src/canvas/format.test.ts` decodes the same files.
+`desktop/src/canvas/format.test.ts` decodes the same files. `paints.ttrd` with `paints.json` is 1.1's: a linear fill and
+two textures with their tags, whose gradient reading is checked too; `object-tags.json` lists ids with their tags.
 
 ## 11. The scene answer (`canvas_scene`), form 1.2 (M4 C4.3, C4.4b; ruling D-24)
 
-TTRD (§1-§10) is the format of one drawing's geometry and stays at 1.0: the Camera view draws the same payloads. What
+TTRD (§1-§10) is the format of one drawing's geometry, with versions of its own: the Camera view draws the same payloads. What
 the Camera view adds is in the **scene answer**, the JSON the canvas pulls with `canvas_scene` (render-transport note
 §9): which drawings to draw, how, and where. This section is that answer's normative definition. The C4.2b answer of
 the Drawing view is form 1.0; form 1.1 adds the Camera view and the `sceneForm` member. Ruling D-24 asked for "TTRD
@@ -251,8 +299,8 @@ The answer is `{generation, scene}`; `scene` has:
 | `background` | RGBA8 | 1.0 | 02 §10.7. |
 | `grid` | `{visible: bool, type: "normal"\|"field12"\|"field16", overlay: bool}` | 1.0 | 02 §10.1. |
 | `entries` | array, back to front | 1.0 | The drawings to draw (§11.3). |
-| `colours` | object: colour id → RGBA8 | 1.0 | Every solid colour slot's value. |
-| `paletteStamp` | number | 1.0 | Changes when a palette, style or swatch changes. |
+| `colours` | object: colour id → RGBA8 | 1.0 | Every solid colour slot's value, in the style the scene shown uses (§22). A key `<drawingId>/<colourId>` is that drawing's own value of a colour no palette defines, read first (§21). |
+| `paletteStamp` | number | 1.0 | Changes when a palette, style or swatch changes, and when the scene shown uses another style of a palette (§22). |
 | `drawingPivot` | point or null | 1.0 | Drawing view: the current drawing's pivot (drawing units). Camera view: null. |
 | `selection` | object or null | 1.0 | Drawing view: the current drawing's selection (frame-loop note §7.1). Camera view: null. |
 | `frame` | integer ≥ 1 | 1.1 | Camera view: the scene frame shown. |
@@ -691,7 +739,10 @@ rest-space drawing units (y up). TTSK holds no bitmap reference (kind 3, refused
   before the plane). Clear (1.0's meaning, §7): the matrix applies to the rest-space point, and the fill warps with the
   skin (the swatch's flag on). Only gradient records (kind 2) carry it; a solid record's bit 0 is written 0. A texture
   slot is drawn in its mean colour until pixel transport (SI-137), so the flag changes nothing for it yet. The kernel's
-  renders follow the same flag (design note 11 §4.3). Bits 1-15 stay reserved.
+  renders follow the same flag (design note 11 §4.3).
+- **The object tag** (M7 C7.1b): bits 1-15 of a gradient record's flags, as §4.6, so a drag of the Edit Texture tool in a
+  Camera view holds a skin's fill too. A TTSK record is never a texture mesh: §4.5's image slot is written 0 and, as
+  2.0 reserves it, ignored by a reader. A skin's texture fill stays in its mean colour.
 - **Strokes** are their round-capped, round-joined outline pieces (the pieces the kernel's render deforms), unioned
   in rest space, then triangulated (kind 1, vertex flag 1).
 - **Bitmaps** are cut on the quality's grid and carried as one solid mesh (kind 1): the grid's vertices row by row from
@@ -916,3 +967,437 @@ One valid Camera answer of form 1.9 with a ready skin entry and its skeleton (`c
 pending entry (`camera-1.9-skin-pending.json`), one with a too-large entry (`camera-1.9-skin-too-large.json`). One with the bone overlay and a bone tool's furniture
 (`camera-1.9-bones.json`). One with an outline entry's deformed outline (`camera-1.9-skin-outline.json`, §19.7). One
 corrupt answer per rule R24-R28.
+
+## 20. Form 1.10: the Edit Texture tool's manipulated object (M7 C7.1a; design note M7-design-edit-texture §5)
+
+`sceneForm` is `"1.10"` from M7 C7.1a. 03 §8.7 shows a manipulator on the gradient- or texture-filled object the Edit
+Texture tool selected. The kernel holds which object it is (the front-most such object of the drawing selection) and
+its matrix; this form carries both, so the window draws the handles from the kernel's state and keeps no copy.
+
+### 20.1 Member added
+
+| Member | Type | Meaning |
+|---|---|---|
+| `fillMapping` | object | Drawing and Camera views, while Edit Texture is the active tool and the current drawing's selection holds an object whose fill is a linear gradient, a radial gradient or a texture; else absent. `{drawingId: string, objectId: string, kind: "linearGradient"\|"radialGradient"\|"texture", matrix: matrix, locked: bool}`. `objectId` is the object's local id (a zone, a brush stroke or a pencil line). `matrix` maps unit space to drawing units, as `colour.fillMapping.get` answers it. `locked`: the drawing is locked. |
+
+### 20.2 Meaning for the window (C7.1b)
+
+- **Handles.** The handle points are unit points through `matrix` (design note §4): linear `(0, 0.5)` and `(1, 0.5)`;
+  radial `(0.5, 0.5)`, `(1, 0.5)` and `(0.5, 1)`; texture the four corners and four side midpoints of the unit
+  square. The window draws them and the frame; it computes no matrix of its own. A Camera view maps drawing units to
+  view pixels as it maps the drawing's ink.
+- **Locked.** The manipulator is drawn grey; a handle drag is refused at the release with `drawing.locked`.
+- **A press.** The window records it with the host call `fill_press {view, x, y, modifiers?}`, which answers `{grabId,
+  handle, objectId}` (`handle` is `{handle, index?}` or null). It sends the gesture at the release with the grab id
+  (`pointer_in_window_grab`); `scene_abort` drops a press (Escape, a lost capture).
+- **The preview.** `fill_preview {grabId, x, y, samples?}` answers `{commandId, matrix}`: the command a release at the
+  point would send (null for none) and the object's matrix after it, from a dry run of that command. The window draws
+  the handles of that matrix while the pointer is down; the released matrix is the last previewed one.
+- **The fill follows the handles** (ruling G-28 item 3). With `M` the matrix of the scene answer and `H` the previewed
+  one, every gradient or texture record of `drawingId`, at the revision shown when the pointer went down, whose tag is
+  `objectId`'s (§4.6) is drawn through `inverse(H) · M · D`, `D` its own drawing → unit matrix. A payload of another
+  revision draws its own matrices, so the held picture gives way to the committed one in the frame that draws it.
+- **Tolerance.** The fill is drawn as §4.3 and §4.5 say, each with its tolerance.
+
+### 20.3 Validation (the window's `parseSceneAnswer`, C7.1b)
+
+- **R29** `fillMapping`, when present: non-empty `drawingId` and `objectId`, a `kind` of the three, a `matrix` of six
+  finite numbers, a boolean `locked`; the form is 1.10 or later.
+
+Form 1.10 changes the form: a 1.9 reader would show no manipulator for a selected gradient. The window reads the
+member from C7.1b; until then it ignores it (R1). The golden corpus gains one Drawing answer with each kind in C7.1b.
+
+## 21. A drawing's own colour entries (M7 C7.1a fix round 3; ruling G-16 item 6; no new form)
+
+A colour no palette defines is drawn from the recovery copy of the drawing that uses it (M7 design note 1 §8). Two
+drawings may hold different copies of one colour, and the final renderer draws each in its own. The scene answer's
+`colours` therefore also holds, for every shown drawing with a solid copy of such a colour, the key
+`<drawingId>/<colourId>` with that drawing's value. A colour id has no `/`, so no such key is a colour id.
+
+- **Meaning for the window.** A solid slot of a drawing takes `colours["<drawingId>/<colourId>"]` when present, else
+  `colours[<colourId>]` (`slotValueOf`, both back ends). The plain key keeps the first drawing's copy, for readers of
+  the colour alone (the brush cursor's ink).
+- **Older readers.** A reader that does not know the rule draws every drawing in the plain key's value, as before; the
+  keys are valid colour-table entries (RGBA8), so no answer is refused.
+- **Tests.** `c71_colour` `missing_render::two_drawings_with_different_copies_each_draw_their_own` (two drawings, the
+  canvas entries and the final renderer's pictures per drawing); Vitest `gradientStops.test.ts` (the lookup order).
+
+## 22. The scene's styles (M7 C7.1b fix round; ruling G-27 item 1; no new form)
+
+A colour is drawn in the style the scene shown selects for its palette (03 §1.5, lines 116-119), else in the palette's
+first style. One kernel function resolves it (`colour_model::styles_in`) for the final renderer, every view's scene
+answer (`colours`), a drawing's payload (its gradient stops and mean colours, onion skin and light table drawings
+included) and a skin's payload. The current scene is the scene shown in every view.
+
+- **`paletteStamp`** covers every palette's styles and swatches by their revisions, and the style each palette is drawn
+  in. So another style chosen for the scene, its undo and redo, and a change to a scene with other styles each give
+  another stamp, though a change of scene changes nothing in the document. The same styles give the same stamp again.
+  A style chosen for a scene not shown leaves the stamp. It stays under 2^53.
+- **Reader.** A payload holding a gradient or texture slot is current only while the scene answer's stamp is the stamp
+  of the answer it was asked for. A payload that was on its way while the stamp changed is asked for again.
+- **A skin's `stamp`** (§18, §19.1) hashes the same palette stamp, so it changes with the scene's style too.
+- **Tests.** `c71_colour` `scene_styles` (a solid, a linear, a radial and a texture fill and a skin, in the Drawing and
+  Camera views, against the export); `model.test.ts` (the payload on its way).
+
+## 23. An image's pixels: TTIM 1 and `canvas_image` (M7 C7.1b fix round; ruling G-28 item 3)
+
+A texture mesh names its image (§4.5). The window asks the host for the pixels once, with the host command
+`canvas_image {image, maxSide}`: the image entry's id, and the longest side in pixels the canvas takes. The answer is
+binary:
+
+| Offset | Size | Type | Field | Meaning |
+|---|---|---|---|---|
+| 0 | 4 | `bytes[4]` | magic | the ASCII bytes `TTIM` |
+| 4 | 2 | `u16` | version | 1; a reader refuses any other |
+| 6 | 2 | `u16` | reserved | |
+| 8 | 4 | `u32` | width `W` | at least 1 |
+| 12 | 4 | `u32` | height `H` | at least 1 |
+| 16 | 4 × `W` × `H` | `u8` | pixels | red, green, blue, alpha, premultiplied; rows from the image's first |
+
+- **Size.** The image's own when its longer side is at most `maxSide` (0 counts as 1), else both sides reduced by one
+  factor to that side, each at least 1. A pixel of a reduced image is the premultiplied mean of the image's pixels it
+  covers. A reduced image has no pixel tolerance against the final renderer.
+- **Refusals.** `no.project`; `ref.notFound` with `details.ref` for an id the project holds no readable image of, the
+  bounds of the final renderer's texture reads included. The document thread hands out the project's blob store only;
+  reading, decoding and reducing run on the host's worker.
+- **The canvas's cache.** One GPU texture for each image a resident drawing uses, dropped with the last of them. The
+  side asked for is the least of the device's largest, `display.bitmapPreviewMaxSize` when it is set, and the side at
+  which all images of the view stay within 256 MiB (halved until it fits).
+- **Not sent.** A bitmap node (§4.4) and a skin's texture fill and bitmaps (§18.2) are still drawn in their mean colour
+  (SI-137).
+- **Tests.** `c71_colour` `view_paints` (payloads against `colour.fillMapping.get`, sizes at and past the bound, unknown
+  images); `canvas_image.rs`'s own; Vitest `textureCache.test.ts`; on pixels, `scripts/c71b-fill-hold.py`.
+
+## 24. Form 1.11: the picture with its effects (M7 C7.2b; design note M7-design-effects-window §7; ruling G-30)
+
+`sceneForm` is `"1.11"` from M7 C7.2b. The Camera view's answer gains the tree of what is drawn, written from the same
+list the final renderer draws, before anything outside the camera's frame is dropped (the view shows the table around
+the frame).
+
+### 24.1 Members added
+
+| Member | Type | Meaning |
+|---|---|---|
+| `draws` | array of draws | Camera view: the whole picture, back to front. Absent when no effect changes it: the window then draws `entries` as before. |
+| `drawsLimit` | `"effectNesting"` \| `"draws"` | Effects act and the answer cannot hold their tree: scopes nested deeper than 32, or more than 65,536 draws. Never beside `draws`. |
+| `entries[].effectOnly` | `true`, else absent | The entry shapes a clip, or only its shadow is shown. It is drawn where `draws` says so, and not at all without `draws`. |
+
+A draw is one of:
+
+| Form | Members |
+|---|---|
+| an entry | `entry`: an index of `entries`; `copy`, for a shadow's copy: `[{effectId, plane}]`, the shadows around it, the innermost first; `colour`, when it changes something: `{mult: [4], add: [4]}`, red, green, blue, alpha |
+| the current drawing's place | `current: true`; `copy` and `colour` as an entry's. The current element under effects while it is empty at the frame or has no drawing there: it is no entry, and nothing is drawn at its place but the ink a tool holds (ruling G-46 item 2) |
+| `scope: "clip"` | `effectId`, `inverted`, `mask: [draw]`, `draws: [draw]` |
+| `scope: "flatten"` | `effectId`, `colour`, `draws` |
+| `scope: "blur"` | `effectId`, `radius` in camera output pixels, `angle?` in degrees (0 = east, counter-clockwise; absent: in all directions), `draws` |
+| `scope: "shadowPass"` | `effectId`, `matrix` (the shadow's transform in the effect's own space, fields), `rgb: [3]`, `opacity` 0 to 1, `draws` |
+| `particles` | a particle block at the frame, from form 1.12 (§25.1) |
+
+### 24.2 Meaning for the window
+
+- **The order is `draws`'s.** The kernel has already brought the current drawing forward when `overlays.currentOnTop` is
+  set: the outermost part that holds it moves to the end, whole. Entries with `outline` are not in `draws`; they are
+  drawn after it, as before.
+- **A colour:** `c × mult + add` on the straight colour, 0 to 255, after a gradient or a texture gave it, and nothing
+  at alpha 0. Then the entry's own `opacity`, which is the display's. Inside a `mask` the entry's `opacity` counts as 1.
+- **A copy** is drawn through `P × M × P⁻¹` after the entry's own matrix, for each item of `copy` in turn: `P` its
+  `plane`, which maps the effect's own space in fields, at the copied element's depth, to camera output pixels, and `M` the
+  `matrix` of the `shadowPass` it names. A skin's copy is the same deformed payload through the same map.
+- **A scope** is drawn as the final renderer draws it (`crates/render/src/scope.rs`): the parts into an image of their
+  own, the operation on that image, the image over what is below it.
+- **Without `draws`, with `drawsLimit`,** the final renderer refuses the scene too. The view draws the entries that are not
+  `effectOnly` and says that effects are not shown.
+
+### 24.3 Validation (the window's `parseSceneAnswer`)
+
+- **R30** `draws`, `drawsLimit` and `effectOnly` only in a Camera view answer of form 1.11 or later, never `draws` with
+  `drawsLimit`; `drawsLimit` one of its two values.
+- **R31** An entry's draw: `entry` an index of `entries` whose item is no outline; `copy` names exactly the shadows
+  around the draw, the innermost first, each `plane` six finite numbers with a non-zero determinant; `colour` with `mult` in 0
+  to 1 and `add` in -255 to 255. The current drawing's place: `current` is `true`, without `entry`; `copy` and `colour` by
+  the same rule; and no entry that is no outline has the role `current`.
+- **R32** A scope: a known `scope`, a non-empty `effectId`, a boolean `inverted`, `radius` in 0 to 100, a finite `angle`, `rgb`
+  three integers in 0 to 255, `opacity` in 0 to 1, `matrix` six finite numbers with a non-zero determinant; nested at
+  most 32 deep; at most 65,536 draws in all, scopes included.
+- **R33** Every entry that is no outline and not `effectOnly` is drawn in place once; one that is `effectOnly` is never
+  drawn outside a mask or a shadow.
+- **R34** `staging.shadow` (§24.7) only in a Camera view answer of form 1.11 or later, with `furniture` `null`: a non-empty
+  `effectId`, `matrix` and `plane` six finite numbers with a non-zero determinant, `bounds` with the least before the greatest, four
+  `corners`, at most ten `handles`, each a known `kind` with an `index` of it.
+
+### 24.4 Golden corpus
+
+In `desktop/src/canvas/testdata/scene/`. The kernel writes `valid/camera-1.11-effects.json` (a clip under a shadow, a blur and a
+flatten, a drawing with a colour of its own beside them), `camera-1.11-blur-line.json` and `camera-1.11-skin-shadow.json`
+(`c72b_window`, `TT_UPDATE_GOLDEN=1`), and fails when its answers are no longer theirs. `camera-1.11-limit.json` is the
+first one with `drawsLimit` for `draws`. The particles' are §25.5's.
+`camera-1.11-first-stroke.json` is the kernel's answer for an empty current drawing under a shadow and a clip. The files
+`corrupt/R30-*` to `R34-*` each break one part of those rules (`camera-1.11-shadow-handles.json` is R34's valid answer; `corrupt/R35-opening.json` is §24.8's); `scene.test.ts` names the field each is refused for.
+
+### 24.5 When the view does not draw the tree itself
+
+A view whose scopes need more than 256 MiB of images, or more than its device gives, or that a software context draws too
+slowly, draws the final renderer's picture in place of the entries and the tree, over the background and a grid under the
+drawings, under the outline entries, a grid over them and the overlays. The kernel sends the same scene answer; the window decides
+(design note M7-design-effects-window §7.4) and says so in the view.
+
+### 24.6 `canvas_picture`: the final renderer's picture of a Camera view (TTPX)
+
+Request, the host command's `json`: `{viewId, width, height, scale}`. `width` and `height` are the canvas in device pixels, 1 to
+8,192 each; `scale` the device pixels of one view unit, 0.05 to 16. The picture is what `inspect.screenshot` draws of the view without its window:
+the scene answer's frame through its camera, effects as the view has them, a drag's held value (`fx_preview`) in it.
+
+Binary, little-endian:
+
+| Offset | Type | Field |
+|---|---|---|
+| 0 | 4 bytes | `TTPX` |
+| 4 | u32 | version, 1 |
+| 8 | u64 | engine generation, as in the scene answer |
+| 16 | u64 | `documentRev` the picture was made from |
+| 24 | u32 | the frame shown |
+| 28 | u32 | width |
+| 32 | u32 | height |
+| 36 | u32 | 0 (§25.9 has flags here) |
+| 40 | width × height × 4 bytes | RGBA, 8 bits a channel, premultiplied, on nothing; the first row on top |
+
+Refusals: `arg.invalid` (a member out of its range, or a view that is no Camera view), `view.notFound`, `canvas.stale` (the view has asked for
+a newer picture: one request of a view is made at a time, the newest), `limit.exceeded` (the renderer's own), `command.timeout`.
+
+### 24.7 `staging.shadow`: a Drop Shadow's handles
+
+Present in a Camera view's answer when the Transform tool acts and the current element is an unlocked Drop Shadow that acts at the
+frame; `staging.furniture` is then `null`, because the shadow's box stands in the selection's place. Absent otherwise.
+
+| Member | Type | Meaning |
+|---|---|---|
+| `effectId` | string | the Drop Shadow |
+| `matrix` | 6 numbers | its transform in the effect's own space, in fields: the `matrix` of its `shadowPass` |
+| `plane` | 6 numbers | the effect's own space at the depth of its origin → camera output pixels |
+| `bounds` | 4 numbers | the elements' box in that space before the transform: left, bottom, right, top |
+| `corners` | 4 points | the box's corners in view pixels: top-left, top-right, bottom-right, bottom-left |
+| `handles` | array | `{kind, index, at}` in view pixels: `corner` 0 to 3 as `corners`, `side` 0 to 3 from the top clockwise, `skew` 0 (the top) and 1 (the right). Those of an axis without length are left out |
+
+A press answers `{kind: "shadow", effectId, handle, index}`, `handle` also `inside`. A drag is one map in the effect's own space: the
+pointer's way through the inverse of `plane`, then `shadow_gesture::dragged`. The window's `shadowDrag.ts` is the same map, and
+draws the held shadow by putting the new matrix in the `shadowPass` of the same `effectId`, so each copy keeps its own `plane`.
+An axis stops at a length of 0.01.
+
+### 24.8 `opening`: which opening of which project (ruling G-47 item 1)
+
+A revision is the project's own, and a file opened again starts at the revision it was saved at. The ids an engine makes follow
+from the project and its revision. So two saves of one project that went different ways hold the same ids at the same
+revisions with other content, and neither a revision nor an id with a revision says which project an answer is of.
+
+| Member | Type | Meaning |
+|---|---|---|
+| `opening` | unsigned 64-bit integer | The number of the project's opening. Each project that is made or opened takes the next one, the same file again too; none is used twice while the engine runs. 0 without a project |
+
+- **R35** `opening`, when present, is an unsigned 64-bit integer. The host writes it beside `buildSeq` in every answer.
+- **Meaning for the window:** of two answers of the same generation, the one with the lower `opening` is older, whatever
+  its revision; §16.2's order holds within one opening. The first answer of a higher opening ends everything the canvas
+  holds: drawings, skins, pictures, a held preview, a gesture. A drawing asked for before that is dropped when it arrives.
+  Whatever the window keeps by a revision is kept by the opening too, or ends with the notices `project.opened` and
+  `project.closed`.
+- **The window's reads** (ruling G-51 item 2): a command's answer carries no `opening`. So the two notices end every read of
+  a project that is under way in the window: its answer is not shown, and the read that follows starts without waiting for it
+  (`state/readGate.ts`, told by the engine mirror before any surface hears the notice). Every surface that shows a project reads it again
+  at the notice. A read of what is no project's (a preference, an effect type, the application's presets) is kept.
+
+## 25. Form 1.12: particles in the picture (M7 C7.3b; design note M7-design-particles-window §3)
+
+`sceneForm` is `"1.12"` from M7 C7.3b. A particle block at the answer's frame is one draw of `draws` (§24.1). The answer says
+which particles are shown, never where each is: the window asks for the places by the draw's stamp, so an answer is as fast
+with particles as without.
+
+### 25.1 The draw
+
+`{particles: {effectId, blockId, stamp, sprites, opacity, background?}, copy?, colour?}`
+
+| Member | Type | Meaning |
+|---|---|---|
+| `effectId`, `blockId` | strings | the particle effect and the block the frame lies in |
+| `stamp` | 16 lower-case hexadecimal digits | what the places depend on: the block's whole input, the frame, the way from the effect's space to the camera's output pixels, and for a shatter the artwork. Equal stamps have equal places |
+| `sprites` | 16 lower-case hexadecimal digits | what the sprites' pictures depend on: the set with the project's values of its colours, or the attached drawings' revisions with the project's colours, and for a shatter its pieces |
+| `opacity` | number, 0 to 1 | the display's, as an entry's |
+| `background` | 2 colours, else absent | the sky behind the block, over the whole frame: RGBA8 at the top and at the bottom, linear between. Absent in a shadow's copy |
+| `copy` | as an entry's (§24.1) | the shadows around the draw, the innermost first. The places of `stamp` **have gone through them already**; the planes, at the depth of the effect's origin, let the window move the places while a shadow is dragged |
+| `colour` | as an entry's | applied to each sprite after its own colours |
+
+An effect without a block at the frame, or whose block shows no particle there, has no draw. The kernel sends no count: it knows one
+only after a simulation, and an answer does not wait for one.
+
+### 25.2 `canvas_particles`: where the particles are
+
+Request, the host command's `json`: `{viewId, stamps, opening, generation}`. `stamps` are those of the view's scene answer, at most 64;
+`opening` and `generation` are the answer's own. Only the window's host has the read; an agent reads the same particles through
+`fx.particles.get`.
+
+The kernel keeps what the view's last two answers were made from, so a stamp can be asked for after a newer answer, also when the
+document has changed. The simulation runs off the document's thread; an edit does not wait for it.
+
+A request steps its blocks itself while that takes at most 750,000 steps of a particle (one a frame and one a particle the block may hold, from the
+nearest state kept). What is further is `pending`: the kernel simulates it in a job (`fx.simulation.run` among the jobs), one for a view, and one
+for all views that need the same. **The job is the view's**: no action, no undo step. It goes on while the view's answers show the block at a frame that it
+passes or goes on to, and its requests name it, so a request names every block that is missing. It ends with another need, with the effect, the effects' switch, the view's window and the project. After a person
+cancels it the block is `cancelled` until the view needs another simulation or another frame of it.
+
+A request never steps more than that itself (ruling G-63 item 1): it steps from a state it holds from the moment it counted, whatever the kept
+states lose meanwhile. A job's end holds the state of each frame a view asked for, past the bound of the kept states and counted apart, until no
+view needs it; the requests that follow take it with no step. A frame the job did not reach is like any other: the request steps it within its bound and a job beyond it (ruling G-66 item 2). A frame whose one
+state is over that bound by itself is refused (state 1) with its reason, and no job starts for it again until the view needs another.
+
+While a scene plays, an answer for a Camera view has the particles of the next frame stepped beside it, and the first frame of a block that
+begins within 24 frames, the range's first one included when it plays again.
+
+Refusals: `canvas.stale` (another engine or opening, a stamp of neither of the two answers, or a newer request of the same
+view has taken this one's place), `arg.invalid` (a stamp that is not 16 such digits, or more than 64 of them), `limit.exceeded` (more than
+65,536 places in all), `command.timeout`.
+
+### 25.3 TTPP, the answer
+
+Binary, little-endian:
+
+| Offset | Type | Field |
+|---|---|---|
+| 0 | 4 bytes | `TTPP` |
+| 4 | u32 | version, 1 |
+| 8 | u64 | engine generation |
+| 16 | u64 | opening |
+| 24 | u32 | blocks, *b* |
+| 28 | u32 | places in all, *p* |
+| 32 | u64 | bytes in all |
+| 40 | *b* × 24 bytes | the blocks, in the order asked for |
+| 40 + 24*b* | *p* × 32 bytes | the places, block after block |
+| then | bytes | the texts, UTF-8, block after block |
+
+A block: `stamp` u64; `state` u32; `count` u32, its places, or the bytes of its text; `offset` u64, where they begin.
+
+| State | Its text |
+|---|---|
+| 0: places | none |
+| 1: refused | why; the final renderer refuses the block for the same reason |
+| 2: pending | the id of the job that simulates it |
+| 3: cancelled | none, `count` 0 |
+
+A place:
+
+| Offset | Type | Field |
+|---|---|---|
+| 0 | 6 × f32 | the sprite's own space, drawing units about its middle, to the camera's output pixels |
+| 24 | f32 | `nearer`: the depth of the effect's origin over the place's own; 0 when that origin is not in front of the camera |
+| 28 | u16 | the sprite: its number in the artwork |
+| 30 | u16 | the opacity, 65,535 whole |
+
+The places are in the order the final renderer draws them. A held move of the effect that carries a point `p` at its origin's
+depth to `A(p - C) + C + t`, with `C` the middle of the frame, carries a place `p` to `A(p - C) + C + nearer × t`.
+
+### 25.4 Validation
+
+- **R36** A particle draw: only in an answer of form 1.12 or later, beside no `entry`; a non-empty `effectId` and `blockId`; `stamp` and
+  `sprites` 16 lower-case hexadecimal digits; `opacity` in 0 to 1; `background` two colours of four integers in 0 to 255; `copy` and
+  `colour` by R31.
+- **R37** `staging.carried` (§25.8): only in a Camera view answer of form 1.12 or later; each item a non-empty `nodeId`, a `pivot` of two
+  finite numbers and at most 100,000 `elements`, each a non-empty `elementId` and a positive `nearer`.
+- `decodePlaces` refuses a payload whose magic, version, counts, offsets or length are not those of §25.3.
+
+### 25.5 Golden corpus
+
+The kernel writes `testdata/scene/valid/camera-1.12-particles.json` (a block on a sky, with a colour, and its shadow) and the answer to
+its two stamps, `testdata/places.ttpp`, and its artwork at step -4, lowered from -3 to 40,000 bytes, `testdata/sheet.ttsp` (`c73b_window`, `TT_UPDATE_GOLDEN=1`).
+`corrupt/R36-*` each break one part of R36. `valid/camera-1.12-carried.json` is the kernel's too (`c73b_carried`), and `corrupt/R37-*` break R37.
+
+### 25.6 `canvas_sprites` and TTSP: the sprites' pictures
+
+Request, the host command's `json`: `{viewId, sprites, step, mostBytes, held?, opening, generation}`. `sprites` is a draw's. `step` is -20 to 20: the
+pictures have the square root of two to that power texels a drawing unit. `mostBytes` is 1 to 67,108,864: the kernel lowers the step, one at a
+time, until the pixels fit it and a side of 4,096. Refusals as §25.2; `limit.exceeded` when no step fits. The newest request of a view for an
+artwork ends the older one, and the kernel keeps no picture.
+
+`held` are the colours being chosen in the colour editor, at most 16 `{colour, value}`, a value as a swatch has it (`{rgba}` or `{stops}`). The
+scene's own drawings are drawn in them as the release would make them; a value of another kind than its swatch's changes nothing.
+
+The final renderer draws every sprite of the artwork once, for a shatter every piece, about its own origin, into one image with three halvings,
+each drawn anew and not averaged. Binary, little-endian:
+
+| Offset | Type | Field |
+|---|---|---|
+| 0 | 4 bytes | `TTSP` |
+| 4 | u32 | version, 1 |
+| 8 | u64 | engine generation |
+| 16 | u64 | opening |
+| 24 | u64 | the artwork, as a draw's `sprites` |
+| 32 | i32 | the step it has |
+| 36 | u32 | flags: 1 it is soft, nothing in it is finer than a gradient that ends clear; 2 the sprites are the scene's own drawings |
+| 40 | 2 x u32 | width and height, multiples of 8, at most 4,096 |
+| 48 | u32 | levels, 4 |
+| 52 | u32 | sprites, *s* |
+| 56 | u64 | bytes in all |
+| 64 | *s* x 16 bytes | the cells: left, top, width, height (u16 each, multiples of 8, the margin of 16 texels included, so a side is at least 40; all 0, the origin too, for a sprite that draws nothing), then the sprite's origin in texels (2 x f32) |
+| then | bytes | the levels, each half the size of the one before, RGBA8 premultiplied, the first row on top |
+
+`decodeSheet` refuses a payload whose magic, version, bounds, cells or length are not these: a cell off the grid of 8, outside the sheet, with
+one side 0 and the other not, a drawing's under 40 texels a side, or one that draws nothing with anything but 0 in it (ruling G-63 item 3).
+
+### 25.7 How a canvas draws a block
+
+1. **The size.** The view asks for the step that gives the largest place in the frame, after the view's zoom, 2 texels a device pixel or a little
+   more, for a soft artwork half a texel. The first request for an artwork takes at most 4 MiB, so that something right is there at once; a second
+   with the whole bound follows where that was too little. It goes up a step when it must and down only after two.
+2. **A place** is a quad of its sprite's cell, through its `transform`, in the answer's order, all of a block in one instanced call.
+   A mirrored place turns its quad over; nothing is culled.
+3. **A pixel** reads the level `clamp(floor(log2(d / 2)), 0, 3)`, where `d` is the texels a device pixel along the place's longest way, four times
+   between the texels, a quarter of a pixel from its middle each way, inside the cell.
+4. **The colour** of the draw applies to what was read, on the straight colour, then the place's opacity multiplies it.
+   A quad ends 1.1 device pixels and 1.5 texels of the level it reads outside its sprite, so that a pixel its border only touches has nothing to show,
+   with antialiasing and without; a read past the cell stays at its clear rim.
+5. **The sky** is the draw's two colours, linear from the top of the frame to its bottom, and goes past the edges.
+
+**Until the places are here** the canvas keeps the frame it has, for 100 ms at most; then it shows the scene with the last places of the same
+block, artwork and camera size, and nothing for a block that has none. The sky shows at once. A pending or cancelled block does not make the scene
+wait. The view asks for a pending one again every 50 ms, and for a cancelled one with its next answer. While the shown scene lacks a block's own places or pictures a notice line
+says which of these it is ("Particles: frame 900 is being simulated"), and it goes with its cause.
+
+**A colour being chosen.** While the colour editor holds a value, the view asks again for the pictures of the artworks that are the scene's own
+drawings, with `held`, one request an artwork at a time and the newest value next. Let go, they stay 250 ms: the release made an artwork of its own,
+and without one the committed colours are asked for.
+
+**Memory.** The pictures count with the images of the scopes (§24.5) against one bound of 256 MiB; those shown longest ago go first. When they
+do not fit, when the largest place has less than half a texel a pixel (a soft artwork's an eighth), or when a scene has more places than one
+answer holds, the view shows the final renderer's picture (§24.6) and says why.
+
+**Where it may differ from the final renderer** (ruling G-58, Q19). A Colour Transform without flatten multiplies a particle's opacity once, in both.
+One with an `addAlpha` other than 0 stays with each paint of a sprite in the final renderer, as it does for a drawing; a canvas applies it to the
+picture of the whole sprite. So the two differ where paints of one sprite overlap, and at edges, which a canvas sees as partly clear paint. The pixel row
+of `scripts/c72b-effect-views.py` measures that case; flatten makes both the same.
+
+### 25.8 `staging.carried`: what the selection carries
+
+Present in a Camera view's answer when a selected, unlocked node that does not carry the current camera has elements under it: for each such
+node `{nodeId, pivot, elements}`, `pivot` its pivot in view pixels, `elements` a list of `{elementId, nearer}`: every element below it, at any depth
+of the hierarchy, that the answer draws, and every particle effect and Drop Shadow. `nearer` is the depth of the node's origin over that of the
+element's. At most 100,000 elements in all.
+
+A held move of the node shows them before the release. With `p -> A(p - M) + M + t` the move on the screen at the depth of the node, `M` the middle of
+the frame, an element goes by `A(p - M) + M + nearer t`, and a place of its particles by the same with its own `nearer` on top, as §25.2 has it. A shadow in the
+list takes its map with it: the copy is made in the space that moved. With no drawing in the selection the box of the drag is `furniture.box`.
+
+The box of a Drop Shadow's handles (§24.7) is that of its drawings; a shadow of particles alone, which have no box, has the camera's frame.
+
+### 25.9 `preview_picture`: a kept frame of the effect preview (TTPX)
+
+Request, the host command's `json`: `{frame, size}`: a frame of the current scene, 1 to 100,000, and `quarter`, `half` or `full`. The answer is the
+picture that `fx.preview.frame.get` gives an agent as a PNG, not encoded. Nothing is rendered for it.
+
+The form is §24.6's, with the member at 36, which is 0 there, as flags:
+
+| Flag | Meaning |
+|---|---|
+| 1 | a kept picture: RGBA, 8 bits a channel, **not** premultiplied, over the scene's background |
+| 2 | none is kept of this frame in this size: no pixels follow, and the width and height are those a render would have |
+
+Any other value is refused. `documentRev` is the document's when the picture was read; a commit that reaches the scene drops its kept
+pictures (`fx.preview.invalidated`), so a kept one is always of the document as it is.
+
+Refusals: `arg.invalid`, `project.none`, `fx.previewSizeUnavailable` (a picture of this size cannot be made or kept), `command.timeout`.

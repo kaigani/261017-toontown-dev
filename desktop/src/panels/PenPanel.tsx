@@ -198,7 +198,7 @@ export function PenPanel() {
         <summary data-tt-role="button" data-tt-id="pen.advanced" data-tt-gui-only="disclose">
           Advanced options
         </summary>
-        <label>
+        <label className="check-field">
           <input
             type="checkbox"
             checked={placeBehind}

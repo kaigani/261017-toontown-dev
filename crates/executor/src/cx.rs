@@ -110,6 +110,8 @@ pub(crate) enum SettingsChange {
     RemoveRecent(Option<String>),
     /// `keymap.*` (M4 C4.1): the complete new overrides (01 §8.1).
     Keymap(crate::keymap::Overrides),
+    /// `fx.preset.*` (M7 C7.2a): the complete new user presets (06 §3.7).
+    EffectPresets(std::sync::Arc<crate::commands::fx_preset::Library>),
     /// `ui.tips.*` (M4 C4.1): the complete new set of suppressed message ids (01 §9.4).
     Suppressed(std::collections::BTreeSet<String>),
     /// `window.geometry.set` and friends (M4 C4.1): the main window geometry to restore at launch (01 §11).
@@ -167,6 +169,10 @@ pub struct Cx {
     warnings: Vec<Warning>,
     targets: Option<Value>,
     label: Option<String>,
+    /// The history run this call's step belongs to ([`crate::history::History::extends_run`]).
+    run: Option<String>,
+    /// The colour editor's session the window named with this call ([`crate::types::InvokeOptions::editor_session`]).
+    editor_session: Option<u64>,
     in_atomic_batch: bool,
     dry_run: bool,
     effects: Vec<Effect>,
@@ -233,6 +239,8 @@ impl Cx {
             warnings: Vec::new(),
             targets: None,
             label: None,
+            run: None,
+            editor_session: None,
             in_atomic_batch: false,
             dry_run,
             effects: Vec::new(),
@@ -366,6 +374,11 @@ impl Cx {
         self.effects.push(Effect::Blob(name, std::sync::Arc::new(bytes)));
     }
 
+    /// Whether this call staged a binary entry of this name.
+    pub(crate) fn has_staged_blob(&self, name: &str) -> bool {
+        self.effects.iter().any(|e| matches!(e, Effect::Blob(n, _) if n == name))
+    }
+
     /// The bytes of a binary entry as this call sees it: one it staged, else the project's.
     pub(crate) fn blob_bytes(&self, name: &str) -> Option<std::sync::Arc<Vec<u8>>> {
         let staged = self.effects.iter().rev().find_map(|e| match e {
@@ -410,6 +423,18 @@ impl Cx {
                 _ => None,
             })
             .unwrap_or_else(|| self.session.env.settings.keymap.clone())
+    }
+
+    /// The user's effect presets as this call sees them (pending `fx.preset.*` changes first; M7 C7.2a).
+    pub(crate) fn user_presets(&self) -> std::sync::Arc<crate::commands::fx_preset::Library> {
+        self.effects
+            .iter()
+            .rev()
+            .find_map(|e| match e {
+                Effect::Settings(SettingsChange::EffectPresets(p)) => Some(p.clone()),
+                _ => None,
+            })
+            .unwrap_or_else(|| self.session.env.settings.effect_presets.clone())
     }
 
     /// The suppressed message ids as this call sees them (pending `ui.tips.*` changes first; M4 C4.1).
@@ -510,6 +535,24 @@ impl Cx {
     #[must_use]
     pub fn command(&self) -> &'static str {
         self.command
+    }
+
+    /// Joins this call's step to the history run `key` while that run is open, else opens it.
+    pub(crate) fn set_run(&mut self, key: String) {
+        self.run = Some(key);
+    }
+
+    /// The colour editor's session this call belongs to, if its window named one.
+    pub(crate) fn editor_session(&self) -> Option<u64> {
+        self.editor_session
+    }
+
+    pub(crate) fn set_editor_session(&mut self, session: Option<u64>) {
+        self.editor_session = session;
+    }
+
+    pub(crate) fn take_run(&mut self) -> Option<String> {
+        self.run.take()
     }
 
     /// Who invoked the command.
@@ -768,7 +811,9 @@ impl Cx {
             }
             keys.push(doc.locate(&key).map_or(key, |l| l.key.clone()));
         }
-        self.stage(&changes, keys, false)
+        let patched: Vec<EntryKey> = changes.iter().map(|(e, _)| e.clone()).collect();
+        self.stage(&changes, keys, false)?;
+        crate::commands::fx_blocks::no_new_unknown(&doc, self.document()?, &patched)
     }
 
     /// Stages raw entry patches that may create, delete or move objects (area commands from M2 on). Change records
@@ -809,6 +854,38 @@ impl Cx {
     }
 
     /// The session's derived-map cache.
+    /// The call's picture: `plan` checks the parameters and takes what the work needs; the work runs off the document
+    /// thread when the call came through the handle (ruling G-31, Q15; [`crate::offload`]). The handler does nothing
+    /// before it, and afterwards only what delivers the picture.
+    pub(crate) fn picture<T: Send + 'static>(
+        &mut self,
+        plan: impl FnOnce(&mut Self) -> Result<crate::offload::Work<T>, CommandError>,
+    ) -> Result<T, CommandError> {
+        let offload = std::sync::Arc::clone(&self.session.offload);
+        let generation = self.session.project.as_ref().map_or(0, |p| p.generation);
+        offload.picture(generation, || plan(self))
+    }
+
+    /// A whole query with pictures in its answer (a list with thumbnails): `read` runs off the document thread on a copy
+    /// of the session when the call came through the handle, else here. It changes nothing but its warnings.
+    pub(crate) fn read_off<T: Send + 'static>(
+        &mut self,
+        read: impl FnOnce(&mut Self) -> Result<T, CommandError> + Send + 'static,
+    ) -> Result<T, CommandError> {
+        if self.session.offload.in_place() {
+            return read(self);
+        }
+        let (out, warnings) = self.picture(|cx| {
+            let mut copy = Self::new(cx.session.for_reading(), cx.origin.clone(), cx.command, true);
+            Ok(Box::new(move || {
+                let out = read(&mut copy)?;
+                Ok((out, copy.take_warnings()))
+            }))
+        })?;
+        self.warnings.extend(warnings);
+        Ok(out)
+    }
+
     pub(crate) fn planar_cache(&self) -> crate::planar::SharedCache {
         self.session.planar.clone()
     }
@@ -925,6 +1002,11 @@ impl Cx {
         // Ruling F-123: a bone a generic move gave a new parent keeps its rest place and direction (the conversion
         // `anim.bone.parent.set` makes), whichever command moved it.
         crate::commands::anim_bone::settle_moved_bones(self, &before)?;
+        // Ruling G-18 item 1: a drawing using a swatch this step removed keeps its definition (recovery copy).
+        let kept = crate::commands::colour_recovery::keep_removed(&before, &self.staging_doc()?);
+        if !kept.is_empty() {
+            self.stage(&kept, Vec::new(), true)?;
+        }
         if let Some(st) = self.staged.as_mut() {
             st.settled = true;
         }

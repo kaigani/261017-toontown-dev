@@ -210,6 +210,8 @@ struct Rollback {
     agents: crate::agents::AgentHub,
     /// Timeline/Exposure Sheet view state (solo, category colours, light tables; C31-R1-02).
     timeline: crate::commands::timing::TimelineState,
+    /// The colour editor, tint dialog and swatch names (M7 C7.1).
+    colour_ui: crate::commands::colour_ui::ColourUi,
     events: usize,
 }
 
@@ -237,6 +239,7 @@ impl Rollback {
                 serving: s.agents.serving.clone(),
             },
             timeline: s.timeline.clone(),
+            colour_ui: s.colour_ui.clone(),
             events: s.events.len(),
         }
     }
@@ -244,6 +247,7 @@ impl Rollback {
     fn apply(self, s: &mut Session) {
         s.app = self.app;
         s.timeline = self.timeline;
+        s.colour_ui = self.colour_ui;
         s.ui = self.ui;
         s.clipboard = self.clipboard;
         s.edit_options = self.edit_options;
@@ -286,6 +290,11 @@ pub(crate) struct Observed {
     editor: Value,
     /// The `functionEditor` edit context's selection (shared list): the editor's selected frames follow it (F-67).
     editor_selection: Option<crate::app::Ids>,
+    /// The current colour's palette as the document shared it before the call (no copy): the successor of a removed
+    /// current colour is read from its list as it was (ruling G-17 item 2).
+    colour_palette: Option<std::sync::Arc<tt_model::entities::palette::Palette>>,
+    /// The open colour editor's target and the current colour, so the editor follows a newly selected swatch (03 §6.3).
+    colour_editor: crate::commands::colour_ui::EditorSeen,
 }
 
 /// The observed application state. The selection lists are kept as shared lists rather than serialised, so a large
@@ -318,6 +327,11 @@ pub(crate) fn observe(s: &Session) -> Observed {
         view: crate::commands::timeline::view_notice(&s.timeline, s.app.scene.as_ref()),
         editor: crate::commands::function_editor::notice(s),
         editor_selection: s.app.selections.get(crate::commands::common::EditContext::FunctionEditor.as_str()).cloned(),
+        colour_palette: match (&s.project, &s.app.colour) {
+            (Some(p), Some((_, palette))) => p.doc.palette_shared(palette).cloned(),
+            _ => None,
+        },
+        colour_editor: crate::commands::colour_ui::editor_seen(s),
     }
 }
 
@@ -346,6 +360,16 @@ pub(crate) enum WaitStart {
         /// The owner's wait (the retry has the same parameters).
         timeout: Duration,
     },
+}
+
+/// The first part of a call whose picture is made off the document thread ([`crate::offload`]).
+pub(crate) enum Plan {
+    /// The work left, and the document's revision.
+    Work(crate::offload::Planned, Option<u64>),
+    /// The call has no picture to make: it is refused, or its `requestId` is answered from memory.
+    None,
+    /// The call is answered: its handler panicked while it planned.
+    Answer(Box<Envelope>),
 }
 
 /// The core on the document thread.
@@ -480,7 +504,7 @@ pub(crate) fn run_step(cx: &mut Cx, entry: &Entry, params: Value, opts: &InvokeO
 pub(crate) const HANDLER_PANICKED: &str = "handlerPanicked";
 
 /// The failure a contained panic of `id`'s handler answers (ruling E-29): `internal`, naming the command.
-fn caught_panic(id: &str, payload: &(dyn std::any::Any + Send)) -> CommandError {
+pub(crate) fn caught_panic(id: &str, payload: &(dyn std::any::Any + Send)) -> CommandError {
     let message = payload
         .downcast_ref::<&str>()
         .map(|m| (*m).to_owned())
@@ -709,19 +733,40 @@ fn commit(
     let mut undo_ref = None;
     let mut events = Vec::new();
     let cache = s.planar.clone();
+    let previews = s.previews.clone();
     {
         let p = s.project.as_mut().ok_or_else(no_project)?;
         for t in txns {
+            let previewed = crate::commands::fx_preview::reached(&previews, p.generation, &t.before, &t.after);
             let drawing = drawing_events(&t.changes, t.rev, command, &t.before, &t.after, &cache);
+            let colour_replay = if matches!(t.kind, TxnKind::Undo(_) | TxnKind::Redo(_)) {
+                crate::commands::colour_model::replay_events(&t.before, &t.after)
+            } else {
+                Vec::new()
+            };
+            let effects = crate::commands::fx::changed_events(&t.changes, &t.before, &t.after);
             p.log_commit(t.rev, back_of(&t), t.before.clone(), &t.after, earlier_revs(&t));
             let mut replayed_anim = None;
             let step_id = match t.kind {
                 // A keystroke of the Text tool's input path extends the open typing run (design note 5 §3).
                 TxnKind::Step if t.typing.as_deref().is_some_and(|k| p.history.extends_run(k, &origin.label())) => {
                     p.history.extend_top(t.edit, t.touched, t.structural, crate::time::now_iso());
-                    let top = p.history.top().map(|s| (s.id.clone(), s.label.clone())).unwrap_or_default();
-                    undo_ref = Some(UndoRef { step_id: top.0.clone(), label: top.1 });
-                    top.0
+                    // A colour editor's session: its step names the widest of its edits, and one that came back to
+                    // where it began is no step (Cancel; design note 3 §4.2).
+                    let colour = t.typing.as_deref().and_then(crate::history::editor_run_colour);
+                    if let Some(c) = colour {
+                        p.history.widen_top_label(&t.label);
+                        if p.history.run_start() == crate::commands::colour_model::swatch_state(&t.after, c).as_ref() {
+                            p.history.drop_top();
+                        }
+                    }
+                    match p.history.top().filter(|_| p.history.run_is_open()) {
+                        Some(top) => {
+                            undo_ref = Some(UndoRef { step_id: top.id.clone(), label: top.label.clone() });
+                            top.id.clone()
+                        }
+                        None => String::new(),
+                    }
                 }
                 TxnKind::Step => {
                     let id = p.history.next_step_id();
@@ -737,7 +782,9 @@ fn commit(
                     });
                     undo_ref = Some(UndoRef { step_id: id.clone(), label: t.label.clone() });
                     if let Some(k) = &t.typing {
-                        p.history.open_run(k, &origin.label());
+                        let start = crate::history::editor_run_colour(k)
+                            .and_then(|c| crate::commands::colour_model::swatch_state(&t.before, c));
+                        p.history.open_run(k, &origin.label(), start);
                     }
                     id
                 }
@@ -756,7 +803,7 @@ fn commit(
                 TxnKind::System => String::new(),
             };
             p.doc = t.after;
-            let step_value = if t.kind == TxnKind::System { Value::Null } else { Value::String(step_id) };
+            let step_value = if step_id.is_empty() { Value::Null } else { Value::String(step_id) };
             let origin_label = if t.kind == TxnKind::System { "system".to_owned() } else { origin.label() };
             events.push((
                 "doc.changed",
@@ -769,6 +816,10 @@ fn commit(
                 }),
             ));
             events.extend(drawing.into_iter().map(|e| ("draw.drawing.changed", e)));
+            // An undo or redo announces the colour model it changed, as the forward call did (ruling G-17 item 1).
+            events.extend(colour_replay);
+            events.extend(effects.into_iter().map(|e| ("fx.changed", e)));
+            events.extend(previewed.map(|e| ("fx.preview.invalidated", e)));
             if let Some(a) = replayed_anim {
                 events.push(("anim.changed", a));
             }
@@ -1053,6 +1104,8 @@ fn install_into(s: &mut Session, _grant: LoadGrant, inst: Install, origin: &Orig
     s.app = AppContext::for_document(&project.doc);
     s.timeline.ranges.clear();
     s.timeline.views.clear();
+    s.timeline.parameter_rows.clear();
+    s.timeline.parameter_rows_hidden = false;
     s.timeline.function_editor = crate::commands::function_editor::EditorState::default();
     if let Some(v) = &restore {
         crate::persistence::restore_session(&mut s.app, &mut s.timeline, &project.doc, v);
@@ -1092,6 +1145,20 @@ pub(crate) fn unsaved_changes(p: &OpenProject) -> CommandError {
         }),
     )
     .hint("pass onUnsaved: \"save\" or \"discard\"")
+}
+
+/// A Camera view's scene answer from `cx`.
+fn camera_answer(cx: &Cx, view: &str) -> Result<crate::canvas::Scene, CommandError> {
+    let mut scene = crate::canvas::camera_scene(cx, view)?;
+    // Ruling D-79 (finding C44B-R1-03): the drawing tools' overlays and hit targets follow the visibility the ink
+    // follows; an element the view does not draw shows none.
+    if crate::canvas::shows_current(&scene) {
+        scene.contours = crate::contour_gesture::scene_contours(cx);
+        scene.fill_mapping = crate::fill_gesture::scene_fill_mapping(cx);
+        scene.tool_box = crate::envelope_gesture::scene_tool_box(cx);
+        (scene.text_edit, scene.text_boxes) = crate::text_edit::scene_text(cx);
+    }
+    Ok(scene)
 }
 
 impl Core {
@@ -1246,19 +1313,19 @@ impl Core {
         match ty {
             Ok((crate::shell::ViewType::Camera, _)) => {
                 let view = view_id.to_owned();
-                return self
-                    .with_lent_session(move |cx| {
-                        let mut scene = crate::canvas::camera_scene(cx, &view)?;
-                        // Ruling D-79 (finding C44B-R1-03): the drawing tools' overlays and hit targets follow the
-                        // visibility the ink follows; an element the view does not draw shows none.
-                        if crate::canvas::shows_current(&scene) {
-                            scene.contours = crate::contour_gesture::scene_contours(cx);
-                            scene.tool_box = crate::envelope_gesture::scene_tool_box(cx);
-                            (scene.text_edit, scene.text_boxes) = crate::text_edit::scene_text(cx);
-                        }
-                        Ok(scene)
-                    })
-                    .unwrap_or_else(|| Err(crate::cx::no_project()));
+                // A drag's held value (M7 design note 5 §2): the scene as its release would leave it, at the revision
+                // the document has, since nothing is committed.
+                let rev = self.rev();
+                let held = self.with_hold(|cx| camera_answer(cx, &view)).map(|mut scene| {
+                    scene.document_rev = rev.unwrap_or(scene.document_rev);
+                    Ok(scene)
+                });
+                let scene = held
+                    .or_else(|| self.with_lent_session(|cx| camera_answer(cx, &view)))
+                    .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+                self.keep_particles(view, scene.particles.clone());
+                self.particles_ahead();
+                return Ok(scene);
             }
             Ok((crate::shell::ViewType::Top | crate::shell::ViewType::Side, _)) => {
                 // The Top and Side views' composition (M6 C6.1, design note 1 §3).
@@ -1273,11 +1340,75 @@ impl Core {
         // The selection walk needs a context: the session is lent to a read-only one (nothing staged or emitted).
         scene.selection = self.with_lent_session(crate::canvas::selection).transpose()?.flatten();
         scene.contours = self.with_lent_session(crate::contour_gesture::scene_contours).flatten();
+        scene.fill_mapping = self.with_lent_session(crate::fill_gesture::scene_fill_mapping).flatten();
         scene.tool_box = self.with_lent_session(crate::envelope_gesture::scene_tool_box).flatten();
         if let Some((edit, boxes)) = self.with_lent_session(crate::text_edit::scene_text) {
             (scene.text_edit, scene.text_boxes) = (edit, boxes);
         }
         Ok(scene)
+    }
+
+    /// Keeps what the places of a Camera view's newest answer are made from, for as long as the view is there.
+    fn keep_particles(&mut self, view: String, shown: Option<std::sync::Arc<crate::particle_view::Shown>>) {
+        let Some(Session { project: Some(p), ui, jobs, swarm_jobs, planar, .. }) = self.session_mut() else { return };
+        let viewer = crate::swarm_jobs::Viewer { opening: p.generation, view: view.clone() };
+        let runs = std::sync::Arc::clone(&crate::planar::lock(planar).runs);
+        swarm_jobs.shown(jobs, &runs, &viewer, &shown.as_ref().map(|s| s.needs()).unwrap_or_default());
+        p.particle_views.entry(view).or_default().keep(shown);
+        p.particle_views.retain(|view, kept| !kept.is_empty() && ui.shell().view(view).is_ok());
+    }
+
+    /// While the scene plays, steps the particles of the next frames before they are asked for ([`crate::swarm_ahead`]).
+    fn particles_ahead(&self) {
+        let Some(Session { project: Some(p), app, timeline, planar, swarm_jobs, .. }) = self.session() else { return };
+        let Some(scene) = app.scene.as_ref().filter(|_| timeline.playback.playing) else { return };
+        let len = crate::commands::timeline::length_of(&p.doc, scene);
+        let (_, first, last) = crate::commands::timeline::effective_range(&timeline.ranges, scene, len);
+        let frames = crate::swarm_ahead::played(app.frame, (first, last), timeline.playback.loop_on);
+        crate::swarm_ahead::start(&p.doc, scene, (frames, first), planar, swarm_jobs);
+    }
+
+    /// What the places of a Camera view's particles need ([`crate::particle_view`]).
+    pub(crate) fn plan_places(
+        &self,
+        r: &crate::particle_view::PlacesRequest,
+    ) -> Result<crate::offload::Planned, CommandError> {
+        let s = self.session().ok_or_else(crate::cx::no_project)?;
+        let p = s.project.as_ref().ok_or_else(crate::cx::no_project)?;
+        let kept = p.particle_views.get(&r.view_id);
+        let with =
+            crate::particle_view::With { cache: s.planar.clone(), jobs: s.jobs.clone(), swarms: s.swarm_jobs.clone() };
+        let work = crate::particle_view::plan(r, (p.generation, kept), with)?;
+        Ok(crate::offload::Planned::new(p.generation, work))
+    }
+
+    /// What the pictures of a block's sprites need ([`crate::sprite_view`]).
+    pub(crate) fn plan_sprites(
+        &self,
+        r: &crate::sprite_view::SpritesRequest,
+    ) -> Result<crate::offload::Planned, CommandError> {
+        let s = self.session().ok_or_else(crate::cx::no_project)?;
+        let p = s.project.as_ref().ok_or_else(crate::cx::no_project)?;
+        let kept = p.particle_views.get(&r.view_id);
+        let work = crate::sprite_view::plan(r, (p.generation, kept), Some(p.store.blobs.clone()), s.planar.clone())?;
+        Ok(crate::offload::Planned::new(p.generation, work))
+    }
+
+    /// What the picture of a Camera view needs ([`crate::effect_picture`]), a drag's held value in it.
+    pub(crate) fn plan_view_picture(
+        &mut self,
+        r: &crate::effect_picture::PictureRequest,
+    ) -> Result<crate::offload::Planned, CommandError> {
+        let p = self.session().and_then(|s| s.project.as_ref()).ok_or_else(crate::cx::no_project)?;
+        let (rev, generation) = (p.doc.document_rev(), p.generation);
+        let held = self.with_hold(|cx| crate::effect_picture::plan(cx, r, rev));
+        let work = match held {
+            Some(work) => work,
+            None => self
+                .with_lent_session(|cx| crate::effect_picture::plan(cx, r, rev))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?,
+        };
+        Ok(crate::offload::Planned::new(generation, work))
     }
 
     /// The snapshot an interactive canvas payload is built from (M4 C4.2b; design note 1 §6): the document by
@@ -1302,6 +1433,10 @@ impl Core {
         Ok(crate::canvas::CanvasSource {
             doc: p.doc.clone(),
             drawing: id,
+            styles: crate::commands::colour_model::styles_in(
+                &p.doc,
+                crate::camera_view::shown_scene(&s.app, &p.doc).as_ref(),
+            ),
             selection,
             cache: s.planar.clone(),
             blobs: Some(p.store.blobs.clone()),
@@ -1352,6 +1487,13 @@ impl Core {
 
     /// Repairs the context after a change and emits the state events.
     pub(crate) fn settle(s: &mut Session, before: &Observed) {
+        crate::effect_preview::settle(s);
+        let opening = s.project.as_ref().map(|p| p.generation);
+        let there = |v: &crate::swarm_jobs::Viewer| {
+            let camera = s.ui.shell().view(&v.view).is_ok_and(|w| w.ty == crate::shell::ViewType::Camera);
+            Some(v.opening) == opening && camera && s.ui.panel_visible(&v.view)
+        };
+        s.swarm_jobs.follow(&s.jobs, there);
         if let Some(p) = &s.project {
             let doc = p.doc.clone();
             let cache = s.planar.clone();
@@ -1359,19 +1501,31 @@ impl Core {
             let lists = |app: &crate::app::AppContext| -> Vec<crate::app::Ids> {
                 std::iter::once(app.selection.ids.clone()).chain(app.selections.values().cloned()).collect()
             };
-            let key = (doc.project().id().as_str().to_owned(), doc.document_rev());
-            let unchanged = s.selection_checked.as_ref().is_some_and(|(pid, rev, before)| {
+            let key = (p.generation, doc.document_rev());
+            let unchanged = s.selection_checked.as_ref().is_some_and(|(opening, rev, before)| {
                 let now = lists(&s.app);
-                *pid == key.0
+                *opening == key.0
                     && *rev == key.1
                     && before.len() == now.len()
                     && before.iter().zip(&now).all(|(a, b)| std::sync::Arc::ptr_eq(a, b))
             });
+            let colour_before = (s.app.colour.clone(), s.app.palette.clone());
+            s.app.follow_removed_colour(before.colour_palette.as_deref(), &doc);
             s.app.repair_checked(&doc, Some(&zones), !unchanged);
             s.selection_checked = Some((key.0, key.1, lists(&s.app)));
+            // 03 §2.4 (M7 design note 1 §3): a current colour or palette the document moved is announced like one
+            // `colour.current.set` changed (a handler that sets them emits its own event before this point).
+            if (s.app.colour.clone(), s.app.palette.clone()) != colour_before {
+                let payload = crate::commands::colour_swatch::current_changed_payload(&s.app);
+                s.emit("colour.current.changed", payload);
+            }
+            // Ruling G-5 condition 3: the colour editor's target, its style or its palette deleted by anyone closes
+            // the editor; the window drops its pending edit and says why.
+            crate::commands::colour_ui::repair(s, &doc);
         }
         // The function editor's selected frames follow its selection and, with Sync on, the current frame (F-67).
         crate::commands::function_editor::follow(s, before.cells.3, before.editor_selection.as_ref());
+        crate::commands::colour_ui::follow(s, &before.colour_editor);
         let after = observe(s);
         let mut changed = changed_fields(&before.state, &after.state);
         if after.selection != before.selection && !changed.iter().any(|c| c == "selection") {
@@ -1469,6 +1623,42 @@ impl Core {
     /// Whether `command` is a job command (registry kind): its handler starts its job.
     fn is_job(&self, command: &str) -> bool {
         self.registry.get(command).is_some_and(|e| e.spec.kind == tt_registry::Kind::Job)
+    }
+
+    /// Runs `inv` up to its picture ([`crate::cx::Cx::picture`]) as a dry run: nothing it did stays, and the call
+    /// itself checks everything again when it delivers the picture.
+    pub(crate) fn plan_picture(&mut self, inv: &Invocation) -> Plan {
+        if let Some(id) = &inv.options.request_id {
+            let again = match self.requests.lookup(&inv.origin.session_key(), id, fingerprint(inv)) {
+                Lookup::Miss => true,
+                // A remembered question answered with its token runs the command (see `invoke_inner`).
+                Lookup::Hit(env) => {
+                    env.status == crate::types::Status::NeedsConfirmation && inv.options.confirm_token.is_some()
+                }
+                _ => false,
+            };
+            if !again {
+                return Plan::None;
+            }
+        }
+        let origin = self.effective_origin(&inv.origin);
+        let Some(entry) = self.registry.get(&inv.command).copied() else { return Plan::None };
+        let Some(offload) = self.session.as_ref().map(|s| s.offload.clone()) else { return Plan::None };
+        offload.plan();
+        let (params, opts) = (inv.params.clone(), inv.options.clone());
+        let mut caught = false;
+        let env = self.run_staged(&origin, &inv.command, entry.id(), "", true, |cx| {
+            if opts.person {
+                crate::person::person_rule(cx, entry.id(), &params)?;
+            }
+            run_step(cx, &entry, params, &opts).inspect_err(|e| caught = is_caught_panic(e))
+        });
+        let rev = env.document_rev;
+        match offload.planned() {
+            Some(p) => Plan::Work(p, rev),
+            None if caught => Plan::Answer(Box::new(env)),
+            None => Plan::None,
+        }
     }
 
     pub(crate) fn invoke(&mut self, inv: &Invocation) -> Envelope {
@@ -1585,15 +1775,33 @@ impl Core {
         let fingerprint = crate::agents::fingerprint(entry.id(), &inv.params);
         let (token, confirm) = (inv.options.confirm_token.clone(), inv.options.confirm);
         let (params, opts) = (inv.params.clone(), inv.options.clone());
-        self.run_staged(&inv.origin, &inv.command, entry.id(), &label, dry, |cx| {
+        // Ruling G-46 item 1: a person's release of an effect's slider names its press.
+        let release = opts.effect_press.filter(|_| inv.origin == Origin::User);
+        let env = self.run_staged(&inv.origin, &inv.command, entry.id(), &label, dry, |cx| {
             cx.set_confirmation(token, confirm, fingerprint);
+            cx.set_editor_session(opts.editor_session);
             // Ruling D-83 item 3: the person's contextual edit of the current target, whatever the input (a key, a Tool
             // options or Properties control, a menu or context-menu item), follows the gesture path's rule.
             if opts.person {
                 crate::person::person_rule(cx, entry.id(), &params)?;
             }
+            if let Some(press) = release {
+                crate::effect_preview::release_rule(cx, entry.id(), &params, press)?;
+            }
             run_step(cx, &entry, params, &opts)
-        })
+        });
+        if !dry && let (Some(press), Some(s)) = (release, self.session.as_mut()) {
+            s.fx_press.end(press);
+        }
+        // A drag's release ends its held value, also a refused one and one that changed nothing (M7 design note 5 §2).
+        if !dry
+            && inv.origin == Origin::User
+            && let Some(s) = self.session.as_mut()
+            && s.fx_hold.as_ref().is_some_and(|h| h.is_of(entry.id()))
+        {
+            s.fx_hold = None;
+        }
+        env
     }
 
     /// One invocation's staging and acceptance: `step` runs on the invocation's working session (in a fresh [`Cx`]),
@@ -1626,9 +1834,10 @@ impl Core {
             if let Some(t) = cx.finish_staged(label)? {
                 txns.push(t);
             }
+            let run = typing.or_else(|| cx.take_run());
             for t in &mut txns {
                 if t.kind == TxnKind::Step {
-                    t.typing.clone_from(&typing);
+                    t.typing.clone_from(&run);
                 }
             }
             Ok((result, txns))
@@ -1696,6 +1905,13 @@ impl Core {
         let saved = self.session.clone();
         let was = self.simulating;
         self.simulating = true;
+        // What the simulated calls do to the preview's frames is discarded too.
+        if let Some(s) = self.session.as_mut() {
+            let copy = crate::preview_cache::lock(&s.previews).copy();
+            s.previews = std::sync::Arc::new(std::sync::Mutex::new(copy));
+            // Nor does it end what is simulated for the views.
+            s.swarm_jobs = std::sync::Arc::default();
+        }
         let out = f(self);
         self.simulating = was;
         self.session = saved;
@@ -1838,7 +2054,7 @@ impl Core {
                             options: InvokeOptions::default(),
                             origin: origin.clone(),
                         };
-                        let env = self.invoke(&inv);
+                        let env = crate::particles::in_batch(|| self.invoke(&inv));
                         self.finish_batched_wait(&inv, env, started)
                     }
                     Err(e) => Envelope::error(e, self.rev()),
@@ -1960,7 +2176,7 @@ impl Core {
                         if preview {
                             savepoint = Some(cx.savepoint());
                         }
-                        run_step(&mut cx, entry, params, &opts)
+                        crate::particles::in_batch(|| run_step(&mut cx, entry, params, &opts))
                     }
                     None => Err(unknown(&step.id, self.registry)),
                 });
@@ -2174,6 +2390,11 @@ impl Core {
         // Pending saves are written only now that every step succeeded, and before anything commits; a failed write
         // rolls the invocation back (C13-R1-01).
         // One `anim.changed` per undo step (05 §19.4); the step keeps it for its undo and redo.
+        for t in txns.iter().filter(|t| !matches!(t.kind, TxnKind::Undo(_) | TxnKind::Redo(_))) {
+            let done = crate::commands::anim_common::animation_events(&t.changes, &t.before, &t.after);
+            effects
+                .extend(done.into_iter().map(|payload| Effect::Event(Event { name: "anim.changed".into(), payload })));
+        }
         crate::commands::anim_camera::coalesce_changed(&mut effects);
         let anim = effects.iter().find_map(|e| match e {
             Effect::Event(ev) if ev.name == "anim.changed" => Some(ev.payload.clone()),

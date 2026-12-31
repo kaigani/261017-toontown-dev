@@ -208,19 +208,9 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Decision taken (ADR-0013 §1, C12-R2-02):** each position is a strict placeholder: an object accepts only `{}`, a member accepts only a scalar (never an object or a list), so nothing undefined is accepted silently. The implementing checkpoint replaces it with the shape the section gives.
 - **Question:** define these shapes in the owning section (field names and types).
 
-## SI-025 — `colour.*`: shapes the owning section leaves undefined (found in C1.2 r2; decided)
+## SI-025 — `colour.*`: shapes the owning section leaves undefined (found in C1.2 r2; resolved)
 
-- **Section:** 03 and spec A (`colour.*` command rows).
-- **Positions** (in `crates/registry/src/declared.json`, `placeholders`):
-  - `colour.palette.create` `/params/swatches/*`: an object whose fields are not listed
-  - `colour.palette.duplicate` `/result/idMap`: an object whose fields are not listed
-  - `colour.palette.set` `/params/palette`: an object whose fields are not listed
-  - `colour.swatch.create` `/params/value`: an object whose fields are not listed
-  - `colour.swatch.create` `/params/values`: an object whose fields are not listed
-  - `colour.swatch.list` `/result/swatches/*/value`: an object whose fields are not listed
-  - `colour.swatch.set` `/params/values`: an object whose fields are not listed
-- **Decision taken (ADR-0013 §1, C12-R2-02):** each position is a strict placeholder: an object accepts only `{}`, a member accepts only a scalar (never an object or a list), so nothing undefined is accepted silently. The implementing checkpoint replaces it with the shape the section gives.
-- **Question:** define these shapes in the owning section (field names and types).
+- **Resolved:** no placeholder remains in `colour.*`. Its positions are typed from the owning section or the sibling commands (C1.2 r3, C12-R3-01), or by the hand-written declarations of the checkpoint that implemented the commands (for example `ui.*` in M4 C4.1).
 
 ## SI-026 — `draw.*`: shapes the owning section leaves undefined (found in C1.2 r2; resolved)
 
@@ -256,34 +246,9 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Decision taken (ADR-0013 §1, C12-R2-02):** each position is a strict placeholder: an object accepts only `{}`, a member accepts only a scalar (never an object or a list), so nothing undefined is accepted silently. The implementing checkpoint replaces it with the shape the section gives.
 - **Question:** define these shapes in the owning section (field names and types).
 
-## SI-030 — `fx.*`: shapes the owning section leaves undefined (found in C1.2 r2; decided)
+## SI-030 — `fx.*`: shapes the owning section leaves undefined (found in C1.2 r2; resolved)
 
-- **Section:** 06 and spec A (`fx.*` command rows).
-- **Positions** (in `crates/registry/src/declared.json`, `placeholders`):
-  - `fx.block.list` `/result/blocks/*`: a type the section does not define (BlockSummary)
-  - `fx.block.set` `/params/values`: an object whose fields are not listed
-  - `fx.create` `/params/params`: an object whose fields are not listed
-  - `fx.dropShadow.transform.set` `/result/transform`: a member whose type is not stated (`transform`)
-  - `fx.keyframe.add` `/params/values`: an object whose fields are not listed
-  - `fx.keyframe.list` `/result/keyframes/*/values`: an object whose fields are not listed
-  - `fx.params.get` `/result/values`: an object whose fields are not listed
-  - `fx.params.get` `/result/derived`: an object whose fields are not listed
-  - `fx.params.set` `/params/values`: an object whose fields are not listed
-  - `fx.params.set` `/result/values`: an object whose fields are not listed
-  - `fx.preset.apply` `/result/values`: an object whose fields are not listed
-  - `fx.preset.create` `/$defs/spec.Preset/static`: an object whose fields are not listed
-  - `fx.preset.create` `/$defs/spec.Preset/dynamic`: an object whose fields are not listed
-  - `fx.preset.get` `/$defs/spec.Preset/static`: an object whose fields are not listed
-  - `fx.preset.get` `/$defs/spec.Preset/dynamic`: an object whose fields are not listed
-  - `fx.renderList.get` `/result/items/*`: a type the section does not define (RenderItem)
-  - `fx.renderer.options.changed` `/result/values`: an object whose fields are not listed
-  - `fx.renderer.options.get` `/result/values`: an object whose fields are not listed
-  - `fx.renderer.options.set` `/params/values`: an object whose fields are not listed
-  - `fx.renderer.options.set` `/result/values`: an object whose fields are not listed
-  - `fx.types.get` `/$defs/spec.TypeDescriptor/particleTypes`: a member whose type is not stated (`particleTypes`)
-  - `fx.types.list` `/$defs/spec.TypeDescriptor/particleTypes`: a member whose type is not stated (`particleTypes`)
-- **Decision taken (ADR-0013 §1, C12-R2-02):** each position is a strict placeholder: an object accepts only `{}`, a member accepts only a scalar (never an object or a list), so nothing undefined is accepted silently. The implementing checkpoint replaces it with the shape the section gives.
-- **Question:** define these shapes in the owning section (field names and types).
+- **Resolved:** no placeholder remains in `fx.*`. Its positions are typed from the owning section or the sibling commands (C1.2 r3, C12-R3-01), or by the hand-written declarations of the checkpoint that implemented the commands (for example `ui.*` in M4 C4.1).
 
 ## SI-031 — `import.*`: shapes the owning section leaves undefined (found in C1.2 r2; resolved)
 
@@ -694,6 +659,9 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   (`space: "drawing"`; `scene`/`view` are `arg.invalid` with a hint, in every paint command), and `rgba` is the swatch's
   value for the palette's first style (first stop of a gradient; `#00000000` for textures, unpainted and empty canvas).
 - **Question:** none; M4 C4.2 and C2.3 complete the view space and the composited pixel.
+- **Ended (M7, ruling G-27 item 2):** `rgba` is the value in the style of the scene the call names, else of the scene
+  the views show (03 lines 116 to 118), no longer of the palette's first style. `draw.drawing.render` without a style
+  keeps the first style: it renders a drawing outside a scene (03 lines 118 to 119).
 
 ## SI-066 — zone reporting (found in M2 C2.2; decided)
 
@@ -1634,7 +1602,8 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   two of the zoom table), and crossing a bucket reloads the visible drawings; the resident set is the Drawing view's
   composition (a drawing leaving it is dropped and reloaded when it returns), so no byte cap or off-screen eviction is
   needed for this view (`display.cacheMemoryPercent` bounds nothing here yet); a texture-filled zone and a bitmap node
-  are drawn with their image's mean colour until bitmap pixels are transported, and `display.smoothBitmaps` and
+  are drawn with their image's mean colour until bitmap pixels are transported (M7 C7.1b: a texture fill's are,
+  `docs/canvas-format.md` §4.5 and §23; a bitmap node and a skin's texture fill keep the mean colour), and `display.smoothBitmaps` and
   `display.bitmapPreviewMaxSize` act from then on (exported pixels come only from the final renderer).
 - **Question:** confirm or state these values.
 
@@ -3201,6 +3170,371 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   Should a skin whose bones are all at rest be drawn undeformed exactly, at the cost of a visible change when a bone
   first moves? **Interim:** as built (dates from C6.3a). Design note 12 §13, known limits.
 
+## SI-250 — withdrawn (M7 C7.1 plan): one current colour or three
+
+- **Withdrawn by ruling G-2.** The premise was the brief's interface convention of three current colours (line,
+  pencil, fill) with a link toggle; the orchestrator withdrew that convention. 03 line 216 (one current colour ID per
+  project) stands, as M2 and M4 built it, and C7.1 builds to it.
+
+## SI-251 — Sizes 03 leaves unbounded (M7 C7.1 plan §7; interim)
+
+- **Sections:** 03 line 90 (a gradient has "2 … n stops"); line 407 ("There is no maximum number of swatches per
+  palette"); §5.2 and §6.6 (texture images, no stated size); §3.6 and §12 (imports).
+- **Problem:** the standing rule F-127 asks every size an argument can drive to have a stated bound and a refusal
+  with a code. 03 states none of these.
+- **Interim decision:**
+  - gradient stops: 2 to 256 per value;
+  - texture images: at most 4,096 pixels a side (the final renderer's texture bound, so every accepted texture
+    renders) and 256 MB a file;
+  - at most 65,536 swatches carried by one `colour.palette.set` or one imported palette;
+  - at most 1,024 palettes in one import.
+  Each is refused with `colour.invalidValue`, and its details name the limit, the maximum and the actual value. A
+  palette can still grow past 65,536 swatches one `colour.swatch.create` at a time, so 03 line 407 holds.
+- **Question:** should 03 state these bounds, or others?
+
+## SI-252 — `colour.editor.close {commit}` and the editor's pending edit (M7 C7.1 plan §4; interim)
+
+- **Sections:** 03 §6.3 (the live edit is committed as one "Edit Colour" step when the editor re-targets or closes);
+  §6.5 ("agents do not drive the editor"); §16.3 (`colour.editor.close` "committing or discarding the pending edit",
+  `commit: bool = true`).
+- **Problem:** an agent can close the editor and choose to commit or discard, so the pending edit must be state the
+  kernel can reach; yet the agent cannot change the pending value itself.
+- **Interim decision (revised in design note 1 §4.7):** the kernel keeps the editor's target as window state (not
+  document state, no undo); the pending value is a preview the window holds, since no declared command could set a
+  kernel copy. `colour.editor.close` from any client sends the window a host-only notice, and the window commits the
+  pending value with one `colour.swatch.set` ("Edit Colour") or drops it. Headless, there is no pending value.
+- **Question:** none unless the user wants agents unable to commit a person's pending edit.
+
+## SI-253 — Undo labels 03 does not name (M7 design note 1 §4.1, §4.6; interim)
+
+- **Sections:** 03 §15.2 (the labels); §16.3 (`colour.palette.set` and `colour.autoColourUpdate.set` are undoable).
+- **Problem:** neither command has a label in §15.2.
+- **Interim decision:** "Edit Palette" and "Auto Colour Update".
+- **Question:** the wording (§15.2 says final wording is a UX-writing task).
+
+## SI-254 — No query reads the swatch-names state (M7 design note 1 §4.7; interim)
+
+- **Sections:** 03 §2.3 (names on or off is "a persisted view preference"), §5.6; §16.1 item 1 ("every piece of state
+  shown in the colour palette view MUST be readable through queries"); §16.3 (`colour.swatchNames.set` answers
+  `{visible}`; no `get`).
+- **Problem:** an agent can set the state and cannot read it, and the window needs it when the panel mounts.
+- **Interim decision:** kept in the persisted window state; the window reads it as design note 3 settles (a declared
+  query that already carries panel state, else a host-only notice at startup). Proposed for the user's spec A list:
+  `colour.swatchNames.get` (query, `{visible}`).
+- **Question:** add the query, or let `colour.palette.list` report it?
+
+## SI-255 — withdrawn (M7 C7.1a): Add Texture from a PSD file
+
+- **Withdrawn on checking.** The premise was wrong: `tt-io`'s bounded decoder already reads a flattened PSD (its
+  composite image; M2 C2.4), so texture intake accepts every format 03 §5.2 item 1 lists.
+
+## SI-256 — The palette file commands are actions, and their work passes 100 ms (M7 C7.1a; interim)
+
+- **Sections:** spec A rows `colour.palette.import` and `colour.palette.export` (kind `action`); 03 §3.6, §3.7, §12;
+  ruling F-134 (work that can pass 100 ms on the plan's largest fixture is a job, with progress and a Cancel).
+- **Measured** (release build, workstation, unpinned, median of five; `c71_palette_file::c71a_file::measure`): importing
+  a 10,000-swatch palette (ruling G-6's figure) takes 506 ms and exporting it 139 ms; the 65,536-swatch bound takes
+  3.6 s and 0.9 s; one 4,096-square texture takes 531 ms to import (its decode and re-encode) and 5 ms to export.
+- **Problem:** both pass 100 ms, but spec A declares them actions. A job is a different kind with a different result
+  (`{jobId}`), and only the user edits spec A (D-57).
+- **Interim decision (not a stop):** both stay actions, atomic as now: nothing is staged until the whole file is read
+  and checked, so a refusal leaves nothing. The window's Import and Export dialogs stay open while the call runs,
+  with an indeterminate progress line and no Cancel. A dialog cannot be dismissed while its submission is pending
+  (E-53). Proposed for the user's spec A list: both as `job`. The import's texture work goes to M11 C11.1's
+  performance list.
+- **Question:** make them jobs in spec A, or keep them as actions with this window form?
+- **Ruled (G-11):** atomic actions; the document-free work must not hold the document (Q6 asks what it takes);
+  both go to the user's spec A list as `job`.
+- **Ruled (G-13):** the document-free work is prepared on the caller's thread (built); the document part's wait (about
+  430 ms at 10,000 swatches, about 3 s at the 65,536 bound) is accepted for M7 as a known limit, and its fast path is
+  M11's. This issue stays open for the user: spec A's kind for both commands.
+
+## SI-257 — Depth sorting against compositing effect scopes (M7 C7.2a design note 3; interim)
+
+- **Sections:** 05 §2.8 (composite back to front by world Z, ties by Timeline order); 06 §2.4 (an effect applies to its
+  whole sub-tree, whose result is one child of the parent effect); 06 §6.2.
+- **Problem:** a member of a Clipping, Blur, flattening Colour Transform or Drop Shadow sub-tree can have a world Z
+  between two elements outside it. A global sort would split the scope's one image, and 06 §2.4 forbids that, but
+  neither section says where the scope sits among its siblings.
+- **Interim decision (not a stop):** members are sorted among themselves by today's rule; the scope is placed among its
+  siblings as one node at the effect element's own tier, world Z of its origin and Timeline rank. Content outside every
+  compositing scope is sorted as today, so a scene without effects keeps its order and its goldens
+  (`reviews/M7-design-render-pipeline.md` §3.2).
+- **Question:** is the effect element's own depth the scope's depth, or should the scope sort at its members' nearest Z?
+- **Ruled (G-10, condition 9):** the interim is accepted as written; the alternatives go to the user as listed.
+
+## SI-258 — The Drop Shadow's parent colour transform mode under a flattening parent (M7 C7.2a; interim)
+
+- **Sections:** 06 §3.4 render model item 3 (the inherited parent Colour Transform goes to the drawings and/or the
+  shadow by *parent colour transform mode*); 06 §3.2 (flatten on transforms the composite).
+- **Problem:** a parent Colour Transform with flatten on transforms the image that already holds both passes, so it
+  cannot reach one pass and not the other.
+- **Interim decision (not a stop):** the mode applies to the context of non-flattening parents only; under a flattening
+  parent it is ignored, and `fx.params.get` reports `parentColourTransformModeApplies: false` (SI-261) (design note 3
+  §5.3).
+- **Question:** ignore it there, or render the two passes into two flatten images and apply the parent to the chosen
+  ones?
+- **Ruled (G-10, condition 9):** the interim is accepted as written.
+
+## SI-259 — The blur kernel (M7 C7.2a; interim)
+
+- **Sections:** 06 §3.5 (a Gaussian-like separable blur of the given radius on premultiplied colour; a directional blur
+  with length = radius; the radius in output pixels).
+- **Problem:** the kernel's shape, its spread for a given radius and the directional blur's sampling are not fixed, and
+  the final renderer's picture is the reference every view is tested against.
+- **Interim decision (not a stop):** radial: three box passes per axis fitted to a Gaussian of sigma = radius / 3,
+  fractional widths weighting the end taps; motion: a box of length = radius along the angle, bilinear samples at unit
+  steps with fractional ends (design note 3 §4.4).
+- **Padding (ruling G-10, condition 1):** the intermediate image is padded by the kernel's real reach, not by the radius:
+  the sum of the three passes' half-widths, rounded up (the motion blur by its own reach along each axis). This can be
+  larger than 06 line 374's "padded by the radius", which would cut the blur's tail at the image's edge.
+- **Question:** is sigma = radius / 3 the look wanted, or should the radius be the sigma?
+- **Ruled (G-10, condition 9):** the interim is accepted as written; the padding as above.
+
+## SI-260 — The per-drawable colour transform on gradients and textures, and zero alpha (M7 C7.2a; interim)
+
+- **Sections:** 06 §3.2 (the formula; zero-alpha pixels unchanged; flatten off transforms each drawable); 06 §6.5 (the
+  evaluation order per fragment); 06 §6.7 (gradient and texture fills, each with the colour transforms).
+- **Problem:** applied per fragment, a gradient between a stop of alpha 0 and an opaque stop gets the additive alpha on
+  every fragment of non-zero alpha, which no gradient of transformed stops reproduces; textures sampled between texels
+  differ where the clamp is reached between them.
+- **Interim decision (not a stop):** the stops are transformed, with stops inserted where a channel crosses 0 or 255,
+  so the clamp is exact; a stop of alpha 0 stays 0. Texels are transformed once and then sampled. The difference is
+  limited to the band whose alpha is below the additive alpha (design note 3 §5.2).
+- **Question:** is this acceptable, or must the final renderer transform each fragment (a per-pixel pass, slower)?
+- **Ruled (G-10, condition 9):** the interim is accepted as written.
+
+## SI-261 — Additions to spec A's shapes for effects (M7 C7.2a; interim)
+
+- **Sections:** spec A `fx.renderList.get`, `fx.params.get`; 06 §3.4.
+- **Problem:** the render list item has no way to tell mask items from content; a singular shadow transform and a
+  parent mode that does not apply have no answer.
+- **Interim decision (not a stop):** an extra member `role: "mask"` on mask items; the warning
+  `fx.shadowDegenerate` when a shadow transform has zero determinant (no silhouette is drawn); the member
+  `parentColourTransformModeApplies` in `fx.params.get` for a Drop Shadow. Each is listed below for the user's spec A
+  list. C7.2a checks before building them that the registry's result checks accept an extra member and a warning code;
+  if it does not, they wait for the user and the interim is to leave them out.
+- **Question:** add them to spec A?
+- **Ruled (G-10, condition 9):** the interim is accepted as written.
+
+## SI-262 — `colour.usage.list`'s first call over a large project passes 100 ms (M7 C7.1a; interim)
+
+- **Sections:** spec A row `colour.usage.list` (kind `query`); 03 §16.1 item 7; ruling F-134 (work that can pass
+  100 ms on the plan's largest fixture is a job, with progress and a Cancel); plan §6's budget (100 ms p95, else a job).
+- **Measured** (`examples/c71_budgets.rs`, release, pinned both ways; `reviews/evidence/M7-C7.1a/budgets-2-*.json`):
+  over 1,000 drawings with 10,000 painted zones, the first call takes 157 ms on the performance cores and 262 ms on
+  the efficiency cores. It builds every drawing's zones. Later calls count only the drawings changed since, from the
+  uses kept per drawing: 12.7 ms and 22.2 ms p95 for the whole scene, 3.4 ms and 5.5 ms for one colour.
+- **Problem:** the first call after a project opens passes 100 ms, but spec A declares the command a query. A job is a
+  different kind with a different result, and only the user edits spec A (D-57).
+- **Interim decision (not a stop):** a query, as declared. Later calls are within the budget. The Colour panel asks for
+  usage only when a person asks to see it (a tooltip, Delete Colour, Remove Palette). Until then, a first call on a
+  large project holds the window for up to about a quarter of a second, and the panel shows its busy line while it waits (C7.1b).
+- **Question:** keep it a query, or add a job form (for example `colour.usage.list` with `async: true`) to spec A?
+- **Ruled (G-12):** a query; no background warming; the first call's time goes to the M11 list with its fixture.
+
+## SI-263 — Two codes for one bad colour value, and the empty export path (M7 C7.1a; interim)
+
+- **Sections:** spec A rows `colour.swatch.create`, `colour.swatch.set`, `colour.palette.create`, `colour.palette.set`
+  (parameters `value`, `values`, `palette`, `swatches`); 03 §15.1 (`colour.invalidValue`, `colour.invalidPath`);
+  11's argument layer (`arg.invalid`); ruling G-18 items 2 and 6.
+- **Problem:** a parameter A declares with a type (`rgba: colour`, `stops: [GradientStop]`) is refused by the argument
+  layer with `arg.invalid` before any handler runs, while the same colour inside an `object` parameter (`value`,
+  `values`, `palette`, `swatches`) reaches 03's validator and is `colour.invalidValue`. One bad colour therefore has
+  two codes, by the parameter that carries it. Likewise A declares `path: path`, so an empty export path is
+  `arg.invalid`, while 03 §15.1 gives `colour.invalidPath` for an empty or malformed path.
+- **Interim decision (ruling G-18, as built):** both stand. The argument layer refuses declared types with
+  `arg.invalid`; the contents of `value`, `values`, `palette` and `swatches` are judged only by note 1 §5's validator
+  (`colour.invalidValue`), their schemas declare only `object` or `array`. The empty export path is `arg.invalid`
+  (ruling G-18 item 6); a relative or malformed one that passes the argument layer is `colour.invalidPath`
+  (ruling G-16 item 11).
+- **Question:** should A declare the colour members of `value`/`values` as `object` too (one code,
+  `colour.invalidValue`), or should 03 §15.1 say that a declared parameter's type error is `arg.invalid`?
+
+## SI-264 — Codes the kernel answers that 03 §15.1 does not list (M7 C7.1a; interim)
+
+- **Sections:** 03 §15.1 (the colour codes); 03 §7 and §16.3 (paint, pick, protection); ruling G-17 item 5; ruling
+  G-20 item 5.
+- **Problem:** §15.1 is the list of colour codes, and the kernel answers codes it does not name.
+  - **Added by M7:**
+    - the warning `colour.recolourSkipped`. When `colour.swatch.delete` is called with `replaceWith`, the recolour
+      can skip drawings: locked ones, and uses of a protected colour. Those uses stay orphaned. Spec A's result
+      `{orphanedReferences, replaced}` has no member that can name them, so one warning names the locked drawings
+      and another names the protected colour (ruling G-17 item 5).
+    - the window's own message keys `colour.deletePalette` (the delete-palette question) and `colour.editorFailed`
+      (the editor's window could not open). Help explains both. No command answers either.
+  - **Added by M2 and M4 (kept unchanged), found in this comparison:**
+    - `colour.alreadyPainted`: Paint Unpainted on a region that is already painted;
+    - `colour.notPainted`: unpaint on an unpainted region;
+    - `colour.notPaintable`: a target that takes no fill;
+    - `colour.invisibleTarget`: an invisible stroke;
+    - `colour.protected`: a protected colour, SI-061;
+    - `colour.clipboardEmpty`: paste of a fill mapping when none was copied.
+- **Interim decision (not a stop):** the codes stand as built. `colour.recolourSkipped` is also listed beside the
+  proposed `skippedLocked`/`skippedProtected` members in the M7 table of spec A additions below. If the user adds those members, the warning becomes redundant.
+- **Question:** should 03 §15.1 list these codes, or name the existing ones each case should answer instead?
+
+## SI-265 — Effect parameters, presets, renderer options and the render list where 06 and A leave a choice (M7 C7.2a; interim)
+
+- **Sections:** 06 §2.6 (spans and repeats), §3.4 to §3.7 (presets among them), §6.8, §6.9 (renderer options), §8; spec A rows
+  `fx.params.set`, `fx.keyframe.add`, `fx.timing.set`, `fx.preset.apply`, `fx.renderer.options.set`,
+  `fx.renderList.get`, `fx.hitTest.run`.
+- **Problem and interim decisions (each is not a stop):**
+  - **A frame in a repeated run** of an effect names the same frame of its first run: keyframes are written there, and
+    every run shows them. An edit at a frame outside the effect's span acts at its nearest frame. `fx.keyframe.add`
+    refuses there instead, because a keyframe somewhere else is not what was asked. `duration` is one run's length.
+  - **Shake:** its values are read and written as its formula's, the exception to SI-089 that 06 §3.6 implies.
+  - **An applied preset cropped by a shorter run** ends on the curve's own value at the last frame, not on the preset's
+    last keyframe. `fx.preset.apply`'s `frame` is where a new effect starts.
+  - **Renderer options:** `finalTextureCacheMB` is 64 to 65,536, by default an eighth of the machine's memory held to
+    256 to 2,048 (512 when the memory is not known). The desktop host tells the kernel the memory; the headless host
+    does not, and `fx.renderer.capabilities.get` answers `systemMemoryMB: null` there: the library that reads it links
+    a window system library the headless build must not have; `previewCacheMB` is 50 to 4,000. 01's ranges are used
+    where 06 gives none. They are one state with the preferences. What each drives is owned by: `previewCacheMB` C7.3,
+    `overlayBuffering` C7.2b, `finalTextureCacheMB` M10.
+  - **An element render** (a list of elements): the effects above a listed element apply to it; a mask element that is
+    not listed shapes nothing.
+  - **Default names** of effects are numbered by the rule of `element.create`.
+  - **`fx.renderList.get`:** a scope's rows carry the effect's id as `elementId`. A clip's inversion, a blur's radius and
+    angle and a shadow's colour are not repeated there; `fx.params.get` answers them.
+  - **`fx.hitTest.run`** answers objects in a drawing's views, and elements and cameras in the Top and Side views. With a
+    radius it looks at the pixels within it, nearest first. Objects of one drawing that no single point has together
+    stand in the order found.
+- **Question:** does any of these need another rule?
+
+
+## SI-266 — A Timeline row for each effect parameter's value (M7 C7.2b; interim; question Q13)
+
+- **Spec:** 04 §2.9 and 06 §2.8: an effect's parameter rows are its parameter elements. 06 §2.10: one keyframe stores every
+  animatable parameter together. No row of the Timeline shows a parameter's value.
+- **Ambiguity:** whether a person should see and scrub a parameter's value on a row of its own in the Timeline. It would be a
+  new kind of row in `timeline.rows.list`, with a shown or hidden state.
+- **Interim:** no such row. The slider on the effect's Properties page scrubs, one undo step per drag.
+
+## SI-267 — Which handle of the shadow manipulator scales and which skews (M7 C7.2b; interim)
+
+- **Spec:** 06 §3.4: "drag handles to scale or skew it", with a constrain modifier that restricts movement to one axis.
+- **Ambiguity:** which handle does which, and what constrain means for a scale.
+- **Interim:** a corner scales about the opposite corner, the middle of a side along one axis, and a round handle beyond the top
+  and the right side skews along that side. Constrain keeps a move or a skew on one axis, and a corner's two factors equal
+  (`reviews/M7-design-effects-window.md` §6).
+
+## SI-268 — A particle block's seed depends on its index (M7 C7.3; interim)
+
+- **Spec:** 06 §4.6 seeds a block's generator from (seed, block index within the effect, particle-group index).
+- **Ambiguity:** removing or adding an earlier block changes the index, and so the picture, of every later block, though
+  nothing of the later block was edited.
+- **Interim:** as the spec says; `fx.block.remove` and `.add` warn when later blocks change.
+
+## SI-269 — The particles' place in depth against other elements (M7 C7.3; interim)
+
+- **Spec:** 06 §3.8.1 draws the particles in front of the effect's ordinary children; 05 §2.8 sorts every visible node by Z.
+- **Ambiguity:** where the batch stands against elements outside the effect.
+- **Interim:** in front of the frontmost of the effect's own children, at that child's depth; without children, at the effect's
+  own place (`reviews/M7-design-particles.md` §8).
+
+## SI-270 — The particle types' physical constants (M7 C7.3; interim)
+
+- **Spec:** 06 §3.8.5 and §4.4 name gravity, terminal speeds, sway, friction and drag, without values.
+- **Ambiguity:** whether a person or an agent may read or change them.
+- **Interim:** constants of the type, readable in its descriptor (`fx.types.get`), not parameters.
+
+## SI-271 — A gradient between stops of different alpha (M7 C7.2b; interim)
+
+- **Spec:** 03 line 502: "Interpolation between stops is linear per channel including alpha".
+- **Ambiguity:** per channel of the straight colour, or of the colour weighted by its alpha (premultiplied). They differ
+  only where two neighbouring stops have different alphas: from opaque yellow to clear blue, the straight form passes
+  through half-clear grey, the premultiplied one through half-clear yellow.
+- **Interim:** premultiplied, what the final renderer has drawn since M2, with every golden of a gradient. The views drew the
+  straight form until C7.2b (up to 31 of 255 apart between alphas of 100 and 38 percent), and so did the colour the editor
+  gives a new stop; both now follow the renderer. The swatches' own previews were premultiplied already.
+
+## SI-272 — Intensity where a particle type fills or breaks (M7 C7.3; interim)
+
+- **Spec:** 06 line 520 makes intensity the particles born a frame; lines 549-555 have fog and cloud fill their region and shatter break
+  its image at the first frame; line 600 says intensity 0 at all frames gives no particles.
+- **Ambiguity:** what intensity does for those three types.
+- **Interim:** fog and cloud bear 24 frames' worth at the first step, up to the cap, then `intensity` a frame. Shatter bears every
+  piece at the first simulated frame if the intensity there is above 0, and none otherwise.
+
+## SI-273 — An effect's keyframes in the Timeline's rows (M7 C7.2b; interim)
+
+- **Spec:** 04 line 209 shows an effect's keyframes on its track; 06 line 222 makes one keyframe hold every parameter; 04 §17.5
+  gives a row's keyframe its `channels`, of which it names four, all of a transform.
+- **Ambiguity:** which channel an effect's keyframe names.
+- **Interim:** none: the row's keyframe has its frame and its segment, and `channels` is empty. The window draws it as a cross. Until
+  C7.2b an effect's keyframes were missing from its row. `anim.key.move` moves every parameter of one, as dragging it does.
+
+## SI-274 — A keyframe of all parameters on another parameter's eased segment (M7 C7.2a; interim, ruling G-38)
+
+- **Spec:** 06 §2.10 lines 218 to 220: a keyframe holds a value of every animatable parameter.
+- **Ambiguity:** what a keyframe made for one parameter does to the eased segment another has at that frame. Half of an
+  ease is not an ease, so the value at the new frame, the values between and the kind of the segment cannot all stay.
+- **Interim:** what `anim.function.key.add` does: the value stays at the new frame and at the old keys, the new key starts
+  a segment of the kind new keys get, and the values between change. The curve type and the presets shown are the
+  person's choice; a completion does not change them. The answer names the function.
+
+## SI-275 — A block's keyframed values and the function editor (M7 C7.3a; interim)
+
+- **Sections:** 06 §2.10 (keyframes of an effect), 06 §3.8.4 and the record's `{keyframes: [{frame, value}]}`; 05 §10 (functions).
+- **What is open:** a block's eight animatable values are stored as a list of frames and values, with no curve type, no handles and no ids. The function
+  editor and the `anim.function.*` commands work on functions that have all three. 06 does not say that a block's values open there, and not how they run
+  between two keyframes.
+- **Interim:** they go straight from one keyframe to the next. `fx.params.set` and `fx.keyframe.add` refuse another curve type for them by name;
+  `fx.curve.get` answers them as linear curves; `anim.function.list` does not list them, and a block's fields have no button that opens the function editor.
+- **Question:** should a block's values have the curve types and the editor that every other effect's parameters have? It needs a change of the stored record.
+
+## SI-276 — Where a particle region stands (M7 C7.3a; interim)
+
+06 line 506 puts the region's bottom at the effect's origin, and line 1152 asks that a type's own region covers the camera's frame with a margin.
+An effect has no place of its own (line 51), so a new one's origin is the middle of the frame, and a region that starts there covers its upper half only.
+
+**Interim:** the region's bottom stands 6 fields below the origin of the space the effect is in, at the lower edge of the 12-field square. A region of a
+type's own size then covers the frame, and a peg above turns and scales it about its middle. `fx.particles.get` measures from the region's bottom, or in the scene.
+**Alternative:** the literal origin, and a new effect is made on a peg 6 fields down.
+
+## SI-277 — What a shatter does with artwork outside the second drawing's shapes (M7 C7.3a; interim)
+
+06 §3.8.6 breaks the first drawing attached into the closed shapes of the second. It does not say what becomes of the parts of the first drawing that
+lie in none of them, nor whether a third drawing means anything.
+
+**Interim:** what lies in no shape is not drawn from the block's first frame on, and the drawings after the second are not used. A person who wants
+the whole picture to fly draws shapes that cover it; `fx.particles.get` gives the number of pieces. With one drawing the pieces cover its whole box.
+**Alternative:** what is left over stays as one more piece, or stands still.
+
+## SI-278 — What a block of a particle type of another version answers and takes (M7 C7.3a; interim, ruling G-56 item 1)
+
+06 lines 568 to 569 keep such a block, let it draw nothing and let a known type take its place. They do not say what the commands answer for it, what of it
+may be changed besides, or what becomes of a known type's unknown variant or sprite set. 10 VER-02 makes an object of a newer version read-only.
+
+**Interim:** the block is held whole as the file has it and saved so. `type` is the name in the file, so the results' `type` is a text and no closed list;
+`static` and `dynamic` hold what of them this version can read. The block rule of 06 stands over VER-02: its type, a preset, its frames (the blocks of an
+effect are consecutive), its removal and copies work; every other change is refused with `doc.unknownValue`. A command never brings such a type in.
+An unknown variant is kept and moves as the type's first; an unknown sprite set is kept and the type's own is drawn. Opening names each with a warning.
+**Alternative:** the block is read-only but for its type.
+
+## SI-279 — Where a drifting sprite leaves its region (M7 C7.3a; interim, ruling G-57 item 2)
+
+06 line 539 lets the particles of fog and cloud that leave the region enter again on the opposite side, and lines 499 to 501 make the region a box of the
+block's size. It does not say what of a sprite has to have left. These sprites are up to some 640 units wide: one whose middle is the measure leaps while
+half of it is seen.
+
+**Interim:** the region's side is where a sprite's picture leaves it, not its middle. The middle goes on past each side by the lesser of 320 units and half
+the region's width, and the first places are spread over the same width. Height and depth have no such margin.
+**Alternative:** the middle is the measure, and a person hides the leap with a region wider than the frame.
+
+## SI-280 — Sprites that fly as what they are (M7 C7.3a; interim, ruling G-55 items 7, 8, 10 to 12)
+
+06 lines 533 to 543 give each particle type one way to move and to turn its sprites; lines 566 to 575 ask for presets of a type with quite other
+artwork. Rain turns its sprites along the fall, so petals in rain fell side on and stiff. An eruption throws everything in an arc, so smoke came down
+like water, and sparks spun.
+
+**Interim:** a built-in sprite set may say how its sprites fly, and the type's rules stand where it says nothing. *Along*: head first along the way, in
+snow and eruptions too (sparks, driven snow). *Tumbling*: a turn and a spin by chance in rain too, and 60 frames on the floor before the fade
+(petals, leaves, confetti). *Rising*: slowed by the air and then rising, growing and thinning in an eruption (smoke). A person's own drawings fly as the type
+has it. Nothing of it is a parameter or in a command's answer.
+**Alternative:** a block parameter for it, which spec A would have to declare; a person could then choose it for drawings of their own.
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
@@ -3235,3 +3569,19 @@ Ruling D-57 as above: none is built.
 | Proposed row (A's columns: id, kind, label, parameters, result, undo) | Why | Without it |
 |---|---|---|
 | `anim.node.get` result member `pathDisplay: bool` (and `timeline.rows.list` row member `pathDisplay`) | read back the per-node motion-path switch `anim.node.pathDisplay.set` sets (SI-229) | the scene answer draws the paths; an agent sees the switch only by the paths a render of the view shows |
+
+## Spec A additions proposed by M7, for the user
+
+Ruling D-57 as above: none is built.
+
+| Proposed row (A's columns: id, kind, label, parameters, result, undo) | Why | Without it |
+|---|---|---|
+| `colour.editor.get` \| query \| The colour editor's state and pending edit \| — \| `{open: bool, colourId?, styleId?, pending: value\|null}` \| n/a | an agent can close the editor and commit or discard a person's pending edit (`colour.editor.close {commit}`) but cannot see what it would commit (ruling G-5; M7 design note 1 §4.8) | the pending value lives in the window and is committed by it; an agent sees the result only after the commit (`colour.swatch.changed`) |
+| `colour.swatchNames.get` \| query \| Whether swatch names are shown \| — \| `{visible}` \| n/a | 03 §16.1 item 1 asks every piece of the palette view's state to be readable; `colour.swatchNames.set` has no read (SI-254) | the state is kept in the persisted window state and the window reads it as design note 3 settles; an agent cannot read it |
+| `colour.palette.import` and `colour.palette.export` as kind `job` (parameters unchanged; result `{jobId}`, the record's result as today's) | a palette file of G-6's 10,000 swatches takes 506 ms to import, and the 65,536 bound takes 3.6 s; one 4,096-square texture takes 531 ms (SI-256). F-134 asks for a job with a Cancel | atomic actions; the dialog shows an indeterminate progress with no Cancel |
+| `fx.renderList.get` item member `role?: enum "mask"` | tells a Clipping's mask items from its content in the list (SI-261; design note 3 §3.4) | the mask items come first inside the clip scope, and an agent tells them apart by their element's parent |
+| warning `fx.shadowDegenerate` (on renders and `fx.renderList.get`) | a Drop Shadow whose shadow transform has zero determinant draws no silhouette (SI-261) | nothing is drawn and nothing says why |
+| `colour.swatch.delete` result members `skippedLocked: [drawingId]`, `skippedProtected: [colourId]` | a delete with `replaceWith` leaves the uses in locked drawings and of protected colours orphaned, and A's result `{orphanedReferences, replaced}` cannot say where (ruling G-17 item 5; design note 1 §4.4) | the warning `colour.recolourSkipped` names them, once for locked drawings and once for protected colours |
+| `alsoChanged?: [channel]` in the results of `anim.function.set`, `.key.add`, `.key.set`, `.key.remove`, `.key.duplicate`, `anim.key.move`, `.key.remove`, `anim.channel.cut` and `.paste` (**built**, by ruling G-36: "the answer and the events name every function changed") | an effect's keyframe holds every animatable parameter (06 §2.10), so a command on one of its functions changes the others; A's results name only the one given | an agent would learn it from `anim.changed` and the change records alone |
+| `fx.params.get` result member `parentColourTransformModeApplies: bool` (Drop Shadow) | the parent mode cannot apply under a flattening parent (SI-258) | the mode is ignored there without notice |
+| `timeline.rows.list` row member `effect?: {active: bool, frames: {start, end}\|null, why: enum\|null}` (effect rows; **built** as an additional member, ruling G-43) | 06 §2.7 dims the icon of an effect that does nothing at the current frame | the window would work it out from the rows, and a hidden parameter element whose row is not listed could not be seen |

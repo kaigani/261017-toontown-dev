@@ -150,6 +150,9 @@ fn planar_graph_side_assignments_zone_ids_fills_and_membership_are_identical_acr
     assert_eq!(sa, state(&b), "two executors of one run");
     // History-pinned oracle: reversing only the exact FOV digits must recover the old complete-state digest.
     let old_spelling = sa.replace("41.11209043916693", "41.1121");
+    let old_spelling = ["1500", "40", "3000"]
+        .iter()
+        .fold(old_spelling, |s, n| s.replacen("\"maxParticles\": 0", &format!("\"maxParticles\": {n}"), 1));
     assert_eq!(old_spelling.len(), 115371);
     assert_eq!(
         tt_persist::fsx::sha256(old_spelling.as_bytes()),

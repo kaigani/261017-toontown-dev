@@ -95,7 +95,7 @@ function actions() {
           : command === 'timeline.view.set'
             ? { zoomLevel: 3, firstFrame: 1, lastFrame: 40 }
             : {};
-      return { token: 1, done: Promise.resolve({ status: 'ok', result }) };
+      return { token: 1, done: Promise.resolve({ status: 'ok', result, warnings: [] }) };
     },
   };
   const services = { engine } as unknown as ShellServices;

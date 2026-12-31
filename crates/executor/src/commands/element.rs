@@ -179,6 +179,12 @@ fn build(
         bar,
         slot: None,
     });
+    let mut record = to_json(&el)?;
+    if let Some(ty) = super::fx_params::FxType::of(t).filter(|ty| ty.is_particles()) {
+        // A particle effect starts with one block over its bar (06 §3.8.2).
+        let first = super::fx_block::first_block(cx, ty, bar.0, bar.1)?;
+        record["blocks"] = json!([first.record()?]);
+    }
     let mut node = TreeNode { id: id.clone(), children: Vec::new() };
     let params: &[(ParamSlot, &str)] = match t {
         ElementType::Clipping => &[(ParamSlot::Mask, "mask")],
@@ -210,7 +216,7 @@ fn build(
         node.children.push(pnode);
         extra.push(NewElement { id: pid, json: to_json(&p)?, column: false });
     }
-    Ok((NewElement { id, json: to_json(&el)?, column: t.is_cell_based() }, node))
+    Ok((NewElement { id, json: record, column: t.is_cell_based() }, node))
 }
 
 /// Where new elements go: the Timeline level (`parent`) and position (`index`), and the Exposure Sheet column they
@@ -309,7 +315,7 @@ fn selected_column(cx: &Cx, doc: &Document, scene: &Id) -> Option<Id> {
         .find(|id| doc.scene_of(id) == Some(scene) && doc.element(id).is_some_and(|e| e.element_type().is_cell_based()))
 }
 
-fn scene_len(doc: &Document, scene: &Id) -> u32 {
+pub(crate) fn scene_len(doc: &Document, scene: &Id) -> u32 {
     doc.scene(scene).map_or(1, |s| as_u32(usize::try_from(doc.scene_length(s)).unwrap_or(1)))
 }
 
@@ -323,6 +329,124 @@ fn warn_drawing_mode(cx: &mut Cx, t: ElementType, ids: &[String]) {
             ids.to_vec(),
         );
     }
+}
+
+/// The names of `count` new elements of type `t` (04 §3.3): `given` and numbered names after it, else default ones.
+pub(crate) fn creation_names(
+    given: Option<&str>,
+    t: ElementType,
+    taken: &BTreeSet<String>,
+    count: usize,
+    most: usize,
+) -> Result<Vec<String>, CommandError> {
+    let Some(n) = given else { return Ok(default_names(t, taken, count)) };
+    let base = element_name(n, "/name")?;
+    let too_long = |n: &str| {
+        (n.chars().count() > most).then(|| {
+            let details = json!({ "pointer": "/name", "name": n, "maxLength": most });
+            if n == base {
+                let what = if most < x::MAX_NAME_CHARS { "an effect's" } else { "an element's" };
+                return err("element.nameTooLong", format!("{what} name has at most {most} characters"), details);
+            }
+            err("element.nameTooLong", format!("the name `{n}` made from it has more than {most} characters"), details)
+                .hint(format!("give a name that leaves room for `_{}`", count.saturating_sub(1)))
+        })
+    };
+    if let Some(e) = too_long(&base) {
+        return Err(e);
+    }
+    if taken.contains(&base) {
+        return Err(duplicate_name(&base, "/name"));
+    }
+    let mut v = vec![base.clone()];
+    v.extend(x::unique_names(&base, &|n| taken.contains(n) || n == base, count.saturating_sub(1), true));
+    match v.iter().find_map(|n| too_long(n)) {
+        Some(e) => Err(e),
+        None => Ok(v),
+    }
+}
+
+/// The longest name given to an effect (06 §2.5).
+pub(crate) const MAX_EFFECT_NAME: usize = 20;
+
+/// The most characters the name of a new element has: an effect's 20 (06 §2.5), any other's 64 (10 §1.3).
+fn name_limit(t: ElementType) -> usize {
+    if t.is_effect() { MAX_EFFECT_NAME } else { x::MAX_NAME_CHARS }
+}
+
+/// [`name_limit`] for the names made from `name`. This section's commands and files give an effect a longer name too (10
+/// §1.3): the names made from that one have its room.
+pub(crate) fn copy_limit(t: ElementType, name: &str) -> usize {
+    let most = name_limit(t);
+    if name.chars().count() > most { x::MAX_NAME_CHARS } else { most }
+}
+
+/// The name of a copy of `e`: its name and a number, the name shortened where both do not fit.
+fn copy_name(e: &Element, taken: &BTreeSet<String>) -> String {
+    x::numbered_name(e.name(), "_", 1, &|n| taken.contains(n), copy_limit(*e.element_type(), e.name()))
+}
+
+/// Where a new element goes when the call names no place (04 §3.2): above the selected row, else on top of the scene.
+pub(crate) fn default_place(
+    cx: &Cx,
+    doc: &Document,
+    scene: &Id,
+    scene_named: bool,
+    t: ElementType,
+) -> Result<(Option<Id>, Option<usize>), CommandError> {
+    let sc = doc.scene(scene).ok_or_else(|| internal("scene"))?;
+    Ok(match selected_row(cx, doc, scene).map(|r| outside_skeleton_groups(doc, sc, r, t)) {
+        Some(row) if !scene_named => {
+            let lvl = h::parents(sc.tree()).get(&row).cloned().flatten();
+            let i = h::level_ids(sc.tree(), lvl.as_ref()).iter().position(|x| *x == row);
+            (lvl, i)
+        }
+        _ => (None, Some(0)),
+    })
+}
+
+/// The effects `fx.create` makes, each resolved and checked.
+pub(crate) struct NewEffects<'a> {
+    pub element_type: ElementType,
+    pub names: &'a [String],
+    pub scene: &'a Id,
+    pub parent: Option<&'a Id>,
+    pub index: Option<usize>,
+    /// Start and the whole length, every loop included.
+    pub bar: (u32, u32),
+    pub loops: u32,
+}
+
+/// Stages new effects with their parameter elements, makes them the selection and answers their ids (06 §2.5); the
+/// elements are those of `element.create`.
+pub(crate) fn create_effects(cx: &mut Cx, n: &NewEffects<'_>, budget: &mut Budget) -> Result<Vec<Id>, CommandError> {
+    let doc = cx.document()?.clone();
+    let sc = doc.scene(n.scene).ok_or_else(|| internal("scene"))?;
+    let mut taken = scene_names(&doc, sc);
+    let mut changes = Changes::default();
+    let (mut news, mut nodes, mut extra) = (Vec::new(), Vec::new(), Vec::new());
+    for name in n.names {
+        budget.spend(h::count(sc.tree()) + 4)?;
+        let (mut e, node) = build(cx, &mut changes, n.element_type, name.clone(), n.bar, &mut taken, &mut extra)?;
+        if n.loops > 1 {
+            e.json["loops"] = json!(n.loops);
+        }
+        news.push(e);
+        nodes.push(node);
+    }
+    let ids: Vec<Id> = news.iter().map(|e| e.id.clone()).collect();
+    news.extend(extra);
+    place(&doc, &mut changes, n.scene, &news, nodes, Slot { parent: n.parent, index: n.index, after: None })?;
+    changes.stage(cx)?;
+    let strs: Vec<String> = ids.iter().map(|i| i.as_str().to_owned()).collect();
+    cx.app_mut().set_selection("timeline", strs.clone());
+    if let Some(first) = ids.first() {
+        cx.app_mut().scene = Some(n.scene.clone());
+        cx.app_mut().element = Some(first.clone());
+        cx.app_mut().drawing = None;
+    }
+    emit_state(cx, n.scene, &strs, "created");
+    Ok(ids)
 }
 
 // ----- element.create ---------------------------------------------------------------------------------------------
@@ -417,25 +541,8 @@ pub(crate) fn element_create(cx: &mut Cx, p: CreateParams) -> Result<CreateResul
         }
     }
     let mut taken = scene_names(&doc, sc);
-    let names = match &p.name {
-        Some(n) => {
-            let base = element_name(n, "/name")?;
-            if taken.contains(&base) {
-                return Err(duplicate_name(&base, "/name"));
-            }
-            let mut v = vec![base.clone()];
-            v.extend(x::unique_names(&base, &|n| taken.contains(n) || n == base, p.count as usize - 1, true));
-            if v.iter().any(|n| n.chars().count() > 64) {
-                return Err(err(
-                    "element.nameTooLong",
-                    "a derived name exceeds 64 characters",
-                    json!({ "pointer": "/name" }),
-                ));
-            }
-            v
-        }
-        None => default_names(t, &taken, p.count as usize),
-    };
+    let most = copy_limit(t, p.name.as_deref().unwrap_or_default().trim());
+    let names = creation_names(p.name.as_deref(), t, &taken, p.count as usize, most)?;
     // Placement (04 §3.2).
     let (tree_parent, index) = match (&parent, &above) {
         (Some(pid), None) => (Some(pid.clone()), Some(0)),
@@ -452,14 +559,7 @@ pub(crate) fn element_create(cx: &mut Cx, p: CreateParams) -> Result<CreateResul
             let i = h::level_ids(sc.tree(), lvl.as_ref()).iter().position(|x| x == a);
             (lvl, i)
         }
-        (None, None) => match selected_row(cx, &doc, &scene).map(|r| outside_skeleton_groups(&doc, sc, r, t)) {
-            Some(row) if p.scene_id.is_none() => {
-                let lvl = h::parents(sc.tree()).get(&row).cloned().flatten();
-                let i = h::level_ids(sc.tree(), lvl.as_ref()).iter().position(|x| *x == row);
-                (lvl, i)
-            }
-            _ => (None, Some(0)),
-        },
+        (None, None) => default_place(cx, &doc, &scene, p.scene_id.is_some(), t)?,
     };
     if let Some(pid) = &tree_parent
         && !parentable(*element(&doc, pid)?.element_type())
@@ -512,7 +612,7 @@ pub(crate) fn element_create(cx: &mut Cx, p: CreateParams) -> Result<CreateResul
     Ok(CreateResult { element_ids: ids, names, warnings })
 }
 
-fn not_parentable(doc: &Document, id: &Id) -> CommandError {
+pub(crate) fn not_parentable(doc: &Document, id: &Id) -> CommandError {
     let (name, t) = doc.element(id).map_or((String::new(), ""), |e| (e.name().clone(), e.element_type().as_str()));
     err(
         "element.notParentable",
@@ -605,7 +705,7 @@ fn one_scene(doc: &Document, ids: &[Id]) -> Result<Id, CommandError> {
 }
 
 /// The frame range an element occupies (bar or exposed cells); `None` when empty.
-fn extent(doc: &Document, id: &Id) -> Option<(u32, u32)> {
+pub(crate) fn extent(doc: &Document, id: &Id) -> Option<(u32, u32)> {
     let e = doc.element(id)?;
     if let (Some(s), Some(d)) = (e.start(), e.duration()) {
         return Some((*s, s.saturating_add(*d).saturating_sub(1)));
@@ -895,7 +995,7 @@ pub(crate) fn element_clone(cx: &mut Cx, p: CloneParams) -> Result<CloneResult, 
             }
             n
         }
-        None => x::unique_names(e.name(), &|n| taken.contains(n), 1, true).concat(),
+        None => copy_name(e, &taken),
     };
     let mut budget = Budget::new("cloning an element");
     budget.spend(h::count(sc.tree()) + x::runs_len(e.exposure().as_deref().unwrap_or(&[])))?;
@@ -979,7 +1079,7 @@ pub(crate) fn element_duplicate(cx: &mut Cx, p: DuplicateParams) -> Result<Dupli
         let mut columns: Vec<(Id, Id)> = Vec::new();
         for e_id in &subtree {
             let e = element(&doc, e_id)?;
-            let name = x::unique_names(e.name(), &|n| taken.contains(n), 1, true).concat();
+            let name = copy_name(e, taken);
             taken.insert(name.clone());
             let (new, mut json) = copied_element(cx, &doc, e_id, &name)?;
             if let Some(bank) = e.drawing_bank_id() {
@@ -2050,10 +2150,14 @@ fn retimed_channels(
             // The held value: the original curve at the new end, before anything is removed (SI-089).
             if mode == KeyMode::Keep
                 && name != "velocity"
+                // A keyframe of a Shake's amplitude is a jolt of its own (06 §3.7): none is added at the cut (SI-265).
+                && name != "amplitude"
                 && keys.iter().any(|k| k.get("frame").and_then(Value::as_u64).is_some_and(|f| f > u64::from(new)))
                 && !keys.iter().any(|k| k.get("frame").and_then(Value::as_u64) == Some(u64::from(new)))
                 && let Some(value) = data.curve_at(name, end)
             {
+                let param = super::fx_params::animated_param(data.kind, name);
+                let value = param.map_or(value, |p| p.stored(value));
                 let mut held =
                     super::anim_common::new_key(cx, new, value, tt_model::entities::channel::Easing::Linear)?;
                 held["constantSegment"] = json!(false);
@@ -2152,6 +2256,28 @@ fn retimed_channels(
     Ok(changed.then_some(Value::Object(out)))
 }
 
+/// `fx.timing.set`: one effect's bar through the same function as every bar (rule E-4: one state, one answer).
+/// `duration` is the whole bar.
+pub(crate) fn retime(
+    cx: &mut Cx,
+    id: &Id,
+    start: Option<i64>,
+    duration: Option<i64>,
+    loops: Option<i64>,
+    scale: bool,
+) -> Result<(), CommandError> {
+    let p = TimingParams {
+        element_ids: Some(vec![id.as_str().to_owned()]),
+        start,
+        start_delta: None,
+        duration,
+        anchor: Anchor::Start,
+        keyframes: if scale { KeyMode::Scale } else { KeyMode::Keep },
+        loops,
+    };
+    element_timing_set(cx, p).map(|_| ())
+}
+
 #[command(
     id = "element.timing.set",
     precheck = precheck_timing_set,
@@ -2179,6 +2305,7 @@ pub(crate) fn element_timing_set(cx: &mut Cx, p: TimingParams) -> Result<TimingR
     let mut changes = Changes::default();
     let mut bars = Vec::new();
     let mut changed = Vec::new();
+    let mut blocks = Vec::new();
     for id in &ids {
         let e = element(&doc, id)?;
         let t = *e.element_type();
@@ -2270,9 +2397,24 @@ pub(crate) fn element_timing_set(cx: &mut Cx, p: TimingParams) -> Result<TimingR
             if let Some(ch) = doc.entry_raw_json(&EntryKey::Element(id.clone())).map_err(internal)?.get("channels")
                 && let Some(next) = retimed_channels(cx, &data, ch, old_cycle, new_cycle, p.keyframes, &mut budget)?
             {
+                // An effect parameter whose last keyframe went keeps its value as the constant (06 §2.10).
+                for name in ch.as_object().into_iter().flat_map(serde_json::Map::keys) {
+                    if next.get(name).is_none()
+                        && let Some(param) = super::fx_params::animated_param(t, name)
+                        && let Some(v) = data.curve_at(name, f64::from(new_cycle))
+                    {
+                        ops.push(op("add", &format!("/params/{name}"), Some(param.constant(v))));
+                    }
+                }
                 ops.push(op("replace", "/channels", Some(next)));
-                super::anim_common::emit_static(cx, id, &["channels"]);
             }
+        }
+        if super::fx_params::FxType::of(t).is_some_and(super::fx_params::FxType::is_particles) {
+            // The blocks of a particle effect are its bar (06 §3.8.2).
+            let left = p.anchor == Anchor::End && ns != as_u32(usize::try_from(s).unwrap_or(1));
+            let b = super::fx_block::retimed(e, (ns, nd), left, p.keyframes == KeyMode::Scale)?;
+            ops.extend(super::fx_block::record_ops(e, &b)?);
+            blocks.push(b);
         }
         if i64::from(nl) != loops {
             ops.push(op("replace", "/loops", Some(json!(nl))));
@@ -2287,6 +2429,9 @@ pub(crate) fn element_timing_set(cx: &mut Cx, p: TimingParams) -> Result<TimingR
     }
     changes.stage(cx)?;
     state_by_scene(cx, &doc, &changed, "timing");
+    for b in &blocks {
+        super::fx_block::announce(cx, b);
+    }
     Ok(TimingResult { elements: bars })
 }
 

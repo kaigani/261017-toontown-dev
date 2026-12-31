@@ -1,0 +1,982 @@
+{
+  "step": 21,
+  "checks": [],
+  "assertions": [],
+  "ids": {
+    "pal": "pal_01K7JJN800EYRWVYFW45KFGTF7",
+    "day": "sty_01K7JJN801H21M4C6BWTT9QNGZ",
+    "night": "sty_01K7JJN802348AV4XKQY7AYB75",
+    "Red": "col_01K7JJN803D2S6N1G80MQHXERT",
+    "Green": "col_01K7JJN804W6182JQ62VTNBTNH",
+    "Glass": "col_01K7JJN805VS1QJKFDD7TAQ6V0",
+    "Fade": "col_01K7JJN806PVCHR2VDH4KTBJKK",
+    "Glow": "col_01K7JJN807W9Y3FK5GAMJN0TK7",
+    "Tex": "col_01K7JJN808WMPQA2WF5PNWSDN4",
+    "el": "el_01K7JJN800C57TWNVA39W2GW1H",
+    "drawing": "dr_01K7JJN800PQR90K079GT8T8ZE",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_0581C63R625VD5X862W8N14YHQ",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_2C84Z42EE4D0KVVXP3T9K1M7SG",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_QK2B6QNH7TZ3Y9WMP5QSVA94YH",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_S27RNWSR58ZKBFPBF9ESB5M8SX",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_5M4RRM9CQAZ7D9B2S7PKED5SN4"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "before": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:03.931Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:03.938Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:03.943Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:03.948Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.000Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.014Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.037Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.043Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.047Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.051Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.054Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.058Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.062Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.066Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  },
+  "beforeTexture": {
+    "paletteId": "pal_01K7JJN800EYRWVYFW45KFGTF7",
+    "index": 5,
+    "swatch": {
+      "colourId": "col_01K7JJN808WMPQA2WF5PNWSDN4",
+      "type": "swatch",
+      "rev": 3,
+      "name": "Tex",
+      "kind": "texture",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN801H21M4C6BWTT9QNGZ": {
+          "image": "textures/5b9a03fcd546f739.png",
+          "tile": true,
+          "width": 64,
+          "height": 32
+        },
+        "sty_01K7JJN802348AV4XKQY7AYB75": {
+          "image": "textures/5b9a03fcd546f739.png",
+          "tile": true,
+          "width": 64,
+          "height": 32
+        }
+      }
+    },
+    "resolved": {
+      "image": "textures/5b9a03fcd546f739.png",
+      "tile": true,
+      "width": 64,
+      "height": 32
+    },
+    "width": 64,
+    "height": 32
+  },
+  "nativeMenuChecks": [
+    {
+      "after": "Alt+N",
+      "active": false
+    },
+    {
+      "after": "Alt+N",
+      "active": false
+    }
+  ],
+  "replaced": {
+    "paletteId": "pal_01K7JJN800EYRWVYFW45KFGTF7",
+    "index": 5,
+    "swatch": {
+      "colourId": "col_01K7JJN808WMPQA2WF5PNWSDN4",
+      "type": "swatch",
+      "rev": 16,
+      "name": "Tex",
+      "kind": "texture",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN801H21M4C6BWTT9QNGZ": {
+          "image": "textures/6f55de1e31228248.png",
+          "tile": true,
+          "width": 48,
+          "height": 24
+        },
+        "sty_01K7JJN802348AV4XKQY7AYB75": {
+          "image": "textures/5b9a03fcd546f739.png",
+          "tile": true,
+          "width": 64,
+          "height": 32
+        }
+      }
+    },
+    "resolved": {
+      "image": "textures/6f55de1e31228248.png",
+      "tile": true,
+      "width": 48,
+      "height": 24
+    },
+    "width": 48,
+    "height": 24
+  },
+  "replaced-artwork": {
+    "view": "drawingView",
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      336.0,
+      343.5
+    ],
+    "samples": {
+      "Red": {
+        "pixel": [
+          86,
+          344
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Green": {
+        "pixel": [
+          206,
+          344
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade": {
+        "pixel": [
+          326,
+          344
+        ],
+        "rgb": [
+          126,
+          0,
+          129
+        ]
+      },
+      "Glow": {
+        "pixel": [
+          446,
+          344
+        ],
+        "rgb": [
+          251,
+          251,
+          251
+        ]
+      },
+      "Tex": {
+        "pixel": [
+          566,
+          344
+        ],
+        "rgb": [
+          0,
+          180,
+          220
+        ]
+      }
+    },
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800PQR90K079GT8T8ZE",
+          "rev": 15,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": true
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 3,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 42512828,
+      "lastError": null
+    },
+    "capture": "step21-replaced-artwork.png"
+  },
+  "newSize": [
+    {
+      "id": "textureProperties",
+      "text": "Name Width and height: 48 \u00d7 24 pixels Tile (zones painted afterwards repeat the image; off stretches it) Deformable by bonesReplace image\u2026OKCancel",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 261,
+        "top": 0,
+        "right": 360,
+        "bottom": 261,
+        "left": 0
+      }
+    },
+    {
+      "id": "textureProperties.name",
+      "text": "",
+      "value": "Tex",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 37.90625,
+        "y": 0,
+        "width": 165,
+        "height": 23,
+        "top": 0,
+        "right": 202.90625,
+        "bottom": 23,
+        "left": 37.90625
+      }
+    },
+    {
+      "id": "textureProperties.size",
+      "text": "Width and height: 48 \u00d7 24 pixels",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 36,
+        "width": 360,
+        "height": 17,
+        "top": 36,
+        "right": 360,
+        "bottom": 53,
+        "left": 0
+      }
+    },
+    {
+      "id": "textureProperties.tile",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 4,
+        "y": 69,
+        "width": 13,
+        "height": 13,
+        "top": 69,
+        "right": 17,
+        "bottom": 82,
+        "left": 4
+      }
+    },
+    {
+      "id": "textureProperties.deformable",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 70.359375,
+        "y": 88,
+        "width": 13,
+        "height": 13,
+        "top": 88,
+        "right": 83.359375,
+        "bottom": 101,
+        "left": 70.359375
+      }
+    },
+    {
+      "id": "textureProperties.preview",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 104,
+        "width": 128,
+        "height": 128,
+        "top": 104,
+        "right": 128,
+        "bottom": 232,
+        "left": 0
+      }
+    },
+    {
+      "id": "textureProperties.replace",
+      "text": "Replace image\u2026",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 128,
+        "y": 215,
+        "width": 110.90625,
+        "height": 23,
+        "top": 215,
+        "right": 238.90625,
+        "bottom": 238,
+        "left": 128
+      }
+    },
+    {
+      "id": "textureProperties.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 238,
+        "width": 35.34375,
+        "height": 23,
+        "top": 238,
+        "right": 35.34375,
+        "bottom": 261,
+        "left": 0
+      }
+    },
+    {
+      "id": "textureProperties.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 35.34375,
+        "y": 238,
+        "width": 55.984375,
+        "height": 23,
+        "top": 238,
+        "right": 91.328125,
+        "bottom": 261,
+        "left": 35.34375
+      }
+    }
+  ],
+  "captures": [
+    "step21-new-size.png",
+    "step21-refusal.png"
+  ],
+  "pixelSamples": {
+    "new-size": {
+      "chips": {},
+      "size": [
+        360,
+        261
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 261,
+        "top": 0,
+        "right": 360,
+        "bottom": 261,
+        "left": 0
+      }
+    },
+    "refusal": {
+      "chips": {},
+      "size": [
+        360,
+        385
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 385,
+        "top": 0,
+        "right": 360,
+        "bottom": 385,
+        "left": 0
+      }
+    }
+  },
+  "refusal": [
+    {
+      "id": "textureProperties",
+      "text": "Name Width and height: 48 \u00d7 24 pixels Tile (zones painted afterwards repeat the image; off stretches it) Deformable by bonesReplace image\u2026New image: bad.png (applied at OK)the texture image `C:\\Users\\kaiga\\work\\review\\m7-c71b-r1\\source\\review-c71b-b\\assets\\bad.png` cannot be read: not a supported image file: the file is not PNG, JPEG, BMP, GIF, TIFF, TGA or PSDOKCancel",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 385,
+        "top": 0,
+        "right": 360,
+        "bottom": 385,
+        "left": 0
+      }
+    },
+    {
+      "id": "textureProperties.name",
+      "text": "",
+      "value": "Tex",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 37.90625,
+        "y": 0,
+        "width": 165,
+        "height": 23,
+        "top": 0,
+        "right": 202.90625,
+        "bottom": 23,
+        "left": 37.90625
+      }
+    },
+    {
+      "id": "textureProperties.size",
+      "text": "Width and height: 48 \u00d7 24 pixels",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 36,
+        "width": 360,
+        "height": 17,
+        "top": 36,
+        "right": 360,
+        "bottom": 53,
+        "left": 0
+      }
+    },
+    {
+      "id": "textureProperties.tile",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 4,
+        "y": 69,
+        "width": 13,
+        "height": 13,
+        "top": 69,
+        "right": 17,
+        "bottom": 82,
+        "left": 4
+      }
+    },
+    {
+      "id": "textureProperties.deformable",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 70.359375,
+        "y": 88,
+        "width": 13,
+        "height": 13,
+        "top": 88,
+        "right": 83.359375,
+        "bottom": 101,
+        "left": 70.359375
+      }
+    },
+    {
+      "id": "textureProperties.preview",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 104,
+        "width": 128,
+        "height": 128,
+        "top": 104,
+        "right": 128,
+        "bottom": 232,
+        "left": 0
+      }
+    },
+    {
+      "id": "textureProperties.replace",
+      "text": "Replace image\u2026",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 128,
+        "y": 215,
+        "width": 110.90625,
+        "height": 23,
+        "top": 215,
+        "right": 238.90625,
+        "bottom": 238,
+        "left": 128
+      }
+    },
+    {
+      "id": "textureProperties.newImage",
+      "text": "New image: bad.png (applied at OK)",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 251,
+        "width": 360,
+        "height": 17,
+        "top": 251,
+        "right": 360,
+        "bottom": 268,
+        "left": 0
+      }
+    },
+    {
+      "id": "textureProperties.refusal",
+      "text": "the texture image `C:\\Users\\kaiga\\work\\review\\m7-c71b-r1\\source\\review-c71b-b\\assets\\bad.png` cannot be read: not a supported image file: the file is not PNG, JPEG, BMP, GIF, TIFF, TGA or PSD",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 281,
+        "width": 360,
+        "height": 68,
+        "top": 281,
+        "right": 360,
+        "bottom": 349,
+        "left": 0
+      }
+    },
+    {
+      "id": "textureProperties.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 362,
+        "width": 35.34375,
+        "height": 23,
+        "top": 362,
+        "right": 35.34375,
+        "bottom": 385,
+        "left": 0
+      }
+    },
+    {
+      "id": "textureProperties.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 35.34375,
+        "y": 362,
+        "width": 55.984375,
+        "height": 23,
+        "top": 362,
+        "right": 91.328125,
+        "bottom": 385,
+        "left": 35.34375
+      }
+    }
+  ],
+  "afterInvalid": {
+    "paletteId": "pal_01K7JJN800EYRWVYFW45KFGTF7",
+    "index": 5,
+    "swatch": {
+      "colourId": "col_01K7JJN808WMPQA2WF5PNWSDN4",
+      "type": "swatch",
+      "rev": 16,
+      "name": "Tex",
+      "kind": "texture",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN801H21M4C6BWTT9QNGZ": {
+          "image": "textures/6f55de1e31228248.png",
+          "tile": true,
+          "width": 48,
+          "height": 24
+        },
+        "sty_01K7JJN802348AV4XKQY7AYB75": {
+          "image": "textures/5b9a03fcd546f739.png",
+          "tile": true,
+          "width": 64,
+          "height": 32
+        }
+      }
+    },
+    "resolved": {
+      "image": "textures/6f55de1e31228248.png",
+      "tile": true,
+      "width": 48,
+      "height": 24
+    },
+    "width": 48,
+    "height": 24
+  },
+  "afterHistory": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:03.931Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:03.938Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:03.943Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:03.948Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.000Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.014Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.037Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.043Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.047Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.051Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.054Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.058Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.062Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-5b12a7",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:51:04.066Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Edit Texture",
+        "source": "user",
+        "time": "2026-12-15T15:51:16.326Z",
+        "objectCount": 1
+      }
+    ],
+    "position": 15,
+    "cleanPosition": 0,
+    "total": 15
+  }
+}

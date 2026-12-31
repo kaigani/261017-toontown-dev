@@ -44,12 +44,13 @@ export const PANEL_CATALOGUE: readonly PanelInfo[] = [
 export const TOOL_PALETTES: readonly {
   readonly id: string;
   readonly title: string;
-  readonly owner: string;
+  /** Where its tools arrive; null once they are here. */
+  readonly owner: string | null;
 }[] = [
   { id: 'drawingTools', title: 'Drawing tools', owner: 'M4 C4.2' },
   { id: 'animationTools', title: 'Animation tools', owner: 'M6 C6.1' },
   { id: 'boneTools', title: 'Bone tools', owner: 'M6 C6.3' },
-  { id: 'effectTools', title: 'Effect tools', owner: 'M7' },
+  { id: 'effectTools', title: 'Effect tools', owner: null },
   { id: 'soundTools', title: 'Sound tools', owner: 'M8' },
 ];
 

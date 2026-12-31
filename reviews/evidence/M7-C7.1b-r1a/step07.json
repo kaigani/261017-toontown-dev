@@ -1,0 +1,4632 @@
+{
+  "step": 7,
+  "checks": [
+    {
+      "label": "initial",
+      "current": {
+        "paletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+        "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+        "styleId": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+        "swatch": {
+          "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+          "type": "swatch",
+          "rev": 3,
+          "name": "Red",
+          "kind": "solid",
+          "deformable": false,
+          "values": {
+            "sty_01K7JJN8015REGPBGW7Z1ZAZQ4": {
+              "rgba": "#FF0000FF"
+            },
+            "sty_01K7JJN802N59V3F7KJNWE12T3": {
+              "rgba": "#800000FF"
+            }
+          }
+        }
+      },
+      "palettes": {
+        "palettes": [
+          {
+            "id": "pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+            "name": "Default",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01M9X3M13D8RA8R5YYJG5PPTQG",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 120
+          },
+          {
+            "id": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+            "name": "Rev Colours",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+                "name": "Day"
+              },
+              {
+                "id": "sty_01K7JJN802N59V3F7KJNWE12T3",
+                "name": "Night"
+              }
+            ],
+            "swatchCount": 5
+          },
+          {
+            "id": "pal_01K7JJN800SD6FJ05EPWPM2CJX",
+            "name": "Rev Second",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801BY12D783ZZJZ0BC3",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 1
+          }
+        ],
+        "currentPaletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P"
+      },
+      "swatches": {
+        "paletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+        "styleId": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+        "swatches": [
+          {
+            "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+            "name": "Red",
+            "kind": "solid",
+            "index": 0,
+            "deformable": false,
+            "value": {
+              "rgba": "#FF0000FF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN804HXE1DWZGV6V3DXBV",
+            "name": "Green",
+            "kind": "solid",
+            "index": 1,
+            "deformable": false,
+            "value": {
+              "rgba": "#00FF00FF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN805WFZ3HXGB6FN2F8ES",
+            "name": "Blue",
+            "kind": "solid",
+            "index": 2,
+            "deformable": false,
+            "value": {
+              "rgba": "#0000FFFF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN80608W70YVJ2R5RYKCR",
+            "name": "Glass",
+            "kind": "solid",
+            "index": 3,
+            "deformable": false,
+            "value": {
+              "rgba": "#FFFFFF40"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN807M5VSPR9BJM61ARTB",
+            "name": "Fade",
+            "kind": "linearGradient",
+            "index": 4,
+            "deformable": false,
+            "value": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#FF0000FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#0000FFFF"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "styles": {
+        "sceneId": "sc_01M9X3M13D8RA8R5YYJG5PPTVJ",
+        "styles": {
+          "pal_01M9X3M13D8RA8R5YYJG5PPTQF": "sty_01M9X3M13D8RA8R5YYJG5PPTQG",
+          "pal_01K7JJN800EQGMNZ9FHBPQNS6P": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "pal_01K7JJN800SD6FJ05EPWPM2CJX": "sty_01K7JJN801BY12D783ZZJZ0BC3"
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.518Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.572Z",
+            "objectCount": 10
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.621Z",
+            "objectCount": 5
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.658Z",
+            "objectCount": 4
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.707Z",
+            "objectCount": 3
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.792Z",
+            "objectCount": 3
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.830Z",
+            "objectCount": 2
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.869Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.902Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 9,
+        "cleanPosition": 0,
+        "total": 9
+      },
+      "panel": [
+        {
+          "id": "colour",
+          "text": "Colour",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 788.078125,
+            "y": 44,
+            "width": 492,
+            "height": 727,
+            "top": 44,
+            "right": 1280.078125,
+            "bottom": 771,
+            "left": 788.078125
+          }
+        },
+        {
+          "id": "colour.palette",
+          "text": "DefaultRev ColoursRev Second",
+          "value": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 48,
+            "width": 106,
+            "height": 25,
+            "top": 48,
+            "right": 898.078125,
+            "bottom": 73,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.palette.pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+          "text": "Default",
+          "value": "pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "text": "Rev Colours",
+          "value": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800SD6FJ05EPWPM2CJX",
+          "text": "Rev Second",
+          "value": "pal_01K7JJN800SD6FJ05EPWPM2CJX",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style",
+          "text": "DayNight",
+          "value": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 902.078125,
+            "y": 48,
+            "width": 71,
+            "height": 25,
+            "top": 48,
+            "right": 973.078125,
+            "bottom": 73,
+            "left": 902.078125
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "text": "Day",
+          "value": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "title": "Used by 1 scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN802N59V3F7KJNWE12T3",
+          "text": "Night",
+          "value": "sty_01K7JJN802N59V3F7KJNWE12T3",
+          "title": "Not used by a scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.menuButton",
+          "text": "\u22ef",
+          "value": "",
+          "title": "Colour menu",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 977.078125,
+            "y": 48,
+            "width": 29,
+            "height": 25,
+            "top": 48,
+            "right": 1006.078125,
+            "bottom": 73,
+            "left": 977.078125
+          }
+        },
+        {
+          "id": "colour.addColour",
+          "text": "Add Colour",
+          "value": "",
+          "title": "Add Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 77,
+            "width": 83.578125,
+            "height": 23,
+            "top": 77,
+            "right": 875.65625,
+            "bottom": 100,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.addTexture",
+          "text": "Add Texture\u2026",
+          "value": "",
+          "title": "Add Texture\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 879.65625,
+            "y": 77,
+            "width": 96.171875,
+            "height": 23,
+            "top": 77,
+            "right": 975.828125,
+            "bottom": 100,
+            "left": 879.65625
+          }
+        },
+        {
+          "id": "colour.editColour",
+          "text": "Edit Colour\u2026",
+          "value": "",
+          "title": "Edit Colour\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 979.828125,
+            "y": 77,
+            "width": 91.1875,
+            "height": 23,
+            "top": 77,
+            "right": 1071.015625,
+            "bottom": 100,
+            "left": 979.828125
+          }
+        },
+        {
+          "id": "colour.deleteColour",
+          "text": "Delete Colour",
+          "value": "",
+          "title": "Delete Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 1075.015625,
+            "y": 77,
+            "width": 96.9375,
+            "height": 23,
+            "top": 77,
+            "right": 1171.953125,
+            "bottom": 100,
+            "left": 1075.015625
+          }
+        },
+        {
+          "id": "colour.showNames",
+          "text": "Hide Names",
+          "value": "",
+          "title": "Hide Names",
+          "disabled": false,
+          "selected": null,
+          "pressed": "true",
+          "rect": {
+            "x": 1175.953125,
+            "y": 77,
+            "width": 88.25,
+            "height": 23,
+            "top": 77,
+            "right": 1264.203125,
+            "bottom": 100,
+            "left": 1175.953125
+          }
+        },
+        {
+          "id": "colour.swatches",
+          "text": "RedGreenBlueGlassFade",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 792.078125,
+            "y": 104,
+            "width": 484,
+            "height": 643.40625,
+            "top": 104,
+            "right": 1276.078125,
+            "bottom": 747.40625,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN8037SNVSDEDCZX8K6DY",
+          "text": "Red",
+          "title": "",
+          "selected": "true",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 105,
+            "width": 482,
+            "height": 24,
+            "top": 105,
+            "right": 1275.078125,
+            "bottom": 129,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN804HXE1DWZGV6V3DXBV",
+          "text": "Green",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 255, 0, 1.000), rgba(0, 255, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 129,
+            "width": 482,
+            "height": 24,
+            "top": 129,
+            "right": 1275.078125,
+            "bottom": 153,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN805WFZ3HXGB6FN2F8ES",
+          "text": "Blue",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 0, 255, 1.000), rgba(0, 0, 255, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 153,
+            "width": 482,
+            "height": 24,
+            "top": 153,
+            "right": 1275.078125,
+            "bottom": 177,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN80608W70YVJ2R5RYKCR",
+          "text": "Glass",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 255, 255, 0.251), rgba(255, 255, 255, 0.251)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 177,
+            "width": 482,
+            "height": 24,
+            "top": 177,
+            "right": 1275.078125,
+            "bottom": 201,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN807M5VSPR9BJM61ARTB",
+          "text": "Fade",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(to right, rgba(255, 0, 0, 1.000) 0.00%, rgba(0, 0, 255, 1.000) 100.00%), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 201,
+            "width": 482,
+            "height": 24,
+            "top": 201,
+            "right": 1275.078125,
+            "bottom": 225,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.usage",
+          "text": "",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 751.40625,
+            "width": 484,
+            "height": 15.59375,
+            "top": 751.40625,
+            "right": 1276.078125,
+            "bottom": 767,
+            "left": 792.078125
+          }
+        }
+      ],
+      "bodyEnd": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Second\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nRed\nGreen\nBlue\nGlass\nFade\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent acting: mcp (List swatches)"
+    },
+    {
+      "label": "Red after Blue",
+      "current": {
+        "paletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+        "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+        "styleId": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+        "swatch": {
+          "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+          "type": "swatch",
+          "rev": 3,
+          "name": "Red",
+          "kind": "solid",
+          "deformable": false,
+          "values": {
+            "sty_01K7JJN8015REGPBGW7Z1ZAZQ4": {
+              "rgba": "#FF0000FF"
+            },
+            "sty_01K7JJN802N59V3F7KJNWE12T3": {
+              "rgba": "#800000FF"
+            }
+          }
+        }
+      },
+      "palettes": {
+        "palettes": [
+          {
+            "id": "pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+            "name": "Default",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01M9X3M13D8RA8R5YYJG5PPTQG",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 120
+          },
+          {
+            "id": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+            "name": "Rev Colours",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+                "name": "Day"
+              },
+              {
+                "id": "sty_01K7JJN802N59V3F7KJNWE12T3",
+                "name": "Night"
+              }
+            ],
+            "swatchCount": 5
+          },
+          {
+            "id": "pal_01K7JJN800SD6FJ05EPWPM2CJX",
+            "name": "Rev Second",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801BY12D783ZZJZ0BC3",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 1
+          }
+        ],
+        "currentPaletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P"
+      },
+      "swatches": {
+        "paletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+        "styleId": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+        "swatches": [
+          {
+            "colourId": "col_01K7JJN804HXE1DWZGV6V3DXBV",
+            "name": "Green",
+            "kind": "solid",
+            "index": 0,
+            "deformable": false,
+            "value": {
+              "rgba": "#00FF00FF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN805WFZ3HXGB6FN2F8ES",
+            "name": "Blue",
+            "kind": "solid",
+            "index": 1,
+            "deformable": false,
+            "value": {
+              "rgba": "#0000FFFF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+            "name": "Red",
+            "kind": "solid",
+            "index": 2,
+            "deformable": false,
+            "value": {
+              "rgba": "#FF0000FF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN80608W70YVJ2R5RYKCR",
+            "name": "Glass",
+            "kind": "solid",
+            "index": 3,
+            "deformable": false,
+            "value": {
+              "rgba": "#FFFFFF40"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN807M5VSPR9BJM61ARTB",
+            "name": "Fade",
+            "kind": "linearGradient",
+            "index": 4,
+            "deformable": false,
+            "value": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#FF0000FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#0000FFFF"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "styles": {
+        "sceneId": "sc_01M9X3M13D8RA8R5YYJG5PPTVJ",
+        "styles": {
+          "pal_01M9X3M13D8RA8R5YYJG5PPTQF": "sty_01M9X3M13D8RA8R5YYJG5PPTQG",
+          "pal_01K7JJN800EQGMNZ9FHBPQNS6P": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "pal_01K7JJN800SD6FJ05EPWPM2CJX": "sty_01K7JJN801BY12D783ZZJZ0BC3"
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.518Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.572Z",
+            "objectCount": 10
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.621Z",
+            "objectCount": 5
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.658Z",
+            "objectCount": 4
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.707Z",
+            "objectCount": 3
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.792Z",
+            "objectCount": 3
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.830Z",
+            "objectCount": 2
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.869Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.902Z",
+            "objectCount": 2
+          },
+          {
+            "index": 10,
+            "stepId": "u-10",
+            "label": "Move Colour",
+            "source": "user",
+            "time": "2026-12-15T15:02:36.135Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 10,
+        "cleanPosition": 0,
+        "total": 10
+      },
+      "panel": [
+        {
+          "id": "colour",
+          "text": "Colour",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 255, 0, 1.000), rgba(0, 255, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 788.078125,
+            "y": 44,
+            "width": 492,
+            "height": 727,
+            "top": 44,
+            "right": 1280.078125,
+            "bottom": 771,
+            "left": 788.078125
+          }
+        },
+        {
+          "id": "colour.palette",
+          "text": "DefaultRev ColoursRev Second",
+          "value": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 48,
+            "width": 106,
+            "height": 25,
+            "top": 48,
+            "right": 898.078125,
+            "bottom": 73,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.palette.pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+          "text": "Default",
+          "value": "pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "text": "Rev Colours",
+          "value": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800SD6FJ05EPWPM2CJX",
+          "text": "Rev Second",
+          "value": "pal_01K7JJN800SD6FJ05EPWPM2CJX",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style",
+          "text": "DayNight",
+          "value": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 902.078125,
+            "y": 48,
+            "width": 71,
+            "height": 25,
+            "top": 48,
+            "right": 973.078125,
+            "bottom": 73,
+            "left": 902.078125
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "text": "Day",
+          "value": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "title": "Used by 1 scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN802N59V3F7KJNWE12T3",
+          "text": "Night",
+          "value": "sty_01K7JJN802N59V3F7KJNWE12T3",
+          "title": "Not used by a scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.menuButton",
+          "text": "\u22ef",
+          "value": "",
+          "title": "Colour menu",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 977.078125,
+            "y": 48,
+            "width": 29,
+            "height": 25,
+            "top": 48,
+            "right": 1006.078125,
+            "bottom": 73,
+            "left": 977.078125
+          }
+        },
+        {
+          "id": "colour.addColour",
+          "text": "Add Colour",
+          "value": "",
+          "title": "Add Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 77,
+            "width": 83.578125,
+            "height": 23,
+            "top": 77,
+            "right": 875.65625,
+            "bottom": 100,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.addTexture",
+          "text": "Add Texture\u2026",
+          "value": "",
+          "title": "Add Texture\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 879.65625,
+            "y": 77,
+            "width": 96.171875,
+            "height": 23,
+            "top": 77,
+            "right": 975.828125,
+            "bottom": 100,
+            "left": 879.65625
+          }
+        },
+        {
+          "id": "colour.editColour",
+          "text": "Edit Colour\u2026",
+          "value": "",
+          "title": "Edit Colour\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 979.828125,
+            "y": 77,
+            "width": 91.1875,
+            "height": 23,
+            "top": 77,
+            "right": 1071.015625,
+            "bottom": 100,
+            "left": 979.828125
+          }
+        },
+        {
+          "id": "colour.deleteColour",
+          "text": "Delete Colour",
+          "value": "",
+          "title": "Delete Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 1075.015625,
+            "y": 77,
+            "width": 96.9375,
+            "height": 23,
+            "top": 77,
+            "right": 1171.953125,
+            "bottom": 100,
+            "left": 1075.015625
+          }
+        },
+        {
+          "id": "colour.showNames",
+          "text": "Hide Names",
+          "value": "",
+          "title": "Hide Names",
+          "disabled": false,
+          "selected": null,
+          "pressed": "true",
+          "rect": {
+            "x": 1175.953125,
+            "y": 77,
+            "width": 88.25,
+            "height": 23,
+            "top": 77,
+            "right": 1264.203125,
+            "bottom": 100,
+            "left": 1175.953125
+          }
+        },
+        {
+          "id": "colour.swatches",
+          "text": "GreenBlueRedGlassFade",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 255, 0, 1.000), rgba(0, 255, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 792.078125,
+            "y": 104,
+            "width": 484,
+            "height": 643,
+            "top": 104,
+            "right": 1276.078125,
+            "bottom": 747,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN804HXE1DWZGV6V3DXBV",
+          "text": "Green",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 255, 0, 1.000), rgba(0, 255, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 105,
+            "width": 482,
+            "height": 24,
+            "top": 105,
+            "right": 1275.078125,
+            "bottom": 129,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN805WFZ3HXGB6FN2F8ES",
+          "text": "Blue",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 0, 255, 1.000), rgba(0, 0, 255, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 129,
+            "width": 482,
+            "height": 24,
+            "top": 129,
+            "right": 1275.078125,
+            "bottom": 153,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN8037SNVSDEDCZX8K6DY",
+          "text": "Red",
+          "title": "",
+          "selected": "true",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 153,
+            "width": 482,
+            "height": 24,
+            "top": 153,
+            "right": 1275.078125,
+            "bottom": 177,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN80608W70YVJ2R5RYKCR",
+          "text": "Glass",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 255, 255, 0.251), rgba(255, 255, 255, 0.251)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 177,
+            "width": 482,
+            "height": 24,
+            "top": 177,
+            "right": 1275.078125,
+            "bottom": 201,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN807M5VSPR9BJM61ARTB",
+          "text": "Fade",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(to right, rgba(255, 0, 0, 1.000) 0.00%, rgba(0, 0, 255, 1.000) 100.00%), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 201,
+            "width": 482,
+            "height": 24,
+            "top": 201,
+            "right": 1275.078125,
+            "bottom": 225,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.usage",
+          "text": "Red: 3 uses in 1 drawing",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 751,
+            "width": 484,
+            "height": 16,
+            "top": 751,
+            "right": 1276.078125,
+            "bottom": 767,
+            "left": 792.078125
+          }
+        }
+      ],
+      "bodyEnd": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Second\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nGreen\nBlue\nRed\nGlass\nFade\n\nRed: 3 uses in 1 drawing\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp"
+    },
+    {
+      "label": "Fade first",
+      "current": {
+        "paletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+        "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+        "styleId": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+        "swatch": {
+          "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+          "type": "swatch",
+          "rev": 3,
+          "name": "Red",
+          "kind": "solid",
+          "deformable": false,
+          "values": {
+            "sty_01K7JJN8015REGPBGW7Z1ZAZQ4": {
+              "rgba": "#FF0000FF"
+            },
+            "sty_01K7JJN802N59V3F7KJNWE12T3": {
+              "rgba": "#800000FF"
+            }
+          }
+        }
+      },
+      "palettes": {
+        "palettes": [
+          {
+            "id": "pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+            "name": "Default",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01M9X3M13D8RA8R5YYJG5PPTQG",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 120
+          },
+          {
+            "id": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+            "name": "Rev Colours",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+                "name": "Day"
+              },
+              {
+                "id": "sty_01K7JJN802N59V3F7KJNWE12T3",
+                "name": "Night"
+              }
+            ],
+            "swatchCount": 5
+          },
+          {
+            "id": "pal_01K7JJN800SD6FJ05EPWPM2CJX",
+            "name": "Rev Second",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801BY12D783ZZJZ0BC3",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 1
+          }
+        ],
+        "currentPaletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P"
+      },
+      "swatches": {
+        "paletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+        "styleId": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+        "swatches": [
+          {
+            "colourId": "col_01K7JJN807M5VSPR9BJM61ARTB",
+            "name": "Fade",
+            "kind": "linearGradient",
+            "index": 0,
+            "deformable": false,
+            "value": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#FF0000FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#0000FFFF"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K7JJN804HXE1DWZGV6V3DXBV",
+            "name": "Green",
+            "kind": "solid",
+            "index": 1,
+            "deformable": false,
+            "value": {
+              "rgba": "#00FF00FF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN805WFZ3HXGB6FN2F8ES",
+            "name": "Blue",
+            "kind": "solid",
+            "index": 2,
+            "deformable": false,
+            "value": {
+              "rgba": "#0000FFFF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+            "name": "Red",
+            "kind": "solid",
+            "index": 3,
+            "deformable": false,
+            "value": {
+              "rgba": "#FF0000FF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN80608W70YVJ2R5RYKCR",
+            "name": "Glass",
+            "kind": "solid",
+            "index": 4,
+            "deformable": false,
+            "value": {
+              "rgba": "#FFFFFF40"
+            }
+          }
+        ]
+      },
+      "styles": {
+        "sceneId": "sc_01M9X3M13D8RA8R5YYJG5PPTVJ",
+        "styles": {
+          "pal_01M9X3M13D8RA8R5YYJG5PPTQF": "sty_01M9X3M13D8RA8R5YYJG5PPTQG",
+          "pal_01K7JJN800EQGMNZ9FHBPQNS6P": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "pal_01K7JJN800SD6FJ05EPWPM2CJX": "sty_01K7JJN801BY12D783ZZJZ0BC3"
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.518Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.572Z",
+            "objectCount": 10
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.621Z",
+            "objectCount": 5
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.658Z",
+            "objectCount": 4
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.707Z",
+            "objectCount": 3
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.792Z",
+            "objectCount": 3
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.830Z",
+            "objectCount": 2
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.869Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.902Z",
+            "objectCount": 2
+          },
+          {
+            "index": 10,
+            "stepId": "u-10",
+            "label": "Move Colour",
+            "source": "user",
+            "time": "2026-12-15T15:02:36.135Z",
+            "objectCount": 1
+          },
+          {
+            "index": 11,
+            "stepId": "u-11",
+            "label": "Move Colour",
+            "source": "user",
+            "time": "2026-12-15T15:02:38.149Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "panel": [
+        {
+          "id": "colour",
+          "text": "Colour",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(to right, rgba(255, 0, 0, 1.000) 0.00%, rgba(0, 0, 255, 1.000) 100.00%), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 788.078125,
+            "y": 44,
+            "width": 492,
+            "height": 727,
+            "top": 44,
+            "right": 1280.078125,
+            "bottom": 771,
+            "left": 788.078125
+          }
+        },
+        {
+          "id": "colour.palette",
+          "text": "DefaultRev ColoursRev Second",
+          "value": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 48,
+            "width": 106,
+            "height": 25,
+            "top": 48,
+            "right": 898.078125,
+            "bottom": 73,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.palette.pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+          "text": "Default",
+          "value": "pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "text": "Rev Colours",
+          "value": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800SD6FJ05EPWPM2CJX",
+          "text": "Rev Second",
+          "value": "pal_01K7JJN800SD6FJ05EPWPM2CJX",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style",
+          "text": "DayNight",
+          "value": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 902.078125,
+            "y": 48,
+            "width": 71,
+            "height": 25,
+            "top": 48,
+            "right": 973.078125,
+            "bottom": 73,
+            "left": 902.078125
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "text": "Day",
+          "value": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "title": "Used by 1 scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN802N59V3F7KJNWE12T3",
+          "text": "Night",
+          "value": "sty_01K7JJN802N59V3F7KJNWE12T3",
+          "title": "Not used by a scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.menuButton",
+          "text": "\u22ef",
+          "value": "",
+          "title": "Colour menu",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 977.078125,
+            "y": 48,
+            "width": 29,
+            "height": 25,
+            "top": 48,
+            "right": 1006.078125,
+            "bottom": 73,
+            "left": 977.078125
+          }
+        },
+        {
+          "id": "colour.addColour",
+          "text": "Add Colour",
+          "value": "",
+          "title": "Add Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 77,
+            "width": 83.578125,
+            "height": 23,
+            "top": 77,
+            "right": 875.65625,
+            "bottom": 100,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.addTexture",
+          "text": "Add Texture\u2026",
+          "value": "",
+          "title": "Add Texture\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 879.65625,
+            "y": 77,
+            "width": 96.171875,
+            "height": 23,
+            "top": 77,
+            "right": 975.828125,
+            "bottom": 100,
+            "left": 879.65625
+          }
+        },
+        {
+          "id": "colour.editColour",
+          "text": "Edit Colour\u2026",
+          "value": "",
+          "title": "Edit Colour\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 979.828125,
+            "y": 77,
+            "width": 91.1875,
+            "height": 23,
+            "top": 77,
+            "right": 1071.015625,
+            "bottom": 100,
+            "left": 979.828125
+          }
+        },
+        {
+          "id": "colour.deleteColour",
+          "text": "Delete Colour",
+          "value": "",
+          "title": "Delete Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 1075.015625,
+            "y": 77,
+            "width": 96.9375,
+            "height": 23,
+            "top": 77,
+            "right": 1171.953125,
+            "bottom": 100,
+            "left": 1075.015625
+          }
+        },
+        {
+          "id": "colour.showNames",
+          "text": "Hide Names",
+          "value": "",
+          "title": "Hide Names",
+          "disabled": false,
+          "selected": null,
+          "pressed": "true",
+          "rect": {
+            "x": 1175.953125,
+            "y": 77,
+            "width": 88.25,
+            "height": 23,
+            "top": 77,
+            "right": 1264.203125,
+            "bottom": 100,
+            "left": 1175.953125
+          }
+        },
+        {
+          "id": "colour.swatches",
+          "text": "FadeGreenBlueRedGlass",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(to right, rgba(255, 0, 0, 1.000) 0.00%, rgba(0, 0, 255, 1.000) 100.00%), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 792.078125,
+            "y": 104,
+            "width": 484,
+            "height": 643,
+            "top": 104,
+            "right": 1276.078125,
+            "bottom": 747,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN807M5VSPR9BJM61ARTB",
+          "text": "Fade",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(to right, rgba(255, 0, 0, 1.000) 0.00%, rgba(0, 0, 255, 1.000) 100.00%), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 105,
+            "width": 482,
+            "height": 24,
+            "top": 105,
+            "right": 1275.078125,
+            "bottom": 129,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN804HXE1DWZGV6V3DXBV",
+          "text": "Green",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 255, 0, 1.000), rgba(0, 255, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 129,
+            "width": 482,
+            "height": 24,
+            "top": 129,
+            "right": 1275.078125,
+            "bottom": 153,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN805WFZ3HXGB6FN2F8ES",
+          "text": "Blue",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 0, 255, 1.000), rgba(0, 0, 255, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 153,
+            "width": 482,
+            "height": 24,
+            "top": 153,
+            "right": 1275.078125,
+            "bottom": 177,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN8037SNVSDEDCZX8K6DY",
+          "text": "Red",
+          "title": "",
+          "selected": "true",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 177,
+            "width": 482,
+            "height": 24,
+            "top": 177,
+            "right": 1275.078125,
+            "bottom": 201,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN80608W70YVJ2R5RYKCR",
+          "text": "Glass",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 255, 255, 0.251), rgba(255, 255, 255, 0.251)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 201,
+            "width": 482,
+            "height": 24,
+            "top": 201,
+            "right": 1275.078125,
+            "bottom": 225,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.usage",
+          "text": "Green: 1 use in 1 drawing",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 751,
+            "width": 484,
+            "height": 16,
+            "top": 751,
+            "right": 1276.078125,
+            "bottom": 767,
+            "left": 792.078125
+          }
+        }
+      ],
+      "bodyEnd": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Second\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nFade\nGreen\nBlue\nRed\nGlass\n\nGreen: 1 use in 1 drawing\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent acting: mcp (List swatches)"
+    },
+    {
+      "label": "outside release",
+      "current": {
+        "paletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+        "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+        "styleId": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+        "swatch": {
+          "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+          "type": "swatch",
+          "rev": 3,
+          "name": "Red",
+          "kind": "solid",
+          "deformable": false,
+          "values": {
+            "sty_01K7JJN8015REGPBGW7Z1ZAZQ4": {
+              "rgba": "#FF0000FF"
+            },
+            "sty_01K7JJN802N59V3F7KJNWE12T3": {
+              "rgba": "#800000FF"
+            }
+          }
+        }
+      },
+      "palettes": {
+        "palettes": [
+          {
+            "id": "pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+            "name": "Default",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01M9X3M13D8RA8R5YYJG5PPTQG",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 120
+          },
+          {
+            "id": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+            "name": "Rev Colours",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+                "name": "Day"
+              },
+              {
+                "id": "sty_01K7JJN802N59V3F7KJNWE12T3",
+                "name": "Night"
+              }
+            ],
+            "swatchCount": 5
+          },
+          {
+            "id": "pal_01K7JJN800SD6FJ05EPWPM2CJX",
+            "name": "Rev Second",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801BY12D783ZZJZ0BC3",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 1
+          }
+        ],
+        "currentPaletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P"
+      },
+      "swatches": {
+        "paletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+        "styleId": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+        "swatches": [
+          {
+            "colourId": "col_01K7JJN807M5VSPR9BJM61ARTB",
+            "name": "Fade",
+            "kind": "linearGradient",
+            "index": 0,
+            "deformable": false,
+            "value": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#FF0000FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#0000FFFF"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K7JJN805WFZ3HXGB6FN2F8ES",
+            "name": "Blue",
+            "kind": "solid",
+            "index": 1,
+            "deformable": false,
+            "value": {
+              "rgba": "#0000FFFF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+            "name": "Red",
+            "kind": "solid",
+            "index": 2,
+            "deformable": false,
+            "value": {
+              "rgba": "#FF0000FF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN80608W70YVJ2R5RYKCR",
+            "name": "Glass",
+            "kind": "solid",
+            "index": 3,
+            "deformable": false,
+            "value": {
+              "rgba": "#FFFFFF40"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN804HXE1DWZGV6V3DXBV",
+            "name": "Green",
+            "kind": "solid",
+            "index": 4,
+            "deformable": false,
+            "value": {
+              "rgba": "#00FF00FF"
+            }
+          }
+        ]
+      },
+      "styles": {
+        "sceneId": "sc_01M9X3M13D8RA8R5YYJG5PPTVJ",
+        "styles": {
+          "pal_01M9X3M13D8RA8R5YYJG5PPTQF": "sty_01M9X3M13D8RA8R5YYJG5PPTQG",
+          "pal_01K7JJN800EQGMNZ9FHBPQNS6P": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "pal_01K7JJN800SD6FJ05EPWPM2CJX": "sty_01K7JJN801BY12D783ZZJZ0BC3"
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.518Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.572Z",
+            "objectCount": 10
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.621Z",
+            "objectCount": 5
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.658Z",
+            "objectCount": 4
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.707Z",
+            "objectCount": 3
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.792Z",
+            "objectCount": 3
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.830Z",
+            "objectCount": 2
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.869Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.902Z",
+            "objectCount": 2
+          },
+          {
+            "index": 10,
+            "stepId": "u-10",
+            "label": "Move Colour",
+            "source": "user",
+            "time": "2026-12-15T15:02:36.135Z",
+            "objectCount": 1
+          },
+          {
+            "index": 11,
+            "stepId": "u-11",
+            "label": "Move Colour",
+            "source": "user",
+            "time": "2026-12-15T15:02:38.149Z",
+            "objectCount": 1
+          },
+          {
+            "index": 12,
+            "stepId": "u-12",
+            "label": "Move Colour",
+            "source": "user",
+            "time": "2026-12-15T15:02:40.167Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 12
+      },
+      "panel": [
+        {
+          "id": "colour",
+          "text": "Colour",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(to right, rgba(255, 0, 0, 1.000) 0.00%, rgba(0, 0, 255, 1.000) 100.00%), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 788.078125,
+            "y": 44,
+            "width": 492,
+            "height": 727,
+            "top": 44,
+            "right": 1280.078125,
+            "bottom": 771,
+            "left": 788.078125
+          }
+        },
+        {
+          "id": "colour.palette",
+          "text": "DefaultRev ColoursRev Second",
+          "value": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 48,
+            "width": 106,
+            "height": 25,
+            "top": 48,
+            "right": 898.078125,
+            "bottom": 73,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.palette.pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+          "text": "Default",
+          "value": "pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "text": "Rev Colours",
+          "value": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800SD6FJ05EPWPM2CJX",
+          "text": "Rev Second",
+          "value": "pal_01K7JJN800SD6FJ05EPWPM2CJX",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style",
+          "text": "DayNight",
+          "value": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 902.078125,
+            "y": 48,
+            "width": 71,
+            "height": 25,
+            "top": 48,
+            "right": 973.078125,
+            "bottom": 73,
+            "left": 902.078125
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "text": "Day",
+          "value": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "title": "Used by 1 scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN802N59V3F7KJNWE12T3",
+          "text": "Night",
+          "value": "sty_01K7JJN802N59V3F7KJNWE12T3",
+          "title": "Not used by a scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.menuButton",
+          "text": "\u22ef",
+          "value": "",
+          "title": "Colour menu",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 977.078125,
+            "y": 48,
+            "width": 29,
+            "height": 25,
+            "top": 48,
+            "right": 1006.078125,
+            "bottom": 73,
+            "left": 977.078125
+          }
+        },
+        {
+          "id": "colour.addColour",
+          "text": "Add Colour",
+          "value": "",
+          "title": "Add Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 77,
+            "width": 83.578125,
+            "height": 23,
+            "top": 77,
+            "right": 875.65625,
+            "bottom": 100,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.addTexture",
+          "text": "Add Texture\u2026",
+          "value": "",
+          "title": "Add Texture\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 879.65625,
+            "y": 77,
+            "width": 96.171875,
+            "height": 23,
+            "top": 77,
+            "right": 975.828125,
+            "bottom": 100,
+            "left": 879.65625
+          }
+        },
+        {
+          "id": "colour.editColour",
+          "text": "Edit Colour\u2026",
+          "value": "",
+          "title": "Edit Colour\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 979.828125,
+            "y": 77,
+            "width": 91.1875,
+            "height": 23,
+            "top": 77,
+            "right": 1071.015625,
+            "bottom": 100,
+            "left": 979.828125
+          }
+        },
+        {
+          "id": "colour.deleteColour",
+          "text": "Delete Colour",
+          "value": "",
+          "title": "Delete Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 1075.015625,
+            "y": 77,
+            "width": 96.9375,
+            "height": 23,
+            "top": 77,
+            "right": 1171.953125,
+            "bottom": 100,
+            "left": 1075.015625
+          }
+        },
+        {
+          "id": "colour.showNames",
+          "text": "Hide Names",
+          "value": "",
+          "title": "Hide Names",
+          "disabled": false,
+          "selected": null,
+          "pressed": "true",
+          "rect": {
+            "x": 1175.953125,
+            "y": 77,
+            "width": 88.25,
+            "height": 23,
+            "top": 77,
+            "right": 1264.203125,
+            "bottom": 100,
+            "left": 1175.953125
+          }
+        },
+        {
+          "id": "colour.swatches",
+          "text": "FadeBlueRedGlassGreen",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(to right, rgba(255, 0, 0, 1.000) 0.00%, rgba(0, 0, 255, 1.000) 100.00%), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 792.078125,
+            "y": 104,
+            "width": 484,
+            "height": 643.40625,
+            "top": 104,
+            "right": 1276.078125,
+            "bottom": 747.40625,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN807M5VSPR9BJM61ARTB",
+          "text": "Fade",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(to right, rgba(255, 0, 0, 1.000) 0.00%, rgba(0, 0, 255, 1.000) 100.00%), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 105,
+            "width": 482,
+            "height": 24,
+            "top": 105,
+            "right": 1275.078125,
+            "bottom": 129,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN805WFZ3HXGB6FN2F8ES",
+          "text": "Blue",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 0, 255, 1.000), rgba(0, 0, 255, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 129,
+            "width": 482,
+            "height": 24,
+            "top": 129,
+            "right": 1275.078125,
+            "bottom": 153,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN8037SNVSDEDCZX8K6DY",
+          "text": "Red",
+          "title": "",
+          "selected": "true",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 153,
+            "width": 482,
+            "height": 24,
+            "top": 153,
+            "right": 1275.078125,
+            "bottom": 177,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN80608W70YVJ2R5RYKCR",
+          "text": "Glass",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 255, 255, 0.251), rgba(255, 255, 255, 0.251)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 177,
+            "width": 482,
+            "height": 24,
+            "top": 177,
+            "right": 1275.078125,
+            "bottom": 201,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN804HXE1DWZGV6V3DXBV",
+          "text": "Green",
+          "title": "",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 255, 0, 1.000), rgba(0, 255, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 201,
+            "width": 482,
+            "height": 24,
+            "top": 201,
+            "right": 1275.078125,
+            "bottom": 225,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.usage",
+          "text": "",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 751.40625,
+            "width": 484,
+            "height": 15.59375,
+            "top": 751.40625,
+            "right": 1276.078125,
+            "bottom": 767,
+            "left": 792.078125
+          }
+        }
+      ],
+      "bodyEnd": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Second\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nFade\nBlue\nRed\nGlass\nGreen\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent acting: mcp (List swatches)"
+    },
+    {
+      "label": "grid move",
+      "current": {
+        "paletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+        "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+        "styleId": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+        "swatch": {
+          "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+          "type": "swatch",
+          "rev": 3,
+          "name": "Red",
+          "kind": "solid",
+          "deformable": false,
+          "values": {
+            "sty_01K7JJN8015REGPBGW7Z1ZAZQ4": {
+              "rgba": "#FF0000FF"
+            },
+            "sty_01K7JJN802N59V3F7KJNWE12T3": {
+              "rgba": "#800000FF"
+            }
+          }
+        }
+      },
+      "palettes": {
+        "palettes": [
+          {
+            "id": "pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+            "name": "Default",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01M9X3M13D8RA8R5YYJG5PPTQG",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 120
+          },
+          {
+            "id": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+            "name": "Rev Colours",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+                "name": "Day"
+              },
+              {
+                "id": "sty_01K7JJN802N59V3F7KJNWE12T3",
+                "name": "Night"
+              }
+            ],
+            "swatchCount": 5
+          },
+          {
+            "id": "pal_01K7JJN800SD6FJ05EPWPM2CJX",
+            "name": "Rev Second",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801BY12D783ZZJZ0BC3",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 1
+          }
+        ],
+        "currentPaletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P"
+      },
+      "swatches": {
+        "paletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+        "styleId": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+        "swatches": [
+          {
+            "colourId": "col_01K7JJN80608W70YVJ2R5RYKCR",
+            "name": "Glass",
+            "kind": "solid",
+            "index": 0,
+            "deformable": false,
+            "value": {
+              "rgba": "#FFFFFF40"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN807M5VSPR9BJM61ARTB",
+            "name": "Fade",
+            "kind": "linearGradient",
+            "index": 1,
+            "deformable": false,
+            "value": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#FF0000FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#0000FFFF"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K7JJN805WFZ3HXGB6FN2F8ES",
+            "name": "Blue",
+            "kind": "solid",
+            "index": 2,
+            "deformable": false,
+            "value": {
+              "rgba": "#0000FFFF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+            "name": "Red",
+            "kind": "solid",
+            "index": 3,
+            "deformable": false,
+            "value": {
+              "rgba": "#FF0000FF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN804HXE1DWZGV6V3DXBV",
+            "name": "Green",
+            "kind": "solid",
+            "index": 4,
+            "deformable": false,
+            "value": {
+              "rgba": "#00FF00FF"
+            }
+          }
+        ]
+      },
+      "styles": {
+        "sceneId": "sc_01M9X3M13D8RA8R5YYJG5PPTVJ",
+        "styles": {
+          "pal_01M9X3M13D8RA8R5YYJG5PPTQF": "sty_01M9X3M13D8RA8R5YYJG5PPTQG",
+          "pal_01K7JJN800EQGMNZ9FHBPQNS6P": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "pal_01K7JJN800SD6FJ05EPWPM2CJX": "sty_01K7JJN801BY12D783ZZJZ0BC3"
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.518Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.572Z",
+            "objectCount": 10
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.621Z",
+            "objectCount": 5
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.658Z",
+            "objectCount": 4
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.707Z",
+            "objectCount": 3
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.792Z",
+            "objectCount": 3
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.830Z",
+            "objectCount": 2
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.869Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.902Z",
+            "objectCount": 2
+          },
+          {
+            "index": 10,
+            "stepId": "u-10",
+            "label": "Move Colour",
+            "source": "user",
+            "time": "2026-12-15T15:02:36.135Z",
+            "objectCount": 1
+          },
+          {
+            "index": 11,
+            "stepId": "u-11",
+            "label": "Move Colour",
+            "source": "user",
+            "time": "2026-12-15T15:02:38.149Z",
+            "objectCount": 1
+          },
+          {
+            "index": 12,
+            "stepId": "u-12",
+            "label": "Move Colour",
+            "source": "user",
+            "time": "2026-12-15T15:02:40.167Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 13,
+        "cleanPosition": 0,
+        "total": 13
+      },
+      "panel": [
+        {
+          "id": "colour",
+          "text": "Colour",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 255, 255, 0.251), rgba(255, 255, 255, 0.251)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 788.078125,
+            "y": 44,
+            "width": 492,
+            "height": 727,
+            "top": 44,
+            "right": 1280.078125,
+            "bottom": 771,
+            "left": 788.078125
+          }
+        },
+        {
+          "id": "colour.palette",
+          "text": "DefaultRev ColoursRev Second",
+          "value": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 48,
+            "width": 106,
+            "height": 25,
+            "top": 48,
+            "right": 898.078125,
+            "bottom": 73,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.palette.pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+          "text": "Default",
+          "value": "pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "text": "Rev Colours",
+          "value": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800SD6FJ05EPWPM2CJX",
+          "text": "Rev Second",
+          "value": "pal_01K7JJN800SD6FJ05EPWPM2CJX",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style",
+          "text": "DayNight",
+          "value": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 902.078125,
+            "y": 48,
+            "width": 71,
+            "height": 25,
+            "top": 48,
+            "right": 973.078125,
+            "bottom": 73,
+            "left": 902.078125
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "text": "Day",
+          "value": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "title": "Used by 1 scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN802N59V3F7KJNWE12T3",
+          "text": "Night",
+          "value": "sty_01K7JJN802N59V3F7KJNWE12T3",
+          "title": "Not used by a scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.menuButton",
+          "text": "\u22ef",
+          "value": "",
+          "title": "Colour menu",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 977.078125,
+            "y": 48,
+            "width": 29,
+            "height": 25,
+            "top": 48,
+            "right": 1006.078125,
+            "bottom": 73,
+            "left": 977.078125
+          }
+        },
+        {
+          "id": "colour.addColour",
+          "text": "Add Colour",
+          "value": "",
+          "title": "Add Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 77,
+            "width": 83.578125,
+            "height": 23,
+            "top": 77,
+            "right": 875.65625,
+            "bottom": 100,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.addTexture",
+          "text": "Add Texture\u2026",
+          "value": "",
+          "title": "Add Texture\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 879.65625,
+            "y": 77,
+            "width": 96.171875,
+            "height": 23,
+            "top": 77,
+            "right": 975.828125,
+            "bottom": 100,
+            "left": 879.65625
+          }
+        },
+        {
+          "id": "colour.editColour",
+          "text": "Edit Colour\u2026",
+          "value": "",
+          "title": "Edit Colour\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 979.828125,
+            "y": 77,
+            "width": 91.1875,
+            "height": 23,
+            "top": 77,
+            "right": 1071.015625,
+            "bottom": 100,
+            "left": 979.828125
+          }
+        },
+        {
+          "id": "colour.deleteColour",
+          "text": "Delete Colour",
+          "value": "",
+          "title": "Delete Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 1075.015625,
+            "y": 77,
+            "width": 96.9375,
+            "height": 23,
+            "top": 77,
+            "right": 1171.953125,
+            "bottom": 100,
+            "left": 1075.015625
+          }
+        },
+        {
+          "id": "colour.showNames",
+          "text": "Show Names",
+          "value": "",
+          "title": "Show Names",
+          "disabled": false,
+          "selected": null,
+          "pressed": "false",
+          "rect": {
+            "x": 1175.953125,
+            "y": 77,
+            "width": 92.6875,
+            "height": 23,
+            "top": 77,
+            "right": 1268.640625,
+            "bottom": 100,
+            "left": 1175.953125
+          }
+        },
+        {
+          "id": "colour.swatches",
+          "text": "",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 255, 255, 0.251), rgba(255, 255, 255, 0.251)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 792.078125,
+            "y": 104,
+            "width": 484,
+            "height": 643,
+            "top": 104,
+            "right": 1276.078125,
+            "bottom": 747,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN80608W70YVJ2R5RYKCR",
+          "text": "Glass",
+          "title": "Glass",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 255, 255, 0.251), rgba(255, 255, 255, 0.251)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 105,
+            "width": 28,
+            "height": 28,
+            "top": 105,
+            "right": 821.078125,
+            "bottom": 133,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN807M5VSPR9BJM61ARTB",
+          "text": "Fade",
+          "title": "Fade",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(to right, rgba(255, 0, 0, 1.000) 0.00%, rgba(0, 0, 255, 1.000) 100.00%), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 821.078125,
+            "y": 105,
+            "width": 28,
+            "height": 28,
+            "top": 105,
+            "right": 849.078125,
+            "bottom": 133,
+            "left": 821.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN805WFZ3HXGB6FN2F8ES",
+          "text": "Blue",
+          "title": "Blue",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 0, 255, 1.000), rgba(0, 0, 255, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 849.078125,
+            "y": 105,
+            "width": 28,
+            "height": 28,
+            "top": 105,
+            "right": 877.078125,
+            "bottom": 133,
+            "left": 849.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN8037SNVSDEDCZX8K6DY",
+          "text": "Red",
+          "title": "Red",
+          "selected": "true",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 877.078125,
+            "y": 105,
+            "width": 28,
+            "height": 28,
+            "top": 105,
+            "right": 905.078125,
+            "bottom": 133,
+            "left": 877.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN804HXE1DWZGV6V3DXBV",
+          "text": "Green",
+          "title": "Green",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 255, 0, 1.000), rgba(0, 255, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 905.078125,
+            "y": 105,
+            "width": 28,
+            "height": 28,
+            "top": 105,
+            "right": 933.078125,
+            "bottom": 133,
+            "left": 905.078125
+          }
+        },
+        {
+          "id": "colour.usage",
+          "text": "Fade: not used",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 751,
+            "width": 484,
+            "height": 16,
+            "top": 751,
+            "right": 1276.078125,
+            "bottom": 767,
+            "left": 792.078125
+          }
+        }
+      ],
+      "bodyEnd": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Second\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nShow Names\n\nFade: not used\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp"
+    },
+    {
+      "label": "final",
+      "current": {
+        "paletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+        "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+        "styleId": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+        "swatch": {
+          "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+          "type": "swatch",
+          "rev": 3,
+          "name": "Red",
+          "kind": "solid",
+          "deformable": false,
+          "values": {
+            "sty_01K7JJN8015REGPBGW7Z1ZAZQ4": {
+              "rgba": "#FF0000FF"
+            },
+            "sty_01K7JJN802N59V3F7KJNWE12T3": {
+              "rgba": "#800000FF"
+            }
+          }
+        }
+      },
+      "palettes": {
+        "palettes": [
+          {
+            "id": "pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+            "name": "Default",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01M9X3M13D8RA8R5YYJG5PPTQG",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 120
+          },
+          {
+            "id": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+            "name": "Rev Colours",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+                "name": "Day"
+              },
+              {
+                "id": "sty_01K7JJN802N59V3F7KJNWE12T3",
+                "name": "Night"
+              }
+            ],
+            "swatchCount": 5
+          },
+          {
+            "id": "pal_01K7JJN800SD6FJ05EPWPM2CJX",
+            "name": "Rev Second",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K7JJN801BY12D783ZZJZ0BC3",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 1
+          }
+        ],
+        "currentPaletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P"
+      },
+      "swatches": {
+        "paletteId": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+        "styleId": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+        "swatches": [
+          {
+            "colourId": "col_01K7JJN80608W70YVJ2R5RYKCR",
+            "name": "Glass",
+            "kind": "solid",
+            "index": 0,
+            "deformable": false,
+            "value": {
+              "rgba": "#FFFFFF40"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN807M5VSPR9BJM61ARTB",
+            "name": "Fade",
+            "kind": "linearGradient",
+            "index": 1,
+            "deformable": false,
+            "value": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#FF0000FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#0000FFFF"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K7JJN805WFZ3HXGB6FN2F8ES",
+            "name": "Blue",
+            "kind": "solid",
+            "index": 2,
+            "deformable": false,
+            "value": {
+              "rgba": "#0000FFFF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+            "name": "Red",
+            "kind": "solid",
+            "index": 3,
+            "deformable": false,
+            "value": {
+              "rgba": "#FF0000FF"
+            }
+          },
+          {
+            "colourId": "col_01K7JJN804HXE1DWZGV6V3DXBV",
+            "name": "Green",
+            "kind": "solid",
+            "index": 4,
+            "deformable": false,
+            "value": {
+              "rgba": "#00FF00FF"
+            }
+          }
+        ]
+      },
+      "styles": {
+        "sceneId": "sc_01M9X3M13D8RA8R5YYJG5PPTVJ",
+        "styles": {
+          "pal_01M9X3M13D8RA8R5YYJG5PPTQF": "sty_01M9X3M13D8RA8R5YYJG5PPTQG",
+          "pal_01K7JJN800EQGMNZ9FHBPQNS6P": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "pal_01K7JJN800SD6FJ05EPWPM2CJX": "sty_01K7JJN801BY12D783ZZJZ0BC3"
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.518Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.572Z",
+            "objectCount": 10
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "Add Palette",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.621Z",
+            "objectCount": 5
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.658Z",
+            "objectCount": 4
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.707Z",
+            "objectCount": 3
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.792Z",
+            "objectCount": 3
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.830Z",
+            "objectCount": 2
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.869Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Paint",
+            "source": "agent",
+            "agentSessionId": "s1-ac3a02",
+            "agentName": "mcp",
+            "time": "2026-12-15T15:02:32.902Z",
+            "objectCount": 2
+          },
+          {
+            "index": 10,
+            "stepId": "u-10",
+            "label": "Move Colour",
+            "source": "user",
+            "time": "2026-12-15T15:02:36.135Z",
+            "objectCount": 1
+          },
+          {
+            "index": 11,
+            "stepId": "u-11",
+            "label": "Move Colour",
+            "source": "user",
+            "time": "2026-12-15T15:02:38.149Z",
+            "objectCount": 1
+          },
+          {
+            "index": 12,
+            "stepId": "u-12",
+            "label": "Move Colour",
+            "source": "user",
+            "time": "2026-12-15T15:02:40.167Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 13,
+        "cleanPosition": 0,
+        "total": 13
+      },
+      "panel": [
+        {
+          "id": "colour",
+          "text": "Colour",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 255, 255, 0.251), rgba(255, 255, 255, 0.251)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 788.078125,
+            "y": 44,
+            "width": 492,
+            "height": 727,
+            "top": 44,
+            "right": 1280.078125,
+            "bottom": 771,
+            "left": 788.078125
+          }
+        },
+        {
+          "id": "colour.palette",
+          "text": "DefaultRev ColoursRev Second",
+          "value": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 48,
+            "width": 106,
+            "height": 25,
+            "top": 48,
+            "right": 898.078125,
+            "bottom": 73,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.palette.pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+          "text": "Default",
+          "value": "pal_01M9X3M13D8RA8R5YYJG5PPTQF",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "text": "Rev Colours",
+          "value": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.palette.pal_01K7JJN800SD6FJ05EPWPM2CJX",
+          "text": "Rev Second",
+          "value": "pal_01K7JJN800SD6FJ05EPWPM2CJX",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style",
+          "text": "DayNight",
+          "value": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "title": "",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 902.078125,
+            "y": 48,
+            "width": 71,
+            "height": 25,
+            "top": 48,
+            "right": 973.078125,
+            "bottom": 73,
+            "left": 902.078125
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "text": "Day",
+          "value": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+          "title": "Used by 1 scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.style.sty_01K7JJN802N59V3F7KJNWE12T3",
+          "text": "Night",
+          "value": "sty_01K7JJN802N59V3F7KJNWE12T3",
+          "title": "Not used by a scene",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "id": "colour.menuButton",
+          "text": "\u22ef",
+          "value": "",
+          "title": "Colour menu",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 977.078125,
+            "y": 48,
+            "width": 29,
+            "height": 25,
+            "top": 48,
+            "right": 1006.078125,
+            "bottom": 73,
+            "left": 977.078125
+          }
+        },
+        {
+          "id": "colour.addColour",
+          "text": "Add Colour",
+          "value": "",
+          "title": "Add Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 77,
+            "width": 83.578125,
+            "height": 23,
+            "top": 77,
+            "right": 875.65625,
+            "bottom": 100,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.addTexture",
+          "text": "Add Texture\u2026",
+          "value": "",
+          "title": "Add Texture\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 879.65625,
+            "y": 77,
+            "width": 96.171875,
+            "height": 23,
+            "top": 77,
+            "right": 975.828125,
+            "bottom": 100,
+            "left": 879.65625
+          }
+        },
+        {
+          "id": "colour.editColour",
+          "text": "Edit Colour\u2026",
+          "value": "",
+          "title": "Edit Colour\u2026",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 979.828125,
+            "y": 77,
+            "width": 91.1875,
+            "height": 23,
+            "top": 77,
+            "right": 1071.015625,
+            "bottom": 100,
+            "left": 979.828125
+          }
+        },
+        {
+          "id": "colour.deleteColour",
+          "text": "Delete Colour",
+          "value": "",
+          "title": "Delete Colour",
+          "disabled": false,
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 1075.015625,
+            "y": 77,
+            "width": 96.9375,
+            "height": 23,
+            "top": 77,
+            "right": 1171.953125,
+            "bottom": 100,
+            "left": 1075.015625
+          }
+        },
+        {
+          "id": "colour.showNames",
+          "text": "Show Names",
+          "value": "",
+          "title": "Show Names",
+          "disabled": false,
+          "selected": null,
+          "pressed": "false",
+          "rect": {
+            "x": 1175.953125,
+            "y": 77,
+            "width": 92.6875,
+            "height": 23,
+            "top": 77,
+            "right": 1268.640625,
+            "bottom": 100,
+            "left": 1175.953125
+          }
+        },
+        {
+          "id": "colour.swatches",
+          "text": "",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 255, 255, 0.251), rgba(255, 255, 255, 0.251)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 792.078125,
+            "y": 104,
+            "width": 484,
+            "height": 643,
+            "top": 104,
+            "right": 1276.078125,
+            "bottom": 747,
+            "left": 792.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN80608W70YVJ2R5RYKCR",
+          "text": "Glass",
+          "title": "Glass",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 255, 255, 0.251), rgba(255, 255, 255, 0.251)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 793.078125,
+            "y": 105,
+            "width": 28,
+            "height": 28,
+            "top": 105,
+            "right": 821.078125,
+            "bottom": 133,
+            "left": 793.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN807M5VSPR9BJM61ARTB",
+          "text": "Fade",
+          "title": "Fade",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(to right, rgba(255, 0, 0, 1.000) 0.00%, rgba(0, 0, 255, 1.000) 100.00%), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 821.078125,
+            "y": 105,
+            "width": 28,
+            "height": 28,
+            "top": 105,
+            "right": 849.078125,
+            "bottom": 133,
+            "left": 821.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN805WFZ3HXGB6FN2F8ES",
+          "text": "Blue",
+          "title": "Blue",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 0, 255, 1.000), rgba(0, 0, 255, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 849.078125,
+            "y": 105,
+            "width": 28,
+            "height": 28,
+            "top": 105,
+            "right": 877.078125,
+            "bottom": 133,
+            "left": 849.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN8037SNVSDEDCZX8K6DY",
+          "text": "Red",
+          "title": "Red",
+          "selected": "true",
+          "pressed": null,
+          "background": "linear-gradient(rgba(255, 0, 0, 1.000), rgba(255, 0, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 877.078125,
+            "y": 105,
+            "width": 28,
+            "height": 28,
+            "top": 105,
+            "right": 905.078125,
+            "bottom": 133,
+            "left": 877.078125
+          }
+        },
+        {
+          "id": "colour.swatch.col_01K7JJN804HXE1DWZGV6V3DXBV",
+          "text": "Green",
+          "title": "Green",
+          "selected": "false",
+          "pressed": null,
+          "background": "linear-gradient(rgba(0, 255, 0, 1.000), rgba(0, 255, 0, 1.000)), repeating-conic-gradient(var(--chip-checker-dark, #bbb) 0% 25%, var(--chip-checker-light, #fff) 0% 50%) 0 0 / 8px 8px",
+          "rect": {
+            "x": 905.078125,
+            "y": 105,
+            "width": 28,
+            "height": 28,
+            "top": 105,
+            "right": 933.078125,
+            "bottom": 133,
+            "left": 905.078125
+          }
+        },
+        {
+          "id": "colour.usage",
+          "text": "Fade: not used",
+          "title": "",
+          "selected": null,
+          "pressed": null,
+          "rect": {
+            "x": 792.078125,
+            "y": 751,
+            "width": 484,
+            "height": 16,
+            "top": 751,
+            "right": 1276.078125,
+            "bottom": 767,
+            "left": 792.078125
+          }
+        }
+      ],
+      "bodyEnd": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Second\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nShow Names\n\nFade: not used\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent acting: mcp (List swatches)"
+    }
+  ],
+  "assertions": [
+    {
+      "check": "Red after Blue all row ids/names",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "Red after Blue current mark",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "Red after Blue every row value",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Green",
+          "expected": [
+            [
+              0,
+              255,
+              0,
+              1.0
+            ],
+            [
+              0,
+              255,
+              0,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              255,
+              0,
+              1.0
+            ],
+            [
+              0,
+              255,
+              0,
+              1.0
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Blue",
+          "expected": [
+            [
+              0,
+              0,
+              255,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              0,
+              255,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Red",
+          "expected": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              255,
+              0,
+              0,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              255,
+              0,
+              0,
+              1.0
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Glass",
+          "expected": [
+            [
+              255,
+              255,
+              255,
+              0.251
+            ],
+            [
+              255,
+              255,
+              255,
+              0.251
+            ]
+          ],
+          "actual": [
+            [
+              255,
+              255,
+              255,
+              0.251
+            ],
+            [
+              255,
+              255,
+              255,
+              0.251
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Fade",
+          "expected": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "order after first move",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "one move undo",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "Fade first all row ids/names",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "Fade first current mark",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "Fade first every row value",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Fade",
+          "expected": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Green",
+          "expected": [
+            [
+              0,
+              255,
+              0,
+              1.0
+            ],
+            [
+              0,
+              255,
+              0,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              255,
+              0,
+              1.0
+            ],
+            [
+              0,
+              255,
+              0,
+              1.0
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Blue",
+          "expected": [
+            [
+              0,
+              0,
+              255,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              0,
+              255,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Red",
+          "expected": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              255,
+              0,
+              0,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              255,
+              0,
+              0,
+              1.0
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Glass",
+          "expected": [
+            [
+              255,
+              255,
+              255,
+              0.251
+            ],
+            [
+              255,
+              255,
+              255,
+              0.251
+            ]
+          ],
+          "actual": [
+            [
+              255,
+              255,
+              255,
+              0.251
+            ],
+            [
+              255,
+              255,
+              255,
+              0.251
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "outside cancels",
+      "pass": false,
+      "detail": null
+    },
+    {
+      "check": "outside release all row ids/names",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "outside release current mark",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "outside release every row value",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Fade",
+          "expected": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Blue",
+          "expected": [
+            [
+              0,
+              0,
+              255,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              0,
+              255,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Red",
+          "expected": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              255,
+              0,
+              0,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              255,
+              0,
+              0,
+              1.0
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Glass",
+          "expected": [
+            [
+              255,
+              255,
+              255,
+              0.251
+            ],
+            [
+              255,
+              255,
+              255,
+              0.251
+            ]
+          ],
+          "actual": [
+            [
+              255,
+              255,
+              255,
+              0.251
+            ],
+            [
+              255,
+              255,
+              255,
+              0.251
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Green",
+          "expected": [
+            [
+              0,
+              255,
+              0,
+              1.0
+            ],
+            [
+              0,
+              255,
+              0,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              255,
+              0,
+              1.0
+            ],
+            [
+              0,
+              255,
+              0,
+              1.0
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "grid move all row ids/names",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "grid move current mark",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "grid move every row value",
+      "pass": true,
+      "detail": [
+        {
+          "name": "Glass",
+          "expected": [
+            [
+              255,
+              255,
+              255,
+              0.251
+            ],
+            [
+              255,
+              255,
+              255,
+              0.251
+            ]
+          ],
+          "actual": [
+            [
+              255,
+              255,
+              255,
+              0.251
+            ],
+            [
+              255,
+              255,
+              255,
+              0.251
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Fade",
+          "expected": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Blue",
+          "expected": [
+            [
+              0,
+              0,
+              255,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              0,
+              255,
+              1.0
+            ],
+            [
+              0,
+              0,
+              255,
+              1.0
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Red",
+          "expected": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              255,
+              0,
+              0,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              255,
+              0,
+              0,
+              1.0
+            ],
+            [
+              255,
+              0,
+              0,
+              1.0
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "name": "Green",
+          "expected": [
+            [
+              0,
+              255,
+              0,
+              1.0
+            ],
+            [
+              0,
+              255,
+              0,
+              1.0
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              255,
+              0,
+              1.0
+            ],
+            [
+              0,
+              255,
+              0,
+              1.0
+            ]
+          ],
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN800EQGMNZ9FHBPQNS6P",
+    "day": "sty_01K7JJN8015REGPBGW7Z1ZAZQ4",
+    "night": "sty_01K7JJN802N59V3F7KJNWE12T3",
+    "Red": "col_01K7JJN8037SNVSDEDCZX8K6DY",
+    "Green": "col_01K7JJN804HXE1DWZGV6V3DXBV",
+    "Blue": "col_01K7JJN805WFZ3HXGB6FN2F8ES",
+    "Glass": "col_01K7JJN80608W70YVJ2R5RYKCR",
+    "Fade": "col_01K7JJN807M5VSPR9BJM61ARTB",
+    "pal2": "pal_01K7JJN800SD6FJ05EPWPM2CJX",
+    "second": "col_01K7JJN8023B7V8YM0Q9RXEBAP",
+    "el": "el_01K7JJN8007DH2E5CZEEYQWM56",
+    "drawing": "dr_01K7JJN8008GNRY998H80AHZPB",
+    "RedZone": "zn_P879E39WPSNFD6RC42A0D6YK50",
+    "GreenZone": "zn_VCP9SS3FBWRHN7ZMW7YKN0Y1GJ"
+  },
+  "dpr": 1,
+  "dpi": 96
+}

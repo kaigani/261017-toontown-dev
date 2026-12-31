@@ -12,8 +12,17 @@
 //! Colours are indirect (03 §1.1): every colour ID resolves through its swatch to the value of the chosen palette
 //! style (`styleId`, for its palette) or, for other palettes, the palette's first style (SI-065). Gradients and
 //! textures map their unit space through the stored matrix (or the default box mapping of the object's bounds);
-//! textures are decoded from the project's `textures/` entries, repeated when tiled. A colour or texture that cannot
-//! be resolved leaves its object undrawn and is reported in `warnings`.
+//! textures are decoded from the project's `textures/` entries, repeated when tiled.
+//!
+//! A colour no palette defines (03 §5.4, §1.7; M7 design note 1 §8) is drawn from the drawing's own recovery copy (the
+//! value of the style the walk uses for the copy's palette, matched by id and then by that style's name, else the
+//! copy's first value), else in the fallback mid-grey `#808080FF`; either way it is reported in `warnings`
+//! (`render.colourMissing`). A texture whose image cannot be read leaves its object undrawn (`render.textureMissing`);
+//! a recovered one is drawn grey.
+//!
+//! Decoded textures are held for the whole render, since the renderer rasterises after the last item: one render
+//! holds at most [`MAX_HELD_TEXTURE_BYTES`] of them, and past it the render is refused (`limit.exceeded`) rather than
+//! drawn from a reduced image (design note 1 §6.1).
 //!
 //! Region and size (SI-074): `region` gives the drawing-space rectangle (`bounds`: the visible bounds, the 12-field
 //! guide when the drawing is empty), grown by `padding` du on each side. Without `height` the image keeps the region's
@@ -30,11 +39,13 @@ use tt_model::entities::drawing::{Drawing, DrawingNode, NodeKind, StrokeKind};
 use tt_model::entities::palette::{SwatchKind, SwatchValue};
 use tt_model::{Id, ObjectType};
 use tt_registry::{CommandError, command};
+use tt_render::canvas::{ItemPaint, object_tag};
 use tt_render::{El, Item, Paint, Rule, Scene};
 use tt_vector::drawing as vd;
 use tt_vector::geom::{Affine, P, Rect};
 use tt_vector::path::Path;
 
+use super::colour_model::{Styles, styles_in};
 use super::draw::{err, target};
 use crate::cx::Cx;
 
@@ -43,7 +54,7 @@ const RENDER_WORK_BUDGET: u64 = 200_000_000;
 /// Wall-clock limit of one render (under the executor's watchdog budget).
 const RENDER_TIME_LIMIT: std::time::Duration = std::time::Duration::from_secs(45);
 /// Largest texture side decoded.
-const MAX_TEXTURE_SIDE: u32 = 4096;
+pub(crate) const MAX_TEXTURE_SIDE: u32 = 4096;
 
 /// A named region.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]
@@ -167,6 +178,21 @@ fn invalid(pointer: &str, msg: impl Into<String>) -> CommandError {
 /// A decoded texture: width, height, straight RGBA8.
 type Texture = (u16, u16, Arc<Vec<u8>>);
 
+/// The fallback mid-grey of a colour nothing defines (03 §1.7).
+pub(crate) const MISSING_GREY: [u8; 4] = [128, 128, 128, 255];
+
+/// Decoded texture bytes one render may hold (M7 design note 1 §6.1): sixteen textures at the 4,096 side.
+pub(crate) const MAX_HELD_TEXTURE_BYTES: usize = 1 << 30;
+
+/// The bound in force: the product's, or the test hook's.
+fn held_texture_bound() -> usize {
+    #[cfg(feature = "test-hooks")]
+    if let Some(b) = crate::hooks::held_texture_bound() {
+        return b;
+    }
+    MAX_HELD_TEXTURE_BYTES
+}
+
 /// Largest bitmap-node side decoded (10 §4.9: 1–16384 pixels).
 const MAX_BITMAP_SIDE: u32 = 16_384;
 
@@ -174,17 +200,26 @@ const MAX_BITMAP_SIDE: u32 = 16_384;
 pub(crate) struct Builder<'a> {
     doc: &'a Document,
     blobs: Option<&'a tt_persist::container::Blobs>,
-    style: Option<(Id, Id)>,
-    /// The scene's active style per palette (03 §4): used for palettes `style` does not name.
-    scene_styles: Option<BTreeMap<Id, Id>>,
+    /// The style each palette is drawn in (`colour_model::styles_in`).
+    styles: Styles,
+    /// Values that stand in for the palettes': of the colours being chosen in the colour editor.
+    chosen: Vec<(String, SwatchValue)>,
     d2p: Affine,
     scale: f64,
     pub(crate) items: Vec<Item>,
     pub(crate) warnings: Vec<Value>,
     textures: BTreeMap<String, Option<Texture>>,
+    /// Bytes of decoded textures held (bitmap nodes are not counted: they keep M3's own bound).
+    held: usize,
+    /// The textures and bitmaps under colour transforms (06 §3.2; M7 C7.2a), counted with `held` against its bound.
+    texels: tt_render::paint::Texels,
+    /// The drawing being walked: its recovery list resolves colours no palette defines.
+    drawing: Option<Id>,
     work: u64,
     /// The interactive canvas's walk (M4 C4.2b, design note 1 §8): what each item's paint came from, beside `items`.
     pub(crate) tags: Option<Vec<Tag>>,
+    /// With `tags`: each item's object tag and texture image, for its records (`docs/canvas-format.md` §4.5, §4.6).
+    paints: Vec<ItemPaint>,
     /// The interactive canvas's selection parts (M4 C4.3b, preview note §3): only the objects whose id is in the set
     /// (`true`) or not in it (`false`); every object when `None`. A selected group or layer selects everything in it
     /// (C43B-R1-03).
@@ -200,6 +235,12 @@ pub(crate) enum Tag {
     Colour(String),
     /// A bitmap node's image entry.
     Bitmap(String),
+}
+
+/// A texture image's straight-alpha pixels: its entry read and decoded within a texture's bounds; `None` when it cannot
+/// be.
+pub(crate) fn texture_pixels(blobs: &tt_persist::container::Blobs, image: &str) -> Option<(u16, u16, Vec<u8>)> {
+    blobs.read(image, 64 << 20).ok().and_then(|bytes| tt_render::decode_png(&bytes, MAX_TEXTURE_SIDE))
 }
 
 fn els(path: &Path, m: &Affine) -> Vec<El> {
@@ -232,27 +273,31 @@ fn ring_els(rings: &[Vec<P>], m: &Affine) -> Vec<El> {
 }
 
 impl<'a> Builder<'a> {
-    /// A builder in drawing units (identity map, unit scale) resolving colours through `scene_styles`: the scene
+    /// A builder in drawing units (identity map, unit scale) resolving colours through `styles`: the scene
     /// compositor wraps its items in a layer that takes drawing units to output pixels (ADR-0020). `work` starts the
     /// shared work count of the frame.
     pub(crate) fn in_drawing_units(
         doc: &'a Document,
         blobs: Option<&'a tt_persist::container::Blobs>,
-        scene_styles: Option<BTreeMap<Id, Id>>,
+        styles: Styles,
         work: u64,
     ) -> Self {
         Self {
             doc,
             blobs,
-            style: None,
-            scene_styles,
+            styles,
+            chosen: Vec::new(),
             d2p: Affine::IDENTITY,
             scale: 1.0,
             items: Vec::new(),
             warnings: Vec::new(),
             textures: BTreeMap::new(),
+            held: 0,
+            texels: tt_render::paint::Texels::default(),
+            drawing: None,
             work,
             tags: None,
+            paints: Vec::new(),
             only: None,
             in_selected: false,
         }
@@ -269,12 +314,23 @@ impl<'a> Builder<'a> {
         self.only.as_ref().is_some_and(|(set, _)| set.contains(id))
     }
 
-    /// Pushes an item and, in the canvas walk, its tag.
-    fn push(&mut self, item: Item, tag: Tag) {
-        self.items.push(item);
+    /// Pushes an item of the object `object` (local id) and, in the canvas walk, its tag with what its records carry.
+    fn push(&mut self, object: &str, item: Item, tag: Tag) {
         if let Some(t) = &mut self.tags {
             t.push(tag);
+            // A texture fill's image: the decoded entry its paint shares.
+            let image = match &item {
+                Item::Fill { paint: Paint::Image { rgba, .. }, .. }
+                | Item::Stroke { paint: Paint::Image { rgba, .. }, .. } => self
+                    .textures
+                    .iter()
+                    .find(|(_, t)| t.as_ref().is_some_and(|(_, _, px)| Arc::ptr_eq(px, rgba)))
+                    .map(|(entry, _)| entry.clone()),
+                _ => None,
+            };
+            self.paints.push(ItemPaint { tag: object_tag(object), image });
         }
+        self.items.push(item);
     }
 
     /// The work units spent so far.
@@ -288,6 +344,71 @@ impl<'a> Builder<'a> {
     /// `limit.exceeded` past the render work budget.
     pub(crate) fn charge(&mut self, n: usize) -> Result<(), CommandError> {
         self.spend(n)
+    }
+
+    /// Transforms the paints of `items` (a Colour Transform without a flatten, 06 §3.2).
+    ///
+    /// # Errors
+    /// `limit.exceeded` past the held-texture bound, the transformed images included, and past the render work budget.
+    pub(crate) fn transform(
+        &mut self,
+        items: &mut [Item],
+        t: &tt_render::scope::ColourTransform,
+    ) -> Result<(), CommandError> {
+        let (bound, before) = (held_texture_bound() as u64, self.texels.held());
+        let room = bound.saturating_sub(self.held as u64);
+        tt_render::paint::transform_items(items, t, &mut self.texels, room).map_err(|e| {
+            let held = e.held.saturating_add(self.held as u64);
+            err(
+                "limit.exceeded",
+                "the textures this picture uses do not fit in the memory one render may hold",
+                json!({ "limit": bound, "held": held, "next": e.next }),
+            )
+        })?;
+        // A texel's transform is far less work than a unit, an anchor's drawing: 4 KiB of them a unit.
+        self.spend(usize::try_from((self.texels.held() - before) / 4096).unwrap_or(usize::MAX))
+    }
+
+    /// The items of a built-in sprite (06 §3.8.5): in the project's colours where a palette of it has the set's, else in
+    /// the set's own.
+    ///
+    /// # Errors
+    /// `limit.exceeded` past the render work budget.
+    pub(crate) fn sprite(
+        &mut self,
+        set: &crate::sprites::SpriteSet,
+        shapes: &[crate::sprites::Shape],
+    ) -> Result<Vec<Item>, CommandError> {
+        let mut out = Vec::with_capacity(shapes.len());
+        for shape in shapes {
+            let Some(swatch) = set.palette.swatches.get(shape.c) else { continue };
+            let (path, matrix) = shape.path();
+            self.spend(path.len())?;
+            let paint = match self.defined(&swatch.id) {
+                Some(value) => self.paint_value(&set.id, &swatch.id, value, matrix, None, false)?,
+                None => swatch.paint(matrix),
+            };
+            if let Some(paint) = paint {
+                out.push(Item::Fill { path, rule: Rule::EvenOdd, paint });
+            }
+        }
+        Ok(out)
+    }
+
+    /// Draws these colours in values that no palette has yet. One of another kind than its swatch is passed over.
+    pub(crate) fn choosing(&mut self, values: Vec<(String, SwatchValue)>) {
+        self.chosen = values;
+    }
+
+    /// A colour as the project's palettes define it, in their current styles.
+    fn defined(&self, colour: &str) -> Option<(SwatchKind, SwatchValue)> {
+        let (kind, value) = self.doc.palettes().find_map(|pal| {
+            let sw = pal.swatches().iter().find(|s| s.colour_id().as_str() == colour)?;
+            sw.values().get(self.styles.get(pal.id())?).map(|v| (*sw.kind(), v))
+        })?;
+        let chosen = self.chosen.iter().find(|(id, _)| id == colour).map(|(_, v)| v);
+        let same = |v: &&SwatchValue| std::mem::discriminant(*v) == std::mem::discriminant(value);
+        Some((kind, chosen.filter(same).unwrap_or(value).clone()))
     }
 
     /// Takes the items built so far.
@@ -311,52 +432,81 @@ impl<'a> Builder<'a> {
         self.warnings.push(json!({ "code": code, "objectId": object, "colourId": colour }));
     }
 
-    fn texture(&mut self, image: &str) -> Option<Texture> {
-        if let Some(t) = self.textures.get(image) {
-            return t.clone();
-        }
-        let t = self
-            .blobs
-            .and_then(|b| b.read(image, 64 << 20).ok())
-            .and_then(|bytes| tt_render::decode_png(&bytes, MAX_TEXTURE_SIDE))
-            .map(|(w, h, px)| (w, h, Arc::new(px)));
-        self.textures.insert(image.to_owned(), t.clone());
-        t
+    /// The bytes of textures held: the decoded ones and what colour transforms made of them, one account.
+    fn held_texels(&self) -> usize {
+        self.held.saturating_add(usize::try_from(self.texels.held()).unwrap_or(usize::MAX))
     }
 
-    /// The paint of a colour over `bounds` (drawing space), with its stored mapping matrix.
-    fn paint(&mut self, object: &str, colour: &str, matrix: Option<[f64; 6]>, bounds: Option<Rect>) -> Option<Paint> {
-        let found = self
-            .doc
-            .palettes()
-            .find_map(|pal| pal.swatches().iter().find(|s| s.colour_id().as_str() == colour).map(|s| (pal, s)));
-        let Some((pal, sw)) = found else {
-            self.warn("render.colourMissing", object, Some(colour));
-            return None;
-        };
-        let style = match &self.style {
-            Some((p, st)) if p == pal.id() => Some(st.clone()),
-            _ => self
-                .scene_styles
-                .as_ref()
-                .and_then(|m| m.get(pal.id()).cloned())
-                .or_else(|| pal.styles().first().map(|s| s.id().clone())),
-        };
-        let Some(value) = style.and_then(|st| sw.values().get(&st).cloned()) else {
-            self.warn("render.colourMissing", object, Some(colour));
-            return None;
-        };
-        let kind = *sw.kind();
+    /// A texture's pixels, decoded once per render and counted against the held bound.
+    ///
+    /// # Errors
+    /// `limit.exceeded` when the textures this render uses pass the bound.
+    fn texture(&mut self, image: &str) -> Result<Option<Texture>, CommandError> {
+        if let Some(t) = self.textures.get(image) {
+            return Ok(t.clone());
+        }
+        let t = self.blobs.and_then(|b| texture_pixels(b, image)).map(|(w, h, px)| (w, h, Arc::new(px)));
+        if let Some((_, _, px)) = &t {
+            let (bound, held) = (held_texture_bound(), self.held_texels());
+            if held.saturating_add(px.len()) > bound {
+                return Err(err(
+                    "limit.exceeded",
+                    "the textures this picture uses do not fit in the memory one render may hold",
+                    json!({ "limit": bound, "held": held, "next": px.len() }),
+                ));
+            }
+            self.held += px.len();
+        }
+        self.textures.insert(image.to_owned(), t.clone());
+        Ok(t)
+    }
+
+    /// The paint of a colour over `bounds` (drawing space), with its stored mapping matrix: its swatch's value, else
+    /// (reported) the walked drawing's recovery copy, else the fallback grey.
+    ///
+    /// # Errors
+    /// `limit.exceeded` past the held-texture bound.
+    fn paint(
+        &mut self,
+        object: &str,
+        colour: &str,
+        matrix: Option<[f64; 6]>,
+        bounds: Option<Rect>,
+    ) -> Result<Option<Paint>, CommandError> {
+        let doc = self.doc;
+        if let Some(found) = self.defined(colour) {
+            return self.paint_value(object, colour, found, matrix, bounds, false);
+        }
+        self.warn("render.colourMissing", object, Some(colour));
+        let copy =
+            self.drawing.as_ref().and_then(|d| doc.drawing(d)).and_then(|d| recovered(doc, d, colour, &self.styles));
+        match copy {
+            Some(found) => self.paint_value(object, colour, found, matrix, bounds, true),
+            None => Ok(Some(Paint::Solid(MISSING_GREY))),
+        }
+    }
+
+    /// A swatch value's paint. A texture whose image cannot be read is not drawn, or drawn grey when `recovered`.
+    fn paint_value(
+        &mut self,
+        object: &str,
+        colour: &str,
+        (kind, value): (SwatchKind, SwatchValue),
+        matrix: Option<[f64; 6]>,
+        bounds: Option<Rect>,
+        recovered: bool,
+    ) -> Result<Option<Paint>, CommandError> {
+        let d2p = self.d2p;
         let unit = |m: Option<[f64; 6]>| -> Option<[f64; 6]> {
             let m = m.or_else(|| bounds.and_then(|b| default_unit(kind, &b)))?;
-            Some(self.d2p.then_after(&Affine(m)).0)
+            Some(d2p.then_after(&Affine(m)).0)
         };
-        match value {
+        Ok(match value {
             SwatchValue::Solid(s) => Some(Paint::Solid(s.rgba.channels())),
             SwatchValue::Gradient(g) => {
                 let stops: Vec<(f32, [u8; 4])> =
                     g.stops.iter().map(|st| (st.position as f32, st.rgba.channels())).collect();
-                let unit_to_pixel = unit(matrix)?;
+                let Some(unit_to_pixel) = unit(matrix) else { return Ok(None) };
                 Some(match kind {
                     SwatchKind::RadialGradient => Paint::Radial { stops, unit_to_pixel },
                     _ => Paint::Linear { stops, unit_to_pixel },
@@ -364,16 +514,16 @@ impl<'a> Builder<'a> {
             }
             SwatchValue::Texture(t) => {
                 let tile = t.tile;
-                let unit_to_pixel = unit(matrix)?;
-                match self.texture(&t.image) {
+                let Some(unit_to_pixel) = unit(matrix) else { return Ok(None) };
+                match self.texture(&t.image)? {
                     Some((w, h, rgba)) => Some(Paint::Image { rgba, width: w, height: h, unit_to_pixel, repeat: tile }),
                     None => {
                         self.warn("render.textureMissing", object, Some(colour));
-                        None
+                        recovered.then_some(Paint::Solid(MISSING_GREY))
                     }
                 }
             }
-        }
+        })
     }
 
     fn layer(
@@ -393,8 +543,9 @@ impl<'a> Builder<'a> {
                 let rings = lz.map.zone_rings(z);
                 self.spend(rings.iter().map(Vec::len).sum())?;
                 let b = Some(zone.bounds);
-                if let Some(paint) = self.paint(&zone.id, &colour, fill.matrix, b) {
+                if let Some(paint) = self.paint(&zone.id, &colour, fill.matrix, b)? {
                     self.push(
+                        &zone.id,
                         Item::Fill { path: ring_els(&rings, &to_px), rule: Rule::EvenOdd, paint },
                         Tag::Colour(colour),
                     );
@@ -409,8 +560,12 @@ impl<'a> Builder<'a> {
             let Some(colour) = s.colour_id().as_ref().map(|c| c.as_str().to_owned()) else { continue };
             let path = Path::from_points(s.points(), true);
             self.spend(path.anchors.len())?;
-            if let Some(paint) = self.paint(s.id().as_str(), &colour, *s.fill_matrix(), vd::stroke_bounds(s)) {
-                self.push(Item::Fill { path: els(&path, &to_px), rule: Rule::NonZero, paint }, Tag::Colour(colour));
+            if let Some(paint) = self.paint(s.id().as_str(), &colour, *s.fill_matrix(), vd::stroke_bounds(s))? {
+                self.push(
+                    s.id().as_str(),
+                    Item::Fill { path: els(&path, &to_px), rule: Rule::NonZero, paint },
+                    Tag::Colour(colour),
+                );
             }
         }
         for s in strokes.iter().filter(|s| *s.kind() == StrokeKind::Pencil) {
@@ -424,8 +579,12 @@ impl<'a> Builder<'a> {
             }
             let path = Path::from_points(s.points(), *s.closed());
             self.spend(path.anchors.len())?;
-            if let Some(paint) = self.paint(s.id().as_str(), &colour, *s.fill_matrix(), vd::stroke_bounds(s)) {
-                self.push(Item::Stroke { path: els(&path, &to_px), width, paint }, Tag::Colour(colour));
+            if let Some(paint) = self.paint(s.id().as_str(), &colour, *s.fill_matrix(), vd::stroke_bounds(s))? {
+                self.push(
+                    s.id().as_str(),
+                    Item::Stroke { path: els(&path, &to_px), width, paint },
+                    Tag::Colour(colour),
+                );
             }
         }
         Ok(())
@@ -447,8 +606,12 @@ impl<'a> Builder<'a> {
             self.spend(path.anchors.len())?;
             let Some(colour) = g.colour_id.clone() else { continue };
             let b = fonts.node_bounds(n, true);
-            if let Some(paint) = self.paint(n.id().as_str(), &colour, None, b) {
-                self.push(Item::Fill { path: els(&path, &to_px), rule: Rule::NonZero, paint }, Tag::Colour(colour));
+            if let Some(paint) = self.paint(n.id().as_str(), &colour, None, b)? {
+                self.push(
+                    n.id().as_str(),
+                    Item::Fill { path: els(&path, &to_px), rule: Rule::NonZero, paint },
+                    Tag::Colour(colour),
+                );
             }
         }
         Ok(())
@@ -496,8 +659,23 @@ impl<'a> Builder<'a> {
         path.push(El::Close);
         let unit_to_pixel = to_px.then_after(&Affine([w, 0.0, 0.0, h, 0.0, 0.0])).0;
         let paint = Paint::Image { rgba, width: bw, height: bh, unit_to_pixel, repeat: false };
-        self.push(Item::Fill { path, rule: Rule::NonZero, paint }, Tag::Bitmap(entry));
+        self.push(n.id().as_str(), Item::Fill { path, rule: Rule::NonZero, paint }, Tag::Bitmap(entry));
         Ok(())
+    }
+
+    /// Items of a drawing, back to front, with its recovery list for colours no palette defines.
+    ///
+    /// # Errors
+    /// As [`Self::nodes`].
+    pub(crate) fn drawing(
+        &mut self,
+        d: &Drawing,
+        zones: &BTreeMap<String, crate::planar::LayerZones>,
+    ) -> Result<(), CommandError> {
+        let outer = self.drawing.replace(d.id().clone());
+        let r = self.nodes(d.nodes(), zones);
+        self.drawing = outer;
+        r
     }
 
     /// Items of a drawing's nodes, back to front.
@@ -527,6 +705,28 @@ impl<'a> Builder<'a> {
         }
         Ok(())
     }
+}
+
+/// 03 §5.4: a colour no palette defines, from `d`'s own recovery copy: the value of the style `styles` gives for the
+/// copy's palette (by id, else by that style's name among the copy's styles), else the copy's first value. `None`
+/// without a copy (the fallback grey).
+pub(crate) fn recovered(
+    doc: &Document,
+    d: &Drawing,
+    colour: &str,
+    styles: &Styles,
+) -> Option<(SwatchKind, SwatchValue)> {
+    let e = d.colour_recovery().iter().find(|e| e.colour_id.as_str() == colour)?;
+    let values = e.swatch.values();
+    let chosen = styles.get(&e.palette_id).and_then(|st| {
+        values.get(st).cloned().or_else(|| {
+            let name = doc.palette(&e.palette_id)?.styles().iter().find(|s| s.id() == st)?.name().clone();
+            let id = &e.styles.iter().find(|s| s.style_name == name)?.style_id;
+            values.get(id).cloned()
+        })
+    });
+    let value = chosen.or_else(|| values.values().next().cloned())?;
+    Some((*e.swatch.kind(), value))
 }
 
 /// The default unit-space mapping of a gradient or texture over a box (03 §7.2, as painting stores it).
@@ -570,6 +770,39 @@ fn region_rect(cx: &Cx, d: &Drawing, r: RegionIn) -> Result<Rect, CommandError> 
     gui = "Drawing inspector thumbnail and agent verification (M4 C4.2)",
 )]
 pub(crate) fn draw_drawing_render(cx: &mut Cx, p: RenderParams) -> Result<RenderResult, CommandError> {
+    let Picture { png, pixels_sha256, width, height, drawing_to_pixel, rev, warnings } =
+        cx.picture(|cx| plan_drawing(cx, &p))?;
+    let (png, path) = match &p.path {
+        Some(path) => {
+            let target = crate::persistence::path_param(cx, path, "/path")?;
+            if !cx.origin().has_scope(tt_registry::Scope::FilesWrite) {
+                return Err(CommandError::with_details(
+                    tt_registry::codes::PERMISSION_DENIED,
+                    "writing the render to a file needs the scope files.write",
+                    json!({ "commandId": "draw.drawing.render", "missingScopes": ["files.write"] }),
+                ));
+            }
+            cx.defer(crate::cx::Effect::WriteFile(Box::new(crate::cx::FileWrite::new(target.clone(), png))));
+            (None, Some(target.to_string_lossy().into_owned()))
+        }
+        None => (Some(tt_persist::b64::encode(&png)), None),
+    };
+    Ok(RenderResult { png, path, width, height, drawing_to_pixel, rev, pixels_sha256, warnings })
+}
+
+/// A drawing's picture and what its answer says of it.
+struct Picture {
+    png: Vec<u8>,
+    pixels_sha256: String,
+    width: u32,
+    height: u32,
+    drawing_to_pixel: [f64; 6],
+    rev: u64,
+    warnings: Vec<Value>,
+}
+
+/// Checks a drawing render's parameters and takes what its picture needs; the work makes the pixels and the PNG.
+fn plan_drawing(cx: &mut Cx, p: &RenderParams) -> Result<crate::offload::Work<Picture>, CommandError> {
     let started = std::time::Instant::now();
     if !(1..=tt_render::MAX_SIDE).contains(&p.width) {
         return Err(invalid("/width", "the width must be 1-8192"));
@@ -587,19 +820,18 @@ pub(crate) fn draw_drawing_render(cx: &mut Cx, p: RenderParams) -> Result<Render
     let t = target(cx, p.drawing_id.as_deref(), None, None, false, &mut none)?;
     let doc = cx.document()?.clone();
     let d = t.drawing(&doc)?.into_owned();
-    let style = match &p.style_id {
-        Some(r) => {
-            let key = cx
-                .resolve_as(r, ObjectType::PaletteStyle)
-                .map_err(|_| invalid("/styleId", format!("no palette style `{r}`")))?;
-            let pal = doc
-                .palettes()
-                .find(|pal| pal.styles().iter().any(|s| s.id().as_str() == key))
-                .ok_or_else(|| invalid("/styleId", format!("no palette style `{r}`")))?;
-            Some((pal.id().clone(), Id::parse(&key)?))
-        }
-        None => None,
-    };
+    // No scene names the styles of a drawing on its own (03 line 119): the style given, else the first ones.
+    let mut styles = styles_in(&doc, None);
+    if let Some(r) = &p.style_id {
+        let key = cx
+            .resolve_as(r, ObjectType::PaletteStyle)
+            .map_err(|_| invalid("/styleId", format!("no palette style `{r}`")))?;
+        let pal = doc
+            .palettes()
+            .find(|pal| pal.styles().iter().any(|s| s.id().as_str() == key))
+            .ok_or_else(|| invalid("/styleId", format!("no palette style `{r}`")))?;
+        styles.insert(pal.id().clone(), Id::parse(&key)?);
+    }
     let r = region_rect(cx, &d, p.region)?;
     let r = Rect {
         min_x: r.min_x - p.padding,
@@ -616,54 +848,30 @@ pub(crate) fn draw_drawing_render(cx: &mut Cx, p: RenderParams) -> Result<Render
     let s = (f64::from(width) / rw).min(f64::from(height) / rh);
     let (cxm, cym) = ((r.min_x + r.max_x) / 2.0, (r.min_y + r.max_y) / 2.0);
     let d2p = Affine([s, 0.0, 0.0, -s, f64::from(width) / 2.0 - s * cxm, f64::from(height) / 2.0 + s * cym]);
-    let (pixels, warnings) = rasterise(
-        cx,
-        &doc,
-        &d,
-        style,
-        Raster {
-            d2p,
-            scale: s,
-            width,
-            height,
-            background,
-            show_strokes: p.show_strokes,
-            show_selection: p.show_selection,
-        },
-        started,
-    )?;
-    let png =
-        tt_render::encode_png(&pixels, width, height).map_err(|e| err("render.failed", e.to_string(), json!({})))?;
-    let pixels_sha256 = {
-        use sha2::Digest;
-        sha2::Sha256::digest(&pixels).iter().map(|b| format!("{b:02x}")).collect()
-    };
-    let rev = *d.rev();
-    let (png_out, path_out) = match &p.path {
-        Some(path) => {
-            let target = crate::persistence::path_param(cx, path, "/path")?;
-            if !cx.origin().has_scope(tt_registry::Scope::FilesWrite) {
-                return Err(CommandError::with_details(
-                    tt_registry::codes::PERMISSION_DENIED,
-                    "writing the render to a file needs the scope files.write",
-                    json!({ "commandId": "draw.drawing.render", "missingScopes": ["files.write"] }),
-                ));
-            }
-            cx.defer(crate::cx::Effect::WriteFile(Box::new(crate::cx::FileWrite::new(target.clone(), png))));
-            (None, Some(target.to_string_lossy().into_owned()))
-        }
-        None => (Some(tt_persist::b64::encode(&png)), None),
-    };
-    Ok(RenderResult {
-        png: png_out,
-        path: path_out,
+    let raster = Raster {
+        d2p,
+        scale: s,
         width,
         height,
-        drawing_to_pixel: d2p.0,
-        rev,
-        pixels_sha256,
-        warnings,
-    })
+        background,
+        show_strokes: p.show_strokes,
+        show_selection: p.show_selection,
+    };
+    let selection = if p.show_selection {
+        let ids = super::draw::selection_ids(cx, &d);
+        super::draw_select::selection_bounds(cx, &d, &ids)?
+    } else {
+        None
+    };
+    let (blobs, cache) = (cx.project().ok().map(|pr| pr.store.blobs.clone()), cx.planar_cache());
+    Ok(Box::new(move || {
+        let sources = Sources { cache: &cache, blobs: blobs.as_ref(), selection, stop: &|| false };
+        let (pixels, warnings) = rasterise_with(&sources, &doc, &d, styles, raster, started)?;
+        let png = tt_render::encode_png(&pixels, width, height)
+            .map_err(|e| err("render.failed", e.to_string(), json!({})))?;
+        let pixels_sha256 = super::render::sha256_hex(&pixels);
+        Ok(Picture { png, pixels_sha256, width, height, drawing_to_pixel: d2p.0, rev: *d.rev(), warnings })
+    }))
 }
 
 /// A drawing's thumbnail as `draw.drawing.render` makes it with its defaults (the drawing's bounds, no padding, a
@@ -695,11 +903,11 @@ pub(crate) fn thumbnail_png(
         show_strokes: false,
         show_selection: false,
     };
-    let (pixels, _warnings) = rasterise_with(src, doc, d, None, raster, started)?;
+    let (pixels, _warnings) = rasterise_with(src, doc, d, styles_in(doc, None), raster, started)?;
     tt_render::encode_png(&pixels, side, side).map_err(|e| err("render.failed", e.to_string(), json!({})))
 }
 
-/// What [`rasterise`] draws besides the drawing.
+/// What [`rasterise_with`] draws besides the drawing.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Raster {
     /// Drawing space to pixels.
@@ -718,35 +926,8 @@ pub(crate) struct Raster {
     pub show_selection: bool,
 }
 
-/// Rasterises a drawing through `d2p` (drawing space to pixels, `scale` its linear factor) with the final software
-/// rasteriser: the one path `draw.drawing.render` and the headless `inspect.screenshot` share (design note 5, S4).
-/// Returns the RGBA pixels and the render warnings.
-///
-/// # Errors
-/// `limit.exceeded` past the time limit, `render.failed`, planar-map errors.
-pub(crate) fn rasterise(
-    cx: &Cx,
-    doc: &Document,
-    d: &Drawing,
-    style: Option<(Id, Id)>,
-    o: Raster,
-    started: std::time::Instant,
-) -> Result<(Vec<u8>, Vec<Value>), CommandError> {
-    let selection = if o.show_selection {
-        let ids = super::draw::selection_ids(cx, d);
-        super::draw_select::selection_bounds(cx, d, &ids)?
-    } else {
-        None
-    };
-    let cache = cx.planar_cache();
-    let project = cx.project().ok();
-    let never = || false;
-    let src = Sources { cache: &cache, blobs: project.map(|p| &p.store.blobs), selection, stop: &never };
-    rasterise_with(&src, doc, d, style, o, started)
-}
-
-/// What [`rasterise_with`] reads besides the document: owned or shared handles, so the work can run off the document
-/// thread (C42A-R1-02).
+/// What [`rasterise_with`] reads besides the document: shared handles, so the work runs off the document thread
+/// (C42A-R1-02; ruling G-31, Q15).
 pub(crate) struct Sources<'a> {
     /// The planar-map cache (shared).
     pub cache: &'a crate::planar::SharedCache,
@@ -758,15 +939,17 @@ pub(crate) struct Sources<'a> {
     pub stop: &'a dyn Fn() -> bool,
 }
 
-/// [`rasterise`] from [`Sources`]: needs no session, so it runs on a job thread.
+/// Rasterises a drawing through `d2p` (drawing space to pixels, `scale` its linear factor) with the final software
+/// rasteriser: the one path `draw.drawing.render`, the Drawing view's frame render, the headless `inspect.screenshot`
+/// and the thumbnails share (design note 5, S4). It needs no session. Returns the RGBA pixels and the render warnings.
 ///
 /// # Errors
-/// As [`rasterise`]; `job.cancelled` when `stop` holds.
+/// `limit.exceeded` past the time limit, `render.failed`, planar-map errors; `job.cancelled` when `stop` holds.
 pub(crate) fn rasterise_with(
     src: &Sources<'_>,
     doc: &Document,
     d: &Drawing,
-    style: Option<(Id, Id)>,
+    styles: Styles,
     o: Raster,
     started: std::time::Instant,
 ) -> Result<(Vec<u8>, Vec<Value>), CommandError> {
@@ -776,19 +959,23 @@ pub(crate) fn rasterise_with(
     let mut b = Builder {
         doc,
         blobs: src.blobs,
-        style,
-        scene_styles: None,
+        styles,
+        chosen: Vec::new(),
         d2p,
         scale: s,
         items: Vec::new(),
         warnings: Vec::new(),
         textures: BTreeMap::new(),
+        held: 0,
+        texels: tt_render::paint::Texels::default(),
+        drawing: None,
         work: u64::from(width) * u64::from(height) / 1024,
         tags: None,
+        paints: Vec::new(),
         only: None,
         in_selected: false,
     };
-    b.nodes(d.nodes(), &zones)?;
+    b.drawing(d, &zones)?;
     if o.show_strokes {
         let magenta = Paint::Solid([255, 0, 255, 255]);
         for o in vd::objects(d).iter().filter(|o| o.kind == vd::ObjectKind::Stroke) {
@@ -841,8 +1028,8 @@ pub(crate) fn rasterise_with(
     Ok((pixels, warnings))
 }
 
-/// The canvas walk's items, their tags and the render warnings.
-pub(crate) type CanvasWalk = (Vec<Item>, Vec<Tag>, Vec<Value>);
+/// The canvas walk's items, their tags, what their records carry, and the render warnings.
+pub(crate) type CanvasWalk = (Vec<Item>, Vec<Tag>, Vec<ItemPaint>, Vec<Value>);
 
 /// The interactive canvas's walk of a drawing (M4 C4.2b; design note 1 §8): the same items, in drawing units, as the
 /// final renderer's walk (06 §6.1: one render list), each with the colour id or image its paint came from. Returns the
@@ -854,16 +1041,15 @@ pub(crate) fn canvas_items(
     src: &Sources<'_>,
     doc: &Document,
     d: &Drawing,
-    style: Option<(Id, Id)>,
+    styles: &Styles,
     only: Option<(std::collections::BTreeSet<String>, bool)>,
 ) -> Result<CanvasWalk, CommandError> {
     let zones: BTreeMap<String, crate::planar::LayerZones> =
         crate::planar::drawing_zones(src.cache, d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
-    let mut b = Builder::in_drawing_units(doc, src.blobs, None, 0);
-    b.style = style;
+    let mut b = Builder::in_drawing_units(doc, src.blobs, styles.clone(), 0);
     b.tags = Some(Vec::new());
     b.only = only;
-    b.nodes(d.nodes(), &zones)?;
+    b.drawing(d, &zones)?;
     let tags = b.tags.take().unwrap_or_default();
-    Ok((std::mem::take(&mut b.items), tags, std::mem::take(&mut b.warnings)))
+    Ok((std::mem::take(&mut b.items), tags, std::mem::take(&mut b.paints), std::mem::take(&mut b.warnings)))
 }

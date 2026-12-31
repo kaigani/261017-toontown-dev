@@ -70,6 +70,20 @@
       "gesture": "a horizontal drag of a key with the primary modifier duplicates it at the frame where it is released (05 §11.3; SI-241)",
       "commands": ["anim.function.key.duplicate"],
       "files": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"]
+    },
+    {
+      "id": "colour:swatchRecolour",
+      "surface": "colour",
+      "gesture": "a click on a swatch while drawing objects are selected (03 §2.4): the swatch becomes the current colour, then the selection takes it",
+      "commands": ["colour.selection.apply"],
+      "files": ["desktop/src/colour/ColourPanel.tsx"]
+    },
+    {
+      "id": "colour:swatchMove",
+      "surface": "colour",
+      "gesture": "drag a swatch to another place in the palette (03 §5.5): a window-only drag, one command at the drop; a drop on its own place is a click",
+      "commands": ["colour.swatch.move"],
+      "files": ["desktop/src/colour/ColourPanel.tsx"]
     }
   ]
 }

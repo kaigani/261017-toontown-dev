@@ -172,6 +172,17 @@ pub fn segment_bezier(curve: CurveType, a: &KeyView, b: &KeyView) -> Option<([f6
     }
 }
 
+/// The two inner control points `(frame, value)` of each half of a Bézier segment cut at frame `at`: the halves draw
+/// the curve the whole did.
+#[must_use]
+pub fn split_bezier(x: [f64; 4], y: [f64; 4], at: f64) -> [[(f64, f64); 2]; 2] {
+    let u = solve_time(x[1] - x[0], x[2] - x[0], x[3] - x[0], at - x[0]);
+    let mid = |a: (f64, f64), b: (f64, f64)| (a.0 + (b.0 - a.0) * u, a.1 + (b.1 - a.1) * u);
+    let p = [(x[0], y[0]), (x[1], y[1]), (x[2], y[2]), (x[3], y[3])];
+    let (a, b, c) = (mid(p[0], p[1]), mid(p[1], p[2]), mid(p[2], p[3]));
+    [[a, mid(a, b)], [mid(b, c), c]]
+}
+
 /// The frames strictly inside a Bézier segment where its value has a local extremum: the roots in (0, 1) of the
 /// derivative of the value's cubic, a quadratic solved in closed form, mapped to frames through the time cubic. Between
 /// two consecutive frames of `[start, extrema…, end]` the value is monotone.

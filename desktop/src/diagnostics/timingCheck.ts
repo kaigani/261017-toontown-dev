@@ -43,6 +43,8 @@ interface Case {
    *  (1, 0) and a freestanding bone "Lower" from (0, −2) to (0, −1) (the sample's own rig is "Rig" with a bone "Arm").
    *  `ids` gains Body, Upper, Lower and "Body skin" (its skin group). */
   readonly rig?: boolean;
+  /** M7 C7.3b: a particle effect "Snowfall" over the sample with three blocks, from frames 1, 9 and 17. */
+  readonly particles?: boolean;
   /** Commands run before the gesture (each from the reopened sample document; after the rig). */
   readonly setup?: (ids: Ids) => [string, Json][];
   /** The layer list's first shown row (so the case's rows are in view). */
@@ -509,6 +511,21 @@ const CASES: readonly Case[] = [
       { x: NAME_X, y: g.y('Camera', 'top') },
     ],
   },
+  // M7 C7.3b (design note reviews/M7-design-particles-window.md §7): the line between two blocks. The press is just left
+  // of it, where the block's first keyframe does not reach.
+  {
+    name: 'tracks: the line between two particle blocks dragged',
+    spec: '06 §3.8.2; design note 7 of M7 §7',
+    surface: 'tracks',
+    command: 'fx.block.set',
+    particles: true,
+    scrollTo: ['Snowfall'],
+    points: (g) => [
+      { x: g.edge(9) - 2, y: g.y('Snowfall', 'middle') },
+      { x: g.edge(10) - 2, y: g.y('Snowfall', 'middle') },
+      { x: g.edge(12) - 2, y: g.y('Snowfall', 'middle') },
+    ],
+  },
 ];
 
 interface Recording {
@@ -719,6 +736,11 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
           (await run('anim.bone.create', { skeletonId: sk, name, root, tip }))['boneId'] as string;
         ids['Upper'] = await bone('Upper', { x: 0, y: 0 }, { x: 1, y: 0 });
         ids['Lower'] = await bone('Lower', { x: 0, y: -2 }, { x: 0, y: -1 });
+      }
+      if (c.particles === true) {
+        const made = await run('element.create', { type: 'particleNature', name: 'Snowfall' });
+        ids['Snowfall'] = (made['elementIds'] as string[])[0] ?? '';
+        for (const frame of [9, 17]) await run('fx.block.add', { effectId: ids['Snowfall'], frame });
       }
       for (const [command, params] of c.setup?.(ids) ?? []) await run(command, params);
       if (!sheetCase) await run('timeline.view.set', { zoomLevel: ZOOM, firstFrame: 1 });

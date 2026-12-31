@@ -3,8 +3,9 @@
 Usage: python scripts/check-diagnostics-gating.py <toontown executable> --expect default|diagnostics
 
 The command names come from the host's single registry in desktop/src-tauri/src/lib.rs (`command_registry![...]`,
-one block per build). Tauri's invoke handler matches a command by its name, so a registered command's name is in
-the executable as plain bytes.
+one block per build). The host keeps that list (`COMMANDS`, each entry the command's Rust path) in the executable,
+so a registered command's name is there as plain bytes; the handler's own name match is not relied on, as an
+optimised build may compare a name as integers (M7 C7.1b: `colour_editor_target`).
 * `--expect default`: the executable contains every product command name and **no** diagnostic one (no
   `--ipc-bench` benchmark or spike command is registered).
 * `--expect diagnostics`: it contains every product and every diagnostic name. This is the control: it shows the

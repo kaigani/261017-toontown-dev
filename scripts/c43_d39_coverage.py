@@ -111,6 +111,7 @@ TL_ROW_MENU = {**{f"add.{t}": f"Add {label}" for t, label in (
     ("drawing", "Drawing"), ("annotation", "Annotation"), ("image", "Image"), ("sound", "Sound"), ("media", "Media"),
     ("peg", "Peg"), ("camera", "Camera"), ("skeleton", "Skeleton"), ("colourTransform", "Colour Transform"),
     ("clipping", "Clipping"), ("dropShadow", "Drop Shadow"), ("blur", "Blur"), ("shake", "Shake"),
+    # M7 C7.3b.
     ("particleNature", "Particle Nature"), ("particleImpact", "Particle Impact"))},
     "addParentPeg": "Add Parent Peg", "cut": "Cut", "copy": "Copy", "paste": "Paste", "delete": "Delete",
     "arrange.front": "Bring to Front", "arrange.forward": "Bring Forward", "arrange.backward": "Send Backward",
@@ -153,14 +154,17 @@ XS_CELL_MENU = {"addExposure": "Add Exposure", "removeExposure": "Remove Exposur
                 "clearDrawing": "Clear Drawing", "lock": "Lock Drawing", "lightTable": "Send to Static Light Table",
                 "cut": "Cut", "copy": "Copy", "paste": "Paste", "delete": "Delete",
                 "pasteNewDrawings": "Paste as New Drawings"}
+#: The types of the Timeline's Add that the window makes today (04 line 226; the particles are C7.3's).
+TL_ADD_TYPES = {k[4:]: v[4:] for k, v in TL_ROW_MENU.items() if k.startswith("add.")}
 XS_HEADER_MENU = {"arrange.front": "Bring to Front", "arrange.forward": "Bring Forward",
                   "arrange.backward": "Send Backward", "arrange.back": "Send to Back", "hide": "Hide",
                   "showAll": "Show All", "hideOthers": "Hide All Others", "defaultColour": "Default Colour",
                   "cut": "Cut", "copy": "Copy", "clone": "Clone", "duplicate": "Duplicate", "delete": "Delete",
-                  "lightTable": "Send to Static Light Table"}
+                  "lightTable": "Send to Static Light Table", "add.dropShadow": "Add Drop Shadow"}
 XS_GRID_MENU = {"add.drawing": "Add Drawing Element", "add.image": "Add Image Element",
                 "add.sound": "Add Sound Element", "add.media": "Add Media Element",
-                "add.annotation": "Add Annotation Element", "thumbnails": "Thumbnails", "exposureText": "Exposure",
+                "add.annotation": "Add Annotation Element", "add.dropShadow": "Add Drop Shadow",
+                "thumbnails": "Thumbnails", "exposureText": "Exposure",
                 "elementNames": "Element Name", "notes": "Notes", "resetWidths": "Reset Column Width"}
 XS_LIGHT_PANEL = {"showAll": "Show All", "hideAll": "Hide All", "overlayAll": "Overlay All",
                   "underlayAll": "Underlay All", "deleteAll": "Delete All"}
@@ -171,6 +175,49 @@ XS_DIALOGS = {"exposureN": "Set Exposure", "extend": "Extend Exposure", "insertC
               "note": "Set Cell Note"}
 TL_CELL_DIALOGS = {"exposureN": "Set Exposure", "fill": "Extend Exposure", "insertCells": "Insert Cells",
                    "cycle": "Create Cycle", "columnate": "Columnate"}
+#: M7 C7.2b: the effect page's numbers and the Drop Shadow's place (scripts/c43-d39-bindings.py `effects_rows`), by
+#: control suffix, with the name their rows start with; those with a function editor button; the palette's types.
+FX_NUMBERS = {**{f"mult{c}": f"Multiply {c}" for c in ("Red", "Green", "Blue", "Alpha")},
+              **{f"add{c}": f"Add {c}" for c in ("Red", "Green", "Blue", "Alpha")},
+              "opacity": "Opacity", "radius": "Radius", "angle": "Angle", "waveTime": "Wave Time",
+              "decayHalfLifeFrames": "Half-life", "amplitude": "Amplitude"}
+FX_ANIMATED = set(FX_NUMBERS) - {"opacity", "waveTime", "decayHalfLifeFrames"}
+FX_TYPES = {"colourTransform": "Colour Transform", "clipping": "Clipping", "dropShadow": "Drop Shadow", "blur": "Blur",
+            "shake": "Shake", "natureParticles": "Particle Nature", "actionParticles": "Particle Impact"}
+#: The element type of an effect type, where the two names differ (M7 C7.3b): the Timeline's items name an element.
+FX_ELEMENTS = {"natureParticles": "particleNature", "actionParticles": "particleImpact"}
+#: M7 C7.3b: a particle effect's page (scripts/c43-d39-bindings.py `particle_rows`), by control suffix: the numbers, with
+#: the name their rows start with; those with keyframes; those that are a field alone; the types; the variants and the
+#: sprite sets that the parity fixture's two blocks offer; the backgrounds; the preview panel's two lists.
+PARTICLE_NUMBERS = {
+    "intensity": "Intensity", "scale": "Scale", "bounciness": "Bounciness", "speedMin": "Min speed", "speedMax": "Max speed",
+    "directionEW": "East-west", "directionNS": "North-south", "directionFB": "Front-back", "maxParticles": "Max objects",
+    "lifetimeFrames": "Lifetime", "areaWidth": "Width", "areaHeight": "Height", "areaDepth": "Depth",
+    "floorLevel": "Floor height", "firstFrame": "First frame", "duration": "Duration",
+    "simulationStart": "Start of simulation"}
+PARTICLE_KEYED = tuple(PARTICLE_NUMBERS)[:8]
+PARTICLE_FIELDS = ("firstFrame", "duration")
+PARTICLE_TYPES = {"natureParticles": {"rain": "Rain", "snow": "Snow", "hail": "Hail", "fog": "Fog", "cloud": "Cloud",
+                                      "eruption": "Eruption"},
+                  "actionParticles": {"shatter": "Shatter", "magic": "Magic", "explosion": "Explosion", "splash": "Splash",
+                                      "fire": "Fire", "celestial": "Celestial"}}
+PARTICLE_VARIANTS = {"glitter": "Glitter", "bubbles": "Bubbles", "radiatingStars": "Radiating Stars",
+                     "spinningStars": "Spinning Stars", "circlingStars": "Circling Stars"}
+PARTICLE_SETS = {"snow": ("snow.flakes", "snow.soft", "snow.driven", "snow.cartoon", "falling.stars", "falling.petals",
+                          "falling.leaves", "falling.sweets", "falling.coins", "falling.confetti", "falling.hearts",
+                          "falling.lights"),
+                 "magic": ("magic.glitter", "magic.bubbles", "magic.stars", "celestial.light")}
+PARTICLE_BACKGROUNDS = {"transparent": "Transparent", "darkSkyGradient": "Dark sky", "lightSkyGradient": "Light sky"}
+PREVIEW_RANGES = {"single": "Current frame", "playbackRange": "Playback range", "fromCurrent": "From current frame"}
+PREVIEW_SIZES = {"full": "Full", "half": "Half", "quarter": "Quarter"}
+FX_CHOICES = {"axis": ("Axis", {"x": "EW", "y": "NS", "xy": "EW and NS", "z": "FB", "xyz": "EW, NS and FB"}),
+              "parentColourTransformMode": ("Parent colour transform", {
+                  "drawingsOnly": "Drawings only", "drawingsAndShadow": "Drawings and shadow", "shadowOnly": "Shadow only"})}
+#: M7 C7.1b, in progress (the window part of C7.1 is built on the branch before its rows): the colour controls'
+#: reason until their rows land. `c71b_pending()` lists the patterns; none may remain at the C7.1b handoff.
+C71B = ("a C7.1b control, its window part still in progress: its D-39 row comes with C7.1b's colour rows in their own "
+        "CI share (ruling G-4) before the C7.1b handoff, where no control may keep this reason; Vitest and the parity "
+        "gate cover it meanwhile")
 LATER = "arrives with a later checkpoint (registered, not implemented): the item is disabled with that reason"
 XS_LATER = {"importArtwork": "import.file.run", "importImages": "import.file.run", "importMovie": "import.movie.run",
             "importSound": "sound.import", "play": "sound.play", "stop": "sound.stop",
@@ -251,9 +298,9 @@ COVERAGE: dict[str, dict] = {
        for i, label in SCENE_MENU.items()},
     **{f"cameraView.sceneMenu.{i}": {"rows": [f"Camera view context menu (scene tool) › {label}"]}
        for i, label in SCENE_OWN.items()},
-    # Effects in Views (05 line 376): `fx.allEffects.set` is M7's (SI-226; ruling F-47 item 1, C61B-R1B-02).
-    "cameraView.sceneMenu.display.effects": {"reason": f"fx.allEffects.set {LATER} (owner M7, SI-226); its check mark "
-                                                       "is the views' state, effects shown (ruling F-47 item 1)"},
+    # Effects in Views (05 line 376; SI-226; ruling F-47 item 1, C61B-R1B-02).
+    "cameraView.sceneMenu.display.effects": {"reason": "the command came with the kernel part M7 C7.2a; its row comes "
+                                                       "with the views' drawing of effects, M7 C7.2b"},
     "cameraView.slot": {"rows": both("slot")},
     # Dialog buttons: their D-44 rows.
     "checkProject.repair": {"d44": ["Check Project › Repair"]},
@@ -358,7 +405,12 @@ COVERAGE: dict[str, dict] = {
     # toolbar's playback items.
     "mainToolbar.playStop": {"rows": ["main toolbar › playStop"]},
     "mainToolbar.lastFrame": {"rows": ["main toolbar › lastFrame"]},
-    "timeline.add": {"rows": ["Timeline › toolbar Add"]},
+    "timeline.add.drawing": {"rows": ["Timeline › toolbar Drawing"]},
+    "timeline.add.peg": {"rows": ["Timeline › toolbar Peg"]},
+    **{f"timeline.addMenu.timeline.addMenu.{i}": {"rows": [f"Timeline › toolbar Add › {label}"]}
+       for i, label in TL_ADD_TYPES.items()},
+    **{f"timeline.addEffectMenu.timeline.addEffectMenu.{FX_ELEMENTS.get(i, i)}": {
+        "rows": [f"Timeline › toolbar Effect › {label}"]} for i, label in FX_TYPES.items()},
     "timeline.addParentPeg": {"rows": ["Timeline › toolbar Parent Peg"]},
     "timeline.solo": {"rows": ["Timeline › toolbar Solo"]},
     "timeline.showAll": {"rows": ["Timeline › toolbar Show All"]},
@@ -484,11 +536,6 @@ COVERAGE: dict[str, dict] = {
                         ("restPoseFrame", "Copy Rest Pose to Current Frame"),
                         ("restPoseAll", "Copy Rest Pose to All Keyframes"))},
     "properties.skeleton.vectorQuality*": {"rows": ["Properties › Skeleton page Vector quality"]},
-    "properties.skeleton.boneColour": {"reason": "a colour input: the choice is made in the operating system's colour "
-                                                 "chooser, which the table's real input does not drive; Vitest "
-                                                 "(SkeletonFields.test.tsx) checks the field sends anim.skeleton.set "
-                                                 "with the colour, and the manual script (C6.3b-bones-and-skin.md step "
-                                                 "7) the chooser"},
     **{f"properties.skeleton.{f}": {"reason": "the peg page's own field, rendered on the skeleton page by the same "
                                               "component (05 §13.1: the skeleton transforms like a peg); its rows are "
                                               "the Peg page's"}
@@ -517,6 +564,150 @@ COVERAGE: dict[str, dict] = {
        for i, label in {**TRANSFORM, **ELEMENT_ONLY}.items()},
     **{f"properties.peg.{i}": {"rows": [f"Properties › Peg page {label}"]} for i, label in {**TRANSFORM, **PEG_ONLY}.items()},
     **{c: {"d44": d44_both(n)} for c, n in XS_SUBMITS.items()},
+    # M7 C7.1b: the colour dialogs' submit buttons are their D-44 rows (scripts/c43_d44_coverage.py).
+    "colour.export.submit": {"d44": ["Export Palette › Export…"]},
+    "colour.replace.submit": {"d44": ["Replace Uses of a Colour › Replace"]},
+    "colour.missing.submit": {"d44": ["Missing Colours › Recover Colours"]},
+    "colour.tintOffset.submit": {"d44": ["Tint Offset › OK"]},
+    "colour.tintBlend.submit": {"d44": ["Tint Blend › OK"]},
+    # M7 C7.1b, in progress (C71B): the panel, its menu and prompts, the editor, texture properties and the bone
+    # colour's chooser (its operating-system reason went with the chooser, design note 3 §4.4).
+    # The Colour panel's rows (c43-d39-bindings.py `colour_rows`, the colour family's share, ruling G-4).
+    "colour.addColour": {"rows": ["Colour panel › Add Colour"]},
+    "colour.addTexture": {"rows": ["Colour panel › Add Texture…"]},
+    "colour.editColour": {"rows": ["Colour panel › Edit Colour…"]},
+    "colour.deleteColour": {"rows": ["Colour panel › Delete Colour"]},
+    "colour.showNames": {"rows": ["Colour panel › Show Colour Names"]},
+    "colour.palette*": {"rows": ["Colour panel › palette list"]},
+    "colour.style*": {"rows": ["Colour panel › style list"]},
+    "colour.swatch.*": {"rows": ["Colour panel › a swatch (click)",
+                                 "Colour panel › a swatch (click) with the colour editor open",
+                                 "Colour panel › a swatch (click) with an edit pending in the colour editor"]},
+    "colour.contextMenu.addColour": {"rows": ["Colour panel context menu › Add Colour"]},
+    "colour.contextMenu.editColour": {"rows": ["Colour panel context menu › Edit Colour…"]},
+    "colour.contextMenu.deleteColour": {"rows": ["Colour panel context menu › Delete Colour"]},
+    "colour.contextMenu.showNames": {"rows": ["Colour panel context menu › Show Colour Names"]},
+    "colour.contextMenu.duplicatePalette": {"rows": ["Colour panel context menu › Duplicate Palette"]},
+    "colour.contextMenu.duplicateStyle": {"rows": ["Colour panel context menu › Duplicate Style"]},
+    "colour.contextMenu.deleteStyle": {"rows": ["Colour panel context menu › Delete Style"]},
+    "colour.contextMenu.autoUpdate": {"rows": ["Colour panel context menu › Auto Colour Update"]},
+    "colour.contextMenu.recover": {"rows": ["Colour panel context menu › Recover Colours"]},
+    "colour.contextMenu.addTexture": {"rows": ["Colour panel context menu › Add Texture…"]},
+    # The items that open a dialog or a question: the D-44 rows open each from this menu (c43-d44-flows.py
+    # `colour_rows`).
+    "colour.contextMenu.deletePalette": {"d44": ["Delete Palette › Delete", "Delete Palette › Cancel"]},
+    "colour.contextMenu.exportPalette": {"d44": ["Export Palette › Export…", "Export Palette › Cancel"]},
+    "colour.contextMenu.importPalette": {"rows": ["Colour panel context menu › Import Palette…"]},
+    "colour.contextMenu.missing": {"d44": d44_both("Missing Colours")[1:] + ["Missing Colours › Recover Colours"]},
+    "colour.contextMenu.newPalette": {"d44": d44_both("New Palette")},
+    "colour.contextMenu.renamePalette": {"d44": d44_both("Rename Palette")},
+    "colour.contextMenu.renameStyle": {"d44": d44_both("Rename Style")},
+    "colour.contextMenu.replaceUses": {"d44": ["Replace Uses of a Colour › Replace",
+                                               "Replace Uses of a Colour › Cancel"]},
+    "colour.contextMenu.tintBlend": {"d44": d44_both("Tint Blend")},
+    "colour.contextMenu.tintOffset": {"d44": d44_both("Tint Offset")},
+    "colour.newPalette.submit": {"d44": ["New Palette › OK", "New Palette › OK refused (stays open)"]},
+    "colour.renamePalette.submit": {"d44": ["Rename Palette › OK"]},
+    "colour.renameStyle.submit": {"d44": ["Rename Style › OK"]},
+    "colourEditor.kind*": {"rows": ["Colour editor › Kind (list)"]},
+    "colourEditor.shape*": {"rows": ["Colour editor › Shape (list)"]},
+    # The name and the flag are staged with the colour (C71B-R1B-03): the editor's own controls, sent at its close.
+    "colourEditor.ok": {"rows": ["Colour editor › OK", "Colour editor › Deformable by bones, then OK",
+                                 "Colour editor › Name (typed) and Deformable, then OK: one step"]},
+    "colourEditor.cancel": {"rows": ["Colour editor › Cancel"]},
+    "textureProperties.ok": {"rows": ["Texture properties › OK (after a change)"]},
+    "textureProperties.cancel": {"rows": ["Texture properties › Cancel"]},
+    "properties.skeleton.boneColour": {"rows": ["Properties › Skeleton page Bone colour"]},
+    # The Edit Texture tool's Copy and Paste Fill Mapping (design note 3 §6), in either view's Drawing family menu.
+    "*.drawingMenu.fillMapping.copy": {"rows": ["Drawing view context menu › Copy Fill Mapping"]},
+    "*.drawingMenu.fillMapping.paste": {"rows": ["Drawing view context menu › Paste Fill Mapping"]},
+    # M7 C7.2b: the effects (c43-d39-bindings.py `effects_rows`, the effects family's share, ruling G-30; the preset
+    # dialogs' choices are scripts/c43-d44-flows.py `effects_flows`).
+    **{f"effectTools.{t}": {"rows": [f"Effect tools › {label}"]} for t, label in FX_TYPES.items()},
+    "effectTools.allEffects": {"rows": ["Effect tools › Effects in Views"]},
+    "effectTools.parameterRows": {"rows": ["Effect tools › Parameter Rows"]},
+    **{f"properties.effect.{p}": {"rows": [f"Effect page › {label} (typed)"]} for p, label in FX_NUMBERS.items()},
+    **{f"properties.effect.{p}.slider": {"rows": [f"Effect page › {label} (slider)"]} for p, label in FX_NUMBERS.items()},
+    "properties.effect.radius.slider": {"rows": ["Effect page › Radius (slider)", "Effect page › Radius (slider, Escape)",
+                                                 "Effect page › Radius (slider, the value changed meanwhile)"]},
+    **{f"properties.effect.{p}.function": {"rows": [f"Effect page › {FX_NUMBERS[p]} (function editor)"]}
+       for p in sorted(FX_ANIMATED)},
+    **{f"properties.effect.{p}": {"rows": [f"Effect page › {label}"]} for p, label in (
+        ("flatten", "Flatten"), ("inverted", "Inverted"), ("hideElements", "Hide Elements"), ("radial", "All directions"),
+        ("colour", "Colour"))},
+    **{f"properties.effect.{p}": {"rows": [f"Effect page › {label}: {choice}" for choice in options.values()]}
+       for p, (label, options) in FX_CHOICES.items()},
+    **{f"properties.effect.{p}.{v}": {"rows": [f"Effect page › {label}: {choice}"]}
+       for p, (label, options) in FX_CHOICES.items() for v, choice in options.items()},
+    **{f"properties.effect.transform.{p}": {"rows": [f"Effect page › {label} (typed)"]} for p, label in (
+        ("x", "Offset X"), ("y", "Offset Y"), ("scaleX", "Scale X"), ("scaleY", "Scale Y"), ("skew", "Skew"))},
+    **{f"properties.effect.transform.{p}.slider": {"rows": [f"Effect page › {label} (slider)"]} for p, label in (
+        ("x", "Offset X"), ("y", "Offset Y"), ("scaleX", "Scale X"), ("scaleY", "Scale Y"), ("skew", "Skew"))},
+    "properties.effect.transform.reset": {"rows": ["Effect page › Reset Position"]},
+    "properties.effect.key": {"rows": ["Effect page › Add Keyframe", "Effect page › Remove Keyframe"]},
+    "properties.effect.key.previous": {"rows": ["Effect page › Previous keyframe"]},
+    "properties.effect.key.next": {"rows": ["Effect page › Next keyframe"]},
+    "properties.effect.loops": {"rows": ["Effect page › Loops (typed)"]},
+    "properties.effect.presets.user.*": {"rows": ["Effect page › a preset (click)"]},
+    "properties.effect.presets.save": {"d44": ["Save as Preset › OK", "Save as Preset › Cancel"]},
+    "properties.effect.presets.contextMenu.apply": {"rows": ["Preset menu › Apply"]},
+    "properties.effect.presets.contextMenu.export": {"rows": ["Preset menu › Export…"]},
+    "properties.effect.presets.contextMenu.rename": {"d44": ["Rename Preset › OK", "Rename Preset › Cancel"]},
+    "properties.effect.presets.contextMenu.delete": {"d44": ["Delete Preset › Delete", "Delete Preset › Cancel"]},
+    "properties.effect.presets.contextMenu.save": {"d44": ["Save as Preset › from the presets menu"]},
+    "properties.effect.presets.contextMenu.import": {"rows": ["Presets menu › Import…"]},
+    "properties.effect.presets.contextMenu.exportAll": {"rows": ["Presets menu › Export All of Mine…"]},
+    "fx.savePreset.submit": {"d44": ["Save as Preset › OK", "Save as Preset › OK refused (stays open)"]},
+    "fx.renamePreset.submit": {"d44": ["Rename Preset › OK", "Rename Preset › OK refused (stays open)"]},
+    "timeline.rowMenu.timeline.row.addEffectKey": {"rows": ["Timeline row menu › Add Keyframe (an effect)"]},
+    "timeline.rowMenu.timeline.row.removeEffectKey": {"rows": ["Timeline row menu › Remove Keyframe (an effect)"]},
+    "timeline.rowMenu.timeline.row.functionEditor": {"rows": ["Timeline row menu › Function Editor (an effect)"]},
+    "timeline.rowMenu.timeline.row.effectParameters": {"rows": ["Timeline row menu › Show Effect Parameters"]},
+    # M7 C7.3b: a particle effect's page, its blocks on the Timeline and the Effect preview panel
+    # (c43-d39-bindings.py `particle_rows`, the effects family's).
+    **{f"properties.effect.{p}": {"rows": [f"Particle page › {label} (typed)"]} for p, label in PARTICLE_NUMBERS.items()},
+    "properties.effect.maxParticles": {"rows": ["Particle page › Max objects (typed)",
+                                                "Particle page › Max objects (over the type's greatest)"]},
+    "properties.effect.lifetimeFrames": {"rows": ["Particle page › Lifetime (typed)", "Particle page › Lifetime (unlimited)"]},
+    **{f"properties.effect.{p}.slider": {"rows": [f"Particle page › {label} (slider)"]} for p, label in PARTICLE_NUMBERS.items()
+       if p not in PARTICLE_FIELDS},
+    "properties.effect.maxParticles.slider": {"rows": ["Particle page › Max objects (slider)",
+                                                       "Particle page › Max objects (slider, Escape)"]},
+    **{f"properties.effect.{p}.function": {"rows": ["Particle page › the function editor buttons, disabled, and why"]}
+       for p in PARTICLE_KEYED},
+    **{f"properties.effect.type.{p}": {"rows": [f"Particle page › type {label}"]}
+       for types in PARTICLE_TYPES.values() for p, label in types.items()},
+    "properties.effect.variant": {"rows": [f"Particle page › variant {label}" for label in PARTICLE_VARIANTS.values()]},
+    **{f"properties.effect.variant.{p}": {"rows": [f"Particle page › variant {label}"]} for p, label in PARTICLE_VARIANTS.items()},
+    "properties.effect.spriteSetId": {"rows": [f"Particle page › sprite set {s}" for ids in PARTICLE_SETS.values() for s in ids]},
+    **{f"properties.effect.spriteSetId.builtin.sprites.{s}": {"rows": [f"Particle page › sprite set {s}"]}
+       for ids in PARTICLE_SETS.values() for s in ids},
+    "properties.effect.background": {"rows": [f"Particle page › background {label}" for label in PARTICLE_BACKGROUNDS.values()]},
+    **{f"properties.effect.background.{p}": {"rows": [f"Particle page › background {label}"]}
+       for p, label in PARTICLE_BACKGROUNDS.items()},
+    "properties.effect.fade": {"rows": ["Particle page › Fade"]},
+    "properties.effect.seed": {"rows": ["Particle page › Seed (typed)"]},
+    "properties.effect.seed.new": {"rows": ["Particle page › New Seed"]},
+    "properties.effect.reset": {"rows": ["Particle page › Reset to Defaults"]},
+    "properties.effect.block.previous": {"rows": ["Particle page › Previous block"]},
+    "properties.effect.block.next": {"rows": ["Particle page › Next block"]},
+    "properties.effect.block.add": {"rows": ["Particle page › Split Block Here", "Particle page › Add Block"]},
+    "properties.effect.block.remove": {"rows": ["Particle page › Remove Block"]},
+    "properties.effect.presets.builtin.*": {"rows": ["Particle page › a preset (click)", "Particle page › a preset of another type"]},
+    "properties.effect.openPreview": {"rows": ["Effect page › Effect Preview"]},
+    **{f"timeline.{m}Menu.timeline.{m}.{i}": {"rows": [f"Timeline {m} menu › {label}"]} for m in ("row", "cell")
+       for i, label in (("splitBlock", "Split Block Here"), ("removeBlock", "Remove Block"))},
+    "tab.effectPreview.hide": {"rows": ["Effect preview › its tab's close"]},
+    "effectPreview.render": {"rows": ["Effect preview › Render"]},
+    "effectPreview.stop": {"rows": ["Effect preview › Stop"]},
+    "effectPreview.clear": {"rows": ["Effect preview › Clear Cache"]},
+    "effectPreview.follow": {"rows": ["Effect preview › Follow current frame"]},
+    "effectPreview.range": {"rows": [f"Effect preview › frames: {label}" for label in PREVIEW_RANGES.values()]},
+    **{f"effectPreview.range.{p}": {"rows": [f"Effect preview › frames: {label}"]} for p, label in PREVIEW_RANGES.items()},
+    "effectPreview.size": {"rows": [f"Effect preview › size: {label}" for label in PREVIEW_SIZES.values()]},
+    **{f"effectPreview.size.{p}": {"rows": [f"Effect preview › size: {label}"]} for p, label in PREVIEW_SIZES.items()},
+    **{f"preferences.renderer.{n}": {"rows": [f"Preferences › Display › {n}"]} for n in (
+        "overlayBuffering", "finalHighQualityTextures", "finalTextureCacheMB", "previewCacheMB")},
 }
 
 
@@ -533,6 +724,14 @@ NUMERIC: dict[str, str] = {
     "properties.peg.skew": "Properties › Peg page Skew",
     **{f"agentAccess.{k}": f"Preferences › Agent access › {k}"
        for k in ("port", "maxJobs", "maxBatchSteps", "maxInlineImagePx", "maxInlineBytes")},
+    # M7 C7.2b: the effect page's numbers, the shadow's skew and the loops (the other places of a shadow have no
+    # range), and the renderer's two sizes.
+    **{f"properties.effect.{p}": f"Effect page › {label}" for p, label in FX_NUMBERS.items()},
+    "properties.effect.transform.skew": "Effect page › Skew",
+    "properties.effect.loops": "Effect page › Loops",
+    **{f"properties.effect.{p}": f"Particle page › {label}" for p, label in PARTICLE_NUMBERS.items()},
+    "properties.effect.seed": "Particle page › Seed",
+    **{f"preferences.renderer.{n}": f"Preferences › Display › {n}" for n in ("finalTextureCacheMB", "previewCacheMB")},
 }
 REFUSALS = ("invalid", "out of range")
 for _control, _base in NUMERIC.items():
@@ -573,6 +772,11 @@ def problems(items: list[str] | None = None) -> list[str]:
 def named_rows() -> set[str]:
     """The concrete D-39 row names this coverage names (template names, which stand for a loop's rows, excluded)."""
     return {r for v in COVERAGE.values() for r in v.get("rows", []) if "{" not in r}
+
+
+def c71b_pending() -> list[str]:
+    """The patterns still waiting for C7.1b's rows (C71B): empty at the C7.1b handoff."""
+    return sorted(p for p, v in COVERAGE.items() if v.get("reason") == C71B)
 
 
 def before_d39() -> list[str]:

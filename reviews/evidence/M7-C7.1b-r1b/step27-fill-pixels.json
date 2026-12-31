@@ -1,0 +1,175 @@
+{
+  "inputViewDelta": [
+    40,
+    -30
+  ],
+  "expectedHeldMatrix": [
+    140.0,
+    30.0,
+    -24.0,
+    112.0,
+    -48.0,
+    -56.0
+  ],
+  "releasedMatrix": [
+    140.0,
+    30.0,
+    -24.0,
+    112.0,
+    -48.0,
+    -56.0
+  ],
+  "matrixMatchesIndependentExpected": true,
+  "pixels": [
+    {
+      "viewPixel": [
+        310,
+        360
+      ],
+      "drawingPoint": [
+        -25.5,
+        -17.0
+      ],
+      "initialExpected": [
+        167,
+        0,
+        88
+      ],
+      "heldExpected": [
+        201,
+        0,
+        54
+      ],
+      "axisExpected": [
+        250,
+        0,
+        5
+      ],
+      "initialPixel": [
+        167,
+        0,
+        88
+      ],
+      "heldPixel": [
+        167,
+        0,
+        88
+      ],
+      "lateHeldPixel": [
+        167,
+        0,
+        88
+      ],
+      "releasedPixel": [
+        201,
+        0,
+        54
+      ],
+      "axisPixel": [
+        250,
+        0,
+        5
+      ]
+    },
+    {
+      "viewPixel": [
+        340,
+        360
+      ],
+      "drawingPoint": [
+        4.5,
+        -17.0
+      ],
+      "initialExpected": [
+        91,
+        0,
+        164
+      ],
+      "heldExpected": [
+        149,
+        0,
+        106
+      ],
+      "axisExpected": [
+        198,
+        0,
+        57
+      ],
+      "initialPixel": [
+        91,
+        0,
+        164
+      ],
+      "heldPixel": [
+        91,
+        0,
+        164
+      ],
+      "lateHeldPixel": [
+        91,
+        0,
+        164
+      ],
+      "releasedPixel": [
+        149,
+        0,
+        106
+      ],
+      "axisPixel": [
+        197,
+        0,
+        57
+      ]
+    },
+    {
+      "viewPixel": [
+        360,
+        330
+      ],
+      "drawingPoint": [
+        24.5,
+        13.0
+      ],
+      "initialExpected": [
+        40,
+        0,
+        215
+      ],
+      "heldExpected": [
+        103,
+        0,
+        152
+      ],
+      "axisExpected": [
+        152,
+        0,
+        103
+      ],
+      "initialPixel": [
+        39,
+        0,
+        215
+      ],
+      "heldPixel": [
+        39,
+        0,
+        215
+      ],
+      "lateHeldPixel": [
+        39,
+        0,
+        215
+      ],
+      "releasedPixel": [
+        103,
+        0,
+        152
+      ],
+      "axisPixel": [
+        151,
+        0,
+        103
+      ]
+    }
+  ]
+}

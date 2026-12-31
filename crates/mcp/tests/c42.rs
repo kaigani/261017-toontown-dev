@@ -48,15 +48,17 @@ fn pointer_answers_the_commands_its_gestures_produced() {
     let labels: Vec<Value> =
         undo["structuredContent"]["result"]["entries"].as_array().unwrap().iter().map(|e| e["label"].clone()).collect();
     assert!(labels.contains(&json!("Brush Tool")), "{labels:?}");
-    // A refusal is the tool's error, with the gesture it came from (the Texture Editor's gestures are M7's; the Text
-    // tool's are built since C4.4b).
+    // A refusal is the refused command's error, with the gesture it came from (every tool's gestures are built since
+    // M7 C7.1a, so the refusal is a locked drawing's, ruling D-79).
+    assert_eq!(c.run("element.drawingLock.set", json!({ "locked": true }))["status"], "ok");
     let r = c.call(
         "pointer",
-        json!({ "view": "drawing", "tool": "editTexture", "events": [
-        { "type": "down", "x": 1, "y": 1 }, { "type": "up", "x": 1, "y": 1 } ] }),
+        json!({ "view": "drawing", "tool": "brush", "events": [
+        { "type": "down", "x": 1, "y": 1 }, { "type": "up", "x": 9, "y": 9 } ] }),
     );
     assert_eq!(r["isError"], true, "{r}");
-    assert_eq!(r["structuredContent"]["error"]["details"]["gestureCommandId"], "tool:editTexture");
+    assert_eq!(r["structuredContent"]["error"]["code"], "drawing.locked", "{r}");
+    assert_eq!(r["structuredContent"]["error"]["details"]["gestureCommandId"], "draw.stroke.add");
     let _ = std::fs::remove_dir_all(&dir);
 }
 

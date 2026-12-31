@@ -1,0 +1,854 @@
+{
+  "step": 12,
+  "checks": [],
+  "assertions": [
+    {
+      "check": "corner 0 matches picture",
+      "pass": true,
+      "detail": {
+        "beforePixel": [
+          242,
+          229,
+          229
+        ],
+        "chosen": [
+          239.0,
+          225.0,
+          225.0
+        ],
+        "point": [
+          30.4,
+          154.72
+        ]
+      }
+    },
+    {
+      "check": "corner 0 marker",
+      "pass": true,
+      "detail": {
+        "x": 24.875,
+        "y": 149.875,
+        "width": 12,
+        "height": 12,
+        "top": 149.875,
+        "right": 36.875,
+        "bottom": 161.875,
+        "left": 24.875
+      }
+    },
+    {
+      "check": "corner 1 matches picture",
+      "pass": true,
+      "detail": {
+        "beforePixel": [
+          242,
+          12,
+          12
+        ],
+        "chosen": [
+          239.0,
+          14.0,
+          14.0
+        ],
+        "point": [
+          329.59999999999997,
+          154.72
+        ]
+      }
+    },
+    {
+      "check": "corner 1 marker",
+      "pass": true,
+      "detail": {
+        "x": 323.109375,
+        "y": 149.875,
+        "width": 12,
+        "height": 12,
+        "top": 149.875,
+        "right": 335.109375,
+        "bottom": 161.875,
+        "left": 323.109375
+      }
+    },
+    {
+      "check": "corner 2 matches picture",
+      "pass": true,
+      "detail": {
+        "beforePixel": [
+          12,
+          11,
+          11
+        ],
+        "chosen": [
+          16.0,
+          15.0,
+          15.0
+        ],
+        "point": [
+          30.4,
+          297.28
+        ]
+      }
+    },
+    {
+      "check": "corner 2 marker",
+      "pass": true,
+      "detail": {
+        "x": 24.875,
+        "y": 290.109375,
+        "width": 12,
+        "height": 12,
+        "top": 290.109375,
+        "right": 36.875,
+        "bottom": 302.109375,
+        "left": 24.875
+      }
+    },
+    {
+      "check": "corner 3 matches picture",
+      "pass": true,
+      "detail": {
+        "beforePixel": [
+          12,
+          1,
+          1
+        ],
+        "chosen": [
+          16.0,
+          1.0,
+          1.0
+        ],
+        "point": [
+          329.59999999999997,
+          297.28
+        ]
+      }
+    },
+    {
+      "check": "corner 3 marker",
+      "pass": true,
+      "detail": {
+        "x": 323.109375,
+        "y": 290.109375,
+        "width": 12,
+        "height": 12,
+        "top": 290.109375,
+        "right": 335.109375,
+        "bottom": 302.109375,
+        "left": 323.109375
+      }
+    },
+    {
+      "check": "previous restores",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN800FMBST3W5KD4JK2ZK",
+    "day": "sty_01K7JJN8011PBQB55XR3ZEGGTX",
+    "night": "sty_01K7JJN802QTEYQZVWGHPJ6CTD",
+    "Red": "col_01K7JJN80341VXE1BY1NWBNZZ6",
+    "Green": "col_01K7JJN80492QJKVG7J444B1VQ",
+    "Glass": "col_01K7JJN805X0G5KQXHZ9XYQHH2",
+    "Fade": "col_01K7JJN8061FQACJWRE643BYSS",
+    "Glow": "col_01K7JJN807D2HYZ564KNXJMVJ6",
+    "Tex": "col_01K7JJN808NDXTQA2MG4KWRH6V",
+    "el": "el_01K7JJN8002EHT5QFD2H3B9TXX",
+    "drawing": "dr_01K7JJN8006H8HWVW96DFG0JPD",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_78DDX5MVGT4VFF27Q366T1XM98",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_S206EB4FRC5350FMT2VDKRTHQC",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_5ARM6Y16F3FBSSQ86FYAJS7J4R",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_5V6W4CN0908TJZ6WS05HG3PTK4",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_EZK2N4S4K0KRF7TZ7ZWZ7YA92R"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "before": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.377Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.449Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.500Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.559Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.659Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.698Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.742Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.777Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.816Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.864Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.903Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.942Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.986Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:07.022Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  },
+  "corner0Fields": [
+    {
+      "id": "colourEditor.field.h",
+      "value": "0"
+    },
+    {
+      "id": "colourEditor.field.s",
+      "value": "6"
+    },
+    {
+      "id": "colourEditor.field.v",
+      "value": "94"
+    },
+    {
+      "id": "colourEditor.field.r",
+      "value": "239"
+    },
+    {
+      "id": "colourEditor.field.g",
+      "value": "225"
+    },
+    {
+      "id": "colourEditor.field.b",
+      "value": "225"
+    },
+    {
+      "id": "colourEditor.field.a",
+      "value": "255"
+    }
+  ],
+  "captures": [
+    "step12-corner0.png",
+    "step12-corner1.png",
+    "step12-corner2.png",
+    "step12-corner3.png"
+  ],
+  "pixelSamples": {
+    "corner0": {
+      "chips": {},
+      "size": [
+        360,
+        596
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 596,
+        "top": 0,
+        "right": 360,
+        "bottom": 596,
+        "left": 0
+      }
+    },
+    "corner1": {
+      "chips": {},
+      "size": [
+        360,
+        596
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 596,
+        "top": 0,
+        "right": 360,
+        "bottom": 596,
+        "left": 0
+      }
+    },
+    "corner2": {
+      "chips": {},
+      "size": [
+        360,
+        596
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 596,
+        "top": 0,
+        "right": 360,
+        "bottom": 596,
+        "left": 0
+      }
+    },
+    "corner3": {
+      "chips": {},
+      "size": [
+        360,
+        596
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 596,
+        "top": 0,
+        "right": 360,
+        "bottom": 596,
+        "left": 0
+      }
+    }
+  },
+  "corner1Fields": [
+    {
+      "id": "colourEditor.field.h",
+      "value": "0"
+    },
+    {
+      "id": "colourEditor.field.s",
+      "value": "94"
+    },
+    {
+      "id": "colourEditor.field.v",
+      "value": "94"
+    },
+    {
+      "id": "colourEditor.field.r",
+      "value": "239"
+    },
+    {
+      "id": "colourEditor.field.g",
+      "value": "14"
+    },
+    {
+      "id": "colourEditor.field.b",
+      "value": "14"
+    },
+    {
+      "id": "colourEditor.field.a",
+      "value": "255"
+    }
+  ],
+  "corner2Fields": [
+    {
+      "id": "colourEditor.field.h",
+      "value": "0"
+    },
+    {
+      "id": "colourEditor.field.s",
+      "value": "6"
+    },
+    {
+      "id": "colourEditor.field.v",
+      "value": "6"
+    },
+    {
+      "id": "colourEditor.field.r",
+      "value": "16"
+    },
+    {
+      "id": "colourEditor.field.g",
+      "value": "15"
+    },
+    {
+      "id": "colourEditor.field.b",
+      "value": "15"
+    },
+    {
+      "id": "colourEditor.field.a",
+      "value": "255"
+    }
+  ],
+  "corner3Fields": [
+    {
+      "id": "colourEditor.field.h",
+      "value": "0"
+    },
+    {
+      "id": "colourEditor.field.s",
+      "value": "94"
+    },
+    {
+      "id": "colourEditor.field.v",
+      "value": "6"
+    },
+    {
+      "id": "colourEditor.field.r",
+      "value": "16"
+    },
+    {
+      "id": "colourEditor.field.g",
+      "value": "1"
+    },
+    {
+      "id": "colourEditor.field.b",
+      "value": "1"
+    },
+    {
+      "id": "colourEditor.field.a",
+      "value": "255"
+    }
+  ],
+  "restored": [
+    {
+      "id": "colourEditor.field.h",
+      "value": "0"
+    },
+    {
+      "id": "colourEditor.field.s",
+      "value": "100"
+    },
+    {
+      "id": "colourEditor.field.v",
+      "value": "100"
+    },
+    {
+      "id": "colourEditor.field.r",
+      "value": "255"
+    },
+    {
+      "id": "colourEditor.field.g",
+      "value": "0"
+    },
+    {
+      "id": "colourEditor.field.b",
+      "value": "0"
+    },
+    {
+      "id": "colourEditor.field.a",
+      "value": "255"
+    }
+  ],
+  "previousHistory": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.377Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.449Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.500Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.559Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.659Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.698Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.742Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.777Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.816Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.864Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.903Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.942Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.986Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:07.022Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  },
+  "after": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.377Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.449Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.500Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.559Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.659Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.698Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.742Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.777Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.816Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.864Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.903Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.942Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:06.986Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-028a6d",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:46:07.022Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  }
+}

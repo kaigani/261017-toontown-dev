@@ -1,0 +1,15 @@
+# C7.3b live review harness
+
+Review target: 420e37d6. The report is `reviews/M7-C7.3b-review-r1-live.md` and its compact receipts and visually reviewed picture sheets are in `reviews/evidence/M7-C7.3b-r1-live/`.
+
+`run.py` launches an isolated diagnostics release application, creates/saves/reopens the 96-frame fixture, drives `cases.py`, writes one receipt and closes its own application. Run from the worktree with `python source/review-c73b-r1/run.py CASE`. `suite.py` runs cases sequentially, merges supplemental receipts and commits each checkpoint. It writes a provisional report; preserve the final report before rerunning it. Build commands are in `build.sh`.
+
+Canonical base cases are 1 through 17, with corrections and targeted repeats retained inside each receipt's `supplements`. Important final repeats: 203 scope setup; 304 sprite removal; 505 Escape with physical key capture and 405 positive control; 605 variant; 705 all held slider pictures; 706 type defaults and preset capacity; 707 real scrub; 308 short-block bar gestures; 408 cell menu and disabled reasons; 510 Cancel picture outside notice; 211/311 cold playback and 411 warm control; 312 peg comparison without keyframe-marker contamination; 213 range edit/close; 713 preview Follow and Stop; 714 normal project switches using other presets; 716 narrow bounds; 217 Blur preset and twenty undo/redo.
+
+Every real input checks the foreground window. Keys use physical scan codes; drags have twelve moves. Pointer targets are checked against the visible hit target; numeric fields also verify focus. A typed system-dialog path is read back before Enter. Read-only canvas metadata and passive observers supply state/timing; no synthetic page events drive controls. Fixture/setup and explicit concurrent-agent tests use the application agent interface.
+
+`compact.py` packs evidence and merges repeats. `audit.py` selects latest assertions by name and retains superseded controls as provenance. `finalize.py` independently compares Nature defaults, derives Bob's canvas update time and validates file limits. Initial scrolling/focus, default-preset no-op, peg keyframe-marker, dialog and job-status helper errors were corrected; they are not product findings. `checkpoint.py` is only a provisional progress writer.
+
+Playback timing measures complete settled particle-frame samples, not physical display flips. The provisional Fog picture is visibly present during a cold finest-artwork gap. Do not call missing settled samples physical drops. The low-level host restart experiments bypass the missing documented restart/reconnect path; their project-none reads are not product findings. Final limitations are in steps 11 and 14 of the report.
+
+Runtime projects, process logs, temporary authentication discovery and raw render files live only in ignored `runtime/`; that directory was deleted after the review. Recreate it by running a case. Existing product and builder sources are imported read-only by the harness; no product changes are required.

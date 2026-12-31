@@ -24,6 +24,7 @@ function scene(grid: Scene['grid'], entries: SceneEntry[]): Scene {
   return {
     viewId: 'drawingView',
     documentRev: null,
+    opening: null,
     buildSeq: null,
     background: [1, 2, 3, 255],
     grid,
@@ -50,6 +51,10 @@ function recorder() {
     background: () => calls.push('1 background'),
     grid: (_g, p) => calls.push(p === 'under' ? '2 grid' : '8 grid'),
     drawing: (e) => calls.push(`${e.role} ${e.drawingId}`),
+    begin: () => undefined,
+    end: () => undefined,
+    particles: () => calls.push('particles'),
+    picture: () => calls.push('picture'),
     endStatic: () => calls.push('static done'),
     overlay: () => calls.push('9 overlay'),
   };

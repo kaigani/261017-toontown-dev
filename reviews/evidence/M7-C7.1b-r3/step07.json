@@ -1,0 +1,489 @@
+{
+  "step": 7,
+  "checks": [],
+  "assertions": [],
+  "ids": {
+    "pal": "pal_01K7JJN80066QPZQ3BGB1QFS27",
+    "day": "sty_01K7JJN8013QX94FY0QXB403NX",
+    "night": "sty_01K7JJN8028M374EJC5A17WG2Y",
+    "Red": "col_01K7JJN803T8A3TPTKA1WXS9FB",
+    "Green": "col_01K7JJN8047D2NR8WWH8BEK962",
+    "Glass": "col_01K7JJN805GD5MCDVXV01BJAFR",
+    "Fade": "col_01K7JJN806PBW8WQAGW5ACG8VZ",
+    "Glow": "col_01K7JJN8073CQH12HMSEMGVJAM",
+    "Tex": "col_01K7JJN808HN3NH9VX2QSHGBRF",
+    "el": "el_01K7JJN800X1655N9J2QKNAQ5J",
+    "drawing": "dr_01K7JJN800GWE0TEXC9AJZQ64Z",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_4SDA0H4XJV1FJYNZQZ96DTWQV0",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_TX4GD8FAHDQSMH9MA5C39SS9N1",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_2ARM9V9DDXPHN2VV6X0C3AECP6",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_21YEAR0FMW2GD048VF5WGDFXH6",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_97WSPK4450G3B78RAMRWWNET2S"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "emptyCurrent": {
+    "paletteId": "pal_01K7JJN80066QPZQ3BGB1QFS27",
+    "colourId": null,
+    "styleId": "sty_01K7JJN8013QX94FY0QXB403NX",
+    "swatch": null
+  },
+  "emptyControls": [
+    {
+      "id": "colour",
+      "text": "Colour",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1019.078125,
+        "y": 44,
+        "width": 261,
+        "height": 727,
+        "top": 44,
+        "right": 1280.078125,
+        "bottom": 771,
+        "left": 1019.078125
+      }
+    },
+    {
+      "id": "colour.palette",
+      "text": "DefaultRev Colours",
+      "value": "pal_01K7JJN80066QPZQ3BGB1QFS27",
+      "title": "Palette",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1023.078125,
+        "y": 48,
+        "width": 106,
+        "height": 25,
+        "top": 48,
+        "right": 1129.078125,
+        "bottom": 73,
+        "left": 1023.078125
+      }
+    },
+    {
+      "id": "colour.palette.pal_01M9ZBPMH8TN1HN9XJB9ZFNBDM",
+      "text": "Default",
+      "value": "pal_01M9ZBPMH8TN1HN9XJB9ZFNBDM",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colour.palette.pal_01K7JJN80066QPZQ3BGB1QFS27",
+      "text": "Rev Colours",
+      "value": "pal_01K7JJN80066QPZQ3BGB1QFS27",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colour.style",
+      "text": "DayNight",
+      "value": "sty_01K7JJN8013QX94FY0QXB403NX",
+      "title": "Style of the current scene",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1133.078125,
+        "y": 48,
+        "width": 71,
+        "height": 25,
+        "top": 48,
+        "right": 1204.078125,
+        "bottom": 73,
+        "left": 1133.078125
+      }
+    },
+    {
+      "id": "colour.style.sty_01K7JJN8013QX94FY0QXB403NX",
+      "text": "Day",
+      "value": "sty_01K7JJN8013QX94FY0QXB403NX",
+      "title": "Used by 1 scene",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colour.style.sty_01K7JJN8028M374EJC5A17WG2Y",
+      "text": "Night",
+      "value": "sty_01K7JJN8028M374EJC5A17WG2Y",
+      "title": "Not used by a scene",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colour.menuButton",
+      "text": "\u22ef",
+      "value": "",
+      "title": "Colour menu",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1208.078125,
+        "y": 48,
+        "width": 29,
+        "height": 25,
+        "top": 48,
+        "right": 1237.078125,
+        "bottom": 73,
+        "left": 1208.078125
+      }
+    },
+    {
+      "id": "colour.addColour",
+      "text": "Add Colour",
+      "value": "",
+      "title": "Add Colour",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1023.078125,
+        "y": 77,
+        "width": 83.578125,
+        "height": 23,
+        "top": 77,
+        "right": 1106.65625,
+        "bottom": 100,
+        "left": 1023.078125
+      }
+    },
+    {
+      "id": "colour.addTexture",
+      "text": "Add Texture\u2026",
+      "value": "",
+      "title": "Add Texture\u2026",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1110.65625,
+        "y": 77,
+        "width": 96.171875,
+        "height": 23,
+        "top": 77,
+        "right": 1206.828125,
+        "bottom": 100,
+        "left": 1110.65625
+      }
+    },
+    {
+      "id": "colour.editColour",
+      "text": "Edit Colour\u2026",
+      "value": "",
+      "title": "no swatch is selected",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1023.078125,
+        "y": 104,
+        "width": 91.1875,
+        "height": 23,
+        "top": 104,
+        "right": 1114.265625,
+        "bottom": 127,
+        "left": 1023.078125
+      }
+    },
+    {
+      "id": "colour.deleteColour",
+      "text": "Delete Colour",
+      "value": "",
+      "title": "no swatch is selected",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1118.265625,
+        "y": 104,
+        "width": 96.9375,
+        "height": 23,
+        "top": 104,
+        "right": 1215.203125,
+        "bottom": 127,
+        "left": 1118.265625
+      }
+    },
+    {
+      "id": "colour.showNames",
+      "text": "Hide Names",
+      "value": "",
+      "title": "Hide Names",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "true",
+      "rect": {
+        "x": 1023.078125,
+        "y": 131,
+        "width": 88.25,
+        "height": 23,
+        "top": 131,
+        "right": 1111.328125,
+        "bottom": 154,
+        "left": 1023.078125
+      }
+    },
+    {
+      "id": "colour.swatches",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1023.078125,
+        "y": 158,
+        "width": 253,
+        "height": 589.40625,
+        "top": 158,
+        "right": 1276.078125,
+        "bottom": 747.40625,
+        "left": 1023.078125
+      }
+    },
+    {
+      "id": "colour.usage",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1023.078125,
+        "y": 751.40625,
+        "width": 253,
+        "height": 15.59375,
+        "top": 751.40625,
+        "right": 1276.078125,
+        "bottom": 767,
+        "left": 1023.078125
+      }
+    }
+  ],
+  "emptycolour.contextMenu.addColour": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.addColourAfter": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nShow Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp",
+  "emptycolour.contextMenu.addTexture": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.addTextureAfter": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nShow Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp",
+  "emptycolour.contextMenu.editColour": {
+    "disabled": false,
+    "title": "Edit Colour\u2026 \u2014 no swatch is selected",
+    "aria": "true"
+  },
+  "emptycolour.contextMenu.editColourAfter": "ection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nShow Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\nColour\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nno swatch is selected\nDelete Colour\nno swatch is selected\nReplace Uses of This Colour With\u2026\nno swatch is selected\nShow Colour Names\nPalette\nNew Palette\u2026\nDuplicate Palette\nRename Palette\u2026\nDelete Palette\u2026\nImport Palette\u2026\nExport Palette\u2026\nAuto Colour Update\nStyle\nDuplicate Style\nRename Style\u2026\nDelete Style\nTint Offset\u2026\nTint Blend\u2026\nMissing colours\nList Missing Colours\nRecover Colours",
+  "emptycolour.contextMenu.deleteColour": {
+    "disabled": false,
+    "title": "Delete Colour \u2014 no swatch is selected",
+    "aria": "true"
+  },
+  "emptycolour.contextMenu.deleteColourAfter": "ection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nShow Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\nColour\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nno swatch is selected\nDelete Colour\nno swatch is selected\nReplace Uses of This Colour With\u2026\nno swatch is selected\nShow Colour Names\nPalette\nNew Palette\u2026\nDuplicate Palette\nRename Palette\u2026\nDelete Palette\u2026\nImport Palette\u2026\nExport Palette\u2026\nAuto Colour Update\nStyle\nDuplicate Style\nRename Style\u2026\nDelete Style\nTint Offset\u2026\nTint Blend\u2026\nMissing colours\nList Missing Colours\nRecover Colours",
+  "emptycolour.contextMenu.replaceUses": {
+    "disabled": false,
+    "title": "Replace Uses of This Colour With\u2026 \u2014 no swatch is selected",
+    "aria": "true"
+  },
+  "emptycolour.contextMenu.replaceUsesAfter": "ection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nShow Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\nColour\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nno swatch is selected\nDelete Colour\nno swatch is selected\nReplace Uses of This Colour With\u2026\nno swatch is selected\nShow Colour Names\nPalette\nNew Palette\u2026\nDuplicate Palette\nRename Palette\u2026\nDelete Palette\u2026\nImport Palette\u2026\nExport Palette\u2026\nAuto Colour Update\nStyle\nDuplicate Style\nRename Style\u2026\nDelete Style\nTint Offset\u2026\nTint Blend\u2026\nMissing colours\nList Missing Colours\nRecover Colours",
+  "emptycolour.contextMenu.showNames": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.showNamesAfter": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp",
+  "emptycolour.contextMenu.newPalette": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.newPaletteAfter": "erspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\nNew Palette\nName \nCancel\nOK",
+  "emptycolour.contextMenu.duplicatePalette": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.duplicatePaletteAfter": "ontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nRev Colours 2\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp",
+  "emptycolour.contextMenu.renamePalette": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.renamePaletteAfter": "pective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\nRename Palette\nName \nCancel\nOK",
+  "emptycolour.contextMenu.deletePalette": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.deletePaletteAfter": "er\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\nQuestion Delete Palette\n\ndelete the palette `Rev Colours` and all its styles? 0 use(s) of its colours remain\n\nDetails\nDelete\nCancel",
+  "emptycolour.contextMenu.importPalette": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.importPaletteAfter": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp",
+  "emptycolour.contextMenu.exportPalette": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.exportPaletteAfter": "gle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\nExport Palette\n Default\n Rev Colours\nSelect AllClear All\nCancel\nExport\u2026",
+  "emptycolour.contextMenu.autoUpdate": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.autoUpdateAfter": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp",
+  "emptycolour.contextMenu.duplicateStyle": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.duplicateStyleAfter": "lect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nStyle 1\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp",
+  "emptycolour.contextMenu.renameStyle": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.renameStyleAfter": "rspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\nRename Style\nName \nCancel\nOK",
+  "emptycolour.contextMenu.deleteStyle": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.deleteStyleAfter": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp",
+  "emptycolour.contextMenu.tintOffset": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.tintOffsetAfter": "ctangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\nTint Offset\nMode\n RGB HSB\nRed\nGreen\nBlue\nAlpha\nBlending %\nCancel\nOK",
+  "emptycolour.contextMenu.tintBlend": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.tintBlendAfter": "rectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\nTint Blend\nBlend\nH\nHSV\nH\nS\nV\nRGB\nR\nG\nB\nAlpha\nBlending %\nCancel\nOK",
+  "emptycolour.contextMenu.missing": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.missingAfter": "\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\nMissing Colours\n\nNo drawing uses a missing colour.\n\nCancel\nRecover Colours",
+  "emptycolour.contextMenu.recover": {
+    "disabled": false,
+    "title": "",
+    "aria": "false"
+  },
+  "emptycolour.contextMenu.recoverAfter": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp",
+  "captures": [
+    "step07-empty.png"
+  ],
+  "pixelSamples": {
+    "empty": {
+      "chips": {},
+      "size": [
+        261,
+        727
+      ],
+      "clip": {
+        "x": 1019.078125,
+        "y": 44,
+        "width": 261,
+        "height": 727,
+        "top": 44,
+        "right": 1280.078125,
+        "bottom": 771,
+        "left": 1019.078125
+      }
+    }
+  }
+}

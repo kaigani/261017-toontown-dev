@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { COMMAND_INDEX } from '../ipc/generated/commands';
+import { EffectToolButtons } from '../effects/EffectToolButtons';
 import { TOOL_PALETTES } from '../panels/catalogue';
 import { useShell, useSlice, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
@@ -474,12 +475,15 @@ export function ToolPaletteRail({ layout, fullScreen }: { layout: Layout | undef
           >
             <span
               className="tool-palette-title"
-              title={info ? `${info.title}: tools arrive with ${info.owner}` : p.id}
+              title={
+                info ? (info.owner ? `${info.title}: tools arrive with ${info.owner}` : info.title) : p.id
+              }
             >
               {(info?.title ?? p.id).slice(0, 1)}
             </span>
             {p.id === 'drawingTools' && <DrawingToolButtons />}
             {p.id === 'animationTools' && <AnimationToolButtons />}
+            {p.id === 'effectTools' && <EffectToolButtons />}
           </div>
         );
       })}

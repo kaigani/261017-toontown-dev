@@ -202,3 +202,86 @@ pub fn du_to_pixel(world: &Local, du: (f64, f64), w: f64, h: f64) -> (f64, f64) 
 pub fn close(a: f64, b: f64, tol: f64, what: &str) {
     assert!((a - b).abs() <= tol, "{what}: {a} vs {b}");
 }
+
+/// The staging scene: a back square, a rotated, mirrored and skewed front square at Z = 1 over it, a pencil line and a
+/// brush stroke on a third element under a rotated peg with a pivot, and the two colours of the overlap.
+pub fn staging(h: &ExecutorHandle) {
+    clear(h);
+    let c = solids(h, 3);
+    let back = square(h, "Back", 150.0, &c[0].0);
+    let front = square(h, "Front", 90.0, &c[1].0);
+    ok(
+        h,
+        "anim.transform.set",
+        json!({ "nodeIds": [front], "target": "static", "position": { "x": 1, "y": 0.5, "z": 1 }, "rotation": 25, "scale": { "x": -1.2, "y": 0.9 }, "skew": 15 }),
+    );
+    let lines = ok(h, "element.create", json!({ "type": "drawing", "name": "Lines", "sceneId": INTRO }))["elementIds"]
+        [0]
+    .as_str()
+    .unwrap()
+    .to_owned();
+    ok(
+        h,
+        "draw.stroke.add",
+        json!({ "elementId": lines, "frame": 1, "kind": "pencil", "fit": false, "layer": "new", "thickness": 6, "colourId": c[1].0,
+        "points": [{"x": -300, "y": -100}, {"x": -150, "y": 50}, {"x": 0, "y": -100}] }),
+    );
+    ok(
+        h,
+        "draw.stroke.add",
+        json!({ "elementId": lines, "frame": 1, "kind": "brush", "colourId": c[0].0,
+        "points": [{"x": 100, "y": -200, "pressure": 1}, {"x": 250, "y": -150, "pressure": 0.5}],
+        "pen": { "tipShape": "round", "minSize": 4, "maxSize": 16, "tipAngle": 0 } }),
+    );
+    let peg = ok(h, "element.create", json!({ "type": "peg", "name": "C33 Peg", "sceneId": INTRO }))["elementIds"][0]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    ok(h, "element.parent.set", json!({ "elementIds": [lines], "parentId": peg }));
+    ok(
+        h,
+        "anim.transform.set",
+        json!({ "nodeIds": [peg], "target": "static", "rotation": -12, "position": { "x": -1.5, "y": -1 }, "pivot": { "x": 0.5, "y": 0.25 } }),
+    );
+    let _ = back;
+}
+
+/// The staging scene through a rolled camera with an animated field of view.
+pub fn roll(h: &ExecutorHandle) {
+    staging(h);
+    ok(h, "anim.camera.set", json!({ "cameraId": CAMERA, "roll": 17, "fovMode": "dynamic", "fov": 35, "frame": 1 }));
+    ok(h, "anim.camera.set", json!({ "cameraId": CAMERA, "fov": 55, "frame": 13 }));
+}
+
+/// The staging scene with its front square moving and turning over 24 frames.
+pub fn moving(h: &ExecutorHandle) {
+    staging(h);
+    let doc = h.snapshot().unwrap().unwrap();
+    let front = doc.elements().find(|e| e.name() == "Front").unwrap().id().as_str().to_owned();
+    ok(h, "anim.transform.set", json!({ "nodeIds": [front], "frame": 1, "position": { "x": -2 } }));
+    ok(h, "anim.transform.set", json!({ "nodeIds": [front], "frame": 24, "position": { "x": 2.5 }, "rotation": 120 }));
+}
+
+/// M6 C6.3a (design note 11 §4.3, 12 §6): a skin deformed by a two-bone chain bent 120 degrees at its joint, the upper
+/// bone stretched: the fill and the pencil outline sampled, deformed and drawn (05 §13.3).
+pub fn skinned(h: &ExecutorHandle) {
+    clear(h);
+    let c = solids(h, 1);
+    let sq = square(h, "Skin", 100.0, &c[0].0);
+    let sk = ok(h, "anim.skeleton.create", json!({ "name": "Body", "skinIds": [sq] }))["skeletonId"].clone();
+    let upper =
+        ok(h, "anim.bone.create", json!({ "skeletonId": sk, "root": { "x": -1, "y": 0 }, "tip": { "x": 0, "y": 0 } }))
+            ["boneId"]
+            .clone();
+    let lower = ok(
+        h,
+        "anim.bone.create",
+        json!({ "skeletonId": sk, "parentBoneId": upper, "tip": { "x": 1, "y": 0 } }),
+    )["boneId"]
+        .clone();
+    ok(
+        h,
+        "anim.bone.pose.set",
+        json!({ "frame": 1, "bones": [{ "boneId": upper, "length": 1.5 }, { "boneId": lower, "rotation": 120 }] }),
+    );
+}

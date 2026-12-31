@@ -1,0 +1,346 @@
+{
+  "generation": 1,
+  "scene": {
+    "sceneForm": "1.11",
+    "documentRev": 23,
+    "viewId": "cameraView",
+    "viewType": "camera",
+    "background": [
+      255,
+      255,
+      255,
+      255
+    ],
+    "grid": {
+      "visible": false,
+      "type": "normal",
+      "overlay": false
+    },
+    "entries": [
+      {
+        "drawingId": "dr_01K7JJN800A0PD7TZ1MTM8VKY9",
+        "rev": 10,
+        "role": "staticUnder",
+        "opacity": 1.0,
+        "tint": null,
+        "shade": false,
+        "outline": false,
+        "elementId": "el_01K7JJN80098TAFQQKZYAWNCYJ",
+        "matrix": [
+          1.6,
+          0.0,
+          0.0,
+          -1.6,
+          960.0,
+          540.0
+        ],
+        "effectOnly": true
+      },
+      {
+        "drawingId": "dr_01K7JJN800RXHD55052GG3NDRM",
+        "rev": 6,
+        "role": "staticUnder",
+        "opacity": 1.0,
+        "tint": null,
+        "shade": false,
+        "outline": false,
+        "elementId": "el_01K7JJN800DDW44SJVC40KANBT",
+        "matrix": [
+          1.505882352941178,
+          0.0,
+          0.0,
+          -1.505882352941177,
+          960.0,
+          464.70588235294116
+        ],
+        "effectOnly": true
+      },
+      {
+        "drawingId": "dr_01K7JJN8006P9P725PDXR1TR0E",
+        "rev": 14,
+        "role": "staticUnder",
+        "opacity": 1.0,
+        "tint": null,
+        "shade": false,
+        "outline": false,
+        "elementId": "el_01K7JJN8008FDQN97QKWJXFP1W",
+        "matrix": [
+          1.6,
+          0.0,
+          0.0,
+          -1.6,
+          960.0,
+          540.0
+        ]
+      }
+    ],
+    "colours": {
+      "col_01K742SG059XGSNZ6M9MACZ2ZY": [
+        140,
+        122,
+        138,
+        255
+      ],
+      "col_01K742SG09H7QE4RRR6XSYYS88": [
+        16,
+        16,
+        16,
+        255
+      ],
+      "col_01K742SG0CQ6FGRGT0FQ0QFDQQ": [
+        255,
+        255,
+        255,
+        255
+      ]
+    },
+    "paletteStamp": 6136857187488093,
+    "drawingPivot": null,
+    "selection": null,
+    "frame": 1,
+    "camera": {
+      "elementId": "el_01K742SG0ZZYY8HE4MW501XMJV",
+      "size": [
+        1920,
+        1080
+      ],
+      "cameraToView": [
+        0.9999999999999999,
+        0.0,
+        0.0,
+        0.9999999999999999,
+        -479.9999999999999,
+        -269.9999999999999
+      ]
+    },
+    "overlays": {
+      "cameraFrame": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "pivots": [],
+      "selectionBoxes": [],
+      "selectionUnion": null,
+      "otherCameras": [],
+      "selectionDisplay": {
+        "outlineOnSelection": false,
+        "boxHighlighting": true,
+        "keepSelectionVisible": false
+      },
+      "currentOnTop": false
+    },
+    "currentColour": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+    "staging": {
+      "paths": [],
+      "pointSelection": [],
+      "markers": [],
+      "pivotPaths": [],
+      "ghosts": [],
+      "arms": [],
+      "nudge": null,
+      "furniture": null,
+      "thinned": false,
+      "capped": false,
+      "display": {
+        "allPegs": false,
+        "pivotPath": false,
+        "pegGhosts": false,
+        "arms": false,
+        "frameMarkers": true,
+        "effects": true,
+        "envelopes": false,
+        "smoothPaths": true,
+        "antialiasToolOverlays": true
+      },
+      "bones": [
+        {
+          "skeletonId": "el_01K742SG1AC44Z1PPR4WQ603NH",
+          "colour": [
+            127,
+            163,
+            200,
+            255
+          ],
+          "rootMarker": [
+            960.0,
+            540.0
+          ],
+          "bones": [
+            {
+              "boneId": "el_01K742SG1DA6M66PRBFSTF1J1Y",
+              "parentBoneId": null,
+              "root": [
+                960.0,
+                380.0
+              ],
+              "tip": [
+                1200.0,
+                380.0
+              ],
+              "selected": false
+            }
+          ],
+          "zones": []
+        }
+      ]
+    },
+    "draws": [
+      {
+        "scope": "flatten",
+        "effectId": "el_01K7JJN800D0GCDGAJPD8AJE4V",
+        "colour": {
+          "mult": [
+            0.5,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "add": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "draws": [
+          {
+            "scope": "blur",
+            "effectId": "el_01K7JJN800G24ZM6T126D4ZDQA",
+            "radius": 3.0,
+            "draws": [
+              {
+                "scope": "shadowPass",
+                "effectId": "el_01K7JJN800N7CAK0PXGS576THQ",
+                "matrix": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.2,
+                  -0.2
+                ],
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ],
+                "opacity": 0.8,
+                "draws": [
+                  {
+                    "scope": "clip",
+                    "effectId": "el_01K7JJN800C2PEN9F8QJX50NA4",
+                    "inverted": true,
+                    "mask": [
+                      {
+                        "entry": 0,
+                        "copy": [
+                          {
+                            "effectId": "el_01K7JJN800N7CAK0PXGS576THQ",
+                            "plane": [
+                              160.0,
+                              0.0,
+                              0.0,
+                              -160.0,
+                              960.0,
+                              540.0
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "draws": [
+                      {
+                        "scope": "shadowPass",
+                        "effectId": "el_01K7JJN800NQS5CWS52Z46T5KB",
+                        "matrix": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          0.2,
+                          -0.2
+                        ],
+                        "rgb": [
+                          16,
+                          32,
+                          48
+                        ],
+                        "opacity": 0.6,
+                        "draws": [
+                          {
+                            "entry": 1,
+                            "copy": [
+                              {
+                                "effectId": "el_01K7JJN800NQS5CWS52Z46T5KB",
+                                "plane": [
+                                  150.5882352941178,
+                                  0.0,
+                                  0.0,
+                                  -150.58823529411762,
+                                  960.0,
+                                  540.0
+                                ]
+                              },
+                              {
+                                "effectId": "el_01K7JJN800N7CAK0PXGS576THQ",
+                                "plane": [
+                                  150.5882352941178,
+                                  0.0,
+                                  0.0,
+                                  -150.58823529411762,
+                                  960.0,
+                                  540.0
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "entry": 1,
+                        "copy": [
+                          {
+                            "effectId": "el_01K7JJN800N7CAK0PXGS576THQ",
+                            "plane": [
+                              150.5882352941178,
+                              0.0,
+                              0.0,
+                              -150.58823529411762,
+                              960.0,
+                              540.0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "angle": "east"
+          }
+        ]
+      },
+      {
+        "entry": 2,
+        "colour": {
+          "mult": [
+            1.0,
+            1.0,
+            1.0,
+            0.5
+          ],
+          "add": [
+            0.0,
+            0.0,
+            40.0,
+            0.0
+          ]
+        }
+      }
+    ],
+    "buildSeq": 1
+  }
+}

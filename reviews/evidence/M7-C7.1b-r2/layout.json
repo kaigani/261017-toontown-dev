@@ -1,0 +1,422 @@
+{
+ "rows": [
+  {
+   "name": "Colour editor, a solid, at its first size",
+   "ok": true,
+   "controls": 28,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour editor, a gradient, at its first size",
+   "ok": true,
+   "controls": 28,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour editor, a texture, at its first size",
+   "ok": true,
+   "controls": 7,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour editor, a solid, at its least size",
+   "ok": true,
+   "controls": 28,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour editor, a gradient, at its least size",
+   "ok": true,
+   "controls": 28,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour editor, a texture, at its least size",
+   "ok": true,
+   "controls": 7,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Tint offset, HSB at 100 percent",
+   "ok": true,
+   "controls": 14,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Tint offset at 100 percent",
+   "ok": true,
+   "controls": 14,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Tint blend at 100 percent",
+   "ok": true,
+   "controls": 21,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "New Palette at 100 percent",
+   "ok": true,
+   "controls": 3,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Rename Palette at 100 percent",
+   "ok": true,
+   "controls": 3,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Export Palette at 100 percent",
+   "ok": true,
+   "controls": 7,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Replace Uses at 100 percent",
+   "ok": true,
+   "controls": 3,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Missing Colours at 100 percent",
+   "ok": true,
+   "controls": 2,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour chooser, Element Colours, marker at 100 percent",
+   "ok": true,
+   "controls": 18,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour chooser, Element Colours, background at 100 percent",
+   "ok": true,
+   "controls": 18,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Element Colours at 100 percent",
+   "ok": true,
+   "controls": 6,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour chooser, Marker Colour at 100 percent",
+   "ok": true,
+   "controls": 18,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Marker Colour at 100 percent",
+   "ok": true,
+   "controls": 4,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour chooser, Background Colour at 100 percent",
+   "ok": true,
+   "controls": 18,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Background Colour at 100 percent",
+   "ok": true,
+   "controls": 4,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour chooser, Preferences, previousColour at 100 percent",
+   "ok": true,
+   "controls": 20,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour chooser, Preferences, nextColour at 100 percent",
+   "ok": true,
+   "controls": 20,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Preferences' colours at 100 percent",
+   "ok": true,
+   "controls": 31,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour chooser, Properties, a skeleton's bone colour at 100 percent",
+   "ok": true,
+   "controls": 18,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour panel at 100 percent",
+   "ok": true,
+   "controls": 8,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Tint offset, HSB at 150 percent",
+   "ok": true,
+   "controls": 14,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Tint offset at 150 percent",
+   "ok": true,
+   "controls": 14,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Tint blend at 150 percent",
+   "ok": true,
+   "controls": 21,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "New Palette at 150 percent",
+   "ok": true,
+   "controls": 3,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Rename Palette at 150 percent",
+   "ok": true,
+   "controls": 3,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Export Palette at 150 percent",
+   "ok": true,
+   "controls": 7,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Replace Uses at 150 percent",
+   "ok": true,
+   "controls": 3,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Missing Colours at 150 percent",
+   "ok": true,
+   "controls": 2,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour chooser, Element Colours, marker at 150 percent",
+   "ok": true,
+   "controls": 18,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour chooser, Element Colours, background at 150 percent",
+   "ok": true,
+   "controls": 18,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Element Colours at 150 percent",
+   "ok": true,
+   "controls": 6,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour chooser, Marker Colour at 150 percent",
+   "ok": true,
+   "controls": 18,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Marker Colour at 150 percent",
+   "ok": true,
+   "controls": 4,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour chooser, Background Colour at 150 percent",
+   "ok": true,
+   "controls": 18,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Background Colour at 150 percent",
+   "ok": true,
+   "controls": 4,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour chooser, Preferences, previousColour at 150 percent",
+   "ok": true,
+   "controls": 20,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour chooser, Preferences, nextColour at 150 percent",
+   "ok": true,
+   "controls": 20,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Preferences' colours at 150 percent",
+   "ok": true,
+   "controls": 31,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour chooser, Properties, a skeleton's bone colour at 150 percent",
+   "ok": true,
+   "controls": 18,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Colour panel at 150 percent",
+   "ok": true,
+   "controls": 8,
+   "expects": null,
+   "problems": []
+  },
+  {
+   "name": "Control: names and a size taken away",
+   "ok": true,
+   "controls": 21,
+   "expects": [
+    "label",
+    "size"
+   ],
+   "problems": [
+    {
+     "id": "colour.tintBlend.chip",
+     "rule": "size",
+     "detail": "2 x 26"
+    },
+    {
+     "id": "colour.tintBlend.colour.axis.h",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.colour.field.h",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.colour.axis.s",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.colour.field.s",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.colour.axis.v",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.colour.field.v",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.colour.axis.r",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.colour.field.r",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.colour.axis.g",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.colour.field.g",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.colour.axis.b",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.colour.field.b",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.colour.alphaSlider",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.colour.field.a",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.blending.slider",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    },
+    {
+     "id": "colour.tintBlend.blending",
+     "rule": "label",
+     "detail": "no visible name beside, above or under it"
+    }
+   ]
+  }
+ ]
+}

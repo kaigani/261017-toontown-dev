@@ -1,0 +1,57 @@
+Scratch measurements for reviews/M7-design-particles-window.md (2026-12-17, the workstation, release build at f862bc65).
+The tools were temporary and are not in the repository; the measures become rows of scripts/c72b-effect-views.py and
+scripts/c72b-window-measure.py when the code exists (the note's section 13).
+
+1. A sprite picture against the final renderer. Every built-in preset, frames 24 and 60, no background. The variants are drawn by the
+   final renderer into pictures with three halvings, at 2 to 4 texels for a pixel of the largest place where 32 MB allow it, and laid
+   at the places with four bilinear reads a pixel, in the order of the batch, rounded to 8 bits after each, as a GPU target is.
+   dens: texels a pixel reached. MB: pictures with their halvings. make: ms to draw them. final: ms the final renderer takes for
+   the block. mean, p99, max: the worst channel of each pixel that either picture draws on, levels of 255, the worst preset.
+   in p99, inmax: the same where the final picture is flat for two pixels around. HARD: the same shapes with the pixel's centre
+   deciding (no smoothing), what a view shows of a drawing by default, lowest and highest preset.
+
+600
+Frame 640 x 360
+rain       places<= 2154 var<=   4 dens 2.0-3.3 MB<= 0.1 side<= 192.0 make<= 1.0 final<= 7.0 mean<= 7.7 p99<= 56.0 max<= 209.0 in p99<= 0.0 inmax<= 0.0 HARD mean 5.0-48.6 p99 64.0-159.0
+snow       places<= 2596 var<=   4 dens 2.1-3.8 MB<= 0.2 side<= 120.0 make<= 1.0 final<= 15.0 mean<= 14.2 p99<= 112.0 max<= 200.0 in p99<= 1.0 inmax<= 1.0 HARD mean 3.6-59.8 p99 18.0-197.0
+hail       places<= 2187 var<=   4 dens 2.4-3.5 MB<= 0.1 side<= 112.0 make<= 1.0 final<= 10.0 mean<= 9.4 p99<= 48.0 max<= 187.0 in p99<= 1.0 inmax<= 1.0 HARD mean 5.3-35.4 p99 62.0-149.0
+fog        places<=   50 var<=  21 dens 1.0-3.9 MB<= 31.0 side<= 1212.0 make<= 78.0 final<= 14.0 mean<= 2.2 p99<= 31.0 max<= 88.0 in p99<= 1.0 inmax<= 11.0 HARD mean 0.1-8.6 p99 1.0-113.0
+cloud      places<=   50 var<=  21 dens 0.9-2.7 MB<= 31.0 side<= 1212.0 make<= 84.0 final<= 7.0 mean<= 2.3 p99<= 28.0 max<= 85.0 in p99<= 1.0 inmax<= 5.0 HARD mean 0.2-8.4 p99 1.0-113.0
+eruption   places<= 2034 var<=   4 dens 2.0-3.8 MB<= 0.4 side<= 208.0 make<= 2.0 final<= 26.0 mean<= 9.2 p99<= 46.0 max<= 195.0 in p99<= 1.0 inmax<= 2.0 HARD mean 0.7-50.2 p99 3.0-157.0
+shatter    places<=  400 var<= 400 dens 2.4-3.4 MB<= 22.2 side<= 792.0 make<= 71.0 final<= 16.0 mean<= 2.6 p99<= 36.0 max<= 87.0 in p99<= 1.0 inmax<= 1.0 HARD mean 2.6-16.5 p99 62.0-147.0
+magic      places<=  881 var<=   4 dens 2.2-3.9 MB<= 0.2 side<= 132.0 make<= 1.0 final<= 5.0 mean<= 10.6 p99<= 54.0 max<= 110.0 in p99<= 2.0 inmax<= 2.0 HARD mean 0.0-38.7 p99 0.0-147.0
+explosion  places<=  823 var<=   4 dens 2.1-4.0 MB<= 6.8 side<= 816.0 make<= 15.0 final<= 34.0 mean<= 7.5 p99<= 29.0 max<= 89.0 in p99<= 1.0 inmax<= 2.0 HARD mean 2.9-54.0 p99 52.0-160.0
+splash     places<= 1471 var<=   4 dens 2.1-4.0 MB<= 0.2 side<= 180.0 make<= 0.0 final<= 8.0 mean<= 7.0 p99<= 46.0 max<= 95.0 in p99<= 2.0 inmax<= 9.0 HARD mean 11.4-27.7 p99 118.0-137.0
+fire       places<=  643 var<=   3 dens 2.1-3.9 MB<= 6.1 side<= 784.0 make<= 18.0 final<= 16.0 mean<= 7.1 p99<= 35.0 max<= 83.0 in p99<= 1.0 inmax<= 3.0 HARD mean 0.3-39.6 p99 1.0-159.0
+celestial  places<=  563 var<=   3 dens 2.1-3.3 MB<= 1.0 side<= 416.0 make<= 2.0 final<= 10.0 mean<= 5.5 p99<= 32.0 max<= 83.0 in p99<= 1.0 inmax<= 1.0 HARD mean 3.3-19.1 p99 47.0-81.0
+
+Frame 1920 x 1080
+rain       places<= 2154 var<=   4 dens 2.2-3.5 MB<= 1.5 side<= 712.0 make<= 4.0 final<= 31.0 mean<= 5.5 p99<= 42.0 max<= 162.0 in p99<= 1.0 inmax<= 16.0 
+snow       places<= 2596 var<=   4 dens 2.6-3.8 MB<= 1.5 side<= 368.0 make<= 4.0 final<= 42.0 mean<= 8.6 p99<= 96.0 max<= 212.0 in p99<= 1.0 inmax<= 3.0 
+hail       places<= 2187 var<=   4 dens 2.2-3.9 MB<= 1.5 side<= 368.0 make<= 4.0 final<= 29.0 mean<= 4.1 p99<= 42.0 max<= 158.0 in p99<= 1.0 inmax<= 3.0 
+fog        places<=   50 var<=  21 dens 0.3-1.3 MB<= 31.0 side<= 1212.0 make<= 78.0 final<= 106.0 mean<= 5.6 p99<= 74.0 max<= 182.0 in p99<= 2.0 inmax<= 35.0 
+cloud      places<=   50 var<=  21 dens 0.3-0.9 MB<= 31.0 side<= 1212.0 make<= 84.0 final<= 49.0 mean<= 5.8 p99<= 75.0 max<= 172.0 in p99<= 1.0 inmax<= 41.0 
+eruption   places<= 2034 var<=   4 dens 2.3-3.7 MB<= 6.1 side<= 784.0 make<= 18.0 final<= 66.0 mean<= 5.7 p99<= 41.0 max<= 152.0 in p99<= 1.0 inmax<= 4.0 
+shatter    places<=  400 var<= 400 dens 0.8-1.1 MB<= 22.2 side<= 792.0 make<= 88.0 final<= 56.0 mean<= 3.8 p99<= 36.0 max<= 85.0 in p99<= 1.0 inmax<= 10.0 
+magic      places<=  881 var<=   4 dens 2.1-3.9 MB<= 2.6 side<= 476.0 make<= 5.0 final<= 23.0 mean<= 8.6 p99<= 54.0 max<= 98.0 in p99<= 2.0 inmax<= 2.0 
+explosion  places<=  823 var<=   4 dens 1.8-3.9 MB<= 26.5 side<= 1612.0 make<= 58.0 final<= 127.0 mean<= 7.9 p99<= 55.0 max<= 92.0 in p99<= 2.0 inmax<= 15.0 
+splash     places<= 1471 var<=   4 dens 2.0-3.9 MB<= 0.6 side<= 340.0 make<= 1.0 final<= 31.0 mean<= 4.2 p99<= 45.0 max<= 99.0 in p99<= 1.0 inmax<= 13.0 
+fire       places<=  643 var<=   3 dens 1.9-4.0 MB<= 23.9 side<= 1552.0 make<= 70.0 final<= 100.0 mean<= 5.2 p99<= 37.0 max<= 71.0 in p99<= 1.0 inmax<= 4.0 
+celestial  places<=  563 var<=   3 dens 2.0-3.9 MB<= 14.0 side<= 1604.0 make<= 38.0 final<= 62.0 mean<= 3.1 p99<= 26.0 max<= 76.0 in p99<= 1.0 inmax<= 3.0 
+
+2. Where 32 MB make a sprite coarser than a pixel (1920 x 1080), and how far the picture is then (mean, p99):
+   Forest 0.5 (5.3, 74), Passing Trees 0.5 (5.8, 75), Passing Forest 0.4 (5.3, 71), Few Clouds 0.5 (1.5, 49), Clouds 0.5 (1.3, 46),
+   Racing Clouds 0.5 (1.2, 43), Heavy Clouds 0.4 (0.8, 19), Storm Clouds 0.4 (0.5, 13), Overcast 0.3 (0.5, 13).
+   Soft sprites, gradients that end clear: Heavy Fog 0.4 (0.7, 2), Fog 0.5 (0.6, 1), Thick Smoke 0.3 (0.7, 1), Light Rays 0.5 (0.5, 1),
+   Steam 0.5 (0.2, 1), Drifting Glows 0.5 (0.6, 1).
+
+3. Other ways to read the picture (Heavy Rain at 640 x 360, frame 60, mean and p99): one read with two levels blended 16.8, 56; one read
+   11.3, 38; four reads 5.7, 20; nine reads at 3 texels a pixel 4.0, 16; thirty-six at 4 texels 2.6, 14.
+
+4. Places to bytes (transform, depth scale, variant, opacity; 32 bytes each), 300 times, ms, median and 95th percentile:
+   3,000 places: P-cores 0.56, 0.58; E-cores 0.91, 1.05. 2,797 places: P-cores 0.49, 0.51; E-cores 0.77, 0.91.
+
+5. The workstation's GPU, 1920 x 1080, turned quads with four reads a pixel and blending, one instanced call, its own time (median, p95), ms:
+   3,000 of 12 x 40 px 0.02, 0.02; of 60 x 60 px 0.08, 0.09; of 200 x 200 px 0.74, 0.74; 50 of 900 x 500 px 0.11, 0.11;
+   50 of 1900 x 1000 px 0.32, 0.32. WebGL2 timer. The calls took at most 0.1 ms (p95 0.2); on WebGPU at most 0.1 (p95 0.3), and the
+   whole of it to the end of the device's work 3.0 to 3.5 ms (p95 4.1 to 4.6), mostly the wait for its answer.

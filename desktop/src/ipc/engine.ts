@@ -3,6 +3,8 @@
 //
 // Every value crosses as JSON text (ADR-0012). Command parameters are validated against the generated schemas
 // before they are sent and every answer is validated as a command envelope, so UI code only ever sees checked data.
+import type { HeldColour } from '../canvas/particleStore';
+import { projectLeft } from '../state/readGate';
 import { isAvailability, type Availability, type CommandRef } from '../shell/availability';
 import { COMMAND_DEFS, COMMAND_INDEX } from './generated/commands';
 import type { Defs, Schema } from './schema';
@@ -98,7 +100,16 @@ export interface RunOptions {
   /** The caller offers Cancel: the host links a cancellation flag to the request (ADR-0020 decision 8). */
   cancellable?: boolean;
   dryRun?: boolean;
+  /** The colour editor window's own commits: the session they belong to, the number that came with its target (ruling
+   *  G-34 item 1). Host data beside the call, not a parameter; no other window's is taken. */
+  editorSession?: number | null;
+  /** The release of an effect's slider: its press, the number `fxPreview` answered (ruling G-46 item 1). Host data beside
+   *  the call too: the kernel refuses the release when the effect is no longer as the press found it. */
+  effectPress?: number | null;
 }
+
+/** What a person's call carries beside its parameters. */
+export type Beside = Pick<RunOptions, 'editorSession' | 'effectPress'>;
 
 /** A command in flight. */
 export interface Running {
@@ -141,10 +152,41 @@ export interface EngineApi {
   /** A bone tool's drag preview (`scene_bone_preview`; ruling F-131 item 1): the bone overlay, the furniture, the skins'
    *  stamps and the skeletons' matrices as a release at the point would show them. */
   sceneBonePreview?(request: Record<string, unknown>): Promise<unknown>;
+  /** The value a drag on an effect's control holds before its release (`fx_preview`; M7 design note 5 §2), or `null` to
+   *  drop it: the Camera view's next scene answers show it, nothing is committed. Rejects with the command's refusal.
+   *  Answers the number of a press (`press: true`; ruling G-46 item 1), else null. */
+  fxPreview?(value: FxPreview | null): Promise<number | null>;
   /** The motion recording's dots for the samples so far (`record_dots`). */
   recordDots?(request: Record<string, unknown>): Promise<unknown>;
+  /** The Edit Texture tool's press (`fill_press`; M7 design note 3 §6): `{view, x, y, modifiers}` answers
+   *  `{grabId, handle, objectId}`; the release sends the gesture with the grab id. */
+  fillPress?(request: Record<string, unknown>): Promise<unknown>;
+  /** The Edit Texture tool's drag preview (`fill_preview`): `{grabId, x, y, samples}` answers `{commandId, matrix}`,
+   *  the matrix a release at the point would commit (its command's dry run). */
+  fillPreview?(request: Record<string, unknown>): Promise<unknown>;
   /** The motion point page's points (`motion_points`): the selected motion points with their node and values. */
   motionPoints?(request: Record<string, unknown>): Promise<unknown>;
+  /** The page of a particle effect (`effect_page`; M7 design note 7 §6.1): `{effectId, frame}` answers the block at the
+   *  frame, its values and what stands beside it, without stepping a simulation. */
+  effectPage?(request: { effectId: string; frame: number }): Promise<unknown>;
+  /** Asks for a page of the Properties panel in whichever window shows it (ruling G-47 item 10): a host relay, no state. */
+  propertiesPage?(page: string): Promise<void>;
+  /** The relay's messages, from this window or another's. */
+  onPropertiesPage?(handler: (page: string) => void): Promise<Unlisten>;
+  /** The colour editor's preview relay (`colour_preview`; M7 design note 3 §2, §4.2): the pending value of one colour
+   *  in one style, or `null` to clear it, sent on to every window. It stores nothing in the kernel. */
+  colourPreview?(preview: ColourPreview): Promise<void>;
+  /** The relay's messages (`colour-preview`), from this window's editor or another's. */
+  onColourPreview?(handler: (preview: ColourPreview) => void): Promise<Unlisten>;
+  /** The colour editor's target as the kernel last told the host (`colour_editor_target`; design note 3 §4.1), or
+   *  `null` when the editor is closed: the editor window reads it once it has subscribed. */
+  colourEditorTarget?(): Promise<ColourEditorTarget | null>;
+  /** The editor window committed or dropped its value after `{open: false}` and relayed `null`: the host closes it
+   *  (`colour_editor_done`), unless the editor was opened again meanwhile. */
+  colourEditorDone?(): Promise<void>;
+  /** The kernel refused a commit the editor made while it closed or moved on: the main window says what of the swatch
+   *  called `name` was not kept, and why (`colour_editor_refused`; ruling G-34 item 3). */
+  colourEditorRefused?(refused: { name: string; part: RefusedPart; message: string }): Promise<void>;
   cancel(token: string): Promise<void>;
   dispatchKey(keys: string): Promise<KeyOutcome>;
   report(report: ShellReport): Promise<void>;
@@ -173,9 +215,48 @@ export interface EngineApi {
      *  Rejects with `canvas.stale` when the pose is no longer the element's. */
     skin?: { elementId: string; pose: string; viewId?: string },
   ): Promise<ArrayBuffer>;
+  /** `canvas_image` (canvas-format §23): a texture image's premultiplied pixels, at most `maxSide` a side (validated by
+   *  `canvas/fillPaint.ts`). Rejects with the host's error value (`ref.notFound`). */
+  canvasImage?(image: string, maxSide: number): Promise<ArrayBuffer>;
   /** `canvas_skin` (canvas-format §19.4): a skin element's TTSK payload when its stamp is still `stamp` (validated by
    *  `canvas/skin.ts`). Rejects with the host's error value (`canvas.stale`, `canvas.pending`, `ref.notFound`). */
   canvasSkin?(elementId: string, stamp: string, viewId?: string): Promise<ArrayBuffer>;
+  /** `canvas_picture` (canvas-format §24.6): the final renderer's picture of a Camera view, TTPX (decoded by
+   *  `canvas/effectFallback.ts`), for a canvas of `width` × `height` device pixels at `scale` of them a view unit. Rejects
+   *  with the host's error value (`canvas.stale` when the view asked again, `limit.exceeded`). */
+  canvasPicture?(request: {
+    viewId: string;
+    width: number;
+    height: number;
+    scale: number;
+  }): Promise<ArrayBuffer>;
+  /** `preview_picture` (canvas-format §25.9): the effect preview's kept picture of a frame of the current scene, TTPX
+   *  (decoded by `panels/effectPreviewModel.ts`), without pixels when none is kept. Rejects with the host's error value
+   *  (`fx.previewSizeUnavailable`). */
+  previewPicture?(request: { frame: number; size: string }): Promise<ArrayBuffer>;
+  /** `canvas_particles` (canvas-format §25.2): the places of the particles a Camera view's scene answer shows, by the
+   *  draws' stamps, TTPP (decoded by `canvas/particles.ts`). `opening` and `generation` are the scene answer's. Rejects with
+   *  the host's error value (`canvas.stale` when the view shows others or has asked again, `limit.exceeded`). */
+  canvasParticles?(request: {
+    viewId: string;
+    stamps: readonly string[];
+    opening: bigint;
+    generation: bigint;
+  }): Promise<ArrayBuffer>;
+  /** `canvas_sprites` (canvas-format §25.6): the pictures of an artwork's sprites, TTSP (decoded by
+   *  `canvas/particles.ts`). `step`: the square root of two to this power is the texels a drawing unit, lowered until the
+   *  pixels take at most `mostBytes`. Rejects with the host's error value (`canvas.stale` when the view shows others or
+   *  has asked again for this artwork, `limit.exceeded`). `held`: the colours being chosen in the colour editor, which a
+   *  custom sprite is drawn in. */
+  canvasSprites?(request: {
+    viewId: string;
+    sprites: string;
+    step: number;
+    mostBytes: number;
+    held?: readonly HeldColour[];
+    opening: bigint;
+    generation: bigint;
+  }): Promise<ArrayBuffer>;
   /** `gesture_commit` (M4 C4.2b; design note 2 §6): a gesture made in a view window, as `pointer` request fields; the
    *  host runs the headless `pointer` driver with the user's origin and answers its envelope. The request names the
    *  generation the window follows; a gesture of a replaced engine is refused, nothing run (D-7b). */
@@ -345,6 +426,45 @@ export interface AgentContextMenu {
   budgetMs: number | null;
 }
 
+/** One colour preview relay message (M7 design note 3 §4.2): `value` is the swatch value as `colour.swatch.get`
+ *  answers it (decoded by `canvas/colourPreview.ts`), or `null` to clear the colour's preview. */
+export interface ColourPreview {
+  colourId: string;
+  styleId: string;
+  value: Record<string, unknown> | null;
+}
+
+/** A held value of an effect: parameters as `fx.params.set` takes them, a shadow's transform, or a particle block's
+ *  settings as `fx.block.set` takes them. `frame` is the current one at the press. */
+export type FxPreview = { effectId: string; frame: number } & (
+  | { values: Record<string, unknown> }
+  | { transform: Record<string, unknown> }
+  | { settings: { blockId: string; values: Record<string, unknown> } }
+  | { press: true }
+);
+
+/** The swatch the colour editor edits, in the style it edits (`shell.colourEditor`, `colour_editor_target`). */
+export interface ColourEditorTarget {
+  paletteId: string;
+  colourId: string;
+  styleId: string;
+  /** The editor's session for this target, the kernel's number: sent back beside each commit made in it. */
+  session: number | null;
+}
+
+/** What was not kept: the edit (a value, or a texture's form), the name alone, or the swatch as a Cancel puts it back. */
+export type RefusedPart = 'edit' | 'name' | 'cancel';
+
+/** A target from the host's answer or a notice's payload, or `null`. */
+export function colourEditorTargetOf(v: unknown): ColourEditorTarget | null {
+  if (typeof v !== 'object' || v === null) return null;
+  const o = v as Record<string, unknown>;
+  const [p, c, s, n] = [o['paletteId'], o['colourId'], o['styleId'], o['session']];
+  return typeof p === 'string' && typeof c === 'string' && typeof s === 'string'
+    ? { paletteId: p, colourId: c, styleId: s, session: typeof n === 'number' ? n : null }
+    : null;
+}
+
 export interface AgentInput {
   requestId: number;
   viewId: string;
@@ -418,6 +538,12 @@ function asEnvelope(value: unknown): Envelope | undefined {
   }
 }
 
+/** The kernel's refusal in a host command's rejection: its code and its line. */
+export function refusalOf(error: unknown): { code: string; message: string } {
+  const e = failureOf(error).error;
+  return { code: e?.code ?? 'ipc.failed', message: e?.message ?? String(error) };
+}
+
 function failureOf(error: unknown): Envelope {
   try {
     const v = decode(error);
@@ -461,6 +587,8 @@ export function createEngineApi(transport: HostTransport): EngineApi {
   const invoke = async (command: string, args: unknown): Promise<unknown> =>
     transport.invoke(command, { json: stringifyWireJson(args) });
   let generation = 0;
+  /** The last notice of a project opened or closed that was heard: its generation and number. */
+  let leftAt = '';
   // F-75 (design note 4 §8.5): the open canvas views, asked in the window's commit trip.
   const sceneViews = new Map<string, SceneTripView>();
   const sceneAsks = (command: string, sentAt: number): Record<string, unknown>[] =>
@@ -500,11 +628,65 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     async sceneBonePreview(request) {
       return decode(await invoke('scene_bone_preview', { ...request, generation }));
     },
+    async fxPreview(value) {
+      const answer = decode(await invoke('fx_preview', { value, generation })) as { press?: unknown } | null;
+      return typeof answer?.press === 'number' ? answer.press : null;
+    },
     async recordDots(request) {
       return decode(await invoke('record_dots', { ...request, generation }));
     },
+    async fillPress(request) {
+      return decode(await invoke('fill_press', { ...request, generation }));
+    },
+    async fillPreview(request) {
+      return decode(await invoke('fill_preview', { ...request, generation }));
+    },
     async motionPoints(request) {
       return decode(await invoke('motion_points', { ...request, generation }));
+    },
+    async effectPage(request) {
+      return decode(await invoke('effect_page', { ...request, generation }));
+    },
+    async propertiesPage(page) {
+      await invoke('properties_page', { page });
+    },
+    onPropertiesPage(handler) {
+      return transport.listen('properties-page', (payload) => {
+        const v: unknown = decode(payload);
+        const page = typeof v === 'object' && v !== null ? (v as Record<string, unknown>)['page'] : null;
+        if (typeof page === 'string') handler(page);
+      });
+    },
+    async colourPreview(preview) {
+      await invoke('colour_preview', { ...preview });
+    },
+    onColourPreview(handler) {
+      return transport.listen('colour-preview', (payload) => {
+        try {
+          const v = decode(payload);
+          if (typeof v !== 'object' || v === null) return;
+          const o = v as Record<string, unknown>;
+          const value = o['value'];
+          if (typeof o['colourId'] !== 'string' || typeof o['styleId'] !== 'string') return;
+          if (value !== null && (typeof value !== 'object' || Array.isArray(value))) return;
+          handler({
+            colourId: o['colourId'],
+            styleId: o['styleId'],
+            value: value as Record<string, unknown> | null,
+          });
+        } catch {
+          // A malformed message can only come from a version mismatch; it is dropped (the committed value is drawn).
+        }
+      });
+    },
+    async colourEditorTarget() {
+      return colourEditorTargetOf(decode(await invoke('colour_editor_target', {})));
+    },
+    async colourEditorDone() {
+      await invoke('colour_editor_done', {});
+    },
+    async colourEditorRefused(refused) {
+      await invoke('colour_editor_refused', { ...refused });
     },
     registerSceneView(viewId, view) {
       sceneViews.set(viewId, view);
@@ -534,6 +716,8 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       const request: Record<string, unknown> = { command, params };
       if (token) request['requestToken'] = token;
       if (options.dryRun) request['options'] = { dryRun: true };
+      if (typeof options.editorSession === 'number') request['editorSession'] = options.editorSession;
+      if (typeof options.effectPress === 'number') request['effectPress'] = options.effectPress;
       // F-75: the window's undo and redo bring the open views' scenes back in the same trip.
       const trip = SCENE_TRIP_COMMANDS.has(command) && !options.dryRun && sceneViews.size > 0;
       const sentAt = typeof performance === 'undefined' ? 0 : performance.now();
@@ -776,11 +960,38 @@ export function createEngineApi(transport: HostTransport): EngineApi {
         json: stringifyWireJson({ drawingId, bucket, outline, fastPencil, part, ...(skin ?? {}) }),
       });
     },
+    async canvasImage(image, maxSide) {
+      if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
+      return transport.invokeBinary('canvas_image', { json: stringifyWireJson({ image, maxSide }) });
+    },
     async canvasSkin(elementId, stamp, viewId = 'cameraView') {
       if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
       return transport.invokeBinary('canvas_skin', { json: stringifyWireJson({ elementId, stamp, viewId }) });
     },
+    async canvasPicture(request) {
+      if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
+      return transport.invokeBinary('canvas_picture', { json: stringifyWireJson(request) });
+    },
+    async previewPicture(request) {
+      if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
+      return transport.invokeBinary('preview_picture', { json: stringifyWireJson(request) });
+    },
+    async canvasParticles(request) {
+      if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
+      return transport.invokeBinary('canvas_particles', { json: stringifyWireJson(request) });
+    },
+    async canvasSprites(request) {
+      if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
+      return transport.invokeBinary('canvas_sprites', { json: stringifyWireJson(request) });
+    },
     onEvent(handler) {
+      // Each listener is told of every event; the notice counts once, at the first of them.
+      const left = (seq: number, g: unknown) => {
+        const notice = `${typeof g === 'number' ? String(g) : ''}/${String(seq)}`;
+        if (notice === leftAt) return;
+        leftAt = notice;
+        projectLeft();
+      };
       return transport.listen(ENGINE_EVENT, (payload) => {
         try {
           const v = decode(payload);
@@ -788,6 +999,7 @@ export function createEngineApi(transport: HostTransport): EngineApi {
           const o = v as Record<string, unknown>;
           if (typeof o['seq'] !== 'number' || typeof o['name'] !== 'string') return;
           const g = o['generation'];
+          if (o['name'] === 'project.opened' || o['name'] === 'project.closed') left(o['seq'], g);
           handler({
             seq: o['seq'],
             name: o['name'],

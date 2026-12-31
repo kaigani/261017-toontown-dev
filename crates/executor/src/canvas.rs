@@ -10,6 +10,7 @@ use tt_model::document::Document;
 use tt_render::canvas::{self, CanvasDrawing, CanvasItem, Identity, Slot, SlotKind};
 use tt_render::{Item, Paint};
 
+use crate::commands::colour_model::{Styles, shown_styles, styles_in};
 use crate::commands::draw_render::{Sources, Tag, canvas_items};
 use tt_registry::CommandError;
 
@@ -18,6 +19,8 @@ use tt_registry::CommandError;
 pub(crate) struct CanvasSource {
     pub doc: Document,
     pub drawing: Id,
+    /// The styles of the scene the views show: the paints a payload carries (gradient stops, a texture's mean colour).
+    pub styles: Styles,
     /// The drawing's selected objects (local ids) when the source was taken: the selection parts' filter.
     pub selection: Vec<String>,
     pub cache: crate::planar::SharedCache,
@@ -106,7 +109,7 @@ pub(crate) fn build(
     generation: u64,
     bucket: i16,
     opts: PayloadOptions,
-) -> Result<(CanvasDrawing, Vec<Value>), CommandError> {
+) -> Result<(CanvasDrawing, canvas::Paints, Vec<Value>), CommandError> {
     let outline = opts.outline;
     let d = src.doc.drawing(&src.drawing).ok_or_else(|| not_found(src.drawing.as_str()))?;
     let never = || false;
@@ -116,10 +119,11 @@ pub(crate) fn build(
         Part::Selection => Some((src.selection.iter().cloned().collect(), true)),
         Part::Rest => Some((src.selection.iter().cloned().collect(), false)),
     };
-    let (items, tags, warnings) = canvas_items(&sources, &src.doc, d, None, only)?;
+    let (items, tags, own, warnings) = canvas_items(&sources, &src.doc, d, &src.styles, only)?;
     let mut slots: Vec<Slot> = Vec::new();
     let mut out = Vec::with_capacity(items.len());
-    for (item, tag) in items.into_iter().zip(tags) {
+    let mut kept = Vec::with_capacity(items.len());
+    for ((item, tag), paint) in items.into_iter().zip(tags).zip(own) {
         let (id, bitmap) = match tag {
             Tag::Colour(c) => (c, None),
             Tag::Bitmap(e) => (e.clone(), Some(e)),
@@ -135,10 +139,17 @@ pub(crate) fn build(
         let Ok(slot) = u16::try_from(slot) else { continue };
         let item = if outline { outline_of(item, bucket) } else { Some(item) };
         if let Some(item) = item {
+            // A texture mesh names its image by its slot (`docs/canvas-format.md` §4.5).
+            if let (Some(image), None, Some(mean)) = (&paint.image, &bitmap, slots.get(usize::from(slot)))
+                && !slots.iter().any(|s| &s.id == image)
+            {
+                slots.push(Slot { id: image.clone(), kind: SlotKind::Texture, rgba: mean.rgba });
+            }
             out.push(CanvasItem { item, slot, bitmap });
+            kept.push(paint);
         }
     }
-    let records = canvas::tessellate_with(&out, bucket, !opts.fast_pencil);
+    let (records, paints) = canvas::tessellate_painted(&out, &kept, bucket, !opts.fast_pencil);
     let bounds = canvas::bounds(&records);
     let ulid = src.drawing.as_str().strip_prefix("dr_").unwrap_or(src.drawing.as_str()).to_owned();
     let drawing = CanvasDrawing {
@@ -148,7 +159,7 @@ pub(crate) fn build(
         records,
         bounds,
     };
-    Ok((drawing, warnings))
+    Ok((drawing, paints, warnings))
 }
 
 /// Header flag of an outline-only payload (02 §10.2; SI-139).
@@ -175,7 +186,7 @@ fn outline_of(item: Item, bucket: i16) -> Option<Item> {
     }
 }
 
-/// [`build`] then [`canvas::encode`].
+/// [`build`] then [`canvas::encode_painted`].
 ///
 /// # Errors
 /// As [`build`]; `internal` when the drawing does not fit the format.
@@ -185,9 +196,30 @@ pub(crate) fn payload(
     bucket: i16,
     opts: PayloadOptions,
 ) -> Result<CanvasPayload, CommandError> {
-    let (drawing, warnings) = build(src, generation, bucket, opts)?;
-    let bytes = canvas::encode(&drawing).map_err(|e| CommandError::internal(e.to_string()))?;
+    let (drawing, paints, warnings) = build(src, generation, bucket, opts)?;
+    let bytes = canvas::encode_painted(&drawing, &paints).map_err(|e| CommandError::internal(e.to_string()))?;
     Ok(CanvasPayload { drawing_id: src.drawing.as_str().to_owned(), rev: drawing.identity.rev, bytes, warnings })
+}
+
+/// A texture image's pixels for the canvas (`docs/canvas-format.md` §23), reduced to at most `max_side` pixels a side:
+/// decoded on the caller's thread, within the bounds the renders read a texture with.
+///
+/// # Errors
+/// `ref.notFound` when the project holds no readable image of that entry.
+pub(crate) fn image_payload(
+    blobs: &tt_persist::container::Blobs,
+    image: &str,
+    max_side: u32,
+) -> Result<Vec<u8>, CommandError> {
+    crate::commands::draw_render::texture_pixels(blobs, image)
+        .and_then(|(w, h, px)| tt_render::canvas_image::encode_image(w, h, &px, max_side))
+        .ok_or_else(|| {
+            CommandError::with_details(
+                "ref.notFound",
+                format!("the project holds no readable image `{image}`"),
+                json!({ "ref": image }),
+            )
+        })
 }
 
 /// What a skin payload (TTSK 1.0, `docs/canvas-format.md` §18) is built from: the skin drawing's snapshot, the element
@@ -224,6 +256,8 @@ pub(crate) fn skin_entry(
         only: None,
         overrides: &overrides,
         never_wait: true,
+        effects: crate::commands::anim_display::effects_shown(cx),
+        stand: None,
     };
     let mut ev = crate::commands::anim_common::evaluator(doc, "reading a skin");
     let list = render_list::shared(cx, &req, &mut ev)?;
@@ -258,6 +292,8 @@ fn slotted(items: Vec<Item>, tags: Vec<Tag>) -> (Vec<(Item, u16)>, Vec<Slot>) {
 #[derive(Debug, Clone)]
 pub(crate) struct SkinParts {
     records: Vec<tt_render::canvas::Record>,
+    /// Each record's object tag (`docs/canvas-format.md` §4.6).
+    tags: Vec<u16>,
     slots: Vec<Slot>,
     rev: u64,
     bones: usize,
@@ -285,6 +321,8 @@ impl SkinParts {
 #[derive(Debug)]
 pub(crate) struct SkinWalk {
     items: Vec<(Item, u16)>,
+    /// Each item's object tag.
+    tags: Vec<u16>,
     slots: Vec<Slot>,
     rev: u64,
 }
@@ -302,12 +340,8 @@ impl SkinWalk {
 
     /// The records: the walk in the skeleton's rest space, tessellated (the costly part).
     pub(crate) fn tessellate(self, src: &SkinSource) -> SkinParts {
-        SkinParts {
-            records: src.placement.records(self.items),
-            slots: self.slots,
-            rev: self.rev,
-            bones: src.placement.bone_count(),
-        }
+        let (records, tags) = src.placement.records(self.items, &self.tags);
+        SkinParts { records, tags, slots: self.slots, rev: self.rev, bones: src.placement.bone_count() }
     }
 }
 
@@ -317,7 +351,7 @@ impl SkinWalk {
 /// # Errors
 /// The walk's; `internal` when the payload does not fit the format.
 pub(crate) fn skin_outline_payload(src: &SkinSource, generation: u64, bucket: i16) -> Result<Vec<u8>, CommandError> {
-    let SkinWalk { items, slots, rev } = skin_walk(src)?;
+    let SkinWalk { items, slots, rev, .. } = skin_walk(src)?;
     let width = canvas::tolerance(bucket) * 4.0;
     let out: Vec<CanvasItem> = src
         .placement
@@ -347,9 +381,9 @@ pub(crate) fn skin_walk(src: &SkinSource) -> Result<SkinWalk, CommandError> {
     let d = c.doc.drawing(&c.drawing).ok_or_else(|| not_found(c.drawing.as_str()))?;
     let never = || false;
     let sources = Sources { cache: &c.cache, blobs: c.blobs.as_ref(), selection: None, stop: &never };
-    let (items, tags, _) = canvas_items(&sources, &c.doc, d, None, None)?;
+    let (items, tags, own, _) = canvas_items(&sources, &c.doc, d, &c.styles, None)?;
     let (items, slots) = slotted(items, tags);
-    Ok(SkinWalk { items, slots, rev: *d.rev() })
+    Ok(SkinWalk { items, tags: own.into_iter().map(|p| p.tag).collect(), slots, rev: *d.rev() })
 }
 
 /// The payload of a skin source's parts with their weights, encoded.
@@ -363,14 +397,17 @@ pub(crate) fn skin_encode(
     generation: u64,
 ) -> Result<Vec<u8>, CommandError> {
     let c = &src.canvas;
-    let SkinParts { records, slots, rev, .. } = parts;
-    // TTSK 1.1's rigid-fill bit (§18.2): a gradient record whose swatch is not deformable (03 §7.5).
+    let SkinParts { records, tags, slots, rev, .. } = parts;
+    // TTSK 1.1's rigid-fill bit (§18.2): a gradient record whose swatch is not deformable (03 §7.5). With it, the
+    // object's tag (§4.6).
     let record_flags = records
         .iter()
-        .map(|r| match r {
+        .enumerate()
+        .map(|(i, r)| match r {
             tt_render::canvas::Record::Gradient { vertices, .. } => {
                 let colour = vertices.first().and_then(|v| slots.get(usize::from(v.slot))).map(|s| s.id.as_str());
-                u16::from(colour.is_some_and(|id| !crate::commands::render_skin::swatch_deformable(&c.doc, id)))
+                let rigid = colour.is_some_and(|id| !crate::commands::render_skin::swatch_deformable(&c.doc, id));
+                u16::from(rigid) | tags.get(i).copied().unwrap_or(0) << 1
             }
             _ => 0,
         })
@@ -410,6 +447,7 @@ fn skin_state(
         canvas: CanvasSource {
             doc: project.doc.clone(),
             drawing: d.id().clone(),
+            styles: shown_styles(cx)?,
             selection: Vec::new(),
             cache: session.planar.clone(),
             blobs: Some(project.store.blobs.clone()),
@@ -495,6 +533,8 @@ pub(crate) fn bone_preview_kept(
         only: None,
         overrides: &overrides,
         never_wait: true,
+        effects: crate::commands::anim_display::effects_shown(cx),
+        stand: None,
     };
     let mut ev = crate::commands::anim_common::evaluator(doc, "previewing a bone drag");
     let list = render_list::shared(cx, &req, &mut ev)?;
@@ -582,6 +622,9 @@ pub struct SceneEntry {
     /// Form 1.9 (§19.7; ruling F-126): an outline entry of a ready skin, drawn deformed from its outline payload.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skin_outline: Option<SceneSkinOutline>,
+    /// Form 1.11 (§24): drawn only where `draws` says so, for it shapes a clip or its shadow alone is shown.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub effect_only: bool,
 }
 
 /// A ready skin's outline entry (form 1.9, `docs/canvas-format.md` §19.7): its skeleton and its deformed outline's key.
@@ -733,6 +776,11 @@ pub struct Scene {
     /// The document revision the scene was built at (C43B-R3S-02, ruling D-48): the canvas lets a gesture's preview
     /// go only when a scene at the revision its commit answered with is resident, never on an answer requested before.
     pub document_rev: u64,
+    /// The project's opening (ruling G-47 item 1): a number no other opening in this engine has had, also not of the same
+    /// file. Revisions and ids repeat between two openings with other content, so a canvas orders answers by it first.
+    /// Written by the window's host beside `buildSeq` (`docs/canvas-format.md` §24.8).
+    #[serde(skip)]
+    pub opening: u64,
     /// The view (`drawingView`, `cameraView`, or a float of either).
     pub view_id: String,
     /// `drawing` or `camera`.
@@ -743,9 +791,10 @@ pub struct Scene {
     pub grid: SceneGrid,
     /// The drawings shown, back to front.
     pub entries: Vec<SceneEntry>,
-    /// Every solid colour id's value (the palette's first style, as the final renderer's walk resolves it).
+    /// Every solid colour id's value in the style the current scene uses, as the final renderer's walk resolves it.
     pub colours: std::collections::BTreeMap<String, [u8; 4]>,
-    /// Changes when any palette, style or swatch changes: drawings with gradient or texture slots reload on it.
+    /// Changes when any palette, style or swatch changes, and when the scene shown uses another style of a palette:
+    /// drawings with gradient or texture slots reload on it.
     pub palette_stamp: u64,
     /// The current drawing's pivot in drawing units (02 §7.1.1: shown with the Select tool, draggable); `null` without
     /// a current drawing.
@@ -769,6 +818,11 @@ pub struct Scene {
     /// drawing that has one (§11.9; design note 4 §2); absent otherwise.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tool_box: Option<SceneToolBox>,
+    /// Form 1.10, the Drawing and Camera views: the Edit Texture tool's manipulated object while it is the active tool
+    /// and the selection holds a gradient- or texture-filled object (§20; design note M7-design-edit-texture §5);
+    /// absent otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fill_mapping: Option<SceneFillMapping>,
     /// Form 1.2, both view types: the Text tool's edit session (§11.10; design note 5 §5); absent without one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text_edit: Option<SceneTextEdit>,
@@ -796,12 +850,22 @@ pub struct Scene {
     /// Form 1.9 (§19.1): the Camera view's skeletons with a ready skin entry; absent when there is none.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skeletons: Option<Vec<SceneSkeleton>>,
+    /// Form 1.11 (§24), the Camera view: the picture with its effects, back to front; absent when no effect changes it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub draws: Option<Vec<crate::effect_scene::SceneDraw>>,
+    /// Form 1.11 (§24): effects act and the answer cannot hold them; absent otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub draws_limit: Option<crate::effect_scene::DrawsLimit>,
     /// Whether the view shows the current element (rulings D-79, D-80): always in the Drawing view; in the Camera view
     /// when the composition would draw it, ink or not (an empty drawing, or one of invisible strokes only, is still
     /// shown). The window's alone: not part of the scene answer.
     #[serde(skip)]
     #[schemars(skip)]
     pub current_shown: bool,
+    /// What the particles' places of this answer are made from, for `canvas_particles`. Not part of the scene answer.
+    #[serde(skip)]
+    #[schemars(skip)]
+    pub particles: Option<std::sync::Arc<crate::particle_view::Shown>>,
 }
 
 /// The Text tool's edit session for the window (§11.10), drawing units.
@@ -860,8 +924,10 @@ pub struct SceneToolBox {
     pub mapping: Option<String>,
 }
 
-/// The scene answer's form (`docs/canvas-format.md` §11.2; 1.8: the Record tool's rotation handle, §17).
-pub const SCENE_FORM: &str = "1.9";
+/// The scene answer's form (`docs/canvas-format.md` §11.2; 1.8: the Record tool's rotation handle, §17; 1.10: the
+/// Edit Texture tool's manipulated object, §20; 1.11: the picture with its effects, §24; 1.12: particles in it,
+/// §25).
+pub const SCENE_FORM: &str = "1.12";
 
 /// The engine-wide counter of scene answers built (form 1.7, §16).
 static BUILD_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
@@ -1029,6 +1095,23 @@ pub fn cut_answer(scene: &mut Value, known: Option<&Value>) {
     }
 }
 
+/// The Edit Texture tool's manipulated object (form 1.10, §20; design note M7-design-edit-texture §5): the window draws
+/// the handles from `matrix` and never from a formula of its own.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneFillMapping {
+    /// The drawing.
+    pub drawing_id: String,
+    /// The object: a painted zone, a brush stroke or a pencil line (local id).
+    pub object_id: String,
+    /// `linearGradient`, `radialGradient` or `texture`.
+    pub kind: String,
+    /// Unit space -> drawing space (`colour.fillMapping.get`'s `matrix`).
+    pub matrix: [f64; 6],
+    /// The drawing is locked: the manipulator is drawn grey and a handle drag is refused.
+    pub locked: bool,
+}
+
 /// The Contour Editor's overlay (§11.8), in drawing units.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
 #[serde(rename_all = "camelCase")]
@@ -1116,6 +1199,7 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
             matrix: None,
             skin: None,
             skin_outline: None,
+            effect_only: false,
         })
     };
     let current = s.app.current_drawing(doc);
@@ -1215,10 +1299,14 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
             entries.extend(entry(&id, "staticOver", 1.0, None, aids.light_table_shade.stat, false));
         }
     }
-    let (colours, palette_stamp) = colours_of(doc, None);
+    let styles = styles_in(doc, crate::camera_view::shown_scene(&s.app, doc).as_ref());
+    let mut colours = colours_of(doc, &styles);
+    let palette_stamp = palette_stamp(doc, &styles);
+    recovered_colours(doc, &entries, &styles, &mut colours);
     Ok(Scene {
         scene_form: SCENE_FORM.to_owned(),
         document_rev: doc.document_rev(),
+        opening: s.project.as_ref().map_or(0, |p| p.generation),
         view_id: view_id.to_owned(),
         view_type: "drawing".to_owned(),
         background,
@@ -1236,7 +1324,11 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
         cameras: None,
         staging: None,
         skeletons: None,
+        draws: None,
+        draws_limit: None,
+        particles: None,
         contours: None,
+        fill_mapping: None,
         tool_box: None,
         text_edit: None,
         text_boxes: None,
@@ -1246,38 +1338,73 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
     })
 }
 
-/// The palette stamp alone (as the scene answer's `paletteStamp`): changes when any palette, style or swatch changes.
-pub(crate) fn palette_stamp(doc: &Document) -> u64 {
-    colours_of(doc, None).1
-}
-
-/// Every solid colour id's value and the palette stamp. `styles` maps a palette to the style the scene uses (the final
-/// renderer's camera walk, `render_list::items`); a palette it does not name, and every palette without `styles` (the
-/// Drawing view), takes its first style.
-fn colours_of(
-    doc: &Document,
-    styles: Option<&std::collections::BTreeMap<Id, Id>>,
-) -> (std::collections::BTreeMap<String, [u8; 4]>, u64) {
-    let mut colours = std::collections::BTreeMap::new();
-    let mut stamp: u64 = 0;
+/// What the colours of a picture drawn in `styles` depend on (the scene answer's `paletteStamp`, and part of a skin
+/// payload's key): every palette's styles and swatches by their revisions, and the style each palette is drawn in, so
+/// another style chosen for the scene, its undo, and a change to a scene with other styles each give another stamp
+/// (ruling G-27 item 1). Within 2^53, so it crosses JSON as an exact number.
+pub(crate) fn palette_stamp(doc: &Document, styles: &Styles) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
     for pal in doc.palettes() {
-        let first = pal.styles().first().map(|st| st.id().clone());
-        let style = styles.and_then(|m| m.get(pal.id()).cloned()).or(first);
+        pal.id().as_str().hash(&mut h);
+        styles.get(pal.id()).map(Id::as_str).hash(&mut h);
         for st in pal.styles() {
-            stamp = stamp.wrapping_mul(31).wrapping_add(*st.rev());
+            st.rev().hash(&mut h);
         }
         for sw in pal.swatches() {
-            stamp = stamp.wrapping_mul(31).wrapping_add(*sw.rev());
-            if let Some(tt_model::entities::palette::SwatchValue::Solid(c)) =
-                style.as_ref().and_then(|f| sw.values().get(f))
-            {
+            sw.rev().hash(&mut h);
+        }
+        (pal.styles().len(), pal.swatches().len()).hash(&mut h);
+    }
+    h.finish() & ((1 << 53) - 1)
+}
+
+/// Every solid colour id's value in `styles`.
+fn colours_of(doc: &Document, styles: &Styles) -> std::collections::BTreeMap<String, [u8; 4]> {
+    let mut colours = std::collections::BTreeMap::new();
+    for pal in doc.palettes() {
+        let Some(style) = styles.get(pal.id()) else { continue };
+        for sw in pal.swatches() {
+            if let Some(tt_model::entities::palette::SwatchValue::Solid(c)) = sw.values().get(style) {
                 colours.insert(sw.colour_id().as_str().to_owned(), c.rgba.channels());
             }
         }
-        stamp = stamp.wrapping_mul(31).wrapping_add(pal.swatches().len() as u64);
     }
-    // Within 2^53, so it crosses JSON as an exact number.
-    (colours, stamp & ((1 << 53) - 1))
+    colours
+}
+
+/// Entries for the colours no palette defines that the shown drawings' recovery lists hold, as the final renderer
+/// draws them (M7 design note 1 §8, `draw_render::recovered`): a solid copy's value in the style `styles` gives its
+/// palette, else its first value. A colour without a copy has no entry, and the window draws its solid slots in the
+/// fallback grey; a gradient or texture copy is in the drawing's payload.
+fn recovered_colours(
+    doc: &Document,
+    entries: &[SceneEntry],
+    styles: &Styles,
+    colours: &mut std::collections::BTreeMap<String, [u8; 4]>,
+) {
+    let mut defined: Option<std::collections::BTreeSet<&str>> = None;
+    for e in entries {
+        let Some(d) = Id::parse(&e.drawing_id).ok().and_then(|id| doc.drawing(&id)) else { continue };
+        for r in d.colour_recovery() {
+            let colour = r.colour_id.as_str();
+            let defined = defined.get_or_insert_with(|| {
+                doc.palettes().flat_map(|p| p.swatches().iter().map(|s| s.colour_id().as_str())).collect()
+            });
+            if defined.contains(colour) {
+                continue;
+            }
+            let found = crate::commands::draw_render::recovered(doc, d, colour, styles);
+            if let Some((_, tt_model::entities::palette::SwatchValue::Solid(c))) = found {
+                // Each drawing's own copy under `<drawingId>/<colourId>` (a colour id has no `/`), which the window
+                // reads before the shared key, so two drawings holding different copies of one missing colour each
+                // draw their own, as the final renderer does (finding SB-07, ruling G-16 item 6;
+                // docs/canvas-format.md §21). The shared key keeps the first copy for readers of the colour alone.
+                colours.insert(format!("{}/{colour}", e.drawing_id), c.rgba.channels());
+                colours.entry(colour.to_owned()).or_insert_with(|| c.rgba.channels());
+            }
+        }
+    }
 }
 
 /// The opacity of an unselected occurrence when box highlighting is off (SI-153).
@@ -1314,9 +1441,9 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
     let sc = doc.scene(&scene_id);
     let background =
         sc.map_or([240, 240, 240, 255], |sc| rgba(&sc.background_colour().to_string(), [240, 240, 240, 255]));
-    let styles: Option<std::collections::BTreeMap<Id, Id>> =
-        sc.map(|s| s.palette_styles().iter().map(|(p, st)| (p.clone(), st.clone())).collect());
-    let (colours, palette_stamp) = colours_of(doc, styles.as_ref());
+    let styles = styles_in(doc, Some(&scene_id));
+    let colours = colours_of(doc, &styles);
+    let palette_stamp = palette_stamp(doc, &styles);
     let aids = &cx.ui().drawing().aids;
     let shown = crate::commands::anim_display::selection_display(cx);
     let display = SceneSelectionDisplay {
@@ -1327,6 +1454,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
     let mut out = Scene {
         scene_form: SCENE_FORM.to_owned(),
         document_rev: doc.document_rev(),
+        opening: cx.project().map_or(0, |p| p.generation),
         view_id: view_id.to_owned(),
         view_type: "camera".to_owned(),
         background,
@@ -1337,6 +1465,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         drawing_pivot: None,
         selection: None,
         contours: None,
+        fill_mapping: None,
         tool_box: None,
         text_edit: None,
         text_boxes: None,
@@ -1350,6 +1479,9 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         cameras: None,
         staging: None,
         skeletons: None,
+        draws: None,
+        draws_limit: None,
+        particles: None,
     };
     let chain = match crate::camera_view::chain(cx, &w) {
         Ok(c) => c,
@@ -1369,7 +1501,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         Err(e) => return Err(e),
     };
     let overrides = Overrides::default();
-    let req = Request {
+    let mut req = Request {
         scene: &chain.scene,
         frame: chain.frame,
         camera: None,
@@ -1378,10 +1510,21 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         only: None,
         overrides: &overrides,
         never_wait: true,
+        effects: crate::commands::anim_display::effects_shown(cx),
+        stand: None,
     };
     let mut ev = crate::commands::anim_common::evaluator(doc, "composing the Camera view");
-    let list = render_list::shared(cx, &req, &mut ev)?;
+    let mut list = render_list::shared(cx, &req, &mut ev)?;
     let current = cx.app().element.clone();
+    // Ruling G-46 item 2: the current element under effects with nothing to draw yet keeps its place among them, so the
+    // first stroke on it is held where it will stand. Every other scene's answer is the same list as before.
+    let vacant = |en: &render_list::Entry| {
+        current.as_ref() == Some(&en.id) && matches!(en.verdict, Verdict::Empty | Verdict::NoDrawing)
+    };
+    if !list.effects.is_empty() && list.entries.iter().any(vacant) {
+        req.stand = current.as_ref();
+        list = render_list::shared(cx, &req, &mut ev)?;
+    }
     let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
     // "Selection always visible" (02 §10.7 line 961; ruling D-85 item 1, finding C44B-R2-01): the elements selected in
     // the Timeline or the Exposure Sheet are displayed even if hidden. The Camera view's own staging selection keeps
@@ -1403,14 +1546,25 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
     let mut skeletons: Vec<SceneSkeleton> = Vec::new();
     // The current element is shown when the composition places it and would draw its ink (rulings D-79, D-80): the
     // verdicts drawn and out of frame, a hidden element kept visible by its selection, and also an exposed drawing with
-    // nothing visible yet or no drawing at the frame (round 1 live probe l3b 7: a new text box in an empty drawing).
+    // nothing visible yet or no drawing at the frame (round 1 live probe l3b 7: a new text box in an empty drawing), and
+    // what shapes a clip or only casts a shadow (M7 design note 5 §7.5: a mask is drawn on in this view, its way shown).
     out.current_shown = list.entries.iter().any(|en| {
         current.as_ref() == Some(&en.id)
             && en.to_pixel.is_some()
-            && (matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame | Verdict::Empty | Verdict::NoDrawing)
-                || (en.verdict == Verdict::Hidden && kept.contains(&en.id) && display.keep_selection_visible))
+            && (matches!(
+                en.verdict,
+                Verdict::Drawn
+                    | Verdict::OutOfFrame
+                    | Verdict::Empty
+                    | Verdict::NoDrawing
+                    | Verdict::Mask
+                    | Verdict::ShadowOnly
+            ) || (en.verdict == Verdict::Hidden && kept.contains(&en.id) && display.keep_selection_visible))
     });
-    for en in &list.entries {
+    // Form 1.11 (§24): what a clip's mask holds and what only casts a shadow is an entry too, drawn where `draws` says.
+    let used = list.shown.as_ref().map(crate::effect_scene::Shown::used).unwrap_or_default();
+    let mut places = std::collections::BTreeMap::new();
+    for (at, en) in list.entries.iter().enumerate() {
         let (Some(m), Some(d)) = (en.to_pixel, en.drawing.as_ref().and_then(|d| doc.drawing(d))) else { continue };
         let is_selected = selected.contains(&en.id);
         let shown = matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame)
@@ -1418,9 +1572,10 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         if is_selected && outlines && (shown || en.verdict == Verdict::Hidden) {
             outlined.push((d, en, m));
         }
-        if !shown {
+        if !shown && !used.contains(&at) {
             continue;
         }
+        places.insert(at, out.entries.len());
         out.entries.push(SceneEntry {
             drawing_id: d.id().as_str().to_owned(),
             rev: *d.rev(),
@@ -1433,6 +1588,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             matrix: Some(m.0),
             skin: None,
             skin_outline: None,
+            effect_only: false,
         });
         // Form 1.9 (§19.1; design note 13 §1.1): a skin entry names its payload's key and state; a ready one is drawn
         // through its skeleton, a pending, cancelled or too large one undeformed through its own `matrix`. Every skin
@@ -1448,6 +1604,36 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
                     stamp: stamp_hex(&s.stamp(&en.id, d.id(), *d.rev())),
                     state: state.to_owned(),
                 });
+            }
+        }
+    }
+    if let Some(tree) = &list.shown {
+        let mut tree = std::borrow::Cow::Borrowed(tree);
+        if aids.current_on_top {
+            let is_current = |at: usize| list.entries.get(at).is_some_and(|en| current.as_ref() == Some(&en.id));
+            crate::effect_scene::bring_forward(&mut tree.to_mut().draws, &is_current);
+        }
+        let opacity = |effect: &Id| if fade && !selected.contains(effect) { FADED } else { 1.0 };
+        let mut particles = crate::particle_view::Writer::new(doc, &list.view, (&styles, palette_stamp), &opacity);
+        match crate::effect_scene::draws(&list, &tree, &places, &mut particles) {
+            Ok((draws, plain)) => {
+                out.particles = particles.shown();
+                for (at, e) in out.entries.iter_mut().enumerate() {
+                    e.effect_only = !plain.contains(&at);
+                }
+                out.draws = Some(draws);
+            }
+            Err(limit) => {
+                for (at, e) in &places {
+                    let shown = list
+                        .entries
+                        .get(*at)
+                        .is_some_and(|en| matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame | Verdict::Hidden));
+                    if let Some(e) = out.entries.get_mut(*e) {
+                        e.effect_only = !shown;
+                    }
+                }
+                out.draws_limit = Some(limit);
             }
         }
     }
@@ -1477,6 +1663,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             matrix: Some(m.0),
             skin: None,
             skin_outline,
+            effect_only: false,
         });
     }
     if !skeletons.is_empty() {
@@ -1525,7 +1712,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
     }));
     // Form 1.3: the display options' overlays (design note 2 §5), in camera output pixels, and the scene tool's
     // furniture in view pixels (design note 2 §4), from the boxes the view shows.
-    let shown = crate::scene_gesture::camera_boxes(&chain, &list);
+    let shown = crate::scene_gesture::furniture_boxes(cx, &chain, &list);
     let mapping = crate::scene_mapping::SceneMapping::Camera(Box::new(chain));
     let mut staging = crate::scene_overlay::build(cx, &mapping, [w.size.width, w.size.height])?;
     staging.furniture = crate::scene_gesture::furniture(cx, &mapping, &shown)?;
@@ -1535,7 +1722,21 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
     {
         staging.furniture = Some(f);
     }
+    // Form 1.11 (§24.7): the current Drop Shadow's handles take the selection's furniture's place.
+    if let crate::scene_mapping::SceneMapping::Camera(chain) = &mapping
+        && cx.ui().shell().scene_family
+    {
+        let tool = crate::scene_gesture::acting_tool(&cx.ui().shell().scene_tool, crate::gesture::Mods::default());
+        staging.shadow = crate::shadow_gesture::shown(cx, chain, &list, tool)?.map(|s| s.answer());
+        if staging.shadow.is_some() {
+            staging.furniture = None;
+        }
+    }
+    // Form 1.12 (§25.8): what a held move of the selected nodes carries along.
+    let drawn = out.entries.iter().filter_map(|e| e.element_id.as_deref()).collect();
+    staging.carried = crate::scene_overlay::carried(cx, &mapping, &drawn)?;
     out.staging = Some(staging);
+    recovered_colours(doc, &out.entries, &styles, &mut out.colours);
     Ok(out)
 }
 
@@ -1577,6 +1778,7 @@ pub(crate) fn ortho_composition(
     let mut out = Scene {
         scene_form: SCENE_FORM.to_owned(),
         document_rev: doc.document_rev(),
+        opening: cx.project().map_or(0, |p| p.generation),
         view_id: view_id.to_owned(),
         view_type: w.ty.as_str().to_owned(),
         background,
@@ -1590,6 +1792,7 @@ pub(crate) fn ortho_composition(
         camera: None,
         overlays: None,
         contours: None,
+        fill_mapping: None,
         tool_box: None,
         text_edit: None,
         text_boxes: None,
@@ -1600,6 +1803,9 @@ pub(crate) fn ortho_composition(
         cameras: Some(Vec::new()),
         staging: None,
         skeletons: None,
+        draws: None,
+        draws_limit: None,
+        particles: None,
     };
     let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
     let kept: Vec<Id> = ["timeline", "xsheet", "staging"]
@@ -1623,6 +1829,8 @@ pub(crate) fn ortho_composition(
             only: None,
             overrides: &overrides,
             never_wait: true,
+            effects: crate::commands::anim_display::effects_shown(cx),
+            stand: None,
         };
         let list = render_list::shared(cx, &req, &mut ev)?;
         let segments = out.segments.get_or_insert_with(Vec::new);

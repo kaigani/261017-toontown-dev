@@ -18,7 +18,7 @@ use crate::{fsx, time};
 pub const VERSION: &str = "1.0";
 
 /// The settings kinds (one file each).
-pub const KINDS: [&str; 6] = ["preferences", "recent", "state", "workspaces", "keymap", "drawing"];
+pub const KINDS: [&str; 7] = ["preferences", "recent", "state", "workspaces", "keymap", "drawing", "effectPresets"];
 
 /// The per-user folders.
 #[derive(Debug, Clone, PartialEq, Eq)]

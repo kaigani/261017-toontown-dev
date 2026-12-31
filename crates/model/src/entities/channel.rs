@@ -134,6 +134,17 @@ impl Key {
         self.value = value;
     }
 
+    /// Moves the key in time.
+    pub fn set_frame(&mut self, frame: u32) {
+        self.frame = frame;
+    }
+
+    /// Sets the handles given, keeping the mode.
+    pub fn set_handles(&mut self, left: Option<HandleOffset>, right: Option<HandleOffset>) {
+        self.handles.left = left.unwrap_or(self.handles.left);
+        self.handles.right = right.unwrap_or(self.handles.right);
+    }
+
     /// A key with default handles.
     #[must_use]
     pub fn new(id: Id, frame: u32, value: f64) -> Self {

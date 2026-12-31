@@ -26,7 +26,14 @@ pub(crate) mod cell;
 pub(crate) mod checkpoint;
 pub(crate) mod colour;
 pub(crate) mod colour_edit;
+pub(crate) mod colour_file;
+pub(crate) mod colour_model;
+pub(crate) mod colour_palette;
 pub(crate) mod colour_recovery;
+pub(crate) mod colour_swatch;
+pub(crate) mod colour_texture;
+pub(crate) mod colour_tint;
+pub(crate) mod colour_ui;
 pub(crate) mod common;
 pub(crate) mod derived;
 pub(crate) mod doc;
@@ -50,6 +57,21 @@ pub(crate) mod element;
 pub(crate) mod element_bank;
 pub(crate) mod element_read;
 pub(crate) mod function_editor;
+pub(crate) mod fx;
+pub(crate) mod fx_block;
+pub(crate) mod fx_block_page;
+pub(crate) mod fx_block_values;
+pub(crate) mod fx_blocks;
+pub(crate) mod fx_create;
+pub(crate) mod fx_keyframes;
+pub(crate) mod fx_params;
+pub(crate) mod fx_particles;
+pub(crate) mod fx_preset;
+pub(crate) mod fx_preset_block;
+pub mod fx_preview;
+pub(crate) mod fx_slots;
+pub(crate) mod fx_values;
+pub mod fx_view;
 pub(crate) mod inspect;
 pub(crate) mod job;
 pub(crate) mod keymap;
@@ -59,6 +81,7 @@ pub(crate) mod project;
 pub(crate) mod render;
 pub(crate) mod render_list;
 pub(crate) mod render_skin;
+pub(crate) mod render_tree;
 pub(crate) mod timeline;
 pub(crate) mod timing;
 pub(crate) mod tool;
@@ -107,6 +130,68 @@ pub(crate) static ALL: &[&Command] = &[
     &anim_hierarchy::ANIM_HIERARCHY_GET,
     &anim_hierarchy::ANIM_HIERARCHY_SELECT,
     &anim_hierarchy::ANIM_HIERARCHY_CHANGED,
+    // effects (M7 C7.2a)
+    &fx_params::FX_TYPES_LIST,
+    &fx_params::FX_TYPES_GET,
+    &fx::FX_LIST,
+    &fx::FX_GET,
+    &fx::FX_PARAMS_GET,
+    &fx::FX_PARAMS_SET,
+    &fx::FX_KEYFRAME_ADD,
+    &fx::FX_KEYFRAME_REMOVE,
+    &fx::FX_KEYFRAME_LIST,
+    &fx::FX_CURVE_GET,
+    &fx::FX_TIMING_SET,
+    &fx::FX_DROP_SHADOW_TRANSFORM_SET,
+    &fx::FX_SHAKE_DISPLACEMENT_GET,
+    &fx::FX_CHANGED,
+    &fx_create::FX_CREATE,
+    &fx_block::FX_BLOCK_LIST,
+    &fx_block::FX_BLOCK_GET,
+    &fx_block::FX_BLOCK_ADD,
+    &fx_block::FX_BLOCK_REMOVE,
+    &fx_block::FX_BLOCK_SET,
+    &fx_block::FX_BLOCK_TYPE_SET,
+    &fx_block::FX_BLOCK_SEED_SET,
+    &fx_block::FX_BLOCK_DEFAULTS_APPLY,
+    &fx_particles::FX_PARTICLES_GET,
+    &fx_particles::FX_SPRITE_SET_LIST,
+    &fx_particles::FX_SPRITE_SET_GET,
+    &fx_preset::FX_PRESET_LIST,
+    &fx_preset::FX_PRESET_GET,
+    &fx_preset::FX_PRESET_APPLY,
+    &fx_preset::FX_PRESET_CREATE,
+    &fx_preset::FX_PRESET_RENAME,
+    &fx_preset::FX_PRESET_DELETE,
+    &fx_preset::FX_PRESET_EXPORT,
+    &fx_preset::FX_PRESET_IMPORT,
+    &fx_preset::FX_PRESET_CHANGED,
+    &fx_slots::FX_PARAM_ELEMENT_LIST,
+    &fx_slots::FX_PARAM_ELEMENT_ADD,
+    &fx_slots::FX_PARAM_ELEMENT_REMOVE,
+    &fx_slots::FX_PARAM_ROWS_SET,
+    &fx_slots::FX_PARAM_ROWS_GET,
+    &fx_slots::FX_ALL_EFFECTS_SET,
+    &fx_slots::FX_ALL_EFFECTS_GET,
+    &fx_slots::FX_ALL_EFFECTS_CHANGED,
+    &fx_preview::FX_PREVIEW_OPEN,
+    &fx_preview::FX_PREVIEW_CLOSE,
+    &fx_preview::FX_PREVIEW_OPTIONS_GET,
+    &fx_preview::FX_PREVIEW_OPTIONS_SET,
+    &fx_preview::FX_PREVIEW_RENDER,
+    &fx_preview::FX_PREVIEW_STOP,
+    &fx_preview::FX_PREVIEW_CACHE_DELETE,
+    &fx_preview::FX_PREVIEW_STATUS_GET,
+    &fx_preview::FX_PREVIEW_FRAME_GET,
+    &fx_preview::FX_PREVIEW_FRAME_RENDERED,
+    &fx_preview::FX_PREVIEW_INVALIDATED,
+    &fx_preview::FX_SIMULATION_RUN,
+    &fx_view::FX_RENDER_LIST_GET,
+    &fx_view::FX_HIT_TEST_RUN,
+    &fx_view::FX_RENDERER_OPTIONS_GET,
+    &fx_view::FX_RENDERER_OPTIONS_SET,
+    &fx_view::FX_RENDERER_OPTIONS_CHANGED,
+    &fx_view::FX_RENDERER_CAPABILITIES_GET,
     // the Timeline and interactive playback (M5 C5.1a)
     &timeline::TIMELINE_CURRENT_FRAME_SET,
     &timeline::TIMELINE_CURRENT_FRAME_MOVE,
@@ -372,6 +457,41 @@ pub(crate) static ALL: &[&Command] = &[
     &colour_recovery::COLOUR_MISSING_LIST,
     &colour_recovery::COLOUR_RECOVERY_RUN,
     &colour_recovery::COLOUR_RECOVERY_PERFORMED,
+    &colour_palette::COLOUR_PALETTE_LIST,
+    &colour_palette::COLOUR_PALETTE_GET,
+    &colour_palette::COLOUR_PALETTE_CREATE,
+    &colour_palette::COLOUR_PALETTE_SET,
+    &colour_palette::COLOUR_PALETTE_DUPLICATE,
+    &colour_palette::COLOUR_PALETTE_RENAME,
+    &colour_palette::COLOUR_PALETTE_DELETE,
+    &colour_palette::COLOUR_PALETTE_SELECT,
+    &colour_palette::COLOUR_STYLE_LIST,
+    &colour_palette::COLOUR_STYLE_DUPLICATE,
+    &colour_palette::COLOUR_STYLE_RENAME,
+    &colour_palette::COLOUR_STYLE_DELETE,
+    &colour_palette::COLOUR_STYLE_SELECT,
+    &colour_file::COLOUR_PALETTE_IMPORT,
+    &colour_file::COLOUR_PALETTE_EXPORT,
+    &colour_tint::COLOUR_TINT_OFFSET_APPLY,
+    &colour_tint::COLOUR_TINT_BLEND_APPLY,
+    &colour_ui::COLOUR_EDITOR_OPEN,
+    &colour_ui::COLOUR_EDITOR_CLOSE,
+    &colour_ui::COLOUR_TINT_DIALOG_OPEN,
+    &colour_ui::COLOUR_SWATCH_NAMES_SET,
+    &colour_swatch::COLOUR_SWATCH_LIST,
+    &colour_swatch::COLOUR_SWATCH_GET,
+    &colour_swatch::COLOUR_SWATCH_CREATE,
+    &colour_swatch::COLOUR_SWATCH_SET,
+    &colour_swatch::COLOUR_SWATCH_DELETE,
+    &colour_swatch::COLOUR_SWATCH_MOVE,
+    &colour_swatch::COLOUR_CURRENT_GET,
+    &colour_swatch::COLOUR_SCENE_STYLES_GET,
+    &colour_swatch::COLOUR_USAGE_LIST,
+    &colour_swatch::COLOUR_AUTO_COLOUR_UPDATE_SET,
+    &colour_swatch::COLOUR_PALETTE_CHANGED,
+    &colour_swatch::COLOUR_STYLE_CHANGED,
+    &colour_swatch::COLOUR_SWATCH_CHANGED,
+    &colour_swatch::COLOUR_SCENE_STYLE_CHANGED,
     &draw_stroke::DRAW_STROKE_ADD,
     &draw_stroke::DRAW_STROKE_SET,
     &draw_stroke::DRAW_CONTENT_ADD,

@@ -325,7 +325,7 @@ def build_index():
                         break
             po = masked.find("(", g, j)
             if po >= 0:
-                for a, b in args(masked, po):
+                for a, b in args(masked, po, types=True):
                     text_arg = masked[a:b]
                     if re.fullmatch(r"\s*&?\s*(?:'\w+\s+)?(?:mut\s+)?self\s*(?::.*)?", text_arg, re.S):
                         continue
@@ -507,13 +507,17 @@ def discarded(body, at):
 CONSTRUCTOR_VAR = re.compile(r"(?:CommandError|ModelError)::(?:new|with_details)\(\s*([a-z_]\w*)\b(?!\s*[.(:\[])")
 
 
-def args(masked, open_at):
-    """The argument spans of the call whose `(` is at `open_at` (depth-0 commas)."""
+def args(masked, open_at, types=False):
+    """The argument spans of the call whose `(` is at `open_at` (depth-0 commas); with `types`, of a parameter list,
+    where a comma inside `<...>` is part of one type."""
     spans, depth, start, j = [], 0, open_at + 1, open_at + 1
     while j < len(masked):
         ch = masked[j]
-        if ch in "([{":
+        if ch in "([{" or (types and ch == "<"):
             depth += 1
+        elif types and ch == ">":
+            # Not the `>` of `->`.
+            depth -= masked[j - 1] != "-"
         elif ch in ")]}":
             if depth == 0:
                 if masked[start:j].strip():

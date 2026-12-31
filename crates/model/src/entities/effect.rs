@@ -7,7 +7,9 @@
 use std::collections::BTreeMap;
 
 use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
+use serde::de::{DeserializeOwned, Error as _};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use serde_json::{Map, Value, json};
 
 use super::{Ext, Meta, ext_is_empty, meta_is_empty};
 use crate::id::Id;
@@ -243,6 +245,55 @@ impl ParticleType {
     pub const fn is_nature(self) -> bool {
         matches!(self, Self::Rain | Self::Snow | Self::Hail | Self::Fog | Self::Cloud | Self::Eruption)
     }
+
+    /// The type of a name; `None` for a name this version does not know.
+    #[must_use]
+    pub fn named(name: &str) -> Option<Self> {
+        Self::deserialize(serde::de::value::StrDeserializer::<serde::de::value::Error>::new(name)).ok()
+    }
+}
+
+/// The particle type a file gives a block: one of this version's, or the text of another (06 §3.8.5: such a block is
+/// kept, draws nothing and can be changed to a known type).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StoredType {
+    /// A type of this version.
+    Known(ParticleType),
+    /// The text of a type this version does not know.
+    Unknown(String),
+}
+
+impl StoredType {
+    /// The type; `None` for one this version does not know.
+    #[must_use]
+    pub const fn known(&self) -> Option<ParticleType> {
+        match self {
+            Self::Known(t) => Some(*t),
+            Self::Unknown(_) => None,
+        }
+    }
+}
+
+impl From<ParticleType> for StoredType {
+    fn from(t: ParticleType) -> Self {
+        Self::Known(t)
+    }
+}
+
+impl Serialize for StoredType {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Known(t) => t.serialize(s),
+            Self::Unknown(name) => s.serialize_str(name),
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for StoredType {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let name = String::deserialize(d)?;
+        Ok(ParticleType::named(&name).map_or(Self::Unknown(name), Self::Known))
+    }
 }
 
 /// Background of a particle block (06 §3.8.3).
@@ -336,9 +387,11 @@ pub const DYNAMIC_PARAMS: &[(&str, f64, f64)] = &[
 ];
 
 model_struct! {
+    // A block of a type this version does not know is held whole as the file has it, whatever members it has; the typed
+    // members here then say what could be read of it. Commands never write one, so the schema names none (06 §3.8.5).
     /// A simulation block of a particle effect (10 §4.6, 06 §3.8.2, §8.4).
     #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-    #[serde(deny_unknown_fields, rename_all = "camelCase")]
+    #[serde(deny_unknown_fields, rename_all = "camelCase", remote = "Self")]
     #[schemars(extend("x-objectType" = "particleBlock"))]
     pub struct ParticleBlock {
         /// Immutable ID.
@@ -351,7 +404,8 @@ model_struct! {
         #[schemars(extend("readOnly" = true))]
         rev: u64,
         /// Particle type (06 Block `type`; SI-004).
-        particle_type: ParticleType,
+        #[schemars(with = "ParticleType")]
+        particle_type: StoredType,
         /// Sub-behaviour; `null` = type default.
         variant: Option<String>,
         /// Last applied preset (informational).
@@ -374,7 +428,162 @@ model_struct! {
         #[serde(default, skip_serializing_if = "ext_is_empty")]
         #[schemars(extend("x-omitDefault" = true))]
         ext: Ext,
+        /// The whole record as it was read, of a type this version does not know.
+        #[serde(skip)]
+        #[schemars(skip)]
+        unknown: Option<Map<String, Value>>,
     }
 }
 
 impl_object!(ParticleBlock, ParticleBlock);
+
+impl Serialize for ParticleBlock {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        let Some(m) = &self.unknown else { return Self::serialize(self, s) };
+        let mut m = m.clone();
+        m.insert("id".to_owned(), json!(self.id.as_str()));
+        m.insert("rev".to_owned(), json!(self.rev));
+        m.serialize(s)
+    }
+}
+
+impl<'de> Deserialize<'de> for ParticleBlock {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let v = Value::deserialize(d)?;
+        if !is_unknown_block(&v) {
+            return Self::deserialize(v).map_err(D::Error::custom);
+        }
+        let Value::Object(m) = v else { return Err(D::Error::custom("a block is an object")) };
+        Self::of_unknown(m).map_err(D::Error::custom)
+    }
+}
+
+/// Whether a stored block is of a particle type this version does not know.
+#[must_use]
+pub fn is_unknown_block(v: &Value) -> bool {
+    let text = |k: &str| v.get(k).and_then(Value::as_str);
+    text("type") == Some("particleBlock") && text("particleType").is_some_and(|t| ParticleType::named(t).is_none())
+}
+
+/// A member of an object that can be read as `T`.
+fn read<T: DeserializeOwned>(v: Option<&Value>, name: &str) -> Option<T> {
+    v?.get(name).and_then(|v| T::deserialize(v).ok())
+}
+
+impl ParticleBlock {
+    /// What can be read of a block of an unknown type, with its record.
+    fn of_unknown(m: Map<String, Value>) -> Result<Self, String> {
+        let v = Value::Object(m);
+        let (all, fixed) = (Some(&v), v.get("static"));
+        let frames = |name: &str| {
+            read::<u32>(fixed, name).filter(|f| *f >= 1).ok_or_else(|| format!("a block has a `{name}` of at least 1"))
+        };
+        let (first_frame, duration) = (frames("firstFrame")?, frames("duration")?);
+        let number = |name: &str| read::<f64>(fixed, name).filter(|v| v.is_finite()).unwrap_or_default();
+        let statics = BlockStatic {
+            background: read(fixed, "background").unwrap_or_default(),
+            simulation_start: read::<i32>(fixed, "simulationStart")
+                .filter(|s| (i64::from(first_frame) - 999..=i64::from(first_frame)).contains(&i64::from(*s)))
+                .unwrap_or_else(|| i32::try_from(first_frame).unwrap_or(i32::MAX)),
+            first_frame,
+            duration,
+            max_particles: read(fixed, "maxParticles").unwrap_or_default(),
+            lifetime_frames: read(fixed, "lifetimeFrames").unwrap_or(-1),
+            fade: read(fixed, "fade").unwrap_or_default(),
+            area_width: number("areaWidth"),
+            area_height: number("areaHeight"),
+            area_depth: number("areaDepth"),
+            floor_level: number("floorLevel"),
+        };
+        let usable = |p: &DynamicParam| match p {
+            DynamicParam::Value { .. } => true,
+            DynamicParam::Keyframes { keyframes } => {
+                !keyframes.is_empty()
+                    && keyframes.windows(2).all(|w| w.first().map(|k| k.frame) < w.get(1).map(|k| k.frame))
+            }
+        };
+        let dynamic = v.get("dynamic").and_then(Value::as_object).into_iter().flatten();
+        Ok(Self {
+            id: read(all, "id").ok_or("a block has an `id`")?,
+            ty: read(all, "type").ok_or("a block has a `type`")?,
+            rev: read(all, "rev").ok_or("a block has a `rev`")?,
+            particle_type: StoredType::Unknown(read(all, "particleType").ok_or("a block has a `particleType`")?),
+            variant: read(all, "variant"),
+            preset_id: read(all, "presetId"),
+            seed: read(all, "seed").unwrap_or_default(),
+            sprite_set_id: read(all, "spriteSetId"),
+            statics,
+            dynamic: dynamic
+                .filter_map(|(k, v)| DynamicParam::deserialize(v).ok().filter(usable).map(|p| (k.clone(), p)))
+                .collect(),
+            meta: read(all, "meta").unwrap_or_default(),
+            ext: read(all, "ext").unwrap_or_default(),
+            unknown: match v {
+                Value::Object(m) => Some(m),
+                _ => None,
+            },
+        })
+    }
+}
+
+/// The value the published schema of an element or a block is checked against: in the place of each block of an unknown
+/// type a block of a known one with its identity and its frames, since nothing else of it is this version's to judge.
+/// `None` where there is no such block.
+#[must_use]
+pub fn judged(v: &Value) -> Option<Value> {
+    if is_unknown_block(v) {
+        return Some(stand_in(v, "snow"));
+    }
+    let blocks = v.get("blocks").and_then(Value::as_array)?;
+    if !blocks.iter().any(is_unknown_block) {
+        return None;
+    }
+    let nature = v.get("elementType").and_then(Value::as_str) == Some("particleNature");
+    let ty = if nature { "snow" } else { "magic" };
+    let list = blocks.iter().map(|b| if is_unknown_block(b) { stand_in(b, ty) } else { b.clone() }).collect();
+    let mut out = v.clone();
+    out["blocks"] = Value::Array(list);
+    Some(out)
+}
+
+fn stand_in(b: &Value, ty: &str) -> Value {
+    let mut m = Map::new();
+    for k in ["id", "type", "rev"] {
+        if let Some(v) = b.get(k) {
+            m.insert(k.to_owned(), v.clone());
+        }
+    }
+    let mut fixed = Map::new();
+    for k in ["firstFrame", "duration"] {
+        if let Some(v) = b.pointer(&format!("/static/{k}")) {
+            fixed.insert(k.to_owned(), v.clone());
+        }
+    }
+    for (k, v) in [
+        ("background", json!("transparent")),
+        ("simulationStart", json!(1)),
+        ("maxParticles", json!(0)),
+        ("lifetimeFrames", json!(-1)),
+        ("fade", json!(false)),
+        ("areaWidth", json!(0)),
+        ("areaHeight", json!(0)),
+        ("areaDepth", json!(0)),
+        ("floorLevel", json!(0)),
+    ] {
+        fixed.insert(k.to_owned(), v);
+    }
+    let dynamic: Map<String, Value> =
+        DYNAMIC_PARAMS.iter().map(|(n, _, _)| ((*n).to_owned(), json!({ "value": 0 }))).collect();
+    for (k, v) in [
+        ("particleType", json!(ty)),
+        ("variant", Value::Null),
+        ("presetId", Value::Null),
+        ("seed", json!(0)),
+        ("spriteSetId", Value::Null),
+        ("static", Value::Object(fixed)),
+        ("dynamic", Value::Object(dynamic)),
+    ] {
+        m.insert(k.to_owned(), v);
+    }
+    Value::Object(m)
+}

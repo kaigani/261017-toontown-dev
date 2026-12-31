@@ -9,7 +9,9 @@
 
 import { useContext, useEffect, useRef, useState } from 'react';
 
+import { EFFECT_HELD_EVENT, EFFECT_HOLDING_EVENT, type EffectHeldNotice } from '../effects/heldEffect';
 import { GENERATION_EVENT, type AgentInput, type EngineApi } from '../ipc';
+import { refusalOf } from '../ipc/engine';
 import { stringifyWireJson } from '../ipc/wireJson';
 import { bucketOf } from './bucket';
 import {
@@ -27,21 +29,29 @@ import {
 import {
   ACCENT,
   GestureCollector,
+  drawsInk,
   gestureOverlay,
+  gestureWay,
   gestureRecord,
+  heldBy,
+  heldTool,
   type DomSample,
+  type HeldBy,
   type OverlayStyle,
   type WireEvent,
 } from './input';
 import { selectBackend, startingBackend, startRenderer } from './backend';
 import type { BackendKind } from './renderer';
 import { fingerprint, HEIGHT as MEASURE_H, measureBackends, WIDTH as MEASURE_W } from './selftest';
-import { createWebGL2 } from './webgl2';
+import { createWebGL2, toDevicePixels } from './webgl2';
 import { createWebGPU } from './webgpu';
 import { canvasLaunch } from './launch';
 import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
 import { OrthoOverlayBuilder, type OrthoBuilt } from './overlayBuilder';
 import { overlayToView, stagingTris } from './sceneOverlay';
+import { fillHandles, fillOverlay, fillPreviewOf } from './fillMapping';
+import { objectTag } from './fillPaint';
+import { TextureCache } from './textureCache';
 import { isMotionPointGrab, LatestAsk, motionPreviewTris } from './motionPreview';
 import {
   BoneFeed,
@@ -81,10 +91,12 @@ import {
 } from './gestureLifecycle';
 import { gestureOrder } from './gestureOrder';
 import { drawingPreview, grabberPreview } from './preview';
+import { carriedIn } from './carried';
 import { sceneDragPreview } from './sceneDragPreview';
+import { heldShadow, isShadowGrab, shadowCursor, withHeldShadow, type HeldShadow } from './shadowDrag';
 import { CanvasMetrics } from './metrics';
 import { CanvasModel } from './model';
-import { skinNotice } from './scene';
+import { skinNotice, type Matrix, type Scene } from './scene';
 import { ContextMenu } from '../shell/ContextMenu';
 import { MessagesContext } from '../shell/messagesApi';
 import { useActions } from '../shell/actionsApi';
@@ -92,7 +104,7 @@ import { isTextEntry } from '../shell/windowHooks';
 import { menuAt, type MenuAt } from '../shell/contextMenuModel';
 import { isMac } from '../keys/sequence';
 import { sceneFamilyChosen } from './toolFamily';
-import { DRAWING_MENU, sceneMenu } from './viewMenus';
+import { DRAWING_MENU, fillMappingItems, sceneMenu } from './viewMenus';
 import { selectionCursor, selectionOverlay, type SelectionOverlay } from './selection';
 import {
   CLICK_SLOP_PX,
@@ -116,7 +128,17 @@ import {
 import { editorPlace, textCursor, textOverlay } from './text';
 import { TextEditor, type EditorSession } from './TextEditor';
 import type { Renderer } from './renderer';
+import {
+  decodeEffectPicture,
+  EffectFallback,
+  pictureKey,
+  type FallbackShown,
+  type FallbackTick,
+} from './effectFallback';
+import { MAX_SCOPE_BYTES } from './scopes';
+import { currentUnder } from './layers';
 import { mappingReader } from './mappingRead';
+import { gradientPreviews, previewSourceOf, withSolidPreviews } from './colourPreview';
 import { useRenderProbe } from '../state/renderProbe';
 
 export interface CanvasHandle {
@@ -155,6 +177,11 @@ function asAffine(v: unknown): Affine | null {
  */
 const LIVE_CANVASES = new Map<string, Set<() => void>>();
 
+function changedScene(payload: unknown): boolean {
+  const changed = (payload as { changed?: unknown } | null)?.changed;
+  return Array.isArray(changed) && changed.includes('scene');
+}
+
 /** A secondary press dragged farther than this (CSS pixels) opens no menu at its release (design note 1 §9). */
 const MENU_DRAG_PX = 4;
 
@@ -190,6 +217,8 @@ export function CanvasView({
     family: 'drawing' | 'scene';
     /** The scene view's selection when the menu opened: the scene items' targets (M6 C6.1b). */
     ids: readonly string[];
+    /** The Edit Texture tool was active when the menu opened: its object, as the scene answer named it (or null). */
+    fill?: { readonly drawingId: string; readonly objectId: string } | null;
   } | null>(null);
   const openMenu = useRef(setMenu);
   // The Text tool's editor (design note 5 §4): the session's caret place in this view, set from the frame loop.
@@ -197,6 +226,11 @@ export function CanvasView({
   // Form 1.9 (§19.2; F-93): the notice line of the view's skin entries, pending or cancelled.
   const [notice, setNotice] = useState<string | null>(null);
   const noticeRef = useRef<string | null>(null);
+  // What is missing of the view's particles at its frame (docs/canvas-format.md §25.7).
+  const [particlesNotice, setParticlesNotice] = useState<string | null>(null);
+  const particlesNoticeRef = useRef<string | null>(null);
+  // What the view shows of the scene's effects, when it does not draw them itself (M7 design note 5 §7.4).
+  const [effectsLabel, setEffectsLabel] = useState<string | null>(null);
   const setEditorRef = useRef(setEditor);
   const editorKey = useRef('');
   // The frame loop's metrics and model version, for the editor's keystroke-to-glyph measure (design note 5 §8).
@@ -225,10 +259,42 @@ export function CanvasView({
     if (!el || !canvas) return undefined;
     let renderer: Renderer | null = null;
     let model: CanvasModel | null = null;
+    let textures: TextureCache | null = null;
     let d2v: Affine = IDENTITY;
     let size = { width: 0, height: 0 };
     let dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
     let overlay: ViewTris | null = null;
+    // The overlay's ink on a drawing that stands under effects is drawn in its place (M7 design note 5 §7.5): `of`, the
+    // overlay this is said of; `way`, the thin line over the view where an effect may hide it.
+    let inkHeld: { of: ViewTris; way: ViewTris | null } | null = null;
+    let inkDrawn: ViewTris | null = null;
+    let standing: { of: Scene | null; under: boolean; hidden: boolean } | null = null;
+    const stands = (sc: Scene | null) => {
+      if (standing?.of !== sc) standing = { of: sc, ...currentUnder(sc) };
+      return standing;
+    };
+    /** The feedback of the gesture whose points these are, as the kernel will read it: the drawing tool in use with what
+     *  the press held, or a scene tool's rubber band once the press is known to have grabbed nothing. */
+    const gestureDrawn = (points: readonly [number, number][], by: HeldBy | null, named?: string) => {
+      const vt = model?.scene?.viewType ?? windowType.current;
+      const sceneTools = (vt === 'camera' && sceneFamily) || vt === 'top' || vt === 'side';
+      const band =
+        pressGrab?.['kind'] === 'empty' && (pressTool === 'scene:select' || pressTool === 'scene:transform');
+      const tool = sceneTools ? (band ? 'select' : '') : by ? heldTool(named ?? style.tool, by) : style.tool;
+      const drawn: OverlayStyle = {
+        tool,
+        ink: style.ink,
+        size: inkSize(tool),
+        map: d2v,
+        constrain: by?.constrain ?? false,
+        alternate: !sceneTools && (by?.alternate ?? false),
+      };
+      overlay = gestureOverlay(points, drawn);
+      inkHeld =
+        overlay && drawsInk(tool)
+          ? { of: overlay, way: stands(model?.scene ?? null).hidden ? gestureWay(points, drawn) : null }
+          : null;
+    };
     // The Motion tool's drag preview (design note 10 §4): the dragged point's path, drawn over the view until the drag
     // ends (the commit's trip brings the committed scene first, F-75); one read in flight, the newest position wins.
     let motionOverlay: ViewTris | null = null;
@@ -243,6 +309,27 @@ export function CanvasView({
     // preview (Escape restores the answer's state; a release keeps it until the committed answer is drawn).
     let bonePreview: BonePreview | null = null;
     let boneAsk: LatestAsk<BoneAskAt, unknown> | null = null;
+    // The Edit Texture tool's drag (M7 design note 3 §6): the manipulator follows the pointer through `fill_preview`,
+    // the release's own command as a dry run, one read in flight, the newest point wins. The held matrix is drawn until
+    // the committed answer is (Escape restores the answer's); the release asks once more at its own point, so the held
+    // manipulator is the released one.
+    // The object's fill is drawn through the held matrix too, in this view (§6.1): `fillHeldShown` is what the renderer
+    // was last told.
+    let fillHeld: Matrix | null = null;
+    let fillHeldShown: Matrix | null = null;
+    // A Drop Shadow's handle is held (M7 design note 5 §6): the picture's shadow and its handles through the held
+    // matrix, until the frame that has the commit. `shadowShown` is the scene with it, made once a move.
+    let shadowHeld: HeldShadow | null = null;
+    let shadowShown: { of: Scene; held: HeldShadow; scene: Scene } | null = null;
+    const withShadow = (sc: Scene): Scene => {
+      if (!shadowHeld) return sc;
+      const last = shadowShown;
+      if (last?.of === sc && last.held === shadowHeld) return last.scene;
+      const scene = withHeldShadow(sc, shadowHeld);
+      shadowShown = { of: sc, held: shadowHeld, scene };
+      return scene;
+    };
+    let fillAsk: LatestAsk<{ x: number; y: number; samples: [number, number][] }, unknown> | null = null;
     // Ruling F-102 item 3 (05 line 1049: "the current frame advances as frames are captured"): while a recording is held
     // the current frame follows the dots read's newest frame (view state, `timeline.currentFrame.set`, no step; the
     // press keeps its own start frame for the dots and the release). `start` is the press's frame (the first dot's);
@@ -265,6 +352,33 @@ export function CanvasView({
     let selection: SelectionOverlay = selectionOverlay(null, null, '', IDENTITY);
     let selectionKey = '';
     let lastColours: unknown = null;
+    // The colour editor's preview (M7 design note 3 §4.2): the relayed pending values drawn in place of the committed
+    // ones; a change of the previews redraws the static layer once.
+    const colourPreviews = previewSourceOf(engine);
+    let lastPreviews = -1;
+    // Frames that applied new colours or colour previews (M7 C7.1b; the window measure's "drawn" marker).
+    let coloursDrawn = 0;
+    let previewRedraw = false;
+    // The view's effects: drawn from the kernel's tree, or the final renderer's picture (M7 design note 5 §7.4).
+    const effects = new EffectFallback(
+      async () => {
+        if (!engine.canvasPicture) throw new Error('this window cannot ask for it');
+        const p = decodeEffectPicture(
+          await engine.canvasPicture({ viewId, width: canvas.width, height: canvas.height, scale: dpr }),
+        );
+        if (p.generation !== BigInt(engine.generation())) throw new Error('the engine was restarted');
+        return p;
+      },
+      (e) => {
+        const r = refusalOf(e);
+        return r.code === 'canvas.stale' ? null : r.message;
+      },
+    );
+    let effectsShown: FallbackShown | null = null;
+    /** A page holds a value the kernel has not answered, or has and the scene shown was asked for before. */
+    let heldWaits = false;
+    let heldBehind = false;
+    let timelinePlays = false;
     // The Camera view (camera-view note §6): the scene tool and family (SI-148, SI-152: a new session runs the scene
     // tools, Select), the active view for click-to-activate (V9), the drawing mapping asked again per scene revision.
     let sceneTool = 'select';
@@ -272,9 +386,11 @@ export function CanvasView({
     let sceneFamily = sceneFamilyChosen();
     // Where a secondary press went down (design note 1 §9); the menu opens at its release unless it was dragged.
     let secondary: { x: number; y: number } | null = null;
+    /** The secondary press ended a held gesture: the menu event that follows it opens none. */
+    let menuSpent = false;
     const mac = isMac();
     let activeView: string | null = null;
-    let mappedVersion = -1;
+    let mappedAnswer = -1;
     let cameraShown: ReturnType<typeof cameraOverlay>['shown'] | null = null;
     // The live transform preview (preview note 8): the drag's press, the kind of preview it takes, its view-pixel
     // affine, and the selection's two overlay parts (only the selection moves with it). The staging selection's ids
@@ -291,12 +407,15 @@ export function CanvasView({
     // The temporary-pan key (Space) held (01 line 831: holding Space gives the temporary pan tool, in every view, 05 line
     // 304); not while typing in a field.
     let spaceHeld = false;
-    let previewKind: 'scene' | 'drawing' | 'grab' | 'contour' | 'envelope' | 'reposition' | null = null;
+    let previewKind: 'scene' | 'drawing' | 'grab' | 'contour' | 'envelope' | 'reposition' | 'fill' | null =
+      null;
     // Perspective and Reposition All (design note 4 §2, §6): the press on the scene answer's `toolBox`, the press
     // mapping, and the drag's map in drawing units.
     let toolPress: (ToolPress & { d2v: Affine; locked: boolean }) | null = null;
     let toolMap: PreviewMap | null = null;
     let toolShown: { tool: string; locked: boolean; handles: number } | null = null;
+    // The Edit Texture manipulator's handles as drawn, in view pixels (where the window measure presses one).
+    let fillShown: [number, number][] | null = null;
     let hoverAt: [number, number] | null = null;
     // The Contour Editor (design note 3 §4, §6): its overlay from the scene answer's `contours`, the press's target and
     // mapping, and the last preview's changed anchors in view pixels (for the e2e, PV2) and recomputed segments.
@@ -334,7 +453,7 @@ export function CanvasView({
     let fallback: string | null = null;
     // Input (design note 2 §2 and §6): one gesture at a time; its overlay stays until the committed revision is drawn.
     const collector = new GestureCollector(viewId);
-    let style: OverlayStyle = { tool: 'select', ink: ACCENT, width: 1 };
+    let style: OverlayStyle = { tool: 'select', ink: ACCENT, size: null };
     let penSizes = { brush: 3, eraser: 10 };
     let currentColour: string | null = null;
     let lastGesture: { status: string; code?: string } | null = null;
@@ -343,20 +462,29 @@ export function CanvasView({
     // The last committed gesture's record (C42B-R1-03; SI-141 item 9), as JSON text: written once per commit and
     // spliced into the summary, so a long gesture is not serialised again every frame.
     let lastRecord = '';
-    const refreshStyle = () => {
-      const zoom = scaleOf(d2v);
-      const tool = style.tool;
-      const width =
+    // The fixed thickness of the tools that have one (02 §13.2); without it the pen's greatest size.
+    let fixedThickness: { tool: string; thickness: number | null } = { tool: '', thickness: null };
+    let thicknessAsked = 0;
+    const SHAPES = ['pencil', 'polyline', 'rectangle', 'ellipse', 'line'];
+    /** A tool's ink width in the drawing's units: what the kernel will draw it with (`gesture::thickness`). Its width in
+     *  the view is `gestureOverlay`'s, from the mapping the points have. */
+    const inkSize = (tool: string): number | null => {
+      const fixed = SHAPES.includes(tool) && fixedThickness.tool === tool ? fixedThickness.thickness : null;
+      const size =
         tool === 'eraser'
-          ? penSizes.eraser * zoom
-          : ['brush', 'pencil', 'polyline'].includes(tool)
-            ? penSizes.brush * zoom
-            : 1;
+          ? penSizes.eraser
+          : tool === 'brush' || SHAPES.includes(tool)
+            ? penSizes.brush
+            : null;
+      return size === null ? null : (fixed ?? size);
+    };
+    const refreshStyle = () => {
+      const tool = style.tool;
       // The current colour from `colour.current.changed`, else the scene answer's (a canvas that mounts after it was
       // chosen; D-85 item 2).
       const colourId = currentColour ?? model?.scene?.currentColour ?? null;
       const ink = (colourId ? model?.scene?.colours[colourId] : undefined) ?? ACCENT;
-      style = { tool, ink, width };
+      style = { tool, ink, size: inkSize(tool) };
     };
     const refreshSceneTool = () => {
       void engine
@@ -386,6 +514,20 @@ export function CanvasView({
         }
         collector.multi = style.tool === 'polyline';
         refreshStyle();
+        const tool = style.tool;
+        // The newest question's answer holds: reads may answer out of order.
+        const asked = ++thicknessAsked;
+        if (!SHAPES.includes(tool)) return;
+        void engine
+          .run('tool.options.get', { toolId: tool })
+          .done.then((got) => {
+            if (asked !== thicknessAsked) return;
+            const o = (got.result as { options?: Record<string, unknown> } | undefined)?.options;
+            const t = o?.['thicknessSource'] === 'fixed' ? o['thickness'] : null;
+            fixedThickness = { tool, thickness: typeof t === 'number' ? t : null };
+            refreshStyle();
+          })
+          .catch(() => undefined);
       });
       void engine.run('tool.pen.list', {}).done.then((env) => {
         const r = env.result as
@@ -445,13 +587,18 @@ export function CanvasView({
       return { viewType: sc?.viewType ?? null, mapping: d2v };
     };
     const actingTool = () => (model?.scene?.viewType === 'camera' && sceneFamily ? sceneTool : style.tool);
+    /** The Edit Texture tool acts in a Drawing view and in a Camera view running the drawing tools (design note 3 §6). */
+    const editTextureActive = () => {
+      const vt = model?.scene?.viewType ?? windowType.current;
+      return style.tool === 'editTexture' && (vt === 'drawing' || (vt === 'camera' && !sceneFamily));
+    };
     const reportGesture = (on: boolean) => {
       order.report(on ? { kind: 'gesture', title: actingTool() } : null);
     };
     const dropParts = () => {
-      if (parts && renderer) {
-        renderer.drop(parts.rest);
-        renderer.drop(parts.selection);
+      if (parts && textures) {
+        textures.drop(parts.rest);
+        textures.drop(parts.selection);
       }
       parts = null;
     };
@@ -482,6 +629,13 @@ export function CanvasView({
         model?.previewSkins(null);
         viewVersion++;
       }
+      fillAsk?.stop();
+      fillAsk = null;
+      if (fillHeld) viewVersion++;
+      fillHeld = null;
+      if (shadowHeld) viewVersion++;
+      shadowHeld = null;
+      shadowShown = null;
     };
     /** Perspective or Reposition All runs in this view now (in the Camera view, the drawing family). */
     const boxTool = (): 'perspective' | 'repositionAll' | null =>
@@ -515,10 +669,10 @@ export function CanvasView({
           .canvasLoad(e.drawingId, m.currentBucket, false, m.fastPencil, part)
           .then((bytes) => {
             // Only for the drag that asked, at the revision and generation shown (T1, T6).
-            if (parts !== mine || !renderer) return;
+            if (parts !== mine || !textures) return;
             const d = decodeDrawing(bytes);
             if (d.rev !== e.rev || d.generation !== generation) return;
-            renderer.upload(key, d);
+            textures.upload(key, d);
             mine.ready++;
             viewVersion++;
           })
@@ -533,8 +687,14 @@ export function CanvasView({
     let pressGrab: Record<string, unknown> | null = null;
     /** The tool the press acts with, as the kernel answered it (`scene:record` for a recording). */
     let pressTool: unknown = null;
+    /** The gesture in progress moves the view and has no feedback of its own. */
+    let navigates = false;
+    /** The newest place of the pressed pointer, for a press whose answer is still to come. */
+    let movedTo: [number, number] | null = null;
     /** The elements the preview moves when they are not the selection (an arm's peg's children, a ghost's child). */
     let previewElements: ReadonlySet<string> | null = null;
+    /** The peg whose arm is dragged: what it carries goes along. */
+    let previewNode: string | null = null;
     /** Drops the press's grab; resolves once the abort has answered (at once with no grab). */
     const dropScenePress = (lost = false): Promise<void> => {
       const pending = scenePress;
@@ -584,19 +744,31 @@ export function CanvasView({
     // D-7b: a new engine generation discards every gesture in progress, the user's and the agent's (playing or
     // queued), with nothing committed; the host has already answered the agent's calls (the SI-120 refusal). Run on
     // the first event of the new generation and when the window adopts it, whichever comes first.
-    const adoptGeneration = (generation: number) => {
-      if (generation === life.generation) return;
+    const dropGestures = () => {
       cancelGesture();
       if (playing) reportGesture(false);
       playing = null;
       agentQueue.splice(0);
+    };
+    const adoptGeneration = (generation: number) => {
+      if (generation === life.generation) return;
+      dropGestures();
       // Discards the overlay and the preview with its parts even after the release, while a commit is unanswered.
       life.adopt(generation);
+      // The scene and the final renderer's picture are the old engine's: the new one may answer the same revision with
+      // other content (ruling G-51 item 3).
+      model?.setGeneration(generation);
+      effects.forget();
     };
 
     // The display preferences the canvas honours (01 §7.2, 06 §6.9): `display.antiAliasing` and
     // `display.smoothToolOverlays` live; `display.fastPencilRendering` at the next start (its "restart").
-    const DISPLAY_PREFS = ['display.antiAliasing', 'display.smoothToolOverlays'];
+    const DISPLAY_PREFS = [
+      'display.antiAliasing',
+      'display.smoothToolOverlays',
+      'display.smoothBitmaps',
+      'display.bitmapPreviewMaxSize',
+    ];
     const refreshDisplayPrefs = () => {
       void engine
         .run('prefs.get', { keys: DISPLAY_PREFS })
@@ -607,7 +779,24 @@ export function CanvasView({
           if (!renderer) return;
           if (typeof aa === 'boolean') renderer.setAntialias(aa);
           if (typeof smooth === 'boolean') renderer.setSmoothOverlays(smooth);
+          const smoothImages = values['display.smoothBitmaps'];
+          if (typeof smoothImages === 'boolean') renderer.setSmoothImages(smoothImages);
+          const side = values['display.bitmapPreviewMaxSize'];
+          if (typeof side === 'number') textures?.setPreferred(side);
           viewVersion++;
+        })
+        .catch(() => undefined);
+    };
+    // Overlay buffering (06 §6.9; M7 design note 5 §5.4): off, every drawn frame draws the picture under the overlay
+    // again. Not a preference key, so it has its own read and its own event.
+    let overlayBuffering = true;
+    const refreshOverlayBuffering = () => {
+      void engine
+        .run('fx.renderer.options.get', {})
+        .done.then((env) => {
+          const values = (env.result as { values?: Record<string, unknown> } | undefined)?.values;
+          if (typeof values?.['overlayBuffering'] === 'boolean')
+            overlayBuffering = values['overlayBuffering'];
         })
         .catch(() => undefined);
     };
@@ -692,8 +881,23 @@ export function CanvasView({
         }
         renderer = started.renderer;
         fallback = started.fallback;
-        model = new CanvasModel(viewId, engine, started.renderer, { now: () => performance.now() });
+        // The drawings' textures come and go with them (M7 design note 3 §6.1).
+        textures = new TextureCache(
+          started.renderer,
+          (image, side) =>
+            engine.canvasImage?.(image, side) ?? Promise.reject(new Error('no canvas_image in this host')),
+          () => {
+            viewVersion++;
+          },
+        );
+        model = new CanvasModel(viewId, engine, textures, { now: () => performance.now() });
         model.setGeneration(engine.generation());
+        // The first answer of another project (ruling G-47 item 1): what is held or waited for is the old one's.
+        model.onProject = () => {
+          dropGestures();
+          life.leave();
+          effects.forget();
+        };
         {
           // F-75 (design note 4 §8.5): the window's commit, undo and redo bring this view's scene back in their trip.
           const own = model;
@@ -725,6 +929,7 @@ export function CanvasView({
         }
         model.setBucket(bucketOf(scaleOf(d2v)));
         refreshDisplayPrefs();
+        refreshOverlayBuffering();
         // `display.fastPencilRendering` applies at the next start (01 §7.2 "restart"): read once, before any load.
         const m = model;
         void engine
@@ -775,12 +980,26 @@ export function CanvasView({
       .onEvent((event) => {
         if (typeof event.generation === 'number') {
           adoptGeneration(event.generation);
-          model?.setGeneration(event.generation);
         }
-        if (event.name === 'tool.active.changed' || event.name === 'tool.pen.changed') refreshTool();
+        if (
+          event.name === 'tool.active.changed' ||
+          event.name === 'tool.pen.changed' ||
+          event.name === 'tool.options.changed'
+        )
+          refreshTool();
         // The arrangement changed (a workspace switch, a panel moved): the canvas may have moved without being resized,
         // which the resize observer does not see; its presence is reported again once laid out (CI run 44442647850:
         // "no window shows `drawingView`" after the Drawing workspace was selected, the view on screen).
+        if (event.name === 'shell.playbackFrame')
+          timelinePlays = (event.payload as { playing?: unknown } | null)?.playing === true;
+        // Another scene or project: its effects are not the picture's. The new project's revisions start anywhere.
+        const project = event.name === 'project.opened' || event.name === 'project.closed';
+        if (project) {
+          model?.projectChanged();
+          // A mapping asked for in the project before is dropped with it.
+          refreshMapping();
+        }
+        if (project || (event.name === 'app.state.changed' && changedScene(event.payload))) effects.forget();
         if (event.name === 'workspace.changed') {
           requestAnimationFrame(() => {
             if (!stopped && size.width >= 1 && size.height >= 1) reportPresence(true);
@@ -792,6 +1011,8 @@ export function CanvasView({
           sceneFamily = true;
           refreshSceneTool();
         }
+        if (event.name === 'fx.renderer.options.changed' || event.name === 'project.opened')
+          refreshOverlayBuffering();
         if (event.name === 'prefs.changed') {
           const keys = (event.payload as { keys?: unknown } | null)?.keys;
           if (Array.isArray(keys) && keys.some((k) => DISPLAY_PREFS.includes(String(k))))
@@ -818,7 +1039,8 @@ export function CanvasView({
         }
         if (event.name === 'colour.current.changed') {
           const c = (event.payload as Record<string, unknown> | null)?.['colourId'];
-          if (typeof c === 'string') currentColour = c;
+          // `colourId` is null when the current palette has no colour left (M7 design note 1, the index rule).
+          currentColour = typeof c === 'string' ? c : null;
           refreshStyle();
         }
         if (event.name === 'shell.view') {
@@ -867,6 +1089,7 @@ export function CanvasView({
         refreshActiveView();
         refreshSelectedIds();
         refreshDisplayPrefs();
+        refreshOverlayBuffering();
         refreshMapping();
         model?.markDirty();
       });
@@ -876,6 +1099,7 @@ export function CanvasView({
       raf = requestAnimationFrame(tick);
       if (!model || !renderer) return;
       const began = performance.now();
+      model.pixelRatio = dpr;
       model.frame();
       modelVersion.current = model.version;
       const scene = model.scene;
@@ -892,9 +1116,17 @@ export function CanvasView({
         { settledVersion: model.settledVersion, settledDocumentRev: model.settledDocumentRev },
         performance.now(),
       );
-      if (scene && scene.colours !== lastColours) {
-        renderer.setColours(scene.colours);
+      if (scene && (scene.colours !== lastColours || colourPreviews.version !== lastPreviews)) {
+        const applying = colourPreviews.applying();
+        if (colourPreviews.version !== lastPreviews) {
+          renderer.setGradientStops(gradientPreviews(applying));
+          model.particles?.hold(applying);
+          previewRedraw = true;
+        }
+        renderer.setColours(withSolidPreviews(scene.colours, applying));
+        coloursDrawn += 1;
         lastColours = scene.colours;
+        lastPreviews = colourPreviews.version;
       }
       const camera = scene?.viewType === 'camera' ? scene : null;
       // D-53: the gesture's preview and overlay, as drawn in this view now (none under another view type or mapping).
@@ -902,9 +1134,10 @@ export function CanvasView({
       const pv = here ? preview : null;
       const ov = here ? combine(combine(overlay, motionOverlay), recordOverlay) : null;
       // The Camera view's drawing mapping depends on the composition (the current element, the frame, the camera):
-      // asked again once per scene revision (C43A-R1-01).
-      if (camera && model.version !== mappedVersion) {
-        mappedVersion = model.version;
+      // asked again at each scene answer (C43A-R1-01), also one with the same picture: between two elements of which
+      // neither has anything drawn the picture stays and the mapping does not (C72B-R2L-01).
+      if (camera && model.answers !== mappedAnswer) {
+        mappedAnswer = model.answers;
         refreshMapping();
       }
       const key = `${String(model.selectionVersion)}/${String(viewVersion)}/${String(model.version)}/${actingTool()}`;
@@ -916,7 +1149,7 @@ export function CanvasView({
         if (camera) {
           // A bone drag's preview: its bones, furniture and selection boxes in place of the answer's (design note 13
           // §11, §12); the answer itself otherwise.
-          const previewed = withBonePreview(camera, bonePreview);
+          const previewed = withBonePreview(here ? withShadow(camera) : camera, bonePreview);
           const c = cameraOverlay(previewed, size.width, size.height, sceneFamily ? sceneTool : null);
           // M6 C6.1 (design note 4 §3.2): the staging overlays over M4's; the furniture of Rotate, Skew and Scale from
           // the answer (Select and Transform keep M4's, the same handles).
@@ -973,6 +1206,15 @@ export function CanvasView({
           selection = { ...selection, tris: combine(selection.tris, handles) };
           overlayParts = { frame: overlayParts.frame, selection: selection.tris };
         }
+        // The Edit Texture tool's manipulator (design note 3 §6), from the kernel's matrix; during a drag, the matrix
+        // the release's dry run answered.
+        const fm = editTextureActive() ? (scene?.fillMapping ?? null) : null;
+        fillShown = fm ? fillHandles(fm.kind, fm.matrix).map((p) => apply(d2v, p[0], p[1])) : null;
+        if (fm) {
+          const handles = fillOverlay(fm, d2v, here ? fillHeld : null);
+          selection = { ...selection, tris: combine(selection.tris, handles) };
+          overlayParts = { frame: overlayParts.frame, selection: selection.tris };
+        }
         // The Text tool (design note 5 §4): the highlight, caret, frame and handles of the session over the selection.
         if (style.tool === 'text' && !(camera && sceneFamily)) {
           selection = {
@@ -1015,7 +1257,100 @@ export function CanvasView({
           }
         }
       }
-      const staticDirty = model.version !== drawnVersion || viewVersion !== drawnView;
+      // The Edit Texture tool's held mapping (M7 design note 3 §6.1): its object's fill follows the handles, from the
+      // revision the drag started on, until the preview ends.
+      const heldNow = here ? fillHeld : null;
+      if (heldNow !== fillHeldShown) {
+        fillHeldShown = heldNow;
+        const from = scene?.fillMapping ?? null;
+        const entry = from ? scene?.entries.find((x) => x.drawingId === from.drawingId) : undefined;
+        renderer.setHeldFill(
+          heldNow && from && entry
+            ? {
+                drawingId: from.drawingId,
+                rev: entry.rev,
+                tag: objectTag(from.objectId),
+                from: from.matrix,
+                to: heldNow,
+              }
+            : null,
+        );
+        previewRedraw = true;
+      }
+      // What is drawn of the scene's effects, and the picture asked for when the view cannot draw them (M7 design note 5
+      // §7.4). The canvas keeps its frame while the device makes room.
+      const grabbed = previewKind === 'grab' && pv ? pv : null;
+      const toView = camera?.camera?.cameraToView ?? null;
+      const shownToView = grabbed && toView ? compose(grabbed, toView) : toView;
+      let effectsTick: FallbackTick | null = null;
+      if (heldBehind && !heldWaits && !model.asking) heldBehind = false;
+      if (camera) {
+        // One bound for the scopes' images and the pictures of the particles (M7 design note 7 §4.2).
+        const most = launch.effectBytes ?? MAX_SCOPE_BYTES;
+        const store = model.particles;
+        const pictures = store?.shownBytes() ?? 0;
+        const over = store?.over(camera) ?? (pictures > most ? 'sprites' : null);
+        const scoped = renderer.scopesFit(
+          camera.draws ?? null,
+          toView,
+          size.width,
+          size.height,
+          Math.max(0, most - pictures),
+        );
+        if (scoped === 'pending') return;
+        // The room the scopes leave, as soon as the view shows particles: what is asked for is within it (ruling G-67
+        // item 2).
+        if (store && (store.keeps || store.shows)) store.trim(most - renderer.scopeBytes());
+        const verdict = over ? 'refused' : scoped === 'none' && store?.shows ? 'fits' : scoped;
+        const px = `${String(canvas.width)}x${String(canvas.height)}`;
+        const toDevice = toDevicePixels(toView, canvas.width / size.width, canvas.height / size.height);
+        effectsTick = {
+          key: verdict === 'none' ? '' : `${pictureKey(camera)}|${toDevice.join(',')}|${px}`,
+          size: px,
+          verdict,
+          particles: over,
+          limit: camera.drawsLimit ?? null,
+          software: renderer.software,
+          busy: timelinePlays
+            ? 'play'
+            : playing !== null || collector.pressed || pv !== null || colourPreviews.applying().size > 0
+              ? 'drag'
+              : null,
+          behind: heldBehind,
+          toDevice,
+          now: began,
+        };
+      }
+      const nowShown = effectsTick ? effects.frame(effectsTick) : null;
+      if (nowShown?.mode !== effectsShown?.mode || nowShown?.picture !== effectsShown?.picture) {
+        renderer.setEffectPicture(nowShown?.picture ?? null);
+        previewRedraw = true;
+      }
+      if ((nowShown?.label ?? null) !== (effectsShown?.label ?? null))
+        setEffectsLabel(nowShown?.label ?? null);
+      effectsShown = nowShown;
+      // What is missing of the particles, where this view draws them itself: the final renderer's picture has them whole.
+      const missing = camera && (nowShown?.mode ?? 'tree') === 'tree' ? model.particles?.notice() : null;
+      if ((missing ?? null) !== particlesNoticeRef.current) {
+        particlesNoticeRef.current = missing ?? null;
+        setParticlesNotice(missing ?? null);
+      }
+      const ink =
+        here &&
+        overlay &&
+        inkHeld?.of === overlay &&
+        (nowShown?.mode ?? 'tree') === 'tree' &&
+        stands(scene).under
+          ? overlay
+          : null;
+      if (ink !== inkDrawn) previewRedraw = true;
+      inkDrawn = ink;
+      /** The gesture's feedback on layer 9. */
+      const ovOver = ink ? combine(combine(inkHeld?.way ?? null, motionOverlay), recordOverlay) : ov;
+      const staticDirty = model.version !== drawnVersion || viewVersion !== drawnView || previewRedraw;
+      previewRedraw = false;
+      const timed =
+        staticDirty && effectsTick !== null && effects.timed(effectsTick) ? performance.now() : null;
       if (staticDirty || collector.active || playing) lastActivity = performance.now();
       if (staticDirty) {
         grid = null;
@@ -1034,8 +1369,7 @@ export function CanvasView({
       }
       // The preview (preview note §3): the Grabber pans both mappings; a scene-tool drag moves the selected
       // occurrences; the selection's overlay moves with a scene or Select drag.
-      const grab = previewKind === 'grab' && pv ? pv : null;
-      const c2v = camera?.camera?.cameraToView ?? null;
+      const grab = grabbed;
       let overlayNow = selection.tris;
       // A scene view (the Camera view with a scene tool, Top, Side) draws its overlay as two parts (ruling F-40 step
       // 3; design note 4 §8.3): the still part, and the moving part through the drag's preview, by the GPU (a drag's
@@ -1059,11 +1393,17 @@ export function CanvasView({
         overlayNow = combine(overlayParts.frame, mapTris(overlayParts.selection, pv));
       }
       renderer.frame({
-        scene,
+        scene: scene && here ? withShadow(scene) : scene,
         drawingToView: grab ? compose(grab, d2v) : d2v,
-        cameraToView: grab && c2v ? compose(grab, c2v) : c2v,
+        cameraToView: shownToView,
         preview:
-          previewKind === 'scene' && pv ? { transform: pv, elements: previewElements ?? selectedIds } : null,
+          previewKind === 'scene' && pv
+            ? {
+                transform: pv,
+                elements: previewElements ?? selectedIds,
+                carried: previewElements && !previewNode ? null : carriedIn(scene ?? null, previewNode),
+              }
+            : null,
         split:
           previewKind === 'drawing' && pv && parts?.ready === 2
             ? { drawingId: parts.drawingId, rest: parts.rest, selection: parts.selection, transform: pv }
@@ -1086,14 +1426,20 @@ export function CanvasView({
         width: size.width,
         height: size.height,
         dpr,
-        staticDirty,
+        staticDirty: staticDirty || !overlayBuffering,
+        ...(nowShown?.mode === 'plain'
+          ? { effects: { mode: 'plain' as const } }
+          : nowShown?.mode === 'picture' && nowShown.pictureToDevice
+            ? { effects: { mode: 'picture' as const, made: nowShown.pictureToDevice } }
+            : {}),
         grid,
         // The selection under the gesture in progress (the drag's own feedback on top). A scene view keeps the
         // feedback apart: joined with the overlay it would rebuild and re-upload the whole overlay at every drag frame.
-        overlay: frameParts ? overlayNow : combine(overlayNow, ov),
+        overlay: frameParts ? overlayNow : combine(overlayNow, ovOver),
+        held: ink,
         ...(frameParts
           ? {
-              gesture: ov,
+              gesture: ovOver,
               moving: frameParts.moving,
               // A pan's preview moves the anchored part through its mapping (C61C-R1-01).
               anchored:
@@ -1106,6 +1452,15 @@ export function CanvasView({
             }
           : {}),
       });
+      if (timed !== null && effectsTick) {
+        const { size: at, software } = effectsTick;
+        void renderer.finish().then(
+          () => {
+            effects.redrawn(performance.now() - timed, at, software);
+          },
+          () => undefined,
+        );
+      }
       if (metrics) {
         const now = performance.now();
         // The frame time is the interval between frames (the rAF timestamps); the work is this callback's.
@@ -1119,6 +1474,8 @@ export function CanvasView({
       const publish = metrics !== null && began - metricsAt >= 500;
       if (publish) metricsAt = began;
       const stats = renderer.stats();
+      const particlesWhole = scene && model.particles?.shows ? model.particles.settled(scene) : null;
+      const shadowDrawn = (scene && here ? withShadow(scene) : scene)?.staging?.shadow ?? null;
       const inputs = JSON.stringify([
         renderer.kind,
         engine.generation(),
@@ -1133,6 +1490,7 @@ export function CanvasView({
         scene?.staging?.furniture?.handles.find((h) => h.kind === 'rotate')?.at ?? null,
         scene?.staging?.furniture?.handles ?? null,
         scene?.staging?.bones ?? null,
+        shadowDrawn,
         scene?.camera ?? null,
         scene?.cameras ?? null,
         previewKind,
@@ -1141,6 +1499,13 @@ export function CanvasView({
         cameraShown,
         toolShown,
         toolMap,
+        coloursDrawn,
+        effectsShown?.mode ?? null,
+        effectsShown?.label ?? null,
+        effectsShown ? drawnVersion : null,
+        particlesWhole,
+        particlesWhole === null ? null : (scene?.frame ?? null),
+        fillShown,
         contourShown,
         contourDrawn,
         stats.drawn,
@@ -1167,6 +1532,16 @@ export function CanvasView({
         // D-50, D-53: not under another view type or mapping).
         overlay: ov !== null,
         ...(cameraShown ? { camera: cameraShown } : {}),
+        // What the view shows of the scene's effects (M7 design note 5 §7.4), and the model's version it was drawn at: a
+        // held value's frame, for the measurements (§7.6).
+        ...(effectsShown
+          ? { effects: { shows: effectsShown.mode, label: effectsShown.label, drawn: drawnVersion } }
+          : {}),
+        // Whether the particles shown are the frame's own, in their finest pictures (M7 C7.3b): what a capture waits for, and
+        // of which frame the scene is, for the measurements (design note 7 §10).
+        ...(particlesWhole === null
+          ? {}
+          : { particles: { frame: scene?.frame ?? null, settled: particlesWhole } }),
         // The scene tool's furniture box in view pixels (M6 C6.1b): where a press grabs the selection, for the e2e and
         // the measurements (the window's own picture of the answer; the kernel classifies the press).
         // With the Record tool, its rotation handle as drawn (form 1.8; F-102 item 2).
@@ -1176,6 +1551,17 @@ export function CanvasView({
                 tool: scene.staging.furniture.tool,
                 box: scene.staging.furniture.box,
                 ...rotateHandleOf(scene.staging.furniture),
+              },
+            }
+          : {}),
+        // A Drop Shadow's handles as drawn, in view pixels, a held drag's included (M7 C7.2b, design note 5 §6): where the
+        // pixel and three-way rows press one.
+        ...(shadowDrawn
+          ? {
+              shadow: {
+                effectId: shadowDrawn.effectId,
+                matrix: shadowDrawn.matrix,
+                handles: shadowDrawn.handles,
               },
             }
           : {}),
@@ -1234,6 +1620,8 @@ export function CanvasView({
         ...(contourShown ? { contours: contourShown } : {}),
         // Perspective and Reposition All: the box's handles, and during a drag the preview's map (drawing units).
         ...(toolShown ? { toolBox: toolShown } : {}),
+        coloursDrawn,
+        ...(fillShown ? { fillHandles: fillShown } : {}),
         ...(toolMap && here ? { toolPreview: toolMap } : {}),
         ...(contourDrawn && here ? { contourPreview: contourDrawn } : {}),
         ...(({ drawn, residentDrawings, residentBytes, lastError }) => ({
@@ -1335,6 +1723,18 @@ export function CanvasView({
       // Nor a bone preview answer: the drawn preview stays until the committed answer is drawn.
       boneAsk?.stop();
       boneAsk = null;
+      // The Edit Texture tool's last ask is the release's own point: the held manipulator is the released one until the
+      // committed answer is drawn (D-53).
+      const released = req.events[req.events.length - 1];
+      if (previewKind === 'fill' && grab && released) {
+        fillAsk ??= fillAsker(grab);
+        fillAsk.ask({
+          x: released.x,
+          y: released.y,
+          samples: req.events.map((q): [number, number] => [q.x, q.y]),
+        });
+      }
+      const atLeast = shadowHeld?.stopped ?? false;
       const request = grab ? grab.then((grabId) => (grabId === null ? req : { ...req, grabId })) : req;
       void order.commitThenEnd(request).then((env) => {
         // A recording's release: committed, the kernel made the current frame F0 + N (design note 7 §2 step 6); refused,
@@ -1352,10 +1752,14 @@ export function CanvasView({
         // A refused gesture: the status line, as every input's refusal (rulings D-81, D-87; `refusals.ts`).
         if (env.status === 'error') messagesRef.current?.refused(env.error, `tool:${tool}`);
         // The person's click selected a motion point: its page comes forward (F-101 item 2).
-        else if (selectedMotionPoint(env.result)) showPropertiesPage('motionPoint');
+        else if (selectedMotionPoint(env.result)) showPropertiesPage('motionPoint', engine);
         // The person's click selected a node in the view: it is current in the Timeline, its page comes forward (05
         // line 396, F-138 item 2).
-        else if (madeNodeCurrent(env.result)) showPropertiesPage('element');
+        else if (madeNodeCurrent(env.result)) showPropertiesPage('element', engine);
+        else if (atLeast)
+          messagesRef.current?.status(
+            'The shadow stops here: drawn as a line it would have no handles to bring it back with.',
+          );
         // The overlay stays until the committed drawing is drawn (C43B-R2S-02: no deadline after a step), briefly when
         // nothing changed, and not at all after a refusal; an answer for a gesture that is no longer current (a later
         // press, another generation, a closed window) clears nothing.
@@ -1389,7 +1793,13 @@ export function CanvasView({
           playing.points.push([e['x'], e['y']]);
       }
       playing.shown = end;
-      overlay = gestureOverlay(playing.points, style);
+      const asked = playing.input.request;
+      const pressed = events[0]?.['modifiers'];
+      gestureDrawn(
+        playing.points,
+        heldBy(asked['pointerType'], Array.isArray(pressed) ? pressed : []),
+        typeof asked['tool'] === 'string' ? asked['tool'] : undefined,
+      );
       if (playing.shown < events.length) return;
       const done = playing;
       playing = null;
@@ -1408,6 +1818,17 @@ export function CanvasView({
         life.answered(token, clearAt(env));
       });
     };
+    /** A secondary press while a scene view's gesture is held ends it as Escape does, and opens no menu (06 §3.4 of a
+     *  shadow's handles; ruling G-46 item 5): nothing is sent, at the press or at the primary button's release. One rule
+     *  for everything a scene tool holds; a stroke of a drawing tool and a pan go on. */
+    const cancelledBySecondary = (): boolean => {
+      const vt = model?.scene?.viewType ?? windowType.current;
+      const scene = (vt === 'camera' && sceneFamily) || vt === 'top' || vt === 'side';
+      if (!collector.pressed || navigates || !scene) return false;
+      menuSpent = true;
+      cancelGesture();
+      return true;
+    };
     const onDown = (e: PointerEvent) => {
       // V9 (answer 4; SI-142): a press in a view window that is not the active view activates it first (user origin,
       // UI state, no undo step); the same press is then the tool's press.
@@ -1417,7 +1838,9 @@ export function CanvasView({
       }
       // The secondary click is the context menu's, never a tool gesture (design note 1 §9): a secondary press, and on
       // macOS a Control-press, is remembered and opens the menu at release unless it was dragged (SI-172).
+      menuSpent = false;
       if (e.button === 2 || (mac && e.button === 0 && e.ctrlKey)) {
+        if (cancelledBySecondary()) return;
         secondary = { x: e.clientX, y: e.clientY };
         return;
       }
@@ -1441,7 +1864,11 @@ export function CanvasView({
       // C61C-R1-01): the Grabber chosen last, or the temporary pan; the Zoom tool chosen last. They draw no stroke.
       const navPan = spaceHeld || (!sceneFamily && style.tool === 'grabber');
       const navZoom = !spaceHeld && !sceneFamily && style.tool === 'zoom';
-      overlay = navPan || navZoom ? null : gestureOverlay(collector.points, style);
+      navigates = navPan || navZoom;
+      pressGrab = null;
+      pressTool = null;
+      if (navigates) overlay = null;
+      else gestureDrawn(collector.points, collector.by);
       // Which preview this drag takes (preview note §3).
       const s = sample(e);
       endPreview();
@@ -1459,6 +1886,7 @@ export function CanvasView({
       const vt = model?.scene?.viewType ?? windowType.current;
       void dropScenePress();
       previewElements = null;
+      previewNode = null;
       if (((inCamera && sceneFamily) || vt === 'top' || vt === 'side') && !navPan && !navZoom) {
         const modifiers = [
           ...(e.shiftKey ? ['shift'] : []),
@@ -1468,6 +1896,7 @@ export function CanvasView({
         ];
         pressGrab = null;
         pressTool = null;
+        movedTo = null;
         boneFeed.press();
         const pressed: Promise<number | null> = engine
           .sceneGesture({ phase: 'press', view: viewId, x: s.x, y: s.y, modifiers })
@@ -1485,6 +1914,8 @@ export function CanvasView({
             if (isRecordPress(pressTool, pressGrab) && collector.pressed) setRecordingHeld(true);
             // F-137 item 3 (C63B-R2S-03): a move made before this answer is previewed now, without another move.
             if (scenePress === pressed) boneFeed.answered();
+            // A shadow's drag made before this answer, the same.
+            if (scenePress === pressed && movedTo) holdShadow(movedTo);
             return typeof a.value['grabId'] === 'number' ? a.value['grabId'] : null;
           })
           .catch(() => null);
@@ -1495,7 +1926,24 @@ export function CanvasView({
       if (navPan) previewKind = 'grab';
       else if (navZoom) previewKind = null;
       else if ((inCamera && sceneFamily) || vt === 'top' || vt === 'side') previewKind = 'scene';
-      else if (boxTool()) {
+      else if (editTextureActive() && engine.fillPress) {
+        // The Edit Texture tool (design note 3 §6): the kernel records the manipulated object and the handle under the
+        // press (`fill_press`); the release's commit carries the grab id, as a scene press's does.
+        const modifiers = [
+          ...(e.shiftKey ? ['shift'] : []),
+          ...(e.altKey ? ['alt'] : []),
+          ...(e.ctrlKey ? ['ctrl'] : []),
+          ...(e.metaKey ? ['meta'] : []),
+        ];
+        scenePress = engine
+          .fillPress({ view: viewId, x: s.x, y: s.y, modifiers })
+          .then((a) => {
+            const g = typeof a === 'object' && a !== null ? (a as Record<string, unknown>)['grabId'] : null;
+            return typeof g === 'number' ? g : null;
+          })
+          .catch(() => null);
+        previewKind = 'fill';
+      } else if (boxTool()) {
         // Perspective and Reposition All (design note 4 §5): the press is classified on the kernel's box; the release's
         // command is the kernel's. A refused command (grey handles) draws no preview.
         const tool = boxTool() ?? 'perspective';
@@ -1524,6 +1972,16 @@ export function CanvasView({
         loadParts();
       }
     };
+    /** A Drop Shadow's drag at `now` (view pixels): its picture and its handles follow (`shadowDrag`). */
+    const holdShadow = (now: [number, number]) => {
+      const scene = model?.scene;
+      if (previewKind !== 'scene' || !press || !scene || !isShadowGrab(pressGrab)) return;
+      const next = heldShadow(scene, pressGrab, press.p, now, press.constrain);
+      if (!next) return;
+      shadowHeld = next;
+      overlay = null;
+      viewVersion++;
+    };
     /** The preview's affine for the drag from the press to `now` (view pixels), or null. */
     const previewAt = (now: [number, number]): Affine | null => {
       const scene = model?.scene;
@@ -1538,6 +1996,7 @@ export function CanvasView({
       // the dry runs', `motionAsk` and `boneAsk`); an arm's or a ghost's drag moves its elements.
       const r = sceneDragPreview(scene, pressGrab, pressTool, sceneTool, press, now);
       previewElements = r.elements;
+      previewNode = r.node ?? null;
       return r.affine;
     };
     /** The Motion tool's path preview for the press `pressed` (its grab id): each answer replaces the drawn path; a
@@ -1559,6 +2018,28 @@ export function CanvasView({
       if (motionOverlay) viewVersion++;
       motionOverlay = null;
     };
+    /** The Edit Texture tool's drag preview for the press `pressed` (its grab id): each answer's matrix replaces the
+     *  held one; a refused or malformed answer keeps the last good one (the release reports a refusal). */
+    const fillAsker = (pressed: Promise<number | null>) =>
+      new LatestAsk<{ x: number; y: number; samples: [number, number][] }, unknown>(
+        async ({ x, y, samples }) => {
+          const grabId = await pressed;
+          if (grabId === null || !engine.fillPreview) return null;
+          return engine.fillPreview({ view: viewId, grabId, x, y, samples });
+        },
+        (a) => {
+          if (a === null) return;
+          let next: Matrix | null;
+          try {
+            next = fillPreviewOf(a).matrix;
+          } catch {
+            return;
+          }
+          if (!next) return;
+          fillHeld = next;
+          viewVersion++;
+        },
+      );
     const motionAsker = (pressed: Promise<number | null>) =>
       new LatestAsk<[number, number], unknown>(
         async ([x, y]) => {
@@ -1660,6 +2141,8 @@ export function CanvasView({
     };
     const onMove = (e: PointerEvent) => {
       reportPointer(e, false);
+      // A second button pressed while the first is down is told as a move (its `buttons`), not as a press.
+      if ((e.buttons & 2) !== 0 && cancelledBySecondary()) return;
       if (!collector.active) {
         const p = sample(e);
         hoverAt = [p.x, p.y];
@@ -1675,7 +2158,8 @@ export function CanvasView({
           );
           canvas.style.cursor = boneToolUnavailable(vt, sceneTool)
             ? 'not-allowed'
-            : sceneCursor(st?.furniture ?? null, markers, [p.x, p.y]);
+            : ((st?.shadow ? shadowCursor(st.shadow, [p.x, p.y]) : null) ??
+              sceneCursor(st?.furniture ?? null, markers, [p.x, p.y]));
           return;
         }
         if (style.tool === 'text' && !(model?.scene?.viewType === 'camera' && sceneFamily)) {
@@ -1716,7 +2200,8 @@ export function CanvasView({
       metrics?.sample(performance.now());
       const list = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
       collector.move((list.length > 0 ? list : [e]).map(sample));
-      if (overlay) overlay = gestureOverlay(collector.points, style);
+      // Drawn at every move: at the press a shape or a marquee has no extent yet, and so nothing to show.
+      if (!navigates) gestureDrawn(collector.points, collector.by);
       if (previewKind === 'envelope' || previewKind === 'reposition') {
         // The preview's map (design note 4 §6): the kernel's rule in drawing units through the press mapping; the
         // marquee of a Perspective drag off its handles stays.
@@ -1748,6 +2233,12 @@ export function CanvasView({
           viewVersion++;
         } else if (contourPress?.target) {
           overlay = null;
+        }
+      } else if (previewKind === 'fill') {
+        const s = sample(e);
+        if (scenePress) {
+          fillAsk ??= fillAsker(scenePress);
+          fillAsk.ask({ x: s.x, y: s.y, samples: collector.points.map(([x, y]) => [x, y]) });
         }
       } else if (previewKind) {
         const s = sample(e);
@@ -1786,11 +2277,13 @@ export function CanvasView({
           recordAsk ??= recorder(scenePress);
           recordAsk.ask(recordSamples(collector.sofar));
         }
+        movedTo = [s.x, s.y];
+        holdShadow(movedTo);
         const next = previewAt([s.x, s.y]);
         if (next || preview) viewVersion++;
         preview = next;
         // A drag the preview shows needs no marquee or ink of its own.
-        if (preview && previewKind !== 'grab') overlay = null;
+        if ((preview && previewKind !== 'grab') || shadowHeld) overlay = null;
       }
     };
     // The `contextmenu` event: a secondary click (at release on Windows, at the press on macOS), the context-menu key or
@@ -1800,16 +2293,24 @@ export function CanvasView({
       e.preventDefault();
       const press = secondary;
       secondary = null;
+      if (menuSpent) {
+        menuSpent = false;
+        return;
+      }
       if (collector.active) return;
       if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > MENU_DRAG_PX) return;
       const type = model?.scene?.viewType ?? windowType.current;
       // The Top and Side views show no drawing plane: their menu is always the scene family's (M6 C6.1).
       const family =
         type === 'top' || type === 'side' || (type === 'camera' && sceneFamily) ? 'scene' : 'drawing';
+      const fm = model?.scene?.fillMapping ?? null;
       openMenu.current({
         at: menuAt({ clientX: e.clientX, clientY: e.clientY, currentTarget: el }),
         family,
         ids: [...selectedIds],
+        ...(family === 'drawing' && editTextureActive()
+          ? { fill: fm ? { drawingId: fm.drawingId, objectId: fm.objectId } : null }
+          : {}),
       });
     };
     // The pointer's last position over this canvas, for View › Centre on Pointer (01 line 595; C61C-R1-01): at most every
@@ -1866,6 +2367,8 @@ export function CanvasView({
       );
     };
     const onKey = (e: KeyboardEvent) => {
+      // The menu a key opens is never the one a cancelled gesture is still owed.
+      if (e.type === 'keydown') menuSpent = false;
       const bt = boxTool();
       if (bt && hoverAt && !collector.active && e.key === 'Alt') {
         const tb = model?.scene?.toolBox ?? null;
@@ -1981,6 +2484,16 @@ export function CanvasView({
     };
     window.addEventListener(GENERATION_EVENT, onGeneration);
     window.addEventListener(PATH_PREVIEW_EVENT, onPathPreview);
+    // A slider's held value (M7 design note 5 §5.1): it is in the next scene answer, and no document change tells of it.
+    const onEffectHolding = () => {
+      heldWaits = heldBehind = true;
+    };
+    window.addEventListener(EFFECT_HOLDING_EVENT, onEffectHolding);
+    const onEffectHeld = (e: Event) => {
+      heldWaits = !(e as CustomEvent<EffectHeldNotice>).detail.newest;
+      if (model?.scene?.viewType === 'camera') model.markDirty();
+    };
+    window.addEventListener(EFFECT_HELD_EVENT, onEffectHeld);
     refreshTool();
     refreshSceneTool();
     refreshActiveView();
@@ -2008,6 +2521,7 @@ export function CanvasView({
     return () => {
       stopped = true;
       unregisterTrip?.();
+      effects.forget();
       // A window closing mid-gesture commits nothing (D-7a); an agent gesture it was playing is aborted.
       cancelGesture();
       if (measureTimer) clearInterval(measureTimer);
@@ -2022,6 +2536,8 @@ export function CanvasView({
       canvas.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('keydown', onSpace, true);
       window.removeEventListener(PATH_PREVIEW_EVENT, onPathPreview);
+      window.removeEventListener(EFFECT_HOLDING_EVENT, onEffectHolding);
+      window.removeEventListener(EFFECT_HELD_EVENT, onEffectHeld);
       pageAsk?.stop();
       window.removeEventListener('keyup', onSpace, true);
       window.removeEventListener('blur', onSpaceBlur);
@@ -2055,8 +2571,33 @@ export function CanvasView({
     >
       <canvas ref={canvasRef} className="view-canvas-surface" />
       {notice && (
-        <div className="view-canvas-notice" role="status" data-tt-id={`${viewId}.skinNotice`}>
+        <div
+          className="view-canvas-notice"
+          role="status"
+          data-tt-role="text"
+          data-tt-id={`${viewId}.skinNotice`}
+        >
           {notice}
+        </div>
+      )}
+      {particlesNotice && (
+        <div
+          className={`view-canvas-notice view-canvas-notice-wrap${notice ? ' view-canvas-notice-second' : ''}`}
+          role="status"
+          data-tt-role="text"
+          data-tt-id={`${viewId}.particlesNotice`}
+        >
+          {particlesNotice}
+        </div>
+      )}
+      {effectsLabel && (
+        <div
+          className="view-canvas-notice view-canvas-notice-low"
+          role="status"
+          data-tt-role="text"
+          data-tt-id={`${viewId}.effectsNotice`}
+        >
+          {effectsLabel}
         </div>
       )}
       <TextEditor
@@ -2086,7 +2627,13 @@ export function CanvasView({
           id={`${viewId}.${menu.family}Menu`}
           label={menu.family === 'scene' ? 'Scene' : 'Drawing'}
           at={menu.at}
-          groups={menu.family === 'scene' ? sceneMenu(menu.ids) : DRAWING_MENU}
+          groups={
+            menu.family === 'scene'
+              ? sceneMenu(menu.ids)
+              : menu.fill !== undefined
+                ? [fillMappingItems(menu.fill), ...DRAWING_MENU]
+                : DRAWING_MENU
+          }
           onClose={() => {
             setMenu(null);
           }}

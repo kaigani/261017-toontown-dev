@@ -721,6 +721,14 @@ impl Document {
         self.palettes.get(id).map(AsRef::as_ref)
     }
 
+    /// A palette as the document shares it: an edit of the palette gives it a new allocation, so a reader that kept
+    /// the one of an earlier revision still reads that revision's swatch order (the colour successor rule, M7 design
+    /// note 1 §3).
+    #[must_use]
+    pub fn palette_shared(&self, id: &Id) -> Option<&Arc<Palette>> {
+        self.palettes.get(id)
+    }
+
     /// Palettes in project order.
     pub fn palettes(&self) -> impl Iterator<Item = &Palette> {
         self.project.palettes.ids().iter().filter_map(|id| self.palette(id))

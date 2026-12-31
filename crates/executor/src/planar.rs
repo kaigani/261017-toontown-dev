@@ -32,6 +32,8 @@ pub(crate) struct Cache {
     entries: BTreeMap<[u8; 32], (Arc<LayerMap>, u64)>,
     cost: usize,
     tick: u64,
+    /// The session's particle simulations, under a lock of their own.
+    pub runs: crate::runs::SharedRuns,
     /// Lookups answered from the cache.
     pub hits: u64,
     /// Maps built.

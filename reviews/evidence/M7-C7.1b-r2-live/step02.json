@@ -1,0 +1,2248 @@
+{
+  "step": 2,
+  "checks": [],
+  "assertions": [
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Red0",
+          "expected": [
+            128,
+            0,
+            0
+          ],
+          "actual": [
+            128,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Green0",
+          "expected": [
+            0,
+            96,
+            0
+          ],
+          "actual": [
+            0,
+            96,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Fade0",
+          "expected": [
+            64,
+            64,
+            64
+          ],
+          "actual": [
+            64,
+            64,
+            64
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Fade1",
+          "expected": [
+            191,
+            191,
+            191
+          ],
+          "actual": [
+            195,
+            195,
+            195
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Glow0",
+          "expected": [
+            155,
+            255,
+            100
+          ],
+          "actual": [
+            155,
+            255,
+            100
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Glow1",
+          "expected": [
+            155,
+            255,
+            100
+          ],
+          "actual": [
+            150,
+            255,
+            105
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex0",
+          "expected": [
+            128,
+            128,
+            0
+          ],
+          "actual": [
+            128,
+            128,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            200,
+            80,
+            40
+          ],
+          "actual": [
+            200,
+            80,
+            40
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            128,
+            0,
+            128
+          ],
+          "actual": [
+            128,
+            0,
+            128
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            0,
+            128,
+            128
+          ],
+          "actual": [
+            0,
+            128,
+            128
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Red0",
+          "expected": [
+            128,
+            0,
+            0
+          ],
+          "actual": [
+            128,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Green0",
+          "expected": [
+            0,
+            96,
+            0
+          ],
+          "actual": [
+            0,
+            96,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Fade0",
+          "expected": [
+            64,
+            64,
+            64
+          ],
+          "actual": [
+            64,
+            64,
+            64
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Fade1",
+          "expected": [
+            191,
+            191,
+            191
+          ],
+          "actual": [
+            195,
+            195,
+            195
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Glow0",
+          "expected": [
+            155,
+            255,
+            100
+          ],
+          "actual": [
+            155,
+            255,
+            100
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Glow1",
+          "expected": [
+            155,
+            255,
+            100
+          ],
+          "actual": [
+            150,
+            255,
+            105
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex0",
+          "expected": [
+            128,
+            128,
+            0
+          ],
+          "actual": [
+            128,
+            128,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            200,
+            80,
+            40
+          ],
+          "actual": [
+            200,
+            80,
+            40
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            128,
+            0,
+            128
+          ],
+          "actual": [
+            128,
+            0,
+            128
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            0,
+            128,
+            128
+          ],
+          "actual": [
+            0,
+            128,
+            128
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Red0",
+          "expected": [
+            128,
+            0,
+            0
+          ],
+          "actual": [
+            128,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Green0",
+          "expected": [
+            0,
+            80,
+            0
+          ],
+          "actual": [
+            0,
+            80,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Fade0",
+          "expected": [
+            64,
+            64,
+            64
+          ],
+          "actual": [
+            64,
+            64,
+            64
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Fade1",
+          "expected": [
+            191,
+            191,
+            191
+          ],
+          "actual": [
+            195,
+            195,
+            195
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Glow0",
+          "expected": [
+            155,
+            255,
+            100
+          ],
+          "actual": [
+            155,
+            255,
+            100
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Glow1",
+          "expected": [
+            155,
+            255,
+            100
+          ],
+          "actual": [
+            150,
+            255,
+            105
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex0",
+          "expected": [
+            128,
+            128,
+            0
+          ],
+          "actual": [
+            128,
+            128,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            200,
+            80,
+            40
+          ],
+          "actual": [
+            200,
+            80,
+            40
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            128,
+            0,
+            128
+          ],
+          "actual": [
+            128,
+            0,
+            128
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            0,
+            128,
+            128
+          ],
+          "actual": [
+            0,
+            128,
+            128
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Red0",
+          "expected": [
+            128,
+            0,
+            0
+          ],
+          "actual": [
+            128,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Green0",
+          "expected": [
+            0,
+            80,
+            0
+          ],
+          "actual": [
+            0,
+            80,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Fade0",
+          "expected": [
+            64,
+            64,
+            64
+          ],
+          "actual": [
+            64,
+            64,
+            64
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Fade1",
+          "expected": [
+            191,
+            191,
+            191
+          ],
+          "actual": [
+            195,
+            195,
+            195
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Glow0",
+          "expected": [
+            155,
+            255,
+            100
+          ],
+          "actual": [
+            155,
+            255,
+            100
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Glow1",
+          "expected": [
+            155,
+            255,
+            100
+          ],
+          "actual": [
+            150,
+            255,
+            105
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex0",
+          "expected": [
+            128,
+            128,
+            0
+          ],
+          "actual": [
+            128,
+            128,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            200,
+            80,
+            40
+          ],
+          "actual": [
+            200,
+            80,
+            40
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            128,
+            0,
+            128
+          ],
+          "actual": [
+            128,
+            0,
+            128
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            0,
+            128,
+            128
+          ],
+          "actual": [
+            0,
+            128,
+            128
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "samples match independently computed style",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Red0",
+          "expected": [
+            128,
+            0,
+            0
+          ],
+          "actual": [
+            128,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Green0",
+          "expected": [
+            0,
+            80,
+            0
+          ],
+          "actual": [
+            0,
+            80,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Fade0",
+          "expected": [
+            64,
+            64,
+            64
+          ],
+          "actual": [
+            64,
+            64,
+            64
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Fade1",
+          "expected": [
+            191,
+            191,
+            191
+          ],
+          "actual": [
+            195,
+            195,
+            195
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Glow0",
+          "expected": [
+            155,
+            255,
+            100
+          ],
+          "actual": [
+            155,
+            255,
+            100
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Glow1",
+          "expected": [
+            155,
+            255,
+            100
+          ],
+          "actual": [
+            150,
+            255,
+            105
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex0",
+          "expected": [
+            128,
+            128,
+            0
+          ],
+          "actual": [
+            128,
+            128,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex1",
+          "expected": [
+            200,
+            80,
+            40
+          ],
+          "actual": [
+            200,
+            80,
+            40
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex2",
+          "expected": [
+            128,
+            0,
+            128
+          ],
+          "actual": [
+            128,
+            0,
+            128
+          ],
+          "pass": true
+        },
+        {
+          "sample": "Tex3",
+          "expected": [
+            0,
+            128,
+            128
+          ],
+          "actual": [
+            0,
+            128,
+            128
+          ],
+          "pass": true
+        }
+      ]
+    },
+    {
+      "check": "frame equals Camera",
+      "pass": true,
+      "detail": [
+        {
+          "sample": "Red0",
+          "camera": [
+            128,
+            0,
+            0
+          ],
+          "render": [
+            128,
+            0,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Green0",
+          "camera": [
+            0,
+            80,
+            0
+          ],
+          "render": [
+            0,
+            80,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Fade0",
+          "camera": [
+            65,
+            65,
+            65
+          ],
+          "render": [
+            65,
+            65,
+            65
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Fade1",
+          "camera": [
+            193,
+            193,
+            193
+          ],
+          "render": [
+            192,
+            192,
+            192
+          ],
+          "delta": 1
+        },
+        {
+          "sample": "Glow0",
+          "camera": [
+            156,
+            255,
+            98
+          ],
+          "render": [
+            158,
+            255,
+            97
+          ],
+          "delta": 2
+        },
+        {
+          "sample": "Glow1",
+          "camera": [
+            154,
+            255,
+            101
+          ],
+          "render": [
+            153,
+            255,
+            102
+          ],
+          "delta": 1
+        },
+        {
+          "sample": "Tex0",
+          "camera": [
+            128,
+            128,
+            0
+          ],
+          "render": [
+            128,
+            128,
+            0
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex1",
+          "camera": [
+            200,
+            80,
+            40
+          ],
+          "render": [
+            200,
+            80,
+            40
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex2",
+          "camera": [
+            128,
+            0,
+            128
+          ],
+          "render": [
+            128,
+            0,
+            128
+          ],
+          "delta": 0
+        },
+        {
+          "sample": "Tex3",
+          "camera": [
+            0,
+            128,
+            128
+          ],
+          "render": [
+            0,
+            128,
+            128
+          ],
+          "delta": 0
+        }
+      ]
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN800CD2P55W7R9XE8A6W",
+    "day": "sty_01K7JJN801258EMZ2B2372D792",
+    "night": "sty_01K7JJN8022W41VWDG9H3Z4QBA",
+    "Red": "col_01K7JJN803W3R3Q3HY3S8DBGA9",
+    "Green": "col_01K7JJN8043D9WJYV0MNC7SZF2",
+    "Glass": "col_01K7JJN8055K0KKX2R6XSGS9WC",
+    "Fade": "col_01K7JJN806641HVYNP47H1NTJ3",
+    "Glow": "col_01K7JJN807537RMP8V7VK9M7R0",
+    "Tex": "col_01K7JJN808YYEDEDRQ977S1ZPV",
+    "el": "el_01K7JJN800QRPMNZT9WXER40DX",
+    "drawing": "dr_01K7JJN800MGWG073F5FKSKTHE",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_PMRCP6WMHATYXK5XPRYTZAZQNJ",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_WFG9RK00BR01QED2DHJ829634D",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_J4VATABW9XGD3241C906V8ZB97",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_X865AF3J0YVS7PD8MYJYYXXJR0",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_AD1Y1TYMDTN79VYT6E9KZGVPF7"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "before": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-b1b06a",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:27:23.698Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-b1b06a",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:27:23.750Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-b1b06a",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:27:23.805Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-b1b06a",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:27:23.867Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-b1b06a",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:27:23.971Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-b1b06a",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:27:24.013Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-b1b06a",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:27:24.052Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-b1b06a",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:27:24.089Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-b1b06a",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:27:24.133Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-b1b06a",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:27:24.173Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-b1b06a",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:27:24.211Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-b1b06a",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:27:24.254Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-b1b06a",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:27:24.291Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-b1b06a",
+        "agentName": "mcp",
+        "time": "2026-12-16T03:27:24.331Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  },
+  "hide-show-drawingView": {
+    "samples": {
+      "Red0": {
+        "drawing": [
+          -250,
+          0
+        ],
+        "xy": [
+          242,
+          153
+        ],
+        "rgb": [
+          128,
+          0,
+          0
+        ]
+      },
+      "Green0": {
+        "drawing": [
+          -130,
+          0
+        ],
+        "xy": [
+          326,
+          153
+        ],
+        "rgb": [
+          0,
+          96,
+          0
+        ]
+      },
+      "Fade0": {
+        "drawing": [
+          -35,
+          0
+        ],
+        "xy": [
+          392,
+          153
+        ],
+        "rgb": [
+          64,
+          64,
+          64
+        ]
+      },
+      "Fade1": {
+        "drawing": [
+          15,
+          0
+        ],
+        "xy": [
+          428,
+          153
+        ],
+        "rgb": [
+          195,
+          195,
+          195
+        ]
+      },
+      "Glow0": {
+        "drawing": [
+          85,
+          0
+        ],
+        "xy": [
+          476,
+          153
+        ],
+        "rgb": [
+          155,
+          255,
+          100
+        ]
+      },
+      "Glow1": {
+        "drawing": [
+          135,
+          0
+        ],
+        "xy": [
+          512,
+          153
+        ],
+        "rgb": [
+          150,
+          255,
+          105
+        ]
+      },
+      "Tex0": {
+        "drawing": [
+          205,
+          -20
+        ],
+        "xy": [
+          560,
+          167
+        ],
+        "rgb": [
+          128,
+          128,
+          0
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -20
+        ],
+        "xy": [
+          596,
+          167
+        ],
+        "rgb": [
+          200,
+          80,
+          40
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          20
+        ],
+        "xy": [
+          560,
+          139
+        ],
+        "rgb": [
+          128,
+          0,
+          128
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          20
+        ],
+        "xy": [
+          596,
+          139
+        ],
+        "rgb": [
+          0,
+          128,
+          128
+        ]
+      }
+    },
+    "mapping": [
+      0.7,
+      0.0,
+      0.0,
+      -0.7,
+      417.0,
+      153.0
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": null,
+      "overlay": false,
+      "coloursDrawn": 0,
+      "drawn": 0,
+      "residentDrawings": 0,
+      "residentBytes": 18374688,
+      "lastError": null
+    },
+    "capture": "step02-hide-show-drawingView.png"
+  },
+  "frame-back-drawingView": {
+    "samples": {
+      "Red0": {
+        "drawing": [
+          -250,
+          0
+        ],
+        "xy": [
+          242,
+          153
+        ],
+        "rgb": [
+          128,
+          0,
+          0
+        ]
+      },
+      "Green0": {
+        "drawing": [
+          -130,
+          0
+        ],
+        "xy": [
+          326,
+          153
+        ],
+        "rgb": [
+          0,
+          96,
+          0
+        ]
+      },
+      "Fade0": {
+        "drawing": [
+          -35,
+          0
+        ],
+        "xy": [
+          392,
+          153
+        ],
+        "rgb": [
+          64,
+          64,
+          64
+        ]
+      },
+      "Fade1": {
+        "drawing": [
+          15,
+          0
+        ],
+        "xy": [
+          428,
+          153
+        ],
+        "rgb": [
+          195,
+          195,
+          195
+        ]
+      },
+      "Glow0": {
+        "drawing": [
+          85,
+          0
+        ],
+        "xy": [
+          476,
+          153
+        ],
+        "rgb": [
+          155,
+          255,
+          100
+        ]
+      },
+      "Glow1": {
+        "drawing": [
+          135,
+          0
+        ],
+        "xy": [
+          512,
+          153
+        ],
+        "rgb": [
+          150,
+          255,
+          105
+        ]
+      },
+      "Tex0": {
+        "drawing": [
+          205,
+          -20
+        ],
+        "xy": [
+          560,
+          167
+        ],
+        "rgb": [
+          128,
+          128,
+          0
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -20
+        ],
+        "xy": [
+          596,
+          167
+        ],
+        "rgb": [
+          200,
+          80,
+          40
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          20
+        ],
+        "xy": [
+          560,
+          139
+        ],
+        "rgb": [
+          128,
+          0,
+          128
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          20
+        ],
+        "xy": [
+          596,
+          139
+        ],
+        "rgb": [
+          0,
+          128,
+          128
+        ]
+      }
+    },
+    "mapping": [
+      0.7,
+      0.0,
+      0.0,
+      -0.7,
+      417.0,
+      153.0
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800MGWG073F5FKSKTHE",
+          "rev": 15,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": true
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 1,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 23526704,
+      "lastError": null
+    },
+    "capture": "step02-frame-back-drawingView.png"
+  },
+  "edit-drawingView": {
+    "samples": {
+      "Red0": {
+        "drawing": [
+          -250,
+          0
+        ],
+        "xy": [
+          242,
+          153
+        ],
+        "rgb": [
+          128,
+          0,
+          0
+        ]
+      },
+      "Green0": {
+        "drawing": [
+          -130,
+          0
+        ],
+        "xy": [
+          326,
+          153
+        ],
+        "rgb": [
+          0,
+          80,
+          0
+        ]
+      },
+      "Fade0": {
+        "drawing": [
+          -35,
+          0
+        ],
+        "xy": [
+          392,
+          153
+        ],
+        "rgb": [
+          64,
+          64,
+          64
+        ]
+      },
+      "Fade1": {
+        "drawing": [
+          15,
+          0
+        ],
+        "xy": [
+          428,
+          153
+        ],
+        "rgb": [
+          195,
+          195,
+          195
+        ]
+      },
+      "Glow0": {
+        "drawing": [
+          85,
+          0
+        ],
+        "xy": [
+          476,
+          153
+        ],
+        "rgb": [
+          155,
+          255,
+          100
+        ]
+      },
+      "Glow1": {
+        "drawing": [
+          135,
+          0
+        ],
+        "xy": [
+          512,
+          153
+        ],
+        "rgb": [
+          150,
+          255,
+          105
+        ]
+      },
+      "Tex0": {
+        "drawing": [
+          205,
+          -20
+        ],
+        "xy": [
+          560,
+          167
+        ],
+        "rgb": [
+          128,
+          128,
+          0
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -20
+        ],
+        "xy": [
+          596,
+          167
+        ],
+        "rgb": [
+          200,
+          80,
+          40
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          20
+        ],
+        "xy": [
+          560,
+          139
+        ],
+        "rgb": [
+          128,
+          0,
+          128
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          20
+        ],
+        "xy": [
+          596,
+          139
+        ],
+        "rgb": [
+          0,
+          128,
+          128
+        ]
+      }
+    },
+    "mapping": [
+      0.7,
+      0.0,
+      0.0,
+      -0.7,
+      417.0,
+      153.0
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800MGWG073F5FKSKTHE",
+          "rev": 15,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": true
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 2,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 23526704,
+      "lastError": null
+    },
+    "capture": "step02-edit-drawingView.png"
+  },
+  "save-drawingView": {
+    "samples": {
+      "Red0": {
+        "drawing": [
+          -250,
+          0
+        ],
+        "xy": [
+          242,
+          153
+        ],
+        "rgb": [
+          128,
+          0,
+          0
+        ]
+      },
+      "Green0": {
+        "drawing": [
+          -130,
+          0
+        ],
+        "xy": [
+          326,
+          153
+        ],
+        "rgb": [
+          0,
+          80,
+          0
+        ]
+      },
+      "Fade0": {
+        "drawing": [
+          -35,
+          0
+        ],
+        "xy": [
+          392,
+          153
+        ],
+        "rgb": [
+          64,
+          64,
+          64
+        ]
+      },
+      "Fade1": {
+        "drawing": [
+          15,
+          0
+        ],
+        "xy": [
+          428,
+          153
+        ],
+        "rgb": [
+          195,
+          195,
+          195
+        ]
+      },
+      "Glow0": {
+        "drawing": [
+          85,
+          0
+        ],
+        "xy": [
+          476,
+          153
+        ],
+        "rgb": [
+          155,
+          255,
+          100
+        ]
+      },
+      "Glow1": {
+        "drawing": [
+          135,
+          0
+        ],
+        "xy": [
+          512,
+          153
+        ],
+        "rgb": [
+          150,
+          255,
+          105
+        ]
+      },
+      "Tex0": {
+        "drawing": [
+          205,
+          -20
+        ],
+        "xy": [
+          560,
+          167
+        ],
+        "rgb": [
+          128,
+          128,
+          0
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -20
+        ],
+        "xy": [
+          596,
+          167
+        ],
+        "rgb": [
+          200,
+          80,
+          40
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          20
+        ],
+        "xy": [
+          560,
+          139
+        ],
+        "rgb": [
+          128,
+          0,
+          128
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          20
+        ],
+        "xy": [
+          596,
+          139
+        ],
+        "rgb": [
+          0,
+          128,
+          128
+        ]
+      }
+    },
+    "mapping": [
+      0.7,
+      0.0,
+      0.0,
+      -0.7,
+      417.0,
+      153.0
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800MGWG073F5FKSKTHE",
+          "rev": 18,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": true
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 3,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 23526704,
+      "lastError": null
+    },
+    "capture": "step02-save-drawingView.png"
+  },
+  "reopen-drawingView": {
+    "samples": {
+      "Red0": {
+        "drawing": [
+          -250,
+          0
+        ],
+        "xy": [
+          242,
+          153
+        ],
+        "rgb": [
+          128,
+          0,
+          0
+        ]
+      },
+      "Green0": {
+        "drawing": [
+          -130,
+          0
+        ],
+        "xy": [
+          326,
+          153
+        ],
+        "rgb": [
+          0,
+          80,
+          0
+        ]
+      },
+      "Fade0": {
+        "drawing": [
+          -35,
+          0
+        ],
+        "xy": [
+          392,
+          153
+        ],
+        "rgb": [
+          64,
+          64,
+          64
+        ]
+      },
+      "Fade1": {
+        "drawing": [
+          15,
+          0
+        ],
+        "xy": [
+          428,
+          153
+        ],
+        "rgb": [
+          195,
+          195,
+          195
+        ]
+      },
+      "Glow0": {
+        "drawing": [
+          85,
+          0
+        ],
+        "xy": [
+          476,
+          153
+        ],
+        "rgb": [
+          155,
+          255,
+          100
+        ]
+      },
+      "Glow1": {
+        "drawing": [
+          135,
+          0
+        ],
+        "xy": [
+          512,
+          153
+        ],
+        "rgb": [
+          150,
+          255,
+          105
+        ]
+      },
+      "Tex0": {
+        "drawing": [
+          205,
+          -20
+        ],
+        "xy": [
+          560,
+          167
+        ],
+        "rgb": [
+          128,
+          128,
+          0
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -20
+        ],
+        "xy": [
+          596,
+          167
+        ],
+        "rgb": [
+          200,
+          80,
+          40
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          20
+        ],
+        "xy": [
+          560,
+          139
+        ],
+        "rgb": [
+          128,
+          0,
+          128
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          20
+        ],
+        "xy": [
+          596,
+          139
+        ],
+        "rgb": [
+          0,
+          128,
+          128
+        ]
+      }
+    },
+    "mapping": [
+      0.7,
+      0.0,
+      0.0,
+      -0.7,
+      417.0,
+      153.0
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800MGWG073F5FKSKTHE",
+          "rev": 18,
+          "bucket": 0
+        }
+      ],
+      "failures": [
+        "scene: {\"code\":\"project.none\",\"message\":\"no project is open\",\"details\":{}}",
+        "scene: {\"code\":\"project.none\",\"message\":\"no project is open\",\"details\":{}}",
+        "scene: {\"code\":\"project.none\",\"message\":\"no project is open\",\"details\":{}}"
+      ],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": true
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 3,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 23526704,
+      "lastError": null
+    },
+    "capture": "step02-reopen-drawingView.png"
+  },
+  "render": {
+    "mimeType": "image/png",
+    "width": 960,
+    "height": 540,
+    "bytes": 6316,
+    "sha256": "6a887d02937a245e4e623b52ed473fdb2ed838bc983e356c667441371ee9044b",
+    "path": "C:\\Users\\kaiga\\work\\review\\m7-c71b-r1\\reviews\\evidence\\M7-C7.1b-r2-live\\step02-render.png",
+    "documentRevision": 18,
+    "frame": 1,
+    "renderMs": 7,
+    "imageToCamera": [
+      0.012499999999999999,
+      0.0,
+      0.0,
+      -0.012499999999999999,
+      -5.999999999999999,
+      3.3749999999999996
+    ],
+    "warnings": []
+  },
+  "camera-cameraView": {
+    "samples": {
+      "Red0": {
+        "drawing": [
+          -250,
+          0
+        ],
+        "xy": [
+          137,
+          153
+        ],
+        "rgb": [
+          128,
+          0,
+          0
+        ]
+      },
+      "Green0": {
+        "drawing": [
+          -130,
+          0
+        ],
+        "xy": [
+          271,
+          153
+        ],
+        "rgb": [
+          0,
+          80,
+          0
+        ]
+      },
+      "Fade0": {
+        "drawing": [
+          -35,
+          0
+        ],
+        "xy": [
+          378,
+          153
+        ],
+        "rgb": [
+          65,
+          65,
+          65
+        ]
+      },
+      "Fade1": {
+        "drawing": [
+          15,
+          0
+        ],
+        "xy": [
+          434,
+          153
+        ],
+        "rgb": [
+          193,
+          193,
+          193
+        ]
+      },
+      "Glow0": {
+        "drawing": [
+          85,
+          0
+        ],
+        "xy": [
+          512,
+          153
+        ],
+        "rgb": [
+          156,
+          255,
+          98
+        ]
+      },
+      "Glow1": {
+        "drawing": [
+          135,
+          0
+        ],
+        "xy": [
+          568,
+          153
+        ],
+        "rgb": [
+          154,
+          255,
+          101
+        ]
+      },
+      "Tex0": {
+        "drawing": [
+          205,
+          -20
+        ],
+        "xy": [
+          647,
+          175
+        ],
+        "rgb": [
+          128,
+          128,
+          0
+        ]
+      },
+      "Tex1": {
+        "drawing": [
+          255,
+          -20
+        ],
+        "xy": [
+          703,
+          175
+        ],
+        "rgb": [
+          200,
+          80,
+          40
+        ]
+      },
+      "Tex2": {
+        "drawing": [
+          205,
+          20
+        ],
+        "xy": [
+          647,
+          131
+        ],
+        "rgb": [
+          128,
+          0,
+          128
+        ]
+      },
+      "Tex3": {
+        "drawing": [
+          255,
+          20
+        ],
+        "xy": [
+          703,
+          131
+        ],
+        "rgb": [
+          0,
+          128,
+          128
+        ]
+      }
+    },
+    "mapping": [
+      1.1199999999999999,
+      0.0,
+      0.0,
+      -1.1199999999999999,
+      417.0000000000001,
+      153.00000000000006
+    ],
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800MGWG073F5FKSKTHE",
+          "rev": 18,
+          "bucket": 1
+        }
+      ],
+      "failures": [
+        "scene: {\"code\":\"project.none\",\"message\":\"no project is open\",\"details\":{}}",
+        "scene: {\"code\":\"project.none\",\"message\":\"no project is open\",\"details\":{}}",
+        "scene: {\"code\":\"project.none\",\"message\":\"no project is open\",\"details\":{}}"
+      ],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "camera",
+      "overlay": false,
+      "camera": {
+        "frame": true,
+        "pivots": 0,
+        "boxes": 0,
+        "otherCameras": 0,
+        "handles": 0
+      },
+      "cameraFrame": [
+        [
+          -254.9999999999999,
+          -224.99999999999994
+        ],
+        [
+          1089,
+          531
+        ]
+      ],
+      "coloursDrawn": 7,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 23537492,
+      "lastError": null
+    },
+    "capture": "step02-camera-cameraView.png"
+  },
+  "after": {
+    "entries": [],
+    "position": 0,
+    "cleanPosition": 0,
+    "total": 0
+  }
+}

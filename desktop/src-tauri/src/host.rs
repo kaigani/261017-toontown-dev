@@ -27,6 +27,8 @@ pub struct HostOptions {
     pub canvas_metrics: bool,
     /// `--canvas-backend` (M4 C4.2b measurements).
     pub canvas_backend: Option<String>,
+    /// `--canvas-effect-bytes` (M7 C7.2b).
+    pub canvas_effect_bytes: Option<u32>,
 }
 
 /// The engine connection, managed Tauri state.
@@ -183,6 +185,15 @@ impl std::fmt::Debug for Host {
     }
 }
 
+/// What a window names beside a call, no parameter of the command.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Beside {
+    /// The colour editor's session the call belongs to (ruling G-34 item 1).
+    pub editor_session: Option<u64>,
+    /// The press whose release the call is (ruling G-46 item 1).
+    pub effect_press: Option<u64>,
+}
+
 impl Host {
     /// Installs attached mode's routes (M4 C4.2b) on the running executor and every later one.
     pub fn install_attached(&self, io: Arc<crate::attached::WindowIo>) {
@@ -330,19 +341,34 @@ impl Host {
     /// Runs one command as the user. With a token, the request carries a cancellation flag that `cancel` sets; the
     /// probe only loads it. Without one, the plain entry point (no link, no cost).
     pub fn run(&self, command: &str, params: Value, dry_run: bool, token: Option<&str>) -> Envelope {
-        self.run_from("main", command, params, dry_run, token)
+        self.run_from("main", command, params, dry_run, token, Beside::default())
     }
 
     /// [`Host::run`] for the window `window` (its label): a token is that window's own, so another window cannot
-    /// cancel the request even with the same token text (ruling O-2).
-    pub fn run_from(&self, window: &str, command: &str, params: Value, dry_run: bool, token: Option<&str>) -> Envelope {
+    /// cancel the request even with the same token text (ruling O-2). `beside`: what the window names beside the call; the
+    /// colour editor's session is taken from that window only.
+    pub fn run_from(
+        &self,
+        window: &str,
+        command: &str,
+        params: Value,
+        dry_run: bool,
+        token: Option<&str>,
+        beside: Beside,
+    ) -> Envelope {
         let owned = token.map(|t| format!("{window}\u{1f}{t}"));
         let token = owned.as_deref();
         let inv = Invocation {
             command: command.to_owned(),
             params,
             // The person, from the window (ruling D-83 item 3): contextual edits follow the interactive-target rule.
-            options: InvokeOptions { dry_run, person: true, ..InvokeOptions::default() },
+            options: InvokeOptions {
+                dry_run,
+                person: true,
+                editor_session: beside.editor_session.filter(|_| window == crate::colour_editor::LABEL),
+                effect_press: beside.effect_press,
+                ..InvokeOptions::default()
+            },
             origin: tt_executor::Origin::User,
         };
         // A request answers from the generation it started on (ruling O-14): the probe also sees a restart, so a
@@ -803,6 +829,30 @@ pub const QUIT_GRACE: Duration = Duration::from_secs(5);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Ruling G-34 item 1: the session number beside a call is taken from the colour editor's window only.
+    #[test]
+    fn only_the_editors_window_names_an_editor_session() {
+        let (h, dir) = host();
+        assert!(h.run("project.create", json!({ "name": "Colours", "onUnsaved": "fail" }), false, None).is_ok());
+        let current = h.run("colour.current.get", json!({}), false, None).result.unwrap_or_default();
+        let colour = current["colourId"].clone();
+        assert!(h.run("colour.editor.open", json!({ "colourId": colour }), false, None).is_ok());
+        let steps = || h.run("edit.history.get", json!({}), false, None).result.unwrap_or_default()["position"].clone();
+        let start = steps().as_u64().unwrap_or_default();
+        let name = |window: &str, name: &str| {
+            let p = json!({ "colourId": colour, "name": name });
+            let beside = Beside { editor_session: Some(1), ..Beside::default() };
+            assert!(h.run_from(window, "colour.swatch.set", p, false, None, beside).is_ok());
+        };
+        name(crate::colour_editor::LABEL, "One");
+        name(crate::colour_editor::LABEL, "Two");
+        assert_eq!(steps(), json!(start + 1), "the editor's commits of one session");
+        name("main", "Three");
+        name("main", "Four");
+        assert_eq!(steps(), json!(start + 3), "another window's calls belong to no session");
+        let _ = std::fs::remove_dir_all(dir);
+    }
     use std::time::Instant;
 
     fn host() -> (Host, PathBuf) {
@@ -814,6 +864,7 @@ mod tests {
             open: Vec::new(),
             canvas_metrics: false,
             canvas_backend: None,
+            canvas_effect_bytes: None,
         };
         match Host::start(options) {
             Ok(h) => (h, dir),

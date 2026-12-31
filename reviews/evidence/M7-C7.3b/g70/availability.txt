@@ -1,0 +1,36 @@
+c41 availability::passes_stay_constant_on_a_large_project, debug, pinned (ruling G-70 item 2). Large/small in ms.
+pcores = logical 0-15, ecores = 16-31, three-ecores = 16-18. Round 1 of head and e4219674 ran beside a release build; round 2 quiet.
+
+run                        refs  full L/S   selected steady L/S  copied steady L/S  outcome
+e4219674-ecores-1          560   16.7/16.6  72.9/18.2            71.7/18.0          pass
+e4219674-ecores-2          560   18.7/18.7  83.5/19.0            78.9/19.7          pass
+e4219674-pcores-1          560   9.4/9.6    41.6/9.8             44.1/9.6           pass
+e4219674-pcores-2          560   9.7/9.6    43.4/10.1            44.0/10.0          pass
+e4219674-three-ecores-1    560   17.9/18.2  102.1/18.1           -                  selected elements: steady pass 102.1332ms vs small 18.0574ms
+e4219674-three-ecores-2    560   16.5/16.7  65.0/17.3            65.9/17.1          pass
+head-ecores-1              576   18.8/18.1  78.3/19.3            85.0/19.8          pass
+head-ecores-2              576   17.7/17.8  71.0/19.0            68.7/18.2          pass
+head-pcores-1              576   10.0/10.1  44.5/10.2            46.7/10.2          pass
+head-pcores-2              576   9.9/11.2   44.2/9.8             45.7/10.0          pass
+head-three-ecores-1        576   18.5/20.0  142.1/23.1           -                  selected elements: steady pass 142.1017ms vs small 23.1402ms
+head-three-ecores-2        576   17.3/17.7  70.8/18.6            70.6/18.8          pass
+m6-53a37b3a-ecores-1       508   15.9/16.3  68.8/16.8            73.1/17.2          pass
+m6-53a37b3a-ecores-2       508   16.6/16.1  67.9/16.0            64.9/16.1          pass
+m6-53a37b3a-pcores-1       508   8.5/8.7    39.6/8.7             39.8/8.7           pass
+m6-53a37b3a-pcores-2       508   8.7/8.8    41.9/8.8             43.5/8.6           pass
+m6-53a37b3a-three-ecores-1 508   18.7/21.6  127.8/26.1           -                  selected elements: steady pass 127.7697ms vs small 26.1032ms
+m6-53a37b3a-three-ecores-2 508   19.5/17.7  70.5/17.9            78.3/18.4          pass
+
+Per reference with 10,101 elements selected (head, debug, unpinned, best of 3, microseconds):
+== selected: total 82452 us
+   13468 us anim.depth.move {"direction":"backward"}
+   13161 us anim.depth.move {}
+   12957 us anim.depth.move {"direction":"forward"}
+    2537 us anim.hierarchy.attach {"parentId":"next"}
+    2472 us anim.hierarchy.detach {}
+    2354 us anim.hierarchy.attach {}
+    1601 us anim.peg.create {"wrapIds":[]}
+     611 us anim.peg.create {}
+     200 us workspace.create {}
+
+macOS runner, run 52875910717: selected steady 50.388 vs 12.107; copied steady 111.523 vs 15.515 (the same work).

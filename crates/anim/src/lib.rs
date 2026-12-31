@@ -21,6 +21,7 @@ pub mod hierarchy;
 pub mod matrix;
 pub mod node;
 pub mod num;
+pub mod shake;
 pub mod skin;
 pub mod tcb;
 pub mod timing;

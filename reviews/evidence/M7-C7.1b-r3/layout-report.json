@@ -1,0 +1,469 @@
+{
+  "host": {
+    "name": "Toontown",
+    "version": "0.0.1",
+    "platform": "windows",
+    "arch": "x86_64",
+    "formatVersion": "1.0",
+    "registryVersion": "0.1.0",
+    "runMode": "attached"
+  },
+  "frontend": {
+    "ok": true,
+    "rows": [
+      {
+        "kind": "solid",
+        "name": "Colour editor, a solid, at its first size",
+        "beat": 2,
+        "width": 360,
+        "height": 600,
+        "controls": 28,
+        "problems": [],
+        "ok": true
+      },
+      {
+        "kind": "gradient",
+        "name": "Colour editor, a gradient, at its first size",
+        "beat": 5,
+        "width": 360,
+        "height": 600,
+        "controls": 28,
+        "problems": [],
+        "ok": true
+      },
+      {
+        "kind": "texture",
+        "name": "Colour editor, a texture, at its first size",
+        "beat": 8,
+        "width": 360,
+        "height": 600,
+        "controls": 7,
+        "problems": [],
+        "ok": true
+      },
+      {
+        "kind": "solid",
+        "name": "Colour editor, a solid, at its least size",
+        "beat": 11,
+        "width": 300,
+        "height": 440,
+        "controls": 28,
+        "problems": [],
+        "ok": true
+      },
+      {
+        "kind": "gradient",
+        "name": "Colour editor, a gradient, at its least size",
+        "beat": 14,
+        "width": 300,
+        "height": 440,
+        "controls": 28,
+        "problems": [],
+        "ok": true
+      },
+      {
+        "kind": "texture",
+        "name": "Colour editor, a texture, at its least size",
+        "beat": 17,
+        "width": 300,
+        "height": 440,
+        "controls": 7,
+        "problems": [],
+        "ok": true
+      },
+      {
+        "controls": 14,
+        "problems": [],
+        "name": "Tint offset, HSB at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 14,
+        "problems": [],
+        "name": "Tint offset at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 21,
+        "problems": [],
+        "name": "Tint blend at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 3,
+        "problems": [],
+        "name": "Menus over the layout's dividers at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 3,
+        "problems": [],
+        "name": "New Palette at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 3,
+        "problems": [],
+        "name": "Rename Palette at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 7,
+        "problems": [],
+        "name": "Export Palette at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 3,
+        "problems": [],
+        "name": "Replace Uses at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 2,
+        "problems": [],
+        "name": "Missing Colours at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 18,
+        "problems": [],
+        "name": "Colour chooser, Element Colours, marker at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 18,
+        "problems": [],
+        "name": "Colour chooser, Element Colours, background at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 6,
+        "problems": [],
+        "name": "Element Colours at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 18,
+        "problems": [],
+        "name": "Colour chooser, Marker Colour at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 4,
+        "problems": [],
+        "name": "Marker Colour at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 18,
+        "problems": [],
+        "name": "Colour chooser, Background Colour at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 4,
+        "problems": [],
+        "name": "Background Colour at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 20,
+        "problems": [],
+        "name": "Colour chooser, Preferences, previousColour at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 20,
+        "problems": [],
+        "name": "Colour chooser, Preferences, nextColour at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 31,
+        "problems": [],
+        "name": "Preferences' colours at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 18,
+        "problems": [],
+        "name": "Colour chooser, Properties, a skeleton's bone colour at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 8,
+        "problems": [],
+        "name": "Colour panel at 100 percent",
+        "ok": true
+      },
+      {
+        "controls": 14,
+        "problems": [],
+        "name": "Tint offset, HSB at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 14,
+        "problems": [],
+        "name": "Tint offset at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 21,
+        "problems": [],
+        "name": "Tint blend at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 3,
+        "problems": [],
+        "name": "Menus over the layout's dividers at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 3,
+        "problems": [],
+        "name": "New Palette at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 3,
+        "problems": [],
+        "name": "Rename Palette at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 7,
+        "problems": [],
+        "name": "Export Palette at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 3,
+        "problems": [],
+        "name": "Replace Uses at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 2,
+        "problems": [],
+        "name": "Missing Colours at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 18,
+        "problems": [],
+        "name": "Colour chooser, Element Colours, marker at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 18,
+        "problems": [],
+        "name": "Colour chooser, Element Colours, background at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 6,
+        "problems": [],
+        "name": "Element Colours at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 18,
+        "problems": [],
+        "name": "Colour chooser, Marker Colour at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 4,
+        "problems": [],
+        "name": "Marker Colour at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 18,
+        "problems": [],
+        "name": "Colour chooser, Background Colour at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 4,
+        "problems": [],
+        "name": "Background Colour at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 20,
+        "problems": [],
+        "name": "Colour chooser, Preferences, previousColour at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 20,
+        "problems": [],
+        "name": "Colour chooser, Preferences, nextColour at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 31,
+        "problems": [],
+        "name": "Preferences' colours at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 18,
+        "problems": [],
+        "name": "Colour chooser, Properties, a skeleton's bone colour at 150 percent",
+        "ok": true
+      },
+      {
+        "controls": 8,
+        "problems": [],
+        "name": "Colour panel at 150 percent",
+        "ok": true
+      },
+      {
+        "kind": "float",
+        "name": "Colour chooser, in a float 260 wide",
+        "beat": 0,
+        "width": 260,
+        "height": 480,
+        "controls": 18,
+        "problems": [],
+        "ok": true
+      },
+      {
+        "kind": "float",
+        "name": "Colour chooser, in a float 160 wide",
+        "beat": 1,
+        "width": 160,
+        "height": 480,
+        "controls": 18,
+        "problems": [],
+        "ok": true
+      },
+      {
+        "controls": 21,
+        "problems": [
+          {
+            "id": "colour.tintBlend.chip",
+            "rule": "size",
+            "detail": "2 x 26"
+          },
+          {
+            "id": "colour.tintBlend.colour.axis.h",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.colour.field.h",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.colour.axis.s",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.colour.field.s",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.colour.axis.v",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.colour.field.v",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.colour.axis.r",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.colour.field.r",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.colour.axis.g",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.colour.field.g",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.colour.axis.b",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.colour.field.b",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.colour.alphaSlider",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.colour.field.a",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.blending.slider",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          },
+          {
+            "id": "colour.tintBlend.blending",
+            "rule": "label",
+            "detail": "no visible name beside, above or under it"
+          }
+        ],
+        "name": "Control: names and a size taken away",
+        "ok": true,
+        "expects": [
+          "label",
+          "size"
+        ]
+      },
+      {
+        "controls": 3,
+        "problems": [
+          {
+            "id": "divider 1",
+            "rule": "covered",
+            "detail": "it lies above a menu"
+          },
+          {
+            "id": "divider 2",
+            "rule": "covered",
+            "detail": "it lies above a menu"
+          },
+          {
+            "id": "divider 3",
+            "rule": "covered",
+            "detail": "it lies above a menu"
+          }
+        ],
+        "name": "Control: the layout's dividers above a menu",
+        "ok": true,
+        "expects": [
+          "covered"
+        ]
+      }
+    ]
+  }
+}

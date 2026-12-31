@@ -2,7 +2,7 @@
 //! the application context, the window/workspace state and pending events. Nothing outside this crate can reach it;
 //! command handlers see it only through [`crate::Cx`].
 
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 use std::sync::Arc;
 
 use serde::Serialize;
@@ -187,6 +187,26 @@ pub(crate) struct OpenProject {
     /// This opening's number, new for every project opened, created or reverted (never reused in the process): what
     /// the drawing thumbnails' cache belongs to (M5 rulings E-70, E-71).
     pub generation: u64,
+    /// By view, what the particles' places of its last scene answers are made from ([`crate::particle_view`]).
+    pub particle_views: BTreeMap<String, crate::particle_view::Kept>,
+}
+
+impl Session {
+    /// A copy for a query that reads off the document thread ([`crate::cx::Cx::read_off`]), without what grows with
+    /// the session's length and no such query reads: the undo history, the revision log and the agents' activity. With
+    /// those a copy took 60 ms after some 4,000 edits; without them it is a few shared handles and the view state.
+    pub fn for_reading(&mut self) -> Session {
+        use std::mem::take;
+        let activity = take(&mut self.agents.activity);
+        let long =
+            self.project.as_mut().map(|p| (std::mem::replace(&mut p.history, History::clean()), take(&mut p.log)));
+        let copy = Session { offload: Arc::default(), ..self.clone() };
+        self.agents.activity = activity;
+        if let Some((p, (history, log))) = self.project.as_mut().zip(long) {
+            (p.history, p.log) = (history, log);
+        }
+        copy
+    }
 }
 
 impl OpenProject {
@@ -204,6 +224,7 @@ impl OpenProject {
             path,
             read_only,
             store: crate::store::Store::default(),
+            particle_views: BTreeMap::new(),
         }
     }
 
@@ -308,6 +329,12 @@ pub(crate) struct Session {
     pub jobs: Arc<JobTable>,
     /// Long skin weight computations (F-93): shared with the handle, which starts them.
     pub skin_jobs: Arc<crate::skin_jobs::SkinJobs>,
+    /// The particle frames simulated for views ([`crate::swarm_jobs`]): shared with the requests that need them.
+    pub swarm_jobs: Arc<crate::swarm_jobs::SwarmJobs>,
+    /// Palette files the handle prepared off the document thread (ruling G-11), taken by the import's handler.
+    pub imports: Arc<crate::commands::colour_file::PreparedImports>,
+    /// What the running call does at its picture (ruling G-31, Q15): the document thread's, set around a call.
+    pub offload: Arc<crate::offload::Offload>,
     pub events: Vec<Event>,
     /// The kernel clipboard (01 §12.4 `Clipboard`), `null` when empty. Shared and replaced whole, never edited in
     /// place, so prechecks can read facts about it once per clipboard (`memo`, ruling O-24).
@@ -327,13 +354,24 @@ pub(crate) struct Session {
     /// Timeline and Exposure Sheet view state that is not document content (M3 C3.1): solo mode, category colours,
     /// the static light tables (SI-085).
     pub timeline: crate::commands::timing::TimelineState,
+    /// The colour panel's kernel state (M7 C7.1): the colour editor's target, the tint dialog, swatch names shown.
+    pub colour_ui: crate::commands::colour_ui::ColourUi,
+    /// What the window's canvas draws with, as it reports it; `None` without a window (06 §6.9; M7 C7.2).
+    pub display_device: Option<crate::commands::fx_view::DisplayDevice>,
     /// The project, document revision and selection lists the last context repair checked: while all three are the
     /// same, the lists need no new check (a large cell selection is not rescanned on every call; C31-R1-14).
-    pub selection_checked: Option<(String, u64, Vec<crate::app::Ids>)>,
+    pub selection_checked: Option<(u64, u64, Vec<crate::app::Ids>)>,
     /// A bone drag's previewed outline poses (design note 13 §12; ruling F-145 item 1): per skin element, the staged
     /// placements of the last [`crate::canvas::OUTLINE_PREVIEWS`] poses, so the window's outline load at a previewed pose
     /// is answered while the element's stamp is unchanged. Written by `scene_bone_preview` after its dry run.
     pub outline_previews: std::collections::BTreeMap<String, std::collections::VecDeque<crate::canvas::OutlinePreview>>,
+    /// The value a drag on an effect's control holds before its release (M7 C7.2b; design note 5 §2). Read only by the
+    /// window's Camera view answer.
+    pub fx_hold: Option<crate::effect_preview::Hold>,
+    /// The press of that drag, by the number its release names (ruling G-46 item 1).
+    pub fx_press: crate::effect_preview::Presses,
+    /// The effect preview's rendered frames (06 §5.2; M7 C7.3), shared with the job that renders them.
+    pub previews: crate::preview_cache::SharedPreviews,
 }
 
 impl Session {

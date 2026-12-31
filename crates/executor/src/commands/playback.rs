@@ -523,8 +523,19 @@ pub(crate) fn playback_loop_set(
     cx: &mut Cx,
     p: super::timeline::Enabled,
 ) -> Result<super::timeline::Enabled, CommandError> {
+    let changed = cx.session().timeline.playback.loop_on != p.enabled;
     cx.session_mut().timeline.playback.loop_on = p.enabled;
+    if changed {
+        options_changed(cx);
+    }
     Ok(p)
+}
+
+/// The Play menu's switches and rate changed, whoever changed them: told to the application's own surfaces, whose check
+/// marks show them (the native menu, the toolbars; ruling G-47 item 9). Spec A has no event for them, so the notice is
+/// host-only (ADR-0021): a client reads them in `playback.state.get`.
+fn options_changed(cx: &mut Cx) {
+    cx.emit("shell.playbackOptions", json!({}));
 }
 
 #[command(
@@ -542,6 +553,9 @@ pub(crate) fn playback_force_rate_set(
 ) -> Result<super::timeline::Enabled, CommandError> {
     let changed = cx.session().timeline.playback.force_rate != p.enabled;
     cx.session_mut().timeline.playback.force_rate = p.enabled;
+    if changed {
+        options_changed(cx);
+    }
     if changed && cx.session().timeline.playback.playing {
         let frame = cx.app().frame;
         start_run(cx, frame);
@@ -615,6 +629,9 @@ pub(crate) fn playback_rate_set(cx: &mut Cx, p: RateParams) -> Result<RateResult
     };
     let changed = cx.session().timeline.playback.rate != rate;
     cx.session_mut().timeline.playback.rate = rate;
+    if changed {
+        options_changed(cx);
+    }
     let stored = match rate {
         Rate::Project => json!("project"),
         Rate::Fps(f) => json!(f),

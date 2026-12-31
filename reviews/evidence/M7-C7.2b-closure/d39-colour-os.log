@@ -1,0 +1,48 @@
+ok   the IPC recorder sees the page's commands
+ok   D-39 Properties › Skeleton page Bone colour: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1289; 05 §13.6; M7 design note 3 §4.4)
+ok   D-39 Colour panel › Add Colour: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1049; 03 §2.2, §3.1)
+ok   D-39 Colour panel › Edit Colour…: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1054; 03 §2.2, §6.3)
+ok   D-39 Colour panel › Delete Colour: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1051; 03 §2.2, §3.4)
+ok   D-39 Colour panel › Show Colour Names: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1053; 03 §2.3)
+ok   D-39 Colour panel › palette list: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1035; 03 §2.1)
+ok   D-39 Colour panel › style list: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1042; 03 §5.2, §1.5)
+ok   D-39 Colour panel › a swatch (click): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1057; 03 §2.4)
+ok   D-39 Colour panel › a swatch (click) with the colour editor open: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1057; 03 §6.3)
+ok   D-39 Colour panel context menu › Add Colour: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1049; 03 §2.2)
+ok   D-39 Colour panel context menu › Edit Colour…: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1054; 03 §2.2, §6.3)
+ok   D-39 Colour panel context menu › Delete Colour: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1051; 03 §2.2)
+ok   D-39 Colour panel context menu › Show Colour Names: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1053; 03 §2.3)
+ok   D-39 Colour panel context menu › Duplicate Palette: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1032; 03 §2.2, §11)
+ok   D-39 Colour panel context menu › Duplicate Style: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1039; 03 §2.2, §5.3)
+ok   D-39 Colour panel context menu › Delete Style: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1041; 03 §2.2, §5.3)
+ok   D-39 Colour panel context menu › Auto Colour Update: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1072; 03 §2.2, §12)
+ok   D-39 Colour panel context menu › Recover Colours: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1071; 03 §2.2, §15)
+ok   D-39 Colour panel › Add Texture…: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1049; 03 §2.2, §8.1)
+ok   D-39 Colour panel context menu › Add Texture…: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1049; 03 §2.2, §8.1)
+ok   D-39 Colour panel context menu › Import Palette…: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1036; 03 §2.2, §3.6 item 4)
+ok   D-39 Drawing view context menu › Copy Fill Mapping: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1066; 03 §8.4; M7 design note 3 §6)
+ok   D-39 Drawing view context menu › Paste Fill Mapping: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1067; 03 §8.4; M7 design note 3 §6)
+ok   D-39 Colour editor › Kind (list): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1050; 03 §6.2)
+ok   D-39 Colour editor › Shape (list): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1050; 03 §6.2, §7.1)
+ok   D-39 Colour editor › Deformable by bones, then OK: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1050; 03 §6.2, §8.5)
+ok   D-39 Colour panel › a swatch (click) with an edit pending in the colour editor: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1057; 03 §5.3, §6.3)
+ok   D-39 Colour editor › OK: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1055; 03 §6.3)
+ok   D-39 Colour editor › Cancel: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1055; 03 §6.3)
+ok   D-39 Colour editor › Name (typed) and Deformable, then OK: one step: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1050; 03 §5.3, §6.2)
+ok   D-39 Texture properties › OK (after a change): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1050; 03 §8.2)
+ok   D-39 Texture properties › Cancel: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/03_colour.md:1055; 03 §8.2)
+ok   D-39 Colour panel › Add Colour: disabled while the precheck refuses (no project, 01 §1.3 lines 71-75)
+ok   D-39 Colour panel › Edit Colour…: disabled while the precheck refuses (no project, 01 §1.3 lines 71-75)
+ok   D-39 Colour panel › Delete Colour: disabled while the precheck refuses (no project, 01 §1.3 lines 71-75)
+ok   D-39 Colour panel › palette list: disabled while the precheck refuses (no project, 01 §1.3 lines 71-75)
+ok   D-39 Colour panel › style list: disabled while the precheck refuses (no project, 01 §1.3 lines 71-75)
+ok   D-39 coverage (colour): every commanded control has its rows or a reason, every row named in this job's share ran, no row is in both shares and none ran outside its share
+{
+ "kind": "toontown.c43b.d39-bindings",
+ "mode": "os",
+ "share": "colour",
+ "seconds": 209.4,
+ "rows": 32,
+ "failed": [],
+ "failures": []
+}

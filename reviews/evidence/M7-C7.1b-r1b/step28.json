@@ -1,0 +1,1218 @@
+{
+  "step": 28,
+  "checks": [],
+  "assertions": [],
+  "ids": {
+    "pal": "pal_01K7JJN800VDV6BSTNFYYMJFKQ",
+    "day": "sty_01K7JJN8014CM3WATS2YJFRJEB",
+    "night": "sty_01K7JJN8027YZ6SW66JT38B1VD",
+    "Red": "col_01K7JJN803QYE7TBCG7N604PY5",
+    "Green": "col_01K7JJN804Z2DXWG9M84NX75CX",
+    "Glass": "col_01K7JJN8056PCZT5Z7KTQF6T5N",
+    "Fade": "col_01K7JJN806TA5XGWKZT98F4GNR",
+    "Glow": "col_01K7JJN807KCHG79KSFWC0BNYX",
+    "Tex": "col_01K7JJN808HTSRG079ZKXFPR9X",
+    "el": "el_01K7JJN800PXKEF641EFMGDC15",
+    "drawing": "dr_01K7JJN80022PNGVG892CYT1XP",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_F5Z4QCJ79PSGKAHG6HB9NYEAJV",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_EKT7Z538KNSW4DK7R89HQ0JAYT",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_FY62YCNTTB0ZPHJQXRCAVNA53V",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_1DCPE2QM9SVDYNJC1KT1DPQP4R",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_FDMXT673Y22PP0DG0P9EEW1DD3"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "before": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.379Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.385Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.391Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.396Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.466Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.491Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.497Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.524Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.529Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.533Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.537Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.542Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.547Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.551Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  },
+  "radialBefore": {
+    "colourId": "col_01K7JJN807KCHG79KSFWC0BNYX",
+    "kind": "radialGradient",
+    "matrix": [
+      128.06248474865697,
+      0.0,
+      0.0,
+      128.06248474865697,
+      45.968757625671515,
+      -64.03124237432849
+    ],
+    "radial": {
+      "centre": {
+        "x": 110.0,
+        "y": 0.0
+      },
+      "radius": 64.03124237432849,
+      "secondAxis": {
+        "x": 110.0,
+        "y": 64.03124237432849
+      }
+    }
+  },
+  "lastSummary": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN80022PNGVG892CYT1XP",
+        "rev": 18,
+        "bucket": 0
+      }
+    ],
+    "failures": [],
+    "gesture": {
+      "status": "ok"
+    },
+    "selection": {
+      "objects": 0,
+      "handles": 0,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "drawing",
+    "overlay": false,
+    "coloursDrawn": 6,
+    "fillHandles": [
+      [
+        516,
+        303.5
+      ],
+      [
+        610,
+        303.5
+      ],
+      [
+        610,
+        350.5
+      ],
+      [
+        516,
+        350.5
+      ],
+      [
+        563,
+        303.5
+      ],
+      [
+        610,
+        327
+      ],
+      [
+        563,
+        350.5
+      ],
+      [
+        516,
+        327
+      ]
+    ],
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 42512828,
+    "lastError": null,
+    "lastGesture": {
+      "origin": "user",
+      "tool": "editTexture",
+      "view": "drawingView",
+      "pointerType": "mouse",
+      "drawingToView": [
+        1,
+        0,
+        0,
+        -1,
+        336,
+        343.5
+      ],
+      "eventCount": 39,
+      "status": "ok",
+      "code": null,
+      "commands": [
+        {
+          "commandId": "colour.fillMapping.set",
+          "params": {
+            "drawingId": "dr_01K7JJN80022PNGVG892CYT1XP",
+            "objectIds": [
+              "zn_FDMXT673Y22PP0DG0P9EEW1DD3"
+            ],
+            "mapping": {
+              "matrix": [
+                94,
+                0,
+                0,
+                -47,
+                180,
+                40
+              ]
+            }
+          }
+        }
+      ],
+      "firstEvent": {
+        "type": "down",
+        "x": 579.921875,
+        "y": 335,
+        "modifiers": [
+          "shift"
+        ],
+        "dt": 0,
+        "pressure": 1,
+        "button": "left"
+      },
+      "lastEvent": {
+        "type": "up",
+        "x": 609.921875,
+        "y": 343,
+        "modifiers": [
+          "shift"
+        ],
+        "dt": 8,
+        "pressure": 1
+      }
+    }
+  },
+  "radialRadius": {
+    "colourId": "col_01K7JJN807KCHG79KSFWC0BNYX",
+    "kind": "radialGradient",
+    "matrix": [
+      188.06248474865694,
+      28.0,
+      -28.0,
+      188.06248474865694,
+      29.96875762567153,
+      -108.03124237432847
+    ],
+    "radial": {
+      "centre": {
+        "x": 110.0,
+        "y": 0.0
+      },
+      "radius": 95.06773660111884,
+      "secondAxis": {
+        "x": 96.0,
+        "y": 94.03124237432847
+      }
+    }
+  },
+  "radialRadiusHandles": [
+    [
+      562.078125,
+      427.5
+    ],
+    [
+      656.1093673743285,
+      413.5
+    ],
+    [
+      548.078125,
+      333.4687576256715
+    ]
+  ],
+  "radialSecond": {
+    "colourId": "col_01K7JJN807KCHG79KSFWC0BNYX",
+    "kind": "radialGradient",
+    "matrix": [
+      188.06248474865694,
+      28.0,
+      -20.717107395903714,
+      139.14681048851537,
+      26.327311323623384,
+      -83.57340524425769
+    ],
+    "radial": {
+      "centre": {
+        "x": 110.0,
+        "y": 0.0
+      },
+      "radius": 95.06773660111881,
+      "secondAxis": {
+        "x": 99.64144630204814,
+        "y": 69.57340524425769
+      }
+    }
+  },
+  "radial-edited": {
+    "view": "drawingView",
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      336.0,
+      343.5
+    ],
+    "canvasOrigin": [
+      116.078125,
+      84
+    ],
+    "samples": {
+      "Red": {
+        "pixel": [
+          86,
+          344
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Green": {
+        "pixel": [
+          206,
+          344
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade": {
+        "pixel": [
+          326,
+          344
+        ],
+        "rgb": [
+          126,
+          0,
+          129
+        ]
+      },
+      "Glow": {
+        "pixel": [
+          446,
+          344
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ]
+      },
+      "Tex": {
+        "pixel": [
+          566,
+          344
+        ],
+        "rgb": [
+          128,
+          128,
+          64
+        ]
+      }
+    },
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN80022PNGVG892CYT1XP",
+          "rev": 17,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": {
+        "status": "ok"
+      },
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 4,
+      "fillHandles": [
+        [
+          446,
+          343.5
+        ],
+        [
+          540.0312423743285,
+          329.5
+        ],
+        [
+          435.64144630204817,
+          273.9265947557423
+        ]
+      ],
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 42512828,
+      "lastError": null,
+      "lastGesture": {
+        "origin": "user",
+        "tool": "editTexture",
+        "view": "drawingView",
+        "pointerType": "mouse",
+        "drawingToView": [
+          1,
+          0,
+          0,
+          -1,
+          336,
+          343.5
+        ],
+        "eventCount": 39,
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "colour.fillMapping.set",
+            "params": {
+              "drawingId": "dr_01K7JJN80022PNGVG892CYT1XP",
+              "objectIds": [
+                "zn_1DCPE2QM9SVDYNJC1KT1DPQP4R"
+              ],
+              "mapping": {
+                "matrix": [
+                  188.06248474865694,
+                  28,
+                  -20.717107395903714,
+                  139.14681048851537,
+                  26.327311323623384,
+                  -83.57340524425769
+                ]
+              }
+            }
+          }
+        ],
+        "firstEvent": {
+          "type": "down",
+          "x": 431.921875,
+          "y": 249,
+          "modifiers": [],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        "lastEvent": {
+          "type": "up",
+          "x": 431.921875,
+          "y": 274,
+          "modifiers": [],
+          "dt": 7,
+          "pressure": 1
+        }
+      }
+    },
+    "capture": "step28-radial-edited.png",
+    "sampleSource": "composited screenshot"
+  },
+  "textureBefore": {
+    "colourId": "col_01K7JJN808HTSRG079ZKXFPR9X",
+    "kind": "texture",
+    "matrix": [
+      64.0,
+      0.0,
+      0.0,
+      -32.0,
+      180.0,
+      40.0
+    ],
+    "texture": {
+      "origin": {
+        "x": 180.0,
+        "y": 40.0
+      },
+      "xAxis": {
+        "x": 64.0,
+        "y": 0.0
+      },
+      "yAxis": {
+        "x": 0.0,
+        "y": -32.0
+      },
+      "tile": true
+    }
+  },
+  "textureConstrained": {
+    "colourId": "col_01K7JJN808HTSRG079ZKXFPR9X",
+    "kind": "texture",
+    "matrix": [
+      94.0,
+      0.0,
+      0.0,
+      -47.0,
+      180.0,
+      40.0
+    ],
+    "texture": {
+      "origin": {
+        "x": 180.0,
+        "y": 40.0
+      },
+      "xAxis": {
+        "x": 94.0,
+        "y": 0.0
+      },
+      "yAxis": {
+        "x": 0.0,
+        "y": -47.0
+      },
+      "tile": true
+    }
+  },
+  "texture-constrained": {
+    "view": "drawingView",
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      336.0,
+      343.5
+    ],
+    "canvasOrigin": [
+      116.078125,
+      84
+    ],
+    "samples": {
+      "Red": {
+        "pixel": [
+          86,
+          344
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Green": {
+        "pixel": [
+          206,
+          344
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade": {
+        "pixel": [
+          326,
+          344
+        ],
+        "rgb": [
+          126,
+          0,
+          129
+        ]
+      },
+      "Glow": {
+        "pixel": [
+          446,
+          344
+        ],
+        "rgb": [
+          251,
+          251,
+          251
+        ]
+      },
+      "Tex": {
+        "pixel": [
+          566,
+          344
+        ],
+        "rgb": [
+          128,
+          128,
+          64
+        ]
+      }
+    },
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN80022PNGVG892CYT1XP",
+          "rev": 18,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": {
+        "status": "ok"
+      },
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 6,
+      "fillHandles": [
+        [
+          516,
+          303.5
+        ],
+        [
+          610,
+          303.5
+        ],
+        [
+          610,
+          350.5
+        ],
+        [
+          516,
+          350.5
+        ],
+        [
+          563,
+          303.5
+        ],
+        [
+          610,
+          327
+        ],
+        [
+          563,
+          350.5
+        ],
+        [
+          516,
+          327
+        ]
+      ],
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 42512828,
+      "lastError": null,
+      "lastGesture": {
+        "origin": "user",
+        "tool": "editTexture",
+        "view": "drawingView",
+        "pointerType": "mouse",
+        "drawingToView": [
+          1,
+          0,
+          0,
+          -1,
+          336,
+          343.5
+        ],
+        "eventCount": 39,
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "colour.fillMapping.set",
+            "params": {
+              "drawingId": "dr_01K7JJN80022PNGVG892CYT1XP",
+              "objectIds": [
+                "zn_FDMXT673Y22PP0DG0P9EEW1DD3"
+              ],
+              "mapping": {
+                "matrix": [
+                  94,
+                  0,
+                  0,
+                  -47,
+                  180,
+                  40
+                ]
+              }
+            }
+          }
+        ],
+        "firstEvent": {
+          "type": "down",
+          "x": 579.921875,
+          "y": 335,
+          "modifiers": [
+            "shift"
+          ],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        "lastEvent": {
+          "type": "up",
+          "x": 609.921875,
+          "y": 343,
+          "modifiers": [
+            "shift"
+          ],
+          "dt": 8,
+          "pressure": 1
+        }
+      }
+    },
+    "capture": "step28-texture-constrained.png",
+    "sampleSource": "composited screenshot"
+  },
+  "nativeMenuActiveAfterAlt": false,
+  "textureSkewed": {
+    "colourId": "col_01K7JJN808HTSRG079ZKXFPR9X",
+    "kind": "texture",
+    "matrix": [
+      94.0,
+      -20.0,
+      0.0,
+      -47.0,
+      180.0,
+      40.0
+    ],
+    "texture": {
+      "origin": {
+        "x": 180.0,
+        "y": 40.0
+      },
+      "xAxis": {
+        "x": 94.0,
+        "y": -20.0
+      },
+      "yAxis": {
+        "x": 0.0,
+        "y": -47.0
+      },
+      "tile": true
+    }
+  },
+  "texture-skewed": {
+    "view": "drawingView",
+    "mapping": [
+      1.0,
+      0.0,
+      0.0,
+      -1.0,
+      336.0,
+      343.5
+    ],
+    "canvasOrigin": [
+      116.078125,
+      84
+    ],
+    "samples": {
+      "Red": {
+        "pixel": [
+          86,
+          344
+        ],
+        "rgb": [
+          255,
+          0,
+          0
+        ]
+      },
+      "Green": {
+        "pixel": [
+          206,
+          344
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade": {
+        "pixel": [
+          326,
+          344
+        ],
+        "rgb": [
+          126,
+          0,
+          129
+        ]
+      },
+      "Glow": {
+        "pixel": [
+          446,
+          344
+        ],
+        "rgb": [
+          251,
+          251,
+          251
+        ]
+      },
+      "Tex": {
+        "pixel": [
+          566,
+          344
+        ],
+        "rgb": [
+          128,
+          128,
+          64
+        ]
+      }
+    },
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN80022PNGVG892CYT1XP",
+          "rev": 19,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": {
+        "status": "ok"
+      },
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 7,
+      "fillHandles": [
+        [
+          516,
+          303.5
+        ],
+        [
+          610,
+          323.5
+        ],
+        [
+          610,
+          370.5
+        ],
+        [
+          516,
+          350.5
+        ],
+        [
+          563,
+          313.5
+        ],
+        [
+          610,
+          347
+        ],
+        [
+          563,
+          360.5
+        ],
+        [
+          516,
+          327
+        ]
+      ],
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 42512828,
+      "lastError": null,
+      "lastGesture": {
+        "origin": "user",
+        "tool": "editTexture",
+        "view": "drawingView",
+        "pointerType": "mouse",
+        "drawingToView": [
+          1,
+          0,
+          0,
+          -1,
+          336,
+          343.5
+        ],
+        "eventCount": 39,
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "colour.fillMapping.set",
+            "params": {
+              "drawingId": "dr_01K7JJN80022PNGVG892CYT1XP",
+              "objectIds": [
+                "zn_FDMXT673Y22PP0DG0P9EEW1DD3"
+              ],
+              "mapping": {
+                "matrix": [
+                  94,
+                  -20,
+                  0,
+                  -47,
+                  180,
+                  40
+                ]
+              }
+            }
+          }
+        ],
+        "firstEvent": {
+          "type": "down",
+          "x": 609.921875,
+          "y": 327,
+          "modifiers": [
+            "alt"
+          ],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        "lastEvent": {
+          "type": "up",
+          "x": 609.921875,
+          "y": 347,
+          "modifiers": [
+            "alt"
+          ],
+          "dt": 4,
+          "pressure": 1
+        }
+      }
+    },
+    "capture": "step28-texture-skewed.png",
+    "sampleSource": "composited screenshot"
+  },
+  "afterHistory": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.379Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.385Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.391Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.396Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.466Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.491Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.497Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.524Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.529Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.533Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.537Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.542Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.547Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-9c0332",
+        "agentName": "mcp",
+        "time": "2026-12-15T15:59:17.551Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Edit Fill Mapping",
+        "source": "user",
+        "time": "2026-12-15T15:59:21.967Z",
+        "objectCount": 2
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Edit Fill Mapping",
+        "source": "user",
+        "time": "2026-12-15T15:59:23.652Z",
+        "objectCount": 2
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Edit Fill Mapping",
+        "source": "user",
+        "time": "2026-12-15T15:59:27.870Z",
+        "objectCount": 2
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "Edit Fill Mapping",
+        "source": "user",
+        "time": "2026-12-15T15:59:30.381Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 18,
+    "cleanPosition": 0,
+    "total": 18
+  }
+}

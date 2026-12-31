@@ -7,6 +7,7 @@ import { isMotionGrab } from './motionPreview';
 import { scenePreview, sceneToolPreview, type Box, type Pt } from './preview';
 import { isRecordPress } from './recordDots';
 import type { Scene } from './scene';
+import { isShadowGrab } from './shadowDrag';
 import { overlayToView } from './sceneOverlay';
 
 /** The press as the view keeps it: its view point and the modifiers held then. */
@@ -22,9 +23,19 @@ export interface SceneDragPreview {
   affine: Affine | null;
   /** The elements the affine moves when they are not the selection (an arm's children, a ghost's child), else null. */
   elements: Set<string> | null;
+  /** The one node that the drag turns, when it is not the whole selection: an arm's peg. */
+  node?: string;
 }
 
 const NONE: SceneDragPreview = { affine: null, elements: null };
+
+/** The pivot that every selected node turns about, in view pixels, where nodes carry others; null when they differ. */
+function sharedPivot(scene: Scene, cameraToView: Affine): Pt | null {
+  const own = (scene.overlays?.pivots ?? []).map((p) => apply(cameraToView, p[0], p[1]));
+  const all: Pt[] = [...own, ...(scene.staging?.carried ?? []).map((c): Pt => c.pivot)];
+  const [first] = all;
+  return first && all.every((p) => Math.hypot(p[0] - first[0], p[1] - first[1]) < 0.5) ? first : null;
+}
 
 /**
  * The preview of a scene-family drag from the press `press` to `now` (view pixels), for the press's grab `grab` and
@@ -47,6 +58,9 @@ export function sceneDragPreview(
   // where the release puts them, so no tool's own transform (Scale's box scale, a move of the selection) is applied on
   // top (ruling F-137 item 2, C63B-R2S-02), whatever tool grabbed the bone.
   if (isBoneGrab(g)) return NONE;
+  // A Drop Shadow's drag changes its own transform (`shadowDrag`), no element's place; while its handles are shown a press
+  // beside them grabs nothing of the selection.
+  if (isShadowGrab(g) || (scene.staging?.shadow && !press.tempSelect)) return NONE;
   // A recording (05 §14.3): a move of the box from inside follows the pointer; a scale or rotation handle's drag shows
   // its dots only.
   if (isRecordPress(pressTool, g))
@@ -64,6 +78,7 @@ export function sceneDragPreview(
     return {
       affine: sceneToolPreview('rotate', [0, 0, 0, 0], centre, null, press.p, now, press.constrain),
       elements: new Set(arm.elementIds),
+      node: arm.pegId,
     };
   }
   // The Top and Side views: every tool's furniture is the box, a move from inside it (design note 2 §4).
@@ -81,7 +96,8 @@ export function sceneDragPreview(
     const f = scene.staging?.furniture ?? null;
     if (!f) return NONE;
     const p1 = scene.overlays?.pivots.length === 1 ? scene.overlays.pivots[0] : undefined;
-    const one = p1 ? apply(scene.camera.cameraToView, p1[0], p1[1]) : null;
+    const v = scene.camera.cameraToView;
+    const one = st?.carried?.length ? sharedPivot(scene, v) : p1 ? apply(v, p1[0], p1[1]) : null;
     return {
       affine: sceneToolPreview(
         acting,
@@ -96,17 +112,25 @@ export function sceneDragPreview(
       elements: null,
     };
   }
-  if (!scene.overlays?.selectionUnion) return NONE;
+  // 05 §5.0 lines 393-394: the temporary-select modifier gives Select; the alternate modifier with Transform the Skew
+  // tool (SI-151).
+  const tool = press.tempSelect ? 'select' : sceneTool;
+  const skew = tool === 'transform' && press.alternate;
   const v = scene.camera.cameraToView;
+  if (st?.carried?.length) {
+    // Pegs: the box is that of what they carry too, which the kernel alone knows (docs/canvas-format.md §25.8).
+    const f = st.furniture;
+    if (!f) return NONE;
+    const marker = tool === 'transform' ? f.pivot : null;
+    const affine = scenePreview(f.box, marker, press.p, now, press.constrain, skew, sharedPivot(scene, v));
+    return { affine, elements: null };
+  }
+  if (!scene.overlays?.selectionUnion) return NONE;
   const u = scene.overlays.selectionUnion;
   const c = [apply(v, u[0], u[1]), apply(v, u[2], u[1]), apply(v, u[2], u[3]), apply(v, u[0], u[3])];
   const xs = c.map((q) => q[0]);
   const ys = c.map((q) => q[1]);
   const box: Box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-  // 05 §5.0 lines 393-394: the temporary-select modifier gives Select; the alternate modifier with Transform the Skew
-  // tool (SI-151).
-  const tool = press.tempSelect ? 'select' : sceneTool;
-  const skew = tool === 'transform' && press.alternate;
   const p0 = scene.overlays.pivots[0];
   const pivot = tool === 'transform' && p0 ? apply(v, p0[0], p0[1]) : null;
   // One selected node: the preview turns, scales and skews about its pivot, as the commit does (SI-150).

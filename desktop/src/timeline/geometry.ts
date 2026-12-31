@@ -26,6 +26,7 @@ export interface Layout {
   readonly startHandleWidth: number;
   readonly endHandleWidth: number;
   readonly keyframeRadius: number;
+  readonly blockEdgeLeast: number;
   readonly dragThreshold: number;
   readonly dropZoneBetween: number;
   readonly emptyFramesPastEnd: number;
@@ -148,13 +149,14 @@ export function moveMode(
 
 /** What a press in a row of the tracks hits (ruling E-35; the rule is stated in `timeline-layout.json`). */
 export type Zone =
-  | { readonly zone: 'keyframe'; readonly frame: number }
+  | { readonly zone: 'keyframe' | 'blockEdge'; readonly frame: number }
   | { readonly zone: 'loopHandle' | 'barEnd' | 'barStart' | 'barBody' | 'cell' };
 
 /** The zone under `x` in a row, in the kernel's priority order (`timing_gesture::zone_at`), each zone including its edge
  *  pixels: a keyframe symbol (`keys`: the keyed frames in the row's keyframe band, empty outside it; the earliest within
  *  the radius), the end column (the loop handle in the upper half of a loopable bar, else the end handle), the start
- *  handle, the body, a cell. `bar` is the bar's first and last frame (its first cycle). */
+ *  handle, the line between two blocks, the body, a cell. `bar` is the bar's first and last frame (its first cycle),
+ *  `edges` the first frames of the blocks after its first. */
 export function zoneAt(
   v: ViewPosition,
   x: number,
@@ -162,6 +164,7 @@ export function zoneAt(
   bar: readonly [number, number] | null,
   loopable: boolean,
   keys: readonly number[],
+  edges: readonly number[] = [],
   l: Layout = LAYOUT,
 ): Zone {
   const cw = zoomOf(v.zoomLevel, l).cellWidth;
@@ -172,6 +175,16 @@ export function zoneAt(
     const xe = xOf(v, bar[1], l) + cw;
     if (Math.abs(x - xe) <= l.endHandleWidth) return { zone: upper && loopable ? 'loopHandle' : 'barEnd' };
     if (Math.abs(x - xs) <= l.startHandleWidth) return { zone: 'barStart' };
+    // A line takes at most a quarter of the shorter block beside it, and nothing of one too short to aim at.
+    let left = xs;
+    for (const [i, frame] of edges.entries()) {
+      const at = xOf(v, frame, l);
+      const next = edges[i + 1];
+      const least = Math.min(at - left, (next === undefined ? xe : xOf(v, next, l)) - at);
+      if (least >= l.blockEdgeLeast && Math.abs(x - at) <= Math.min(l.endHandleWidth, least / 4))
+        return { zone: 'blockEdge', frame };
+      left = at;
+    }
     if (x > xs && x < xe) return { zone: 'barBody' };
   }
   return { zone: 'cell' };

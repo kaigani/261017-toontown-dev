@@ -89,8 +89,10 @@ fn cv1_the_occurrences_are_the_renderers_elements_and_plane_matrices() {
     // absent, as the renderer has them.
     let s = scene(&h);
     assert_eq!(
-        s["sceneForm"], "1.9",
-        "form 1.9 since M6 C6.3b (the deformed skin, docs/canvas-format.md §19; 1.8 the Record tool's rotation handle, §17; 1.7 the \
+        s["sceneForm"], "1.12",
+        "form 1.12 since M7 C7.3b (a particle block's draw, docs/canvas-format.md §25; 1.11 the picture with its effects; 1.10 the Edit Texture tool's \
+         manipulated object, §20; 1.9 the deformed \
+         skin, §19; 1.8 the Record tool's rotation handle, §17; 1.7 the \
          build sequence, §16; 1.6 the selected motion \
          points, §15; 1.5 the Top and Side overlay \
          in plane units, §14; 1.4 the answer cut down to what changed, §13; 1.3 the Top and Side views and the staging \

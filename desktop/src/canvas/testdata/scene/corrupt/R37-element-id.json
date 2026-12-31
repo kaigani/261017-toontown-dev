@@ -1,0 +1,368 @@
+{
+  "generation": 1,
+  "scene": {
+    "sceneForm": "1.12",
+    "documentRev": 28,
+    "viewId": "cameraView",
+    "viewType": "camera",
+    "background": [
+      255,
+      255,
+      255,
+      255
+    ],
+    "grid": {
+      "visible": false,
+      "type": "normal",
+      "overlay": false
+    },
+    "entries": [
+      {
+        "drawingId": "dr_01K7JJN800P0ATHE13XV5VW2ZH",
+        "rev": 16,
+        "role": "staticUnder",
+        "opacity": 1.0,
+        "tint": null,
+        "shade": false,
+        "outline": false,
+        "elementId": "el_01K7JJN800TDZSC53V2HXBKF0A",
+        "matrix": [
+          -1.415337050105262,
+          -0.1851318012151171,
+          0.3008391769745674,
+          -0.8709766462186235,
+          703.9999999999999,
+          580.0695652173913
+        ]
+      },
+      {
+        "drawingId": "dr_01K7JJN800RXHD55052GG3NDRM",
+        "rev": 6,
+        "role": "current",
+        "opacity": 1.0,
+        "tint": null,
+        "shade": false,
+        "outline": false,
+        "elementId": "el_01K7JJN800DDW44SJVC40KANBT",
+        "matrix": [
+          -1.8084862306900595,
+          -0.23655730155265076,
+          0.38440561502305626,
+          -1.112914603501575,
+          910.2222222222223,
+          397.77777777777777
+        ]
+      },
+      {
+        "drawingId": "dr_01K7JJN800Z50CS5SGKCY8H63G",
+        "rev": 11,
+        "role": "staticUnder",
+        "opacity": 1.0,
+        "tint": null,
+        "shade": false,
+        "outline": false,
+        "elementId": "el_01K7JJN800A0PD7TZ1MTM8VKY9",
+        "matrix": [
+          -2.32519658231579,
+          -0.3041451019962653,
+          0.4942357907439305,
+          -1.4308902045020249,
+          1252.5714285714287,
+          444.9142857142857
+        ]
+      }
+    ],
+    "colours": {
+      "col_01K742SG059XGSNZ6M9MACZ2ZY": [
+        140,
+        122,
+        138,
+        255
+      ],
+      "col_01K742SG09H7QE4RRR6XSYYS88": [
+        16,
+        16,
+        16,
+        255
+      ],
+      "col_01K742SG0CQ6FGRGT0FQ0QFDQQ": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "col_sprites_snow_flakes_1": [
+        247,
+        251,
+        255,
+        255
+      ],
+      "col_sprites_snow_flakes_2": [
+        207,
+        224,
+        242,
+        255
+      ]
+    },
+    "paletteStamp": 722930270907778,
+    "drawingPivot": null,
+    "selection": null,
+    "frame": 3,
+    "camera": {
+      "elementId": "el_01K742SG0ZZYY8HE4MW501XMJV",
+      "size": [
+        1920,
+        1080
+      ],
+      "cameraToView": [
+        0.9999999999999999,
+        0.0,
+        0.0,
+        0.9999999999999999,
+        -479.9999999999999,
+        -269.9999999999999
+      ]
+    },
+    "overlays": {
+      "cameraFrame": [
+        0.0,
+        0.0,
+        1920.0,
+        1080.0
+      ],
+      "pivots": [],
+      "selectionBoxes": [],
+      "selectionUnion": null,
+      "otherCameras": [],
+      "selectionDisplay": {
+        "outlineOnSelection": false,
+        "boxHighlighting": true,
+        "keepSelectionVisible": false
+      },
+      "currentOnTop": false
+    },
+    "currentColour": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+    "staging": {
+      "paths": [],
+      "pointSelection": [],
+      "markers": [],
+      "pivotPaths": [],
+      "ghosts": [],
+      "arms": [],
+      "nudge": {
+        "nodeId": "el_01K7JJN800FT2RC7K85HPFY9QY",
+        "right": {
+          "x": 0.007031250000000001,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "up": {
+          "x": 0.0,
+          "y": 0.007031250000000001,
+          "z": 0.0
+        }
+      },
+      "carried": [
+        {
+          "nodeId": "el_01K7JJN800FT2RC7K85HPFY9QY",
+          "pivot": [
+            522.6666666666667,
+            241.5555555555556
+          ],
+          "elements": [
+            {
+              "elementId": "el_01K7JJN8008VP03D8ZVDH2KWB7",
+              "nearer": 1.2857142857142858
+            },
+            {
+              "elementId": 7,
+              "nearer": 0.782608695652174
+            },
+            {
+              "elementId": "el_01K7JJN800DDW44SJVC40KANBT",
+              "nearer": 1.0
+            },
+            {
+              "elementId": "el_01K7JJN800A0PD7TZ1MTM8VKY9",
+              "nearer": 1.2857142857142858
+            }
+          ]
+        }
+      ],
+      "furniture": {
+        "tool": "scene:select",
+        "box": [
+          84.98972560653374,
+          18.470553468385575,
+          1000.9454507892658,
+          395.6143494595243
+        ],
+        "handles": [
+          {
+            "kind": "corner",
+            "index": 0,
+            "at": [
+              84.98972560653374,
+              18.470553468385575
+            ]
+          },
+          {
+            "kind": "corner",
+            "index": 1,
+            "at": [
+              1000.9454507892658,
+              18.470553468385575
+            ]
+          },
+          {
+            "kind": "corner",
+            "index": 2,
+            "at": [
+              1000.9454507892658,
+              395.6143494595243
+            ]
+          },
+          {
+            "kind": "corner",
+            "index": 3,
+            "at": [
+              84.98972560653374,
+              395.6143494595243
+            ]
+          },
+          {
+            "kind": "side",
+            "index": 0,
+            "at": [
+              542.9675881978998,
+              18.470553468385575
+            ]
+          },
+          {
+            "kind": "side",
+            "index": 1,
+            "at": [
+              1000.9454507892658,
+              207.04245146395493
+            ]
+          },
+          {
+            "kind": "side",
+            "index": 2,
+            "at": [
+              542.9675881978998,
+              395.6143494595243
+            ]
+          },
+          {
+            "kind": "side",
+            "index": 3,
+            "at": [
+              84.98972560653374,
+              207.04245146395493
+            ]
+          },
+          {
+            "kind": "skew",
+            "index": 0,
+            "at": [
+              542.9675881978998,
+              6.4705534683855745
+            ]
+          },
+          {
+            "kind": "skew",
+            "index": 1,
+            "at": [
+              1012.9454507892658,
+              207.04245146395493
+            ]
+          },
+          {
+            "kind": "skew",
+            "index": 2,
+            "at": [
+              542.9675881978998,
+              407.6143494595243
+            ]
+          },
+          {
+            "kind": "skew",
+            "index": 3,
+            "at": [
+              72.98972560653374,
+              207.04245146395493
+            ]
+          }
+        ],
+        "pivot": null,
+        "circle": null
+      },
+      "thinned": false,
+      "capped": false,
+      "display": {
+        "allPegs": false,
+        "pivotPath": false,
+        "pegGhosts": false,
+        "arms": false,
+        "frameMarkers": true,
+        "effects": true,
+        "envelopes": false,
+        "smoothPaths": true,
+        "antialiasToolOverlays": true
+      },
+      "bones": [
+        {
+          "skeletonId": "el_01K742SG1AC44Z1PPR4WQ603NH",
+          "colour": [
+            127,
+            163,
+            200,
+            255
+          ],
+          "rootMarker": [
+            960.0,
+            540.0
+          ],
+          "bones": [
+            {
+              "boneId": "el_01K742SG1DA6M66PRBFSTF1J1Y",
+              "parentBoneId": null,
+              "root": [
+                960.0,
+                380.0
+              ],
+              "tip": [
+                1200.0,
+                380.0
+              ],
+              "selected": false
+            }
+          ],
+          "zones": []
+        }
+      ]
+    },
+    "draws": [
+      {
+        "entry": 0
+      },
+      {
+        "entry": 1
+      },
+      {
+        "particles": {
+          "effectId": "el_01K7JJN8008VP03D8ZVDH2KWB7",
+          "blockId": "blk_01K7JJN806YWA2DM54AM4NK5N1",
+          "stamp": "13d3e2374b5fe50c",
+          "sprites": "f61c1ab7a1327e52",
+          "opacity": 1.0
+        }
+      },
+      {
+        "entry": 2
+      }
+    ],
+    "buildSeq": 1
+  }
+}

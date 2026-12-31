@@ -22,12 +22,14 @@ fn s1_s4_the_png_decodes_to_the_stated_size_and_equals_the_drawing_render() {
     assert_eq!((w, hh), (1920, 1080));
     assert_eq!((shot["width"].as_u64(), shot["height"].as_u64()), (Some(1920), Some(1080)));
     assert_eq!((shot["viewId"].as_str(), shot["drawingId"].as_str()), (Some("drawingView"), Some(D1)));
-    // The same pixels `draw.drawing.render` gives for the view's region, size and background (one rasteriser).
+    // The same pixels `draw.drawing.render` gives for the view's region, size, background and, as the view's, the scene's
+    // style (ruling G-27: Night in this fixture; one rasteriser).
     let r = ok(
         &h,
         "draw.drawing.render",
         json!({ "drawingId": D1, "width": 1920, "height": 1080,
-                "region": { "x": -960, "y": -540, "width": 1920, "height": 1080 }, "background": "#F0F0F0FF" }),
+                "region": { "x": -960, "y": -540, "width": 1920, "height": 1080 }, "background": "#F0F0F0FF",
+                "styleId": "palette:\"Main\"/style:\"Night\"" }),
     );
     let render = tt_persist::b64::decode(r["png"].as_str().unwrap()).unwrap();
     let (_, _, rpx) = tt_render::decode_png(&render, 4096).unwrap();

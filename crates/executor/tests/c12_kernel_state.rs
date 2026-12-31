@@ -135,25 +135,35 @@ fn the_application_context_follows_commands() {
 fn jobs_run_off_the_document_thread() {
     let h = fixture();
     let events = h.subscribe();
+    // The job runs until the test lets it go: what the document thread answers while a caller waits is judged by order,
+    // not by a clock (M7 ruling G-69 item 2). A Windows CI runner once took 1,916 ms for the answer below against a
+    // bound of 250 ms (run 52809834970), where a 300 ms job had been waited for; that figure alone cannot tell a
+    // blocked document thread from a stalled runner. Here a blocked thread could not answer before the job ends.
+    let (release, held) = std::sync::mpsc::channel::<()>();
     let started = h
         .jobs()
-        .submit("test.job", "user", |p| {
+        .submit("test.job", "user", move |p| {
             p.report(0.5, "half");
-            std::thread::sleep(Duration::from_millis(300));
+            let _ = held.recv_timeout(Duration::from_secs(60));
             Ok(json!({ "done": true }))
         })
         .unwrap();
     let waiter = {
         let h = h.clone();
         let id = started.clone();
-        std::thread::spawn(move || run(&h, "job.wait", json!({ "jobId": id, "timeoutMs": 10_000 })))
+        std::thread::spawn(move || run(&h, "job.wait", json!({ "jobId": id, "timeoutMs": 60_000 })))
     };
-    // While a caller waits, the document thread answers others at once.
+    // While a caller waits, the document thread answers others, and the job is still held when it does.
     std::thread::sleep(Duration::from_millis(30));
     let t = Instant::now();
     assert!(run(&h, "app.state.get", json!({})).is_ok());
-    crate::common::timing::record("c12_kernel_state.rs:154", t.elapsed(), Duration::from_millis(250));
-    assert!(t.elapsed() < Duration::from_millis(250), "the document thread is not blocked by job.wait");
+    // The receipt, with a bound for a slow runner: an answer, not a wait for the job (which is held for 60 s).
+    crate::common::timing::record("c12_kernel_state.rs:154", t.elapsed(), Duration::from_secs(10));
+    assert!(t.elapsed() < Duration::from_secs(10), "the document thread is not blocked by job.wait");
+    let jobs = ok(&h, "job.list", json!({}));
+    let state = jobs.as_array().and_then(|a| a.iter().find(|j| j["jobId"] == started)).map(|j| j["state"].clone());
+    assert_eq!(state, Some(json!("running")), "answered while the waited job still runs: {jobs}");
+    release.send(()).unwrap();
     let env = waiter.join().unwrap();
     assert!(env.is_ok(), "{:?}", env.error);
     assert_eq!(env.result.as_ref().unwrap()["state"], "succeeded");
@@ -259,6 +269,12 @@ fn with_files(id: &str) -> bool {
         "keymap.import",
         "workspace.export",
         "workspace.import",
+        // M7 C7.1: the palette file examples write and read `/tmp/main.animpal`.
+        "colour.palette.export",
+        "colour.palette.import",
+        // M7 C7.2: the preset file examples write and read `/tmp/shakes.json`.
+        "fx.preset.export",
+        "fx.preset.import",
     ]
     .iter()
     .any(|p| id.starts_with(p))
@@ -340,6 +356,15 @@ fn prepared_with_files(id: &str, dir: &std::path::Path) -> ExecutorHandle {
             "bindings": [{ "commandId": "project.save", "keys": "F2", "context": "global" }] });
         std::fs::write(dir.join("keymap.json"), serde_json::to_vec(&file).unwrap()).unwrap();
     }
+    // M7 C7.1: the palette file the import example reads, written by the export command.
+    if id == "colour.palette.import" {
+        let path = dir.join("main.animpal");
+        ok(&h, "colour.palette.export", json!({ "paletteIds": ["palette:\"Main\""], "path": path.to_string_lossy() }));
+    }
+    if id == "fx.preset.import" {
+        let path = dir.join("shakes.json");
+        ok(&h, "fx.preset.export", json!({ "presetIds": ["builtin.shake.small"], "path": path.to_string_lossy() }));
+    }
     if id == "workspace.import" {
         let layout = ok(&h, "workspace.get", json!({ "name": "Drawing" }));
         let file =
@@ -397,8 +422,36 @@ fn agent_placeholders(h: &ExecutorHandle, dir: &std::path::Path, params: &mut Va
     walk(params, &[("a1", &a.session_id), ("cf_1", &token)]);
 }
 
+/// What the `fx.*` examples name beyond the fixture's own effects (M7 C7.2): `Window` with `Shape` in its mask, and the
+/// preset `user.0`.
+fn effects_for(h: &ExecutorHandle, id: &str) {
+    match id {
+        "fx.paramElement.remove" => {
+            let window = ok(h, "fx.create", json!({ "type": "clipping", "name": "Window" }));
+            let shape = ok(h, "element.create", json!({ "type": "drawing", "name": "Shape" }));
+            ok(
+                h,
+                "fx.paramElement.add",
+                json!({ "effectId": window["effectIds"][0], "slot": "mask", "elementIds": shape["elementIds"] }),
+            );
+        }
+        // The sample's blocks are empty, so that its pictures are of its other elements.
+        "fx.particles.get" | "fx.simulation.run" => {
+            let snow = "scene:\"Intro\"/element:\"Snow\"";
+            let first = ok(h, "fx.block.get", json!({ "effectId": snow, "frame": 1 }));
+            ok(h, "fx.block.set", json!({ "blockId": first["id"], "values": { "maxParticles": 400 } }));
+        }
+        "fx.preset.rename" | "fx.preset.delete" => {
+            let body = json!({ "effectType": "blur", "dynamic": { "radius": { "value": 3 } } });
+            ok(h, "fx.preset.create", json!({ "name": "Haze", "body": body }));
+        }
+        _ => {}
+    }
+}
+
 /// The clipboard a paste example expects (paste examples paste cells of `Bob`).
 fn clipboard_for(h: &ExecutorHandle, id: &str) {
+    effects_for(h, id);
     // M5 C5.2a: the static light table's examples name items `lt1` and `lt2` (two drawings of Bob sent first), and
     // the bare `xsheet.lightTable.add` sends the drawings of the selected cells.
     if id == "xsheet.lightTable.add" {
@@ -448,6 +501,45 @@ fn clipboard_for(h: &ExecutorHandle, id: &str) {
 /// inside a tool result (a text summary and the structured envelope), so the bound leaves room for that wrapper.
 const ANSWER_CAP: usize = (1 << 20) - 8 * 1024;
 
+/// The curves and constants that differ between two states of a document without an `anim.changed` that names them, as
+/// `element name: channel` (05 §19.4). An element that came or went is the element events'.
+fn unannounced(
+    was: Option<&tt_model::document::Document>,
+    now: Option<&tt_model::document::Document>,
+    rx: &std::sync::mpsc::Receiver<tt_executor::Event>,
+) -> Vec<String> {
+    let said: Vec<Value> = rx.try_iter().filter(|e| e.name == "anim.changed").map(|e| e.payload).collect();
+    let (Some(was), Some(now)) = (was, now) else { return Vec::new() };
+    let mut out = Vec::new();
+    for a in now.elements() {
+        let Some(b) = was.element(a.id()) else { continue };
+        let names = |list: &str, v: &str| {
+            said.iter().any(|p| p[list].as_array().is_some_and(|l| l.iter().any(|x| x.as_str() == Some(v))))
+        };
+        let (old, new) = (b.channels().clone().unwrap_or_default(), a.channels().clone().unwrap_or_default());
+        let mut changed: Vec<&str> =
+            old.keys().chain(new.keys()).filter(|c| old.get(*c) != new.get(*c)).map(String::as_str).collect();
+        let (old_bone, new_bone) = (b.bone().as_ref(), a.bone().as_ref());
+        let loops = |e: &tt_model::entities::element::Element| (*e.loops(), *e.loop_type(), *e.cycle_length());
+        // A parameter that took or lost its curve is named by the curve.
+        let params = old.keys().eq(new.keys()) && b.params() != a.params();
+        let constants = [
+            (params, "params"),
+            (b.camera() != a.camera(), "camera"),
+            (old_bone.map(|x| &x.rest) != new_bone.map(|x| &x.rest), "bone.rest"),
+            (old_bone.map(|x| &x.influence) != new_bone.map(|x| &x.influence), "bone.influence"),
+            (b.skeleton() != a.skeleton(), "skeleton"),
+            (b.transform().as_ref().map(|t| t.offset) != a.transform().as_ref().map(|t| t.offset), "transform"),
+            (b.transform().as_ref().map(|t| t.lock_depth) != a.transform().as_ref().map(|t| t.lock_depth), "options"),
+            (loops(b) != loops(a), "loop"),
+        ];
+        changed.extend(constants.iter().filter(|c| c.0).map(|c| c.1));
+        changed.retain(|c| !(names("nodeIds", a.id().as_str()) && names("channels", c)));
+        out.extend(changed.iter().map(|c| format!("{}: {c}", a.name())));
+    }
+    out
+}
+
 #[test]
 fn every_example_runs_on_the_fixture_under_the_watchdog() {
     let registry = tt_executor::registry().unwrap();
@@ -484,6 +576,7 @@ fn every_example_runs_on_the_fixture_under_the_watchdog() {
             if e.id().starts_with("agent.") {
                 agent_placeholders(&h, &dir, &mut params);
             }
+            let (was, rx) = (h.snapshot().unwrap(), h.subscribe());
             let t = Instant::now();
             let env = h.invoke(Invocation::user(e.id(), params));
             crate::common::timing::record("c12_kernel_state.rs:439", t.elapsed(), Duration::from_secs(30));
@@ -504,6 +597,11 @@ fn every_example_runs_on_the_fixture_under_the_watchdog() {
                     if env.status != Status::Ok {
                         failures.push(format!("{} example `{}` failed: {:?}", e.id(), ex.title, env.error));
                     } else {
+                        // Ruling G-40 item 2: whatever a command did to an element's curves or constants, its events say.
+                        let silent = unannounced(was.as_ref(), h.snapshot().unwrap().as_ref(), &rx);
+                        if !silent.is_empty() {
+                            failures.push(format!("{} example `{}`: changed in silence: {silent:?}", e.id(), ex.title));
+                        }
                         // C1.4 r2 (CI schema-failure adjudication): every successful example's result matches its
                         // declared result schema and the envelope its schema, on every OS (portable paths above);
                         // a job example must finish `succeeded` (the job table checks its final result against
@@ -581,6 +679,7 @@ fn every_generated_declaration_answers_with_its_owner() {
     }
     println!("generated declarations: {n}");
     // A floor against an empty table: the count falls as checkpoints implement declared commands (599 after M2 C2.4
-    // implemented `draw.vectorize.*`, 498 after M3 C3.2 implemented its `anim.*`, 383 after M5 C5.1a).
-    assert!(n > 300, "{n}");
+    // implemented `draw.vectorize.*`, 498 after M3 C3.2 implemented its `anim.*`, 383 after M5 C5.1a, 280 after
+    // M7 C7.1a).
+    assert!(n > 200, "{n}");
 }

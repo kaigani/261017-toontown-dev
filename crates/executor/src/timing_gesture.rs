@@ -246,6 +246,13 @@ pub enum Target {
         row: usize,
         element: String,
     },
+    /// The line between two blocks of a particle effect: the block that begins there, and its first frame.
+    BlockEdge {
+        row: usize,
+        element: String,
+        block: String,
+        frame: u32,
+    },
     /// A keyframe symbol.
     Keyframe {
         row: usize,
@@ -385,6 +392,16 @@ fn bar_of(doc: &Document, id: &Id) -> Option<(u32, u32, u32, u32)> {
     }
 }
 
+/// The blocks of a particle effect: each one's id, first and last frame. Empty for every other element.
+fn blocks_of(doc: &Document, id: &Id) -> Vec<(Id, u32, u32)> {
+    let Some(blocks) = doc.element(id).and_then(|e| e.blocks().as_ref()) else { return Vec::new() };
+    let span = |b: &tt_model::entities::effect::ParticleBlock| {
+        let s = b.statics();
+        (b.id().clone(), s.first_frame, s.first_frame.saturating_add(s.duration.max(1)) - 1)
+    };
+    blocks.iter().map(span).collect()
+}
+
 /// Types whose bar can loop (04 §11.10: `element.notLoopable` otherwise).
 fn loopable(ty: ElementType) -> bool {
     !ty.is_cell_based() && ty != ElementType::Camera
@@ -416,26 +433,37 @@ pub enum Zone {
     BarEnd,
     /// The start handle.
     BarStart,
+    /// The line where a particle effect's block begins that is not its first.
+    BlockEdge {
+        /// The block's first frame.
+        frame: u32,
+    },
     /// Strictly between the bar's edges.
     BarBody,
     /// Anywhere else: a cell.
     Cell,
 }
 
+/// What a row of the tracks has to aim at, where the pointer is.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct RowMarks<'a> {
+    /// The bar's first and last frame (its first cycle).
+    pub bar: Option<(u32, u32)>,
+    /// The bar can loop.
+    pub loopable: bool,
+    /// The keyed frames of the row's keyframe band, none outside it.
+    pub keys: &'a [u32],
+    /// The first frames of a particle effect's blocks after its first.
+    pub edges: &'a [u32],
+}
+
 /// The zone under `x` in a row (ruling E-35), in priority order, each zone including its edge pixels: a keyframe symbol
-/// (`keys` holds the keyed frames in the row's keyframe band, empty outside it; the earliest within `keyframeRadius`),
-/// the end column (`endHandleWidth`: the loop handle in the upper half of a loopable bar, else the end handle), the start
-/// handle (`startHandleWidth`), the body, a cell. `bar` is the bar's first and last frame (its first cycle).
+/// (the earliest within `keyframeRadius`), the end column (`endHandleWidth`: the loop handle in the upper half of a
+/// loopable bar, else the end handle), the start handle (`startHandleWidth`), the line between two blocks, the body, a
+/// cell.
 #[must_use]
-pub fn zone_at(
-    l: &Layout,
-    g: &GestureLayout,
-    x: f64,
-    upper: bool,
-    bar: Option<(u32, u32)>,
-    loopable: bool,
-    keys: &[u32],
-) -> Zone {
+pub fn zone_at(l: &Layout, g: &GestureLayout, x: f64, upper: bool, row: &RowMarks<'_>) -> Zone {
+    let RowMarks { bar, loopable, keys, edges } = *row;
     let cw = f64::from(l.zoom(g.zoom_level).cell_width);
     let radius = f64::from(l.keyframe_radius);
     if let Some(k) = keys.iter().find(|k| (x - (x_of(l, g, **k) + cw / 2.0)).abs() <= radius) {
@@ -448,6 +476,19 @@ pub fn zone_at(
         }
         if (x - xs).abs() <= f64::from(l.start_handle_width) {
             return Zone::BarStart;
+        }
+        // A line takes at most a quarter of the shorter block beside it, and nothing of one too short to aim at: the bar
+        // can be taken between any two lines (ruling G-58 condition 8).
+        let mut left = xs;
+        for (i, frame) in edges.iter().enumerate() {
+            let at = x_of(l, g, *frame);
+            let least = (at - left).min(edges.get(i + 1).map_or(xe, |n| x_of(l, g, *n)) - at);
+            if least >= f64::from(l.block_edge_least)
+                && (x - at).abs() <= f64::from(l.end_handle_width).min(least / 4.0)
+            {
+                return Zone::BlockEdge { frame: *frame };
+            }
+            left = at;
         }
         if x > xs && x < xe {
             return Zone::BarBody;
@@ -502,11 +543,20 @@ pub fn classify(doc: &Document, state: &State, g: &GestureLayout, s: &Sample) ->
             let key_band = !row.ty.is_cell_based() || (top_half && !selected);
             let keys = if key_band { keyed(doc, &row.id) } else { Vec::new() };
             let bar = bar_of(doc, &row.id).map(|(start, end, ..)| (start, end));
-            match zone_at(l, g, s.x, top_half, bar, loopable(row.ty), &keys) {
+            let blocks = blocks_of(doc, &row.id);
+            let edges: Vec<u32> = blocks.iter().skip(1).map(|b| b.1).collect();
+            let marks = RowMarks { bar, loopable: loopable(row.ty), keys: &keys, edges: &edges };
+            match zone_at(l, g, s.x, top_half, &marks) {
                 Zone::Keyframe { frame: k } => Target::Keyframe { row: r, element, frame: k },
                 Zone::LoopHandle => Target::LoopHandle { row: r, element },
                 Zone::BarEnd => Target::BarEnd { row: r, element },
                 Zone::BarStart => Target::BarStart { row: r, element },
+                Zone::BlockEdge { frame: at } => match blocks.into_iter().find(|b| b.1 == at) {
+                    Some((block, ..)) => {
+                        Target::BlockEdge { row: r, element, block: block.as_str().to_owned(), frame: at }
+                    }
+                    None => Target::BarBody { row: r, element, frame },
+                },
                 Zone::BarBody => Target::BarBody { row: r, element, frame },
                 Zone::Cell => Target::Cell { row: r, element, frame, selected },
             }
@@ -552,6 +602,22 @@ pub fn plan(doc: &Document, state: &State, g: &GestureLayout, samples: &[Sample]
         Target::Row { row, .. } if !dragged => row_click(&rows, row, state, first, &mods),
         Target::Row { row, .. } => row_drop(doc, &rows, row, state, g, last),
         Target::BarBody { row, frame, .. } if !dragged => cell_click(state, &rows, row, frame, first, &mods, len),
+        Target::BlockEdge { row, .. } if !dragged => {
+            cell_click(state, &rows, row, frame_at(l, g, first.x), first, &mods, len)
+        }
+        Target::BlockEdge { row, block, frame, .. } => {
+            let blocks = blocks_of(doc, &rows[row].id);
+            let Some(i) = blocks.iter().position(|b| b.0.as_str() == block) else { return Plan::Nothing };
+            let (Some(before), Some(at)) = (i.checked_sub(1).and_then(|b| blocks.get(b)), blocks.get(i)) else {
+                return Plan::Nothing;
+            };
+            // One frame at least is left on either side; `max` before `min`: a clamp of crossed bounds panics (E-21).
+            let to = (i64::from(frame) + delta).max(i64::from(before.1) + 1).min(i64::from(at.2));
+            if to == i64::from(frame) {
+                return Plan::Nothing;
+            }
+            one("fx.block.set", json!({ "blockId": block, "values": { "firstFrame": to } }))
+        }
         Target::BarBody { row, .. } => {
             if delta == 0 {
                 return Plan::Nothing;
@@ -779,6 +845,9 @@ fn row_drop(doc: &Document, rows: &[VisibleRow], row: usize, state: &State, g: &
             if let Some(p) = skeleton_drop(doc, &moving, Some(&r.id)) {
                 return p;
             }
+            if let Some(p) = slot_drop(doc, &moving, Some(&r.id), None, false) {
+                return p;
+            }
             return one("element.parent.set", json!({ "elementIds": ids_json(&moving), "parentId": r.id.as_str() }));
         }
         let before = frac < 0.5;
@@ -826,6 +895,11 @@ fn row_drop(doc: &Document, rows: &[VisibleRow], row: usize, state: &State, g: &
         return one("element.order.set", params);
     }
     if let Some(p) = skeleton_drop(doc, &moving, level.as_ref()) {
+        return p;
+    }
+    let next = order.get(at + moving.len());
+    let above_its_effect = next.is_some() && next == slot_effect(doc, &moving).as_ref().map(|(_, e, _)| e);
+    if let Some(p) = slot_drop(doc, &moving, level.as_ref(), Some(at), above_its_effect) {
         return p;
     }
     match &level {
@@ -917,6 +991,53 @@ fn skeleton_drop(doc: &Document, moving: &[Id], target: Option<&Id>) -> Option<P
         ));
     }
     None
+}
+
+/// The mask or the sprites that hold every moving element: the parameter element, its effect and its slot.
+fn slot_effect(doc: &Document, moving: &[Id]) -> Option<(Id, Id, tt_model::entities::element::ParamSlot)> {
+    use crate::commands::anim_bone::parent_of;
+    let from = parent_of(doc, moving.first()?)?;
+    let slot = filled_slot(doc, &from)?;
+    let all = moving.iter().all(|m| parent_of(doc, m).as_ref() == Some(&from));
+    all.then(|| Some((from.clone(), parent_of(doc, &from)?, slot))).flatten()
+}
+
+/// The slot of a parameter element that rows are dropped into: a mask or sprites (a skeleton's have their own rules,
+/// [`skeleton_drop`]).
+fn filled_slot(doc: &Document, id: &Id) -> Option<tt_model::entities::element::ParamSlot> {
+    use tt_model::entities::element::ParamSlot;
+    (*doc.element(id)?.slot()).filter(|s| matches!(s, ParamSlot::Mask | ParamSlot::Sprites))
+}
+
+/// A drop into or out of an effect's mask or sprites (06 §8.1 item 4; design note `reviews/M7-design-effects-window.md`
+/// §4). Into one: `fx.paramElement.add`, at the place dropped, whose refusal says what does not go in. Out of one:
+/// `fx.paramElement.remove` where it says the whole drop, onto a row or directly above the effect; `None` elsewhere,
+/// where `element.parent.set` places the rows.
+fn slot_drop(
+    doc: &Document,
+    moving: &[Id],
+    target: Option<&Id>,
+    index: Option<usize>,
+    above_its_effect: bool,
+) -> Option<Plan> {
+    use crate::commands::anim_bone::parent_of;
+    use crate::commands::fx_slots::slot_name;
+    if let Some((t, slot)) = target.and_then(|t| Some((t, filled_slot(doc, t)?))) {
+        let effect = parent_of(doc, t)?;
+        let mut p = json!({ "effectId": effect.as_str(), "slot": slot_name(slot), "elementIds": ids_json(moving) });
+        if let Some(i) = index {
+            p["index"] = json!(i);
+        }
+        return Some(one("fx.paramElement.add", p));
+    }
+    let (_, effect, slot) = slot_effect(doc, moving)?;
+    let mut p = json!({ "effectId": effect.as_str(), "slot": slot_name(slot), "elementIds": ids_json(moving) });
+    match (index, target) {
+        (None, Some(t)) => p["newParentId"] = json!(t.as_str()),
+        _ if above_its_effect => {}
+        _ => return None,
+    }
+    Some(one("fx.paramElement.remove", p))
 }
 
 // ----- the window's path ---------------------------------------------------------------------------------------------------
@@ -1176,6 +1297,19 @@ fn resolved_values(doc: &Document, command: &str, p: &Value) -> Value {
                 .collect();
             json!({ "command": command, "targets": targets })
         }
+        // A line moved: the frames of every block of the effect and where its keyframes are.
+        "fx.block.set" => {
+            let effect = p["blockId"].as_str().and_then(|b| doc.locate(b)).and_then(|l| match &l.entry {
+                tt_model::document::EntryKey::Element(id) => Some(id.clone()),
+                _ => None,
+            });
+            let blocks: Option<Vec<Value>> = effect
+                .as_ref()
+                .map(|e| blocks_of(doc, e).iter().map(|(id, first, last)| json!([id.as_str(), first, last])).collect());
+            json!({
+                "command": command, "params": p, "blocks": blocks, "keyed": effect.map(|e| keyed(doc, &e)),
+            })
+        }
         "anim.key.move" => {
             let node = p["nodeId"].as_str().and_then(|k| Id::parse(k).ok());
             json!({
@@ -1384,16 +1518,16 @@ mod tests {
             let bar = c["bar"]
                 .as_array()
                 .map(|b| (u32::try_from(n(&b[0])).unwrap_or(1), u32::try_from(n(&b[1])).unwrap_or(1)));
-            let keys: Vec<u32> =
-                c["keys"].as_array().into_iter().flatten().filter_map(|k| u32::try_from(n(k)).ok()).collect();
+            let list = |name: &str| -> Vec<u32> {
+                c[name].as_array().into_iter().flatten().filter_map(|k| u32::try_from(n(k)).ok()).collect()
+            };
+            let (keys, edges) = (list("keys"), list("edges"));
             let got = zone_at(
                 l,
                 &g(n(&c["zoomLevel"]), n(&c["firstFrame"])),
                 f(&c["x"]),
                 c["upper"] == true,
-                bar,
-                c["loopable"] == true,
-                &keys,
+                &RowMarks { bar, loopable: c["loopable"] == true, keys: &keys, edges: &edges },
             );
             assert_eq!(serde_json::to_value(got).unwrap_or_default(), c["zone"], "{c}");
         }

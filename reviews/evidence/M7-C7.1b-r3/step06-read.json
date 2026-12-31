@@ -1,0 +1,81 @@
+{
+  "read": "first_place uses one main scale for all physical coordinates and returns a physical position; on_the_screen keeps negative origins",
+  "cases": [
+    {
+      "screenPhysical": [
+        -1920,
+        0,
+        1920,
+        1080
+      ],
+      "mainScale": 1,
+      "mainPhysical": [
+        -1720,
+        100,
+        1000
+      ],
+      "editorPhysical": [
+        -1444,
+        196
+      ],
+      "clientFits": true
+    },
+    {
+      "screenPhysical": [
+        0,
+        -1440,
+        2560,
+        1440
+      ],
+      "mainScale": 1.5,
+      "mainPhysical": [
+        200,
+        -1340,
+        1000
+      ],
+      "editorPhysical": [
+        200,
+        -1196
+      ],
+      "clientFits": true
+    },
+    {
+      "screenPhysical": [
+        1920,
+        0,
+        2560,
+        1440
+      ],
+      "mainScale": 1.5,
+      "mainPhysical": [
+        2120,
+        100,
+        1000
+      ],
+      "editorPhysical": [
+        2120,
+        244
+      ],
+      "clientFits": true
+    },
+    {
+      "screenPhysical": [
+        -2560,
+        -1440,
+        2560,
+        1440
+      ],
+      "mainScale": 2,
+      "mainPhysical": [
+        -2360,
+        -1340,
+        1000
+      ],
+      "editorPhysical": [
+        -2360,
+        -1200
+      ],
+      "clientFits": true
+    }
+  ]
+}

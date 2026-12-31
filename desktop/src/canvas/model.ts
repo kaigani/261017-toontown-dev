@@ -8,9 +8,10 @@
 // latest scene's is discarded and asked for again (T1, T6).
 
 import { bucketOf } from './bucket';
-import { decodeDrawing, type DecodedDrawing, FormatError } from './format';
+import { decodeDrawing, type DecodedDrawing, DRAWING_PREFIX, FormatError } from './format';
 import { decodeSkin, deformSkin, prepareSkin, skinDrawing, type PreparedSkin } from './skin';
 import { compose, scaleOf } from './geometry';
+import { ParticleStore, type ParticleHost, type ParticleSink } from './particleStore';
 import { stringifyWireJson } from '../ipc/wireJson';
 import {
   assembleSceneAnswer,
@@ -28,7 +29,7 @@ import {
   type SceneEntry,
 } from './scene';
 
-export interface CanvasHost {
+export interface CanvasHost extends ParticleHost {
   canvasScene(viewId: string, known?: Record<string, unknown>): Promise<unknown>;
   /** The last scene answer's arrival (epoch ms), decode time and size, when the host measures it (C6.1c step (b)). */
   sceneDecode?(): { receivedAt: number; decodeMs: number; bytes: number } | null;
@@ -47,13 +48,17 @@ export interface CanvasHost {
 }
 
 /** Where decoded drawings go (a back end, or a recording double in tests), by resident key (`residentKey`). */
-export interface ResidentSink {
+export interface ResidentSink extends Partial<ParticleSink> {
   upload(key: string, drawing: DecodedDrawing): void;
   drop(key: string): void;
   /** A skin's deformed vertices (design note 13 §4): `3 × vertexCount` floats, 12-byte vertices (x, y, unused) in the
    *  skeleton's drawing units, in its payload's vertex order, for the resident `key` uploaded with `skin`. */
   deform?(key: string, positions: Float32Array): void;
 }
+
+/** How long a scene waits for its particles, in milliseconds: the canvas keeps the frame it has, so they never lag behind
+ *  the rest (design note 7 §3.3). After it the scene shows with the last particles it has. */
+export const PLACES_WAIT_MS = 100;
 
 export interface Clock {
   now(): number;
@@ -63,7 +68,8 @@ export interface Resident {
   /** The revision it was loaded at (u64, exact: compared as `bigint`, never rounded). */
   rev: bigint;
   bucket: number;
-  /** The palette stamp it was loaded at (gradient and texture slots resolve at load). */
+  /** The palette stamp of the scene answer it was asked for (gradient and texture slots resolve at load, in the scene's
+   *  style): never a newer answer's, which the payload may have been built before (ruling G-27 item 1). */
   stamp: number;
   /** Has gradient or texture slots, so it reloads on a palette change. */
   paletteBound: boolean;
@@ -108,6 +114,8 @@ type InboxItem =
       trip?: Omit<SceneTrip, 'swapStartAt' | 'swapEndAt'>;
       /** F-75: brought by the window's commit trip, not by this model's own request (which may still be in flight). */
       pushed?: true;
+      /** It waits for its particles: the next answer may be asked for meanwhile. */
+      freed?: true;
     }
   | { kind: 'load'; key: string; drawingId: string; outline: boolean; bucket: number; bytes: ArrayBuffer }
   | { kind: 'skin'; key: string; elementId: string; stamp: string; bytes: ArrayBuffer }
@@ -131,8 +139,6 @@ function refusalText(e: unknown): string {
   }
 }
 
-const DRAWING_PREFIX = 'dr_';
-
 /** The host's trip times of an answer (`trip`: epoch microseconds, `--canvas-metrics` only) in epoch milliseconds. */
 function hostTrip(v: unknown): Record<string, number> | null {
   const t = typeof v === 'object' && v !== null ? (v as Record<string, unknown>)['trip'] : undefined;
@@ -153,7 +159,7 @@ export class CanvasModel {
   private dirty = true;
   private sceneInFlight = false;
   private readonly loading = new Map<string, number>();
-  private readonly inbox: InboxItem[] = [];
+  private inbox: InboxItem[] = [];
   private generation: bigint | null = null;
   private bucket = 0;
   scene: Scene | null = null;
@@ -168,6 +174,9 @@ export class CanvasModel {
   peakInFlight = 0;
   /** Bumps whenever what the scene draws changed (a back end redraws its static layers then). */
   version = 0;
+  /** Bumps at every scene answer taken, also one whose picture is the one shown: the current element may be another, and
+   *  with it what is read beside the answer (the drawing's mapping; ruling G-52 item 1). */
+  answers = 0;
   /**
    * The latest `version` at which every drawing of the scene was resident at the scene's revision and the current
    * bucket: what the window shows is then the committed state. A new scene revision bumps `version` at once (the
@@ -186,6 +195,8 @@ export class CanvasModel {
   fastPencil = false;
   /** Called after each upload: the resident key, its bytes, and request-to-upload milliseconds (measurements). */
   onLoaded: ((key: string, bytes: number, ms: number) => void) | null = null;
+  /** The canvas left a project for another opening: what it holds of a gesture is the old project's. */
+  onProject: (() => void) | null = null;
   /** Called when each scene answer arrives: request-to-arrival milliseconds (measurements, E-C1: delivery). */
   /** A scene answer arrived: its request-to-arrival time, and the parse of the decoded answer on the page's thread
    *  (M6 C6.1b: the Top view's navigation budget names where the time between frames goes). */
@@ -193,9 +204,17 @@ export class CanvasModel {
   /** Each scene answer's trip in its parts, once the model has taken it (C6.1c step (b); measurements only). */
   onTrip: ((trip: SceneTrip) => void) | null = null;
   private sceneAskedAt = 0;
+  /** The particles' places and pictures (form 1.12, §25); null for a sink that draws none. */
+  readonly particles: ParticleStore | null = null;
+  /** Device pixels a view pixel: how fine the particles' pictures are asked for. */
+  pixelRatio = 1;
+  /** Since when a scene waits for its particles. */
+  private waitingSince: number | null = null;
   /** The parts of the last answer the canvas holds (form 1.4, docs/canvas-format.md §13), asked by stamp. */
   private held: HeldParts = { paths: new Map(), segments: null };
   private readonly requestedAt = new Map<string, number>();
+  /** The palette stamp of the scene each load in flight was asked for. */
+  private readonly requestedStamp = new Map<string, number>();
   /** Each resident skin's prepared payload, its stamp, its deformed-vertex buffer and the skeleton plane it was last
    *  deformed for (design note 13 §4; `null` before its first deformation). */
   private readonly skins = new Map<
@@ -232,6 +251,20 @@ export class CanvasModel {
     this.sink = sink;
     this.clock = clock;
     this.budgetMs = budgetMs;
+    const { setPlaces, setSheet } = sink;
+    if (setPlaces && setSheet)
+      this.particles = new ParticleStore(
+        viewId,
+        host,
+        { setPlaces: setPlaces.bind(sink), setSheet: setSheet.bind(sink) },
+        () => clock.now(),
+        (what, error) => {
+          this.fail(what, error);
+        },
+        () => {
+          this.markDirty();
+        },
+      );
   }
 
   /** The highest `documentRev` of a scene answer this model applied or queued (F-75): a change notice at or below it is
@@ -252,10 +285,60 @@ export class CanvasModel {
     return this.coveredRev !== null && rev <= this.coveredRev;
   }
 
-  /** Whether an answer at `rev` (built `seq`) is older than one this model applied or queued (it is discarded): a lower
-   *  revision, or the same revision built earlier (F-83 item 6: the commit trip and a view's own request are not
-   *  ordered against each other; the kernel's build sequence orders them). */
-  private older(rev: bigint | null, seq: bigint | null = null): boolean {
+  /** The project's opening of that answer (ruling G-47 item 1). Revisions, and the ids made at them, repeat between two
+   *  openings with other content, so nothing is compared or kept across them. `null` before any. */
+  private coveredOpening: bigint | null = null;
+  /** Counts the openings this canvas has left: a load asked for before the last one is dropped when it arrives. */
+  private left = 0;
+  /** Counts the project notices: an answer asked for before one says nothing of which later change is applied. */
+  private notices = 0;
+
+  /** A project was opened or closed (its notice): no later change is taken as applied on the old project's revisions. What
+   *  is shown stays until the first answer of the other opening. */
+  projectChanged(): void {
+    this.notices++;
+    this.coveredRev = null;
+    this.coveredSeq = null;
+    this.markDirty();
+  }
+
+  /** The first answer of another opening: everything held is of the project before it, at revisions and ids that may name
+   *  other content now. */
+  private leaveProject(): void {
+    this.left++;
+    // What waits is the old project's too. An own request whose answer goes is no longer in flight.
+    if (this.inbox.some((i) => i.kind === 'scene' && !i.pushed && !i.freed)) this.sceneInFlight = false;
+    this.inbox = this.inbox.filter((i) => i.kind === 'failed' && i.what.endsWith('scene'));
+    this.loading.clear();
+    this.requestedAt.clear();
+    this.requestedStamp.clear();
+    this.skinRefused.clear();
+    this.outlineFrom.clear();
+    this.preview = null;
+    this.index = null;
+    this.dropAll();
+    this.sceneText = '';
+    this.sceneHead = '';
+    this.settledDocumentRev = null;
+    this.coveredRev = null;
+    this.coveredSeq = null;
+    this.onProject?.();
+  }
+
+  /** Notes the opening of an answer that is not older; leaves the project before it when it is another. */
+  private follow(opening: bigint | null): void {
+    if (opening === null) return;
+    const before = this.coveredOpening;
+    this.coveredOpening = opening;
+    if (before !== null && opening !== before) this.leaveProject();
+  }
+
+  /** Whether an answer is older than one this model applied or queued (it is discarded): an earlier opening of a project,
+   *  a lower revision of the same opening, or the same revision built earlier (F-83 item 6: the commit trip and a view's
+   *  own request are not ordered against each other; the kernel's build sequence orders them). */
+  private older({ opening, documentRev: rev, buildSeq: seq }: Scene): boolean {
+    if (opening !== null && this.coveredOpening !== null && opening !== this.coveredOpening)
+      return opening < this.coveredOpening;
     if (rev === null || this.coveredRev === null) return false;
     if (rev !== this.coveredRev) return rev < this.coveredRev;
     return seq !== null && this.coveredSeq !== null && seq < this.coveredSeq;
@@ -286,7 +369,8 @@ export class CanvasModel {
     try {
       const answer = parseSceneAnswer(assembled);
       if (this.generation !== null && answer.generation < this.generation) return;
-      if (this.older(answer.scene.documentRev, answer.scene.buildSeq)) return;
+      if (this.older(answer.scene)) return;
+      if (answer.generation === this.generation) this.follow(answer.scene.opening);
       this.held = heldOf(assembled);
       this.cover(answer.scene.documentRev, answer.scene.buildSeq);
       this.inbox.push({ kind: 'scene', answer, pushed: true });
@@ -294,6 +378,11 @@ export class CanvasModel {
     } catch (e) {
       this.inbox.push({ kind: 'failed', what: 'pushed scene', error: e });
     }
+  }
+
+  /** A scene answer is asked for, or is to be: what is shown may be older than the engine's. */
+  get asking(): boolean {
+    return this.dirty || this.sceneInFlight;
   }
 
   /** An engine event arrived: the composition may have changed. */
@@ -313,6 +402,7 @@ export class CanvasModel {
     this.held = { paths: new Map(), segments: null };
     this.coveredRev = null;
     this.coveredSeq = null;
+    this.coveredOpening = null;
     this.dirty = true;
   }
 
@@ -380,6 +470,8 @@ export class CanvasModel {
     for (const id of this.resident.keys()) this.sink.drop(id);
     this.resident.clear();
     this.skins.clear();
+    this.particles?.leave();
+    this.waitingSince = null;
     this.skinFailed.clear();
     this.outlineRefused.clear();
     this.outlineFailed.clear();
@@ -406,6 +498,7 @@ export class CanvasModel {
     this.sceneAskedAt = this.clock.now();
     const askedAt = this.epoch();
     this.dirty = false;
+    const notices = this.notices;
     const known = this.knownStamps();
     this.host.canvasScene(this.viewId, known).then(
       (v) => {
@@ -424,15 +517,17 @@ export class CanvasModel {
         try {
           const answer = parseSceneAnswer(assembled);
           // An answer older than one the commit's trip brought (F-75) is dropped: the view keeps the newer scene.
-          if (this.older(answer.scene.documentRev, answer.scene.buildSeq)) {
+          if (this.older(answer.scene)) {
             this.sceneInFlight = false;
             return;
           }
           // An older generation's late answer restores nothing (C61C-R1S-02): it is discarded when applied, and its
           // parts are not this engine's.
           if (this.generation === null || answer.generation >= this.generation) {
+            this.follow(answer.scene.opening);
             this.held = heldOf(assembled);
-            this.cover(answer.scene.documentRev, answer.scene.buildSeq);
+            // Asked before a project's notice: the next change is never taken as applied for it.
+            if (notices === this.notices) this.cover(answer.scene.documentRev, answer.scene.buildSeq);
           }
           this.onScene?.(arrived - this.sceneAskedAt, this.clock.now() - arrived);
           const trip = this.onTrip
@@ -460,26 +555,33 @@ export class CanvasModel {
     drawingId: string,
     outline: boolean,
     bucket: number,
+    stamp: number,
     skin?: { elementId: string; pose: string },
   ): void {
     this.loading.set(key, bucket);
+    this.requestedStamp.set(key, stamp);
     this.requestedAt.set(key, this.clock.now());
     const load = skin
       ? this.host.canvasLoad(drawingId, bucket, outline, this.fastPencil, 'all', skin)
       : this.host.canvasLoad(drawingId, bucket, outline, this.fastPencil);
+    const left = this.left;
     load.then(
-      (bytes) => this.inbox.push({ kind: 'load', key, drawingId, outline, bucket, bytes }),
-      (e: unknown) =>
-        this.inbox.push({
+      (bytes) => {
+        this.take(left, { kind: 'load', key, drawingId, outline, bucket, bytes });
+      },
+      (e: unknown) => {
+        this.take(left, {
           kind: 'failed',
           what: `load ${key}`,
           error: e,
           ...(skin ? { skinOutline: key } : {}),
-        }),
+        });
+      },
     );
   }
 
   private requestLoadsFor(scene: Scene): void {
+    if (this.generation !== null) this.particles?.want(scene, this.generation);
     this.assignDrawn(scene);
     for (const e of scene.entries) this.requestFor(scene, e);
     this.peakInFlight = Math.max(this.peakInFlight, this.inFlight);
@@ -492,7 +594,7 @@ export class CanvasModel {
     const key = residentKey(e);
     const pose = skinOutlineKey(e);
     if (!this.isSkinKey(e, key) && key !== pose && !this.loading.has(key) && this.wantedIn(scene, key)) {
-      this.requestLoad(key, e.drawingId, e.outline, this.bucketIn(scene, key));
+      this.requestLoad(key, e.drawingId, e.outline, this.bucketIn(scene, key), scene.paletteStamp);
       n++;
     }
     // An outline entry of a ready skin: its deformed outline at its pose (§19.7), the undeformed one meanwhile. One
@@ -505,7 +607,7 @@ export class CanvasModel {
       !this.outlineLoading(e) &&
       this.wantedIn(scene, pose)
     ) {
-      this.requestLoad(pose, e.drawingId, true, this.bucketIn(scene, pose), {
+      this.requestLoad(pose, e.drawingId, true, this.bucketIn(scene, pose), scene.paletteStamp, {
         elementId: e.elementId ?? '',
         pose: e.skinOutline.pose,
       });
@@ -623,11 +725,21 @@ export class CanvasModel {
     if (!ask) return;
     this.loading.set(key, 0);
     this.requestedAt.set(key, this.clock.now());
+    const left = this.left;
     ask(elementId, stamp).then(
-      (bytes) => this.inbox.push({ kind: 'skin', key, elementId, stamp, bytes }),
-      (e: unknown) =>
-        this.inbox.push({ kind: 'failed', what: `load ${key}`, error: e, skin: { key, stamp } }),
+      (bytes) => {
+        this.take(left, { kind: 'skin', key, elementId, stamp, bytes });
+      },
+      (e: unknown) => {
+        this.take(left, { kind: 'failed', what: `load ${key}`, error: e, skin: { key, stamp } });
+      },
     );
+  }
+
+  /** A load's answer, unless the canvas has left the project it was asked for (`left` then). */
+  private take(left: number, item: InboxItem): void {
+    if (left === this.left) this.inbox.push(item);
+    else this.discarded++;
   }
 
   /**
@@ -751,7 +863,8 @@ export class CanvasModel {
   private apply(item: InboxItem): void {
     switch (item.kind) {
       case 'scene': {
-        if (!item.pushed) this.sceneInFlight = false;
+        if (!item.pushed && !item.freed) this.sceneInFlight = false;
+        this.waitingSince = null;
         const { generation, scene } = item.answer;
         if (this.generation !== null && generation < this.generation) {
           this.discarded++;
@@ -763,6 +876,7 @@ export class CanvasModel {
           this.dropAll();
           this.sceneText = '';
           this.sceneHead = '';
+          this.particles?.want(scene, generation);
         }
         // The selection and the drawing pivot are overlay (layer 9): compared apart from the static composition, so a
         // selection change rebuilds the overlay and never redraws layers 1-8 (frame-loop note §7.1).
@@ -772,6 +886,7 @@ export class CanvasModel {
         // its payload exists).
         this.skinRefused.clear();
         this.outlineRefused.clear();
+        this.answers++;
         const { selection, drawingPivot, ...composition } = scene;
         const selectionText = stringifyWireJson({ selection, drawingPivot });
         if (selectionText !== this.selectionText) {
@@ -783,6 +898,8 @@ export class CanvasModel {
         const compared = {
           ...composition,
           plane: null,
+          // In the small members: what a block shows meanwhile is written beside its draw.
+          draws: null,
           // The build sequence differs in every answer (form 1.7): it orders answers and is not part of what is drawn.
           buildSeq: null,
           staging: staging ? { ...staging, paths: staging.paths.map((p) => p.stamp ?? p) } : staging,
@@ -793,6 +910,7 @@ export class CanvasModel {
         // the markers and the rest at every answer was a third of the frame's work).
         const head = stringifyWireJson({
           ...compared,
+          draws: composition.draws,
           staging: null,
           segments: null,
           cameras: null,
@@ -817,6 +935,7 @@ export class CanvasModel {
         this.scene = scene;
         this.deformSkins();
         this.assignDrawn(scene);
+        this.particles?.show(scene, generation);
         // A bone drag's preview drawn meanwhile is drawn over the new answer too (design note 13 §12).
         this.outlineFrom.clear();
         if (this.preview) this.previewSkins(this.preview);
@@ -871,7 +990,7 @@ export class CanvasModel {
         this.resident.set(item.key, {
           rev: entry.rev,
           bucket: item.bucket,
-          stamp: this.scene?.paletteStamp ?? 0,
+          stamp: this.requestedStamp.get(item.key) ?? 0,
           paletteBound,
           bytes: d.byteLength,
         });
@@ -981,8 +1100,12 @@ export class CanvasModel {
   frame(): FrameStats {
     const start = this.clock.now();
     let applied = 0;
+    const camera = this.scene?.camera ?? this.waitingCamera();
+    const device = camera ? scaleOf(camera.cameraToView) * this.pixelRatio : this.pixelRatio;
+    if (this.particles?.frame(device, this.budgetMs)) this.version++;
     while (this.inbox.length > 0) {
       if (applied > 0 && this.clock.now() - start >= this.budgetMs) break;
+      if (this.waits()) break;
       const item = this.inbox.shift();
       if (item?.kind === 'scene' && item.trip && this.onTrip) {
         const swapStartAt = this.epoch();
@@ -1005,12 +1128,39 @@ export class CanvasModel {
       this.scene?.entries.every((e) => {
         const pose = skinOutlineKey(e);
         return !this.wanted(residentKey(e)) && !this.skinWanted(e) && (pose === null || !this.wanted(pose));
-      })
+      }) &&
+      (this.particles?.settled(this.scene) ?? true)
     ) {
       this.settledVersion = this.version;
       this.settledDocumentRev = this.scene.documentRev;
     }
     return { applied, carried: this.inbox.length, spentMs, requested };
+  }
+
+  private waitingCamera() {
+    const head = this.inbox[0];
+    return head?.kind === 'scene' ? head.answer.scene.camera : null;
+  }
+
+  /** Whether the scene that is next waits for its particles (§3.3 of design note 7): not longer than `PLACES_WAIT_MS`,
+   *  counted from the first that waited, so a view that plays never stands still. A newer scene takes its place, and may
+   *  be asked for meanwhile. */
+  private waits(): boolean {
+    const head = this.inbox[0];
+    if (head?.kind !== 'scene' || !this.particles) return false;
+    const { scene, generation } = head.answer;
+    if (generation !== this.generation || this.particles.ready(scene)) return false;
+    this.waitingSince ??= this.clock.now();
+    if (this.clock.now() - this.waitingSince >= PLACES_WAIT_MS) return false;
+    if (!head.pushed && !head.freed) {
+      head.freed = true;
+      this.sceneInFlight = false;
+    }
+    if (this.inbox.slice(1).some((i) => i.kind === 'scene')) {
+      this.inbox.shift();
+      return this.waits();
+    }
+    return true;
   }
 
   /** Resident bytes (design note 1 §5's account). */

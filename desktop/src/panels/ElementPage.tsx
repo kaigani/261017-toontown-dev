@@ -19,6 +19,10 @@ import { useRenderProbe } from '../state/renderProbe';
 import { frameOnlyNotice, projectOpen } from '../state/selectors';
 import { useReadGate, useReadQueue } from '../state/readGate';
 import { CameraFields } from './CameraFields';
+import { EffectFields } from '../effects/EffectFields';
+import { EFFECT_PAGES, PARTICLE_PAGES } from '../effects/effectModel';
+import { OpenPreview } from '../effects/OpenPreview';
+import { ParticleFields } from '../effects/ParticleFields';
 import { BoneFields, SkeletonFields } from './SkeletonFields';
 import { TransformFields } from './TransformFields';
 import { parseElement, SOUND_OWNER, type ElementFacts } from './elementModel';
@@ -45,12 +49,18 @@ const REREAD = new Set([
   'project.closed',
 ]);
 /** Events after which the current element is read again. */
-const CURRENT = new Set(['cell.selection.changed', 'app.state.changed', 'timeline.currentFrame.changed']);
+const CURRENT = new Set([
+  'cell.selection.changed',
+  'app.state.changed',
+  'timeline.currentFrame.changed',
+  'project.opened',
+  'project.closed',
+]);
 
 function ReadOnly(props: { id: string; label: string; value: string }) {
   return (
     <div className="field">
-      <span>{props.label}</span>{' '}
+      <span className="field-label">{props.label}</span>{' '}
       <span data-tt-role="text" data-tt-id={props.id} data-tt-value={props.value}>
         {props.value}
       </span>
@@ -245,11 +255,12 @@ export function ElementPage() {
           <ReadOnly id="properties.element.type" label="Type" value="Annotation" />
         ) : (
           <label className="field">
-            Type{' '}
+            <span className="field-label">Type</span>{' '}
             <select
               aria-label="Type"
               value={el.role}
               disabled={!enabledIn(roleFacts)}
+              {...(roleFacts?.reason ? { title: roleFacts.reason } : {})}
               data-tt-role="field"
               data-tt-id="properties.element.type"
               data-tt-command="element.properties.set"
@@ -270,7 +281,7 @@ export function ElementPage() {
             </select>
           </label>
         )}
-        <label className="field">
+        <label className="field check-field">
           <input
             type="checkbox"
             checked={el.deformable}
@@ -312,7 +323,7 @@ export function ElementPage() {
         {common}
         {velocity}
         <label className="field">
-          Loops (1: not looped){' '}
+          <span className="field-label">Loops (1: not looped)</span>{' '}
           <NumericField
             id={`properties.${kind}.loops`}
             label="Loops"
@@ -327,7 +338,7 @@ export function ElementPage() {
             }}
           />
         </label>
-        <label className="field">
+        <label className="field check-field">
           <input
             type="checkbox"
             checked={depthFacts?.checked === true}
@@ -369,6 +380,38 @@ export function ElementPage() {
         <ReadOnly id="properties.element.name" label="Name" value={el.name} />
         {velocity}
         <CameraFields cameraId={el.id} frame={frame} />
+      </div>
+    );
+  }
+
+  // An effect's page (06 §2.11; M7 C7.2b, design note 5 §5). Keyed: a drag belongs to one effect.
+  if (EFFECT_PAGES.has(el.type)) {
+    return (
+      <div
+        className="element-page"
+        data-tt-role="group"
+        data-tt-id="properties.element"
+        data-tt-label="Element"
+      >
+        {common}
+        <EffectFields key={el.id} effectId={el.id} type={el.type} frame={frame} />
+        <OpenPreview />
+      </div>
+    );
+  }
+
+  // A particle effect's page: its block under the current frame (M7 C7.3b, design note 7 §6).
+  if (PARTICLE_PAGES.has(el.type)) {
+    return (
+      <div
+        className="element-page"
+        data-tt-role="group"
+        data-tt-id="properties.element"
+        data-tt-label="Element"
+      >
+        {common}
+        <ParticleFields key={el.id} effectId={el.id} type={el.type} frame={frame} />
+        <OpenPreview />
       </div>
     );
   }

@@ -6,6 +6,12 @@
 // (`timing_gesture`), which commits or cancels; the window draws only a local preview in between.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { particlesTold } from '../effects/effectFlows';
+import { EffectIcon } from '../effects/effectIcons';
+import { whyInactive } from '../effects/effectRow';
+import { hasEffectIcon } from '../effects/effectTools';
+import { particleIcon } from '../effects/particleIcons';
+import { particleName } from '../effects/particleModel';
 import { ContextMenu } from '../shell/ContextMenu';
 import { menuAt, type MenuAt } from '../shell/contextMenuModel';
 import { useActions } from '../shell/actionsApi';
@@ -15,8 +21,8 @@ import { useMessages } from '../shell/messagesApi';
 import { useShell, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
 import { projectOpen } from '../state/selectors';
-import { useReadGate } from '../state/readGate';
-import type { TimingLayout, TimingSample } from '../ipc';
+import { useReadGate, useReadQueue } from '../state/readGate';
+import type { Envelope, TimingLayout, TimingSample } from '../ipc';
 import { drawRuler, drawTracks, type Ctx2D } from './draw';
 import {
   LAYOUT,
@@ -25,14 +31,28 @@ import {
   platformOf,
   rowWindow,
   visibleFrames,
+  xOf,
+  zoneAt,
   type ViewPosition,
+  type Zone,
 } from './geometry';
 import { rowDropRefused } from './rowDrop';
 import { TimelineGesture, type Preview } from './gesture';
-import { cellMenu, rowMenu, rulerMenu, type DialogItem, type TimelineMenu } from './menus';
 import {
+  addEffectMenu,
+  addMenu,
+  cellMenu,
+  rowMenu,
+  rulerMenu,
+  type DialogItem,
+  type TimelineMenu,
+} from './menus';
+import {
+  blockAt,
+  blockEdges,
   CELL_BASED,
   cssColour,
+  loopable,
   parseDisplay,
   parseExposures,
   parseRows,
@@ -110,6 +130,12 @@ type Json = Record<string, unknown>;
 const obj = (v: unknown): Json =>
   typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Json) : {};
 
+/** The quick-add of one press (04 line 226); a parent peg and an effect have buttons of their own beside them. */
+const QUICK_ADD = [
+  { type: 'drawing', label: 'Drawing' },
+  { type: 'peg', label: 'Peg' },
+] as const;
+
 /** An open context menu: where, which, and its model. */
 interface OpenMenu {
   readonly at: MenuAt;
@@ -119,7 +145,11 @@ interface OpenMenu {
 }
 
 /** A canvas sized to its box at device-pixel scale; returns the 2-D context in CSS pixels. */
-function prepare(canvas: HTMLCanvasElement | null, width: number, height: number): Ctx2D | null {
+function prepare(
+  canvas: HTMLCanvasElement | null,
+  width: number,
+  height: number,
+): CanvasRenderingContext2D | null {
   if (!canvas || width < 1 || height < 1) return null;
   const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
   const w = Math.round(width * dpr);
@@ -187,7 +217,7 @@ export function TimelinePanel() {
   const selGate = useReadGate();
   const cellsGate = useReadGate();
   const displayGate = useReadGate();
-  const prefsGate = useReadGate();
+  const prefsGate = useReadGate('window');
   const labelGate = useReadGate();
   const rangeGate = useReadGate();
 
@@ -227,38 +257,25 @@ export function TimelinePanel() {
   // One rows read in flight: the engine runs one command at a time, and a zoom stepped each frame queued a full read
   // per step behind which every other read waited (5 s on the plan's §6.2 scene). A newer request makes the answer in
   // flight stale (the read gate) and is sent when that answer returns; only the newest waiting request is kept.
-  const rowsFlight = useRef<{ busy: boolean; queued: (() => void) | null }>({ busy: false, queued: null });
+  const rowsQueue = useReadQueue();
   // Frame notices and rows answers in one order (C51B-R1S-02): each frame notice is counted; a rows answer replaces the
   // notice's frame only when no frame notice arrived after its read was sent (an older snapshot never replaces a newer
   // frame, so the playhead cannot rest on an old frame after playback stops).
   const frameSeq = useRef(0);
   const readRows = useCallback(() => {
-    const flight = rowsFlight.current;
     const live = rowsGate();
     const from = Math.max(1, position.firstFrame);
     const to = Math.max(from, lastFrame);
-    const send = () => {
-      flight.busy = true;
+    rowsQueue(() => {
       const framesAtSend = frameSeq.current;
-      void engine
-        .run('timeline.rows.list', { from, to })
-        .done.then((env) => {
-          if (!live()) return;
-          setRows(env.status === 'ok' ? parseRows(env.result) : null);
-          if (frameSeq.current === framesAtSend) setFrameNow(null);
-          setRowsRev(Number(env.documentRev ?? 0));
-        })
-        .catch(() => undefined)
-        .finally(() => {
-          flight.busy = false;
-          const next = flight.queued;
-          flight.queued = null;
-          next?.();
-        });
-    };
-    if (flight.busy) flight.queued = send;
-    else send();
-  }, [engine, rowsGate, position.firstFrame, lastFrame]);
+      return engine.run('timeline.rows.list', { from, to }).done.then((env) => {
+        if (!live()) return;
+        setRows(env.status === 'ok' ? parseRows(env.result) : null);
+        if (frameSeq.current === framesAtSend) setFrameNow(null);
+        setRowsRev(Number(env.documentRev ?? 0));
+      });
+    });
+  }, [engine, rowsGate, rowsQueue, position.firstFrame, lastFrame]);
 
   const readSelection = useCallback(() => {
     const live = selGate();
@@ -380,7 +397,9 @@ export function TimelinePanel() {
   // and read everything twice at each change of the frames in view (each step of a zoom; plan §6.2's budgets).
   const readAllRef = useRef(readAll);
   const readSelectionRef = useRef(readSelection);
+  const readRowsRef = useRef(readRows);
   useEffect(() => {
+    readRowsRef.current = readRows;
     readAllRef.current = readAll;
     readSelectionRef.current = readSelection;
   });
@@ -435,7 +454,17 @@ export function TimelinePanel() {
           const f = obj(e.payload)['frame'];
           if (typeof f === 'number') frameNotice(f);
         }
+        if (e.name === 'project.opened' || e.name === 'project.closed') {
+          // A held preview waits for a revision of the project before it (ruling G-47 item 1).
+          setPreview(null);
+          setCommitted(null);
+          // The ruler's labels are asked for again with the rest: an answer on its way is dropped.
+          setPrefsRev((r) => r + 1);
+        }
         if (REREAD.has(e.name)) readAll();
+        // The rows say which effects act: not one does while Effects in Views is off (06 §2.9).
+        if (e.name === 'anim.display.changed' && obj(e.payload)['option'] === 'effects')
+          readRowsRef.current();
         if (SELECTION.has(e.name)) readSelection();
         // An app-state change of fields the rows do not depend on moves the playhead (each playback frame) and reads
         // the selection again; any other field reads everything again.
@@ -505,10 +534,11 @@ export function TimelinePanel() {
         currentElementId: selection?.currentElementId ?? null,
         currentFrame,
         background,
+        ...(typeof Path2D === 'function' ? { icon: iconStroker(ctx) } : {}),
       },
       { view: position, width: size.width, height: tracksHeight, scrollTop },
     );
-    if (shownPreview?.dragged) drawPreview(ctx, shownPreview, position, scrollTop, tracksHeight);
+    if (shownPreview?.dragged) drawPreview(ctx, shownPreview, position, scrollTop, tracksHeight, shown);
     // M0 diagnostics only (plan §6.2's window budgets, desktop/src/diagnostics/timelineBudgets.ts): each draw's work and
     // what it showed. Absent from the default build.
     if (__TT_M0_DIAGNOSTICS__) {
@@ -584,6 +614,10 @@ export function TimelinePanel() {
           // panels' reads of the same change, between the click and the draw (41-47 ms against 33 ms, release build).
           // The read gate drops a selection read sent before; the reads the change's events make confirm it.
           applied: (commands, envelopes) => {
+            // What a shorter block or a moved line did to keyframes and pictures (ruling G-31): a drag's commands do
+            // not pass the actions, which say it for every other.
+            for (const env of envelopes)
+              if (Array.isArray(env['warnings'])) particlesTold(env as unknown as Envelope, messages);
             const at = commands.findIndex(([name]) => name === 'cell.select');
             const env = envelopes[at];
             if (at < 0 || env?.['status'] !== 'ok') return;
@@ -659,6 +693,7 @@ export function TimelinePanel() {
     },
     onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
       if (gesture.active) gesture.move(sampleOf(e, e.currentTarget));
+      else if (surface === 'tracks') hover(e);
     },
     onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
       if (gesture.active) void gesture.release(sampleOf(e, e.currentTarget));
@@ -736,6 +771,37 @@ export function TimelinePanel() {
     const cw = Math.max(1, z?.cellWidth ?? 16);
     return position.firstFrame + Math.floor(x / cw) * Math.max(1, z?.framesPerCell ?? 1);
   };
+  /** A toolbar button's menu, under the button. */
+  const openUnder = (e: React.MouseEvent<HTMLElement>, id: string, label: string, model: TimelineMenu) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const at = menuAt(e);
+    setMenu({ at: { ...at, x: r.left, y: r.bottom }, id, label, menu: model });
+  };
+  /** The pointer over the tracks without a press: the cursor of what a drag would take there, and a particle block's
+   *  name and frames as the tip. */
+  const hover = (e: React.PointerEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const [x, y] = [e.clientX - r.left, e.clientY - r.top];
+    const row = rowAtY(y);
+    const block = row && blockAt(row, frameAtX(x));
+    const tip = block
+      ? `${particleName(block.type)}, frames ${String(block.start)} to ${String(block.end)}`
+      : '';
+    if (el.title !== tip) el.title = tip;
+    const cursor = row && SIZED.has(zoneOf(row, x, (y + scrollTop) % LAYOUT.rowHeight)) ? 'ew-resize' : '';
+    if (el.style.cursor !== cursor) el.style.cursor = cursor;
+  };
+  const zoneOf = (row: TimelineRow, x: number, yInRow: number): Zone['zone'] =>
+    zoneAt(
+      position,
+      x,
+      yInRow < LAYOUT.rowHeight / 2,
+      row.bar && !CELL_BASED.has(row.type) ? [row.bar.start, row.bar.end] : null,
+      loopable(row.type),
+      CELL_BASED.has(row.type) ? [] : row.keyframes.map((k) => k.frame),
+      blockEdges(row),
+    ).zone;
   const openRowMenu = (e: React.MouseEvent<HTMLElement>, row: TimelineRow) => {
     e.preventDefault();
     setMenu({
@@ -910,15 +976,32 @@ export function TimelinePanel() {
         <button
           type="button"
           disabled={!open}
-          title="Add a drawing element above the current row (element.create)"
+          title="Add an element of any type"
+          aria-haspopup="menu"
           data-tt-role="button"
           data-tt-id="timeline.add"
-          data-tt-command="element.create"
-          data-tt-params={JSON.stringify({ type: 'drawing' })}
-          onClick={() => void actions.run('element.create', { type: 'drawing' })}
+          data-tt-gui-only="disclose"
+          onClick={(e) => {
+            openUnder(e, 'timeline.addMenu', 'Add element', addMenu());
+          }}
         >
-          Add
+          Add ▾
         </button>
+        {QUICK_ADD.map(({ type, label }) => (
+          <button
+            key={type}
+            type="button"
+            disabled={!open}
+            title={`Add a ${label.toLowerCase()} element above the current row (element.create)`}
+            data-tt-role="button"
+            data-tt-id={`timeline.add.${type}`}
+            data-tt-command="element.create"
+            data-tt-params={JSON.stringify({ type })}
+            onClick={() => void actions.run('element.create', { type })}
+          >
+            {label}
+          </button>
+        ))}
         <button
           type="button"
           disabled={!open || selectedRows.length === 0}
@@ -930,6 +1013,20 @@ export function TimelinePanel() {
           onClick={() => void actions.run('element.parentPeg.create', { elementIds: selectedRows })}
         >
           Parent Peg
+        </button>
+        <button
+          type="button"
+          disabled={!open}
+          title="Add an effect above the current row"
+          aria-haspopup="menu"
+          data-tt-role="button"
+          data-tt-id="timeline.addEffect"
+          data-tt-gui-only="disclose"
+          onClick={(e) => {
+            openUnder(e, 'timeline.addEffectMenu', 'Add effect', addEffectMenu());
+          }}
+        >
+          Effect ▾
         </button>
         <button
           type="button"
@@ -1111,6 +1208,7 @@ export function TimelinePanel() {
                       visible: !r.visibleInScene,
                     })
                   }
+                  {...(hasEffectIcon(r.type) ? { effect: { idle: whyInactive(r, currentFrame) } } : {})}
                   {...(TRANSFORMABLE.has(r.type)
                     ? {
                         path: {
@@ -1161,6 +1259,7 @@ export function TimelinePanel() {
               data-tt-first-frame={position.firstFrame}
               data-tt-zoom={position.zoomLevel}
               data-tt-rows={shown.length}
+              data-tt-preview={shownPreview?.dragged ? shownPreview.target.kind : ''}
               data-tt-background={background}
               data-tt-current-frame={currentFrame}
               // The document revision of the rows drawn (the window tree's value): a client waits for the rows of its
@@ -1241,14 +1340,54 @@ export function TimelinePanel() {
   );
 }
 
+/** The zones whose drag makes something longer or shorter. */
+const SIZED: ReadonlySet<Zone['zone']> = new Set(['barStart', 'barEnd', 'loopHandle', 'blockEdge']);
+
+const icons = new Map<string, Path2D>();
+
+/** Strokes a particle type's icon, drawn in a 16 x 16 box, into a square of the tracks. */
+const iconStroker =
+  (ctx: CanvasRenderingContext2D) =>
+  (type: string, x: number, y: number, size: number): void => {
+    const path = icons.get(type) ?? new Path2D(particleIcon(type));
+    icons.set(type, path);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 16, size / 16);
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke(path);
+    ctx.restore();
+  };
+
 /** The drag preview over the tracks: a ghost of the target moved by the travel (view note §3 item 2). */
-function drawPreview(ctx: Ctx2D, p: Preview, v: ViewPosition, scrollTop: number, height: number): void {
+function drawPreview(
+  ctx: Ctx2D,
+  p: Preview,
+  v: ViewPosition,
+  scrollTop: number,
+  height: number,
+  rows: readonly TimelineRow[],
+): void {
   const row = typeof p.target['row'] === 'number' ? p.target['row'] : null;
   if (row === null) return;
   const z = LAYOUT.zoomLevels[Math.min(v.zoomLevel, maxZoom())];
   const pxPerFrame = (z?.cellWidth ?? 16) / Math.max(1, z?.framesPerCell ?? 1);
   const y = (row + (p.target.kind === 'row' ? p.rows : 0)) * LAYOUT.rowHeight - scrollTop;
   if (y < -LAYOUT.rowHeight || y > height) return;
+  if (p.target.kind === 'blockEdge') {
+    // The line alone, where the release will put it: one frame at least is left on either side.
+    const blocks = rows[row]?.blocks ?? [];
+    const i = blocks.findIndex((b) => b.blockId === p.target['block']);
+    const [before, at] = [blocks[i - 1], blocks[i]];
+    if (!before || !at) return;
+    const frame = Math.min(Math.max(at.start + p.frames, before.start + 1), at.end);
+    ctx.save();
+    ctx.fillStyle = 'rgba(80, 140, 255, 0.9)';
+    ctx.fillRect(xOf(v, frame) - 1, y, 2, LAYOUT.rowHeight);
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.globalAlpha = 0.35;
   ctx.fillStyle = 'rgba(80, 140, 255, 0.6)';
@@ -1262,6 +1401,7 @@ function drawPreview(ctx: Ctx2D, p: Preview, v: ViewPosition, scrollTop: number,
 }
 
 /** A row's motion-path switch reference: the state left open for the kernel to complete (O-10). */
+
 const pathRef = (elementId: string): CommandRef => ({
   commandId: 'anim.node.pathDisplay.set',
   params: { nodeIds: [elementId] },
@@ -1303,6 +1443,8 @@ function LayerRow(props: {
   /** The motion-path switch (transformable rows): the kernel's answer for `anim.node.pathDisplay.set {nodeIds: [row]}`
    *  (its check mark, the state it completes; O-10), and the click. */
   path?: { facts: Availability | undefined; onToggle: () => void };
+  /** An effect's row: why it does nothing at the shown frame, or null when it acts (06 §2.7). */
+  effect?: { idle: string | null };
 }) {
   const { row: r } = props;
   const parent = props.parent || r.collapsed;
@@ -1389,6 +1531,17 @@ function LayerRow(props: {
         >
           {props.path.facts?.checked === true ? 'p' : '.'}
         </button>
+      )}
+      {props.effect && (
+        <span
+          className="timeline-effect"
+          title={props.effect.idle ?? 'The effect acts at this frame.'}
+          data-tt-role="text"
+          data-tt-id={`timeline.row.${r.elementId}.effect`}
+          data-tt-label={props.effect.idle === null ? 'active' : `inactive: ${props.effect.idle}`}
+        >
+          <EffectIcon type={r.type} dim={props.effect.idle !== null} />
+        </span>
       )}
       {props.renaming !== null ? (
         <input

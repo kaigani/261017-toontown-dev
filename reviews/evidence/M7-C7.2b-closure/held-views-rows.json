@@ -1,0 +1,4531 @@
+[
+ {
+  "name": "shadow inside (webgl2)",
+  "file": "webgl2-shadow-inside",
+  "kind": "shadow",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 12
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "shade": [
+   32,
+   48,
+   80
+  ],
+  "ground": [
+   240,
+   232,
+   208
+  ],
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 41113,
+  "ok": true,
+  "ways": {
+   "near": [
+    56,
+    37
+   ],
+   "far": [
+    36,
+    24
+   ]
+  },
+  "oneMap": {
+   "near": 6006,
+   "far": 0
+  },
+  "oneMapFails": true
+ },
+ {
+  "name": "shadow corner (webgl2)",
+  "file": "webgl2-shadow-corner",
+  "kind": "shadow",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 16
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 12226,
+  "ok": true
+ },
+ {
+  "name": "shadow side (webgl2)",
+  "file": "webgl2-shadow-side",
+  "kind": "shadow",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 20
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 8047,
+  "ok": true
+ },
+ {
+  "name": "shadow skew (webgl2)",
+  "file": "webgl2-shadow-skew",
+  "kind": "shadow",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 24
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 6955,
+  "ok": true
+ },
+ {
+  "name": "slider blur radius (webgl2)",
+  "file": "webgl2-slider-blur-radius",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 38
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 105,
+  "controlOver": 27681,
+  "ok": true
+ },
+ {
+  "name": "slider shadow opacity (webgl2)",
+  "file": "webgl2-slider-shadow-opacity",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 52
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 147,
+  "controlOver": 7162,
+  "ok": true
+ },
+ {
+  "name": "slider colour multiply (webgl2)",
+  "file": "webgl2-slider-colour-multiply",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 66
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 156,
+  "controlOver": 37608,
+  "ok": true
+ },
+ {
+  "name": "slider flatten alpha (webgl2)",
+  "file": "webgl2-slider-flatten-alpha",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 80
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 137,
+  "controlOver": 37608,
+  "ok": true
+ },
+ {
+  "name": "slider shadow offset (webgl2)",
+  "file": "webgl2-slider-shadow-offset",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 87
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 166,
+  "controlOver": 13665,
+  "ok": true
+ },
+ {
+  "name": "slider shadow scale (webgl2)",
+  "file": "webgl2-slider-shadow-scale",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 94
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 166,
+  "controlOver": 6810,
+  "ok": true
+ },
+ {
+  "name": "slider shadow skew (webgl2)",
+  "file": "webgl2-slider-shadow-skew",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 108
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 166,
+  "controlOver": 3346,
+  "ok": true
+ },
+ {
+  "name": "slider shake amplitude (webgl2)",
+  "file": "webgl2-slider-shake-amplitude",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 122
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 208,
+  "controlOver": 37608,
+  "ok": true
+ },
+ {
+  "name": "rectangle under colour (webgl2)",
+  "file": "webgl2-rectangle-under-colour",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 126
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.008,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 25,
+  "controlWorst": 100,
+  "controlOver": 6622,
+  "ok": true
+ },
+ {
+  "name": "line under colour (webgl2)",
+  "file": "webgl2-line-under-colour",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 133
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.01,
+   "wide": 1.029,
+   "thin": -0.99
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 25,
+  "controlWorst": 100,
+  "controlOver": 2629,
+  "ok": true
+ },
+ {
+  "name": "brush under colour (webgl2)",
+  "file": "webgl2-brush-under-colour",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 139
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.041,
+   "wide": 0.977,
+   "thin": -1.039
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 100,
+  "controlOver": 2696,
+  "ok": true
+ },
+ {
+  "name": "move under colour (webgl2)",
+  "file": "webgl2-move-under-colour",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 148
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 208,
+  "controlOver": 16858,
+  "ok": true
+ },
+ {
+  "name": "rectangle under flatten (webgl2)",
+  "file": "webgl2-rectangle-under-flatten",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 154
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.011,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 26,
+  "controlWorst": 100,
+  "controlOver": 6548,
+  "ok": true
+ },
+ {
+  "name": "line under flatten (webgl2)",
+  "file": "webgl2-line-under-flatten",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 161
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.009,
+   "wide": 1.032,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 26,
+  "controlWorst": 100,
+  "controlOver": 2520,
+  "ok": true
+ },
+ {
+  "name": "brush under flatten (webgl2)",
+  "file": "webgl2-brush-under-flatten",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 168
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.04,
+   "wide": 0.982,
+   "thin": -1.038
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 51,
+  "controlWorst": 100,
+  "controlOver": 2611,
+  "ok": true
+ },
+ {
+  "name": "move under flatten (webgl2)",
+  "file": "webgl2-move-under-flatten",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 176
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 208,
+  "controlOver": 16853,
+  "ok": true
+ },
+ {
+  "name": "rectangle under blur (webgl2)",
+  "file": "webgl2-rectangle-under-blur",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 182
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.008,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 3,
+  "controlWorst": 200,
+  "controlOver": 11288,
+  "ok": true
+ },
+ {
+  "name": "line under blur (webgl2)",
+  "file": "webgl2-line-under-blur",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 189
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.01,
+   "wide": 1.032,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 3,
+  "controlWorst": 199,
+  "controlOver": 4453,
+  "ok": true
+ },
+ {
+  "name": "brush under blur (webgl2)",
+  "file": "webgl2-brush-under-blur",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 196
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.044,
+   "wide": 0.975,
+   "thin": -1.041
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 1,
+  "over": 0,
+  "worstAnywhere": 6,
+  "controlWorst": 199,
+  "controlOver": 4557,
+  "ok": true
+ },
+ {
+  "name": "move under blur (webgl2)",
+  "file": "webgl2-move-under-blur",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 205
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 21280,
+  "ok": true
+ },
+ {
+  "name": "rectangle under clip (webgl2)",
+  "file": "webgl2-rectangle-under-clip",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 214
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 1104,
+  "width": {
+   "held": 0.0,
+   "wide": 1.017,
+   "thin": -1.0
+  },
+  "widthOk": true,
+  "pixels": 365478,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 200,
+  "controlOver": 1293,
+  "ok": true
+ },
+ {
+  "name": "line under clip (webgl2)",
+  "file": "webgl2-line-under-clip",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 226
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 334,
+  "width": {
+   "held": 0.001,
+   "wide": 1.001,
+   "thin": -1.035
+  },
+  "widthOk": true,
+  "pixels": 366794,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 208,
+  "controlWorst": 200,
+  "controlOver": 1148,
+  "ok": true
+ },
+ {
+  "name": "brush under clip (webgl2)",
+  "file": "webgl2-brush-under-clip",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 238
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 343,
+  "width": {
+   "held": -0.02,
+   "wide": 0.98,
+   "thin": -1.034
+  },
+  "widthOk": true,
+  "pixels": 366785,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 208,
+  "controlWorst": 200,
+  "controlOver": 1297,
+  "ok": true
+ },
+ {
+  "name": "move under clip (webgl2)",
+  "file": "webgl2-move-under-clip",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 252
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 7641,
+  "ok": true
+ },
+ {
+  "name": "rectangle under shadow (webgl2)",
+  "file": "webgl2-rectangle-under-shadow",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 259
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.009,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 73,
+  "controlWorst": 200,
+  "controlOver": 10357,
+  "ok": true
+ },
+ {
+  "name": "line under shadow (webgl2)",
+  "file": "webgl2-line-under-shadow",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 266
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.016,
+   "wide": 1.053,
+   "thin": -0.986
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 73,
+  "controlWorst": 200,
+  "controlOver": 3059,
+  "ok": true
+ },
+ {
+  "name": "brush under shadow (webgl2)",
+  "file": "webgl2-brush-under-shadow",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 272
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.049,
+   "wide": 0.982,
+   "thin": -1.043
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 73,
+  "controlWorst": 200,
+  "controlOver": 3066,
+  "ok": true
+ },
+ {
+  "name": "move under shadow (webgl2)",
+  "file": "webgl2-move-under-shadow",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 280
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 21547,
+  "ok": true
+ },
+ {
+  "name": "rectangle under shake (webgl2)",
+  "file": "webgl2-rectangle-under-shake",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 286
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.011,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 6548,
+  "ok": true
+ },
+ {
+  "name": "line under shake (webgl2)",
+  "file": "webgl2-line-under-shake",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 293
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.01,
+   "wide": 1.034,
+   "thin": -0.99
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 2520,
+  "ok": true
+ },
+ {
+  "name": "brush under shake (webgl2)",
+  "file": "webgl2-brush-under-shake",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 300
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.028,
+   "wide": 0.994,
+   "thin": -1.026
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 2610,
+  "ok": true
+ },
+ {
+  "name": "move under shake (webgl2)",
+  "file": "webgl2-move-under-shake",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 309
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 16818,
+  "ok": true
+ },
+ {
+  "name": "first rectangle under blur (webgl2)",
+  "file": "webgl2-first-rectangle-under-blur",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 315
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.006,
+   "wide": 1.01,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 4,
+  "controlWorst": 130,
+  "controlOver": 11573,
+  "ok": true
+ },
+ {
+  "name": "first brush under blur (webgl2)",
+  "file": "webgl2-first-brush-under-blur",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 321
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.035,
+   "wide": 0.973,
+   "thin": -1.032
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 1,
+  "over": 0,
+  "worstAnywhere": 6,
+  "controlWorst": 116,
+  "controlOver": 4603,
+  "ok": true
+ },
+ {
+  "name": "first rectangle under clip (webgl2)",
+  "file": "webgl2-first-rectangle-under-clip",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 330
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 1064,
+  "width": {
+   "held": 0.002,
+   "wide": 1.011,
+   "thin": -0.998
+  },
+  "widthOk": true,
+  "pixels": 365558,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 96,
+  "controlOver": 1986,
+  "ok": true
+ },
+ {
+  "name": "first brush under clip (webgl2)",
+  "file": "webgl2-first-brush-under-clip",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 341
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 334,
+  "width": {
+   "held": -0.024,
+   "wide": 1.02,
+   "thin": -1.023
+  },
+  "widthOk": true,
+  "pixels": 366814,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 208,
+  "controlWorst": 96,
+  "controlOver": 1360,
+  "ok": true
+ },
+ {
+  "name": "first rectangle under colour (webgl2)",
+  "file": "webgl2-first-rectangle-under-colour",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 348
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.009,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 25,
+  "controlWorst": 100,
+  "controlOver": 7422,
+  "ok": true
+ },
+ {
+  "name": "first brush under colour (webgl2)",
+  "file": "webgl2-first-brush-under-colour",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 354
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.036,
+   "wide": 0.978,
+   "thin": -1.035
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 29,
+  "controlWorst": 100,
+  "controlOver": 2834,
+  "ok": true
+ },
+ {
+  "name": "first rectangle under shake (webgl2)",
+  "file": "webgl2-first-rectangle-under-shake",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 360
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.008,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 16680,
+  "ok": true
+ },
+ {
+  "name": "first brush under shake (webgl2)",
+  "file": "webgl2-first-brush-under-shake",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 366
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel, 1 pixel(s) of the ink's edge apart (one sample at a round end)",
+  "tips": [
+   12
+  ],
+  "width": {
+   "held": -0.014,
+   "wide": 1.007,
+   "thin": -1.015
+  },
+  "widthOk": true,
+  "pixels": 367689,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 7216,
+  "ok": true
+ },
+ {
+  "name": "width of a first line alone, depth -6 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-alone,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 373
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.009,
+   "wide": 1.009,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 6492,
+  "ok": true
+ },
+ {
+  "name": "width of a later line alone, depth -6 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-alone,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 385
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.009,
+   "wide": 1.009,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 6433,
+  "ok": true
+ },
+ {
+  "name": "width of a first line alone, depth 0 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-alone,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 397
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.004,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 12124,
+  "ok": true
+ },
+ {
+  "name": "width of a later line alone, depth 0 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-alone,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 409
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.004,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 12004,
+  "ok": true
+ },
+ {
+  "name": "width of a first line alone, depth 3 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-alone,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 421
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.005,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 100,
+  "controlWorst": 200,
+  "controlOver": 17510,
+  "ok": true
+ },
+ {
+  "name": "width of a later line alone, depth 3 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-alone,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 436
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.005,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 100,
+  "controlWorst": 200,
+  "controlOver": 17317,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under colour, depth -6 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-colour,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 450
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.009,
+   "wide": 1.009,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 25,
+  "controlWorst": 100,
+  "controlOver": 6492,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under colour, depth -6 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-colour,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 465
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.009,
+   "wide": 1.009,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 25,
+  "controlWorst": 100,
+  "controlOver": 6490,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under colour, depth 0 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-colour,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 480
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.004,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 25,
+  "controlWorst": 100,
+  "controlOver": 12124,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under colour, depth 0 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-colour,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 493
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.004,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 25,
+  "controlWorst": 100,
+  "controlOver": 12121,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under colour, depth 3 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-colour,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 508
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.005,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 100,
+  "controlOver": 17510,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under colour, depth 3 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-colour,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 524
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.005,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 100,
+  "controlOver": 17508,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under blur, depth -6 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-blur,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 540
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.01,
+   "wide": 1.011,
+   "thin": -0.989
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 4,
+  "controlWorst": 200,
+  "controlOver": 10132,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under blur, depth -6 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-blur,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 556
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.01,
+   "wide": 1.011,
+   "thin": -0.99
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 4,
+  "controlWorst": 200,
+  "controlOver": 9923,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under blur, depth 0 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-blur,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 569
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.004,
+   "thin": -0.997
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 3,
+  "controlWorst": 200,
+  "controlOver": 17176,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under blur, depth 0 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-blur,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 582
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.003,
+   "wide": 1.004,
+   "thin": -0.997
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 3,
+  "controlWorst": 200,
+  "controlOver": 16894,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under blur, depth 3 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-blur,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 597
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.006,
+   "wide": 1.006,
+   "thin": -0.994
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 5,
+  "controlWorst": 200,
+  "controlOver": 23768,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under blur, depth 3 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-blur,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 612
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.006,
+   "wide": 1.006,
+   "thin": -0.994
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 5,
+  "controlWorst": 200,
+  "controlOver": 23535,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under clip, depth -6 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-clip,-depth--6",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 631
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 752,
+  "width": {
+   "held": 0.01,
+   "wide": 1.261,
+   "thin": -0.99
+  },
+  "widthOk": true,
+  "pixels": 366182,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 200,
+  "controlOver": 1806,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under clip, depth -6 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-clip,-depth--6",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 651
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 752,
+  "width": {
+   "held": 0.01,
+   "wide": 1.256,
+   "thin": -0.99
+  },
+  "widthOk": true,
+  "pixels": 366182,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 200,
+  "controlOver": 1747,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under clip, depth 0 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-clip,-depth-0",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 669
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 1040,
+  "width": {
+   "held": 0.006,
+   "wide": 1.017,
+   "thin": -0.994
+  },
+  "widthOk": true,
+  "pixels": 365606,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 200,
+  "controlOver": 3565,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under clip, depth 0 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-clip,-depth-0",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 687
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 1040,
+  "width": {
+   "held": 0.006,
+   "wide": 1.017,
+   "thin": -0.994
+  },
+  "widthOk": true,
+  "pixels": 365606,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 200,
+  "controlOver": 3445,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under clip, depth 3 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-clip,-depth-3",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 707
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 1280,
+  "width": {
+   "held": 0.005,
+   "wide": 1.014,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 365126,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 200,
+  "controlOver": 5227,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under clip, depth 3 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-clip,-depth-3",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 728
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 1280,
+  "width": {
+   "held": 0.005,
+   "wide": 1.014,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 365126,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 200,
+  "controlOver": 5034,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under shadow, depth -6 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-shadow,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 746
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.012,
+   "wide": 1.012,
+   "thin": -0.988
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 9691,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under shadow, depth -6 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-shadow,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 762
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.011,
+   "wide": 1.015,
+   "thin": -0.989
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 9356,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under shadow, depth 0 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-shadow,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 776
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.005,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 18042,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under shadow, depth 0 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-shadow,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 789
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.007,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 17489,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under shadow, depth 3 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-shadow,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 804
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.007,
+   "wide": 1.007,
+   "thin": -0.993
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 100,
+  "controlWorst": 200,
+  "controlOver": 26991,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under shadow, depth 3 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-shadow,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 820
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.006,
+   "wide": 1.009,
+   "thin": -0.994
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 100,
+  "controlWorst": 200,
+  "controlOver": 26009,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under shake, depth -6 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-shake,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 835
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.009,
+   "wide": 1.009,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 6572,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under shake, depth -6 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-shake,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 851
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.009,
+   "wide": 1.009,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 6512,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under shake, depth 0 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-shake,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 865
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.004,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 12124,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under shake, depth 0 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-shake,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 879
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.004,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 12005,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under shake, depth 3 (webgl2)",
+  "file": "webgl2-width-of-a-first-line-under-shake,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 891
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.005,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 100,
+  "controlWorst": 200,
+  "controlOver": 17510,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under shake, depth 3 (webgl2)",
+  "file": "webgl2-width-of-a-later-line-under-shake,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 907
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.005,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 100,
+  "controlWorst": 200,
+  "controlOver": 17317,
+  "ok": true
+ },
+ {
+  "name": "rectangle on the mask (webgl2)",
+  "file": "webgl2-rectangle-on-the-mask",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 923
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 876,
+  "width": {
+   "held": 0.007,
+   "wide": 1.027,
+   "thin": -0.993
+  },
+  "widthOk": true,
+  "pixels": 365934,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 167,
+  "controlWorst": 200,
+  "controlOver": 614,
+  "ok": true
+ },
+ {
+  "name": "move of the mask (webgl2)",
+  "file": "webgl2-move-of-the-mask",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 937
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 11108,
+  "ok": true
+ },
+ {
+  "name": "shadow inside (webgpu)",
+  "file": "webgpu-shadow-inside",
+  "kind": "shadow",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 12
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "shade": [
+   32,
+   48,
+   80
+  ],
+  "ground": [
+   240,
+   232,
+   208
+  ],
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 41114,
+  "ok": true,
+  "ways": {
+   "near": [
+    56,
+    37
+   ],
+   "far": [
+    36,
+    24
+   ]
+  },
+  "oneMap": {
+   "near": 6006,
+   "far": 0
+  },
+  "oneMapFails": true
+ },
+ {
+  "name": "shadow corner (webgpu)",
+  "file": "webgpu-shadow-corner",
+  "kind": "shadow",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 16
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 12229,
+  "ok": true
+ },
+ {
+  "name": "shadow side (webgpu)",
+  "file": "webgpu-shadow-side",
+  "kind": "shadow",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 20
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 8048,
+  "ok": true
+ },
+ {
+  "name": "shadow skew (webgpu)",
+  "file": "webgpu-shadow-skew",
+  "kind": "shadow",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 24
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 6904,
+  "ok": true
+ },
+ {
+  "name": "slider blur radius (webgpu)",
+  "file": "webgpu-slider-blur-radius",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 37
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 105,
+  "controlOver": 27683,
+  "ok": true
+ },
+ {
+  "name": "slider shadow opacity (webgpu)",
+  "file": "webgpu-slider-shadow-opacity",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 51
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 147,
+  "controlOver": 7162,
+  "ok": true
+ },
+ {
+  "name": "slider colour multiply (webgpu)",
+  "file": "webgpu-slider-colour-multiply",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 65
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 156,
+  "controlOver": 37608,
+  "ok": true
+ },
+ {
+  "name": "slider flatten alpha (webgpu)",
+  "file": "webgpu-slider-flatten-alpha",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 79
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 137,
+  "controlOver": 37608,
+  "ok": true
+ },
+ {
+  "name": "slider shadow offset (webgpu)",
+  "file": "webgpu-slider-shadow-offset",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 86
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 166,
+  "controlOver": 13665,
+  "ok": true
+ },
+ {
+  "name": "slider shadow scale (webgpu)",
+  "file": "webgpu-slider-shadow-scale",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 93
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 166,
+  "controlOver": 6810,
+  "ok": true
+ },
+ {
+  "name": "slider shadow skew (webgpu)",
+  "file": "webgpu-slider-shadow-skew",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 107
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 166,
+  "controlOver": 3329,
+  "ok": true
+ },
+ {
+  "name": "slider shake amplitude (webgpu)",
+  "file": "webgpu-slider-shake-amplitude",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 121
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 208,
+  "controlOver": 37608,
+  "ok": true
+ },
+ {
+  "name": "rectangle under colour (webgpu)",
+  "file": "webgpu-rectangle-under-colour",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 126
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.008,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 25,
+  "controlWorst": 100,
+  "controlOver": 6622,
+  "ok": true
+ },
+ {
+  "name": "line under colour (webgpu)",
+  "file": "webgpu-line-under-colour",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 133
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.01,
+   "wide": 1.029,
+   "thin": -0.99
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 25,
+  "controlWorst": 100,
+  "controlOver": 2633,
+  "ok": true
+ },
+ {
+  "name": "brush under colour (webgpu)",
+  "file": "webgpu-brush-under-colour",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 140
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.049,
+   "wide": 0.967,
+   "thin": -1.046
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 100,
+  "controlOver": 2701,
+  "ok": true
+ },
+ {
+  "name": "move under colour (webgpu)",
+  "file": "webgpu-move-under-colour",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 149
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 208,
+  "controlOver": 16859,
+  "ok": true
+ },
+ {
+  "name": "rectangle under flatten (webgpu)",
+  "file": "webgpu-rectangle-under-flatten",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 155
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.011,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 26,
+  "controlWorst": 100,
+  "controlOver": 6548,
+  "ok": true
+ },
+ {
+  "name": "line under flatten (webgpu)",
+  "file": "webgpu-line-under-flatten",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 162
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.009,
+   "wide": 1.032,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 26,
+  "controlWorst": 100,
+  "controlOver": 2524,
+  "ok": true
+ },
+ {
+  "name": "brush under flatten (webgpu)",
+  "file": "webgpu-brush-under-flatten",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 169
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.048,
+   "wide": 0.973,
+   "thin": -1.045
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 51,
+  "controlWorst": 100,
+  "controlOver": 2616,
+  "ok": true
+ },
+ {
+  "name": "move under flatten (webgpu)",
+  "file": "webgpu-move-under-flatten",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 178
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 208,
+  "controlOver": 16854,
+  "ok": true
+ },
+ {
+  "name": "rectangle under blur (webgpu)",
+  "file": "webgpu-rectangle-under-blur",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 184
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.008,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 3,
+  "controlWorst": 200,
+  "controlOver": 11287,
+  "ok": true
+ },
+ {
+  "name": "line under blur (webgpu)",
+  "file": "webgpu-line-under-blur",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 191
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.011,
+   "wide": 1.033,
+   "thin": -0.99
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 1,
+  "over": 0,
+  "worstAnywhere": 3,
+  "controlWorst": 198,
+  "controlOver": 4457,
+  "ok": true
+ },
+ {
+  "name": "brush under blur (webgpu)",
+  "file": "webgpu-brush-under-blur",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 198
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.055,
+   "wide": 0.965,
+   "thin": -1.053
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 1,
+  "over": 0,
+  "worstAnywhere": 7,
+  "controlWorst": 199,
+  "controlOver": 4566,
+  "ok": true
+ },
+ {
+  "name": "move under blur (webgpu)",
+  "file": "webgpu-move-under-blur",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 207
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 21281,
+  "ok": true
+ },
+ {
+  "name": "rectangle under clip (webgpu)",
+  "file": "webgpu-rectangle-under-clip",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 216
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 1104,
+  "width": {
+   "held": 0.0,
+   "wide": 1.017,
+   "thin": -1.0
+  },
+  "widthOk": true,
+  "pixels": 365478,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 200,
+  "controlOver": 1294,
+  "ok": true
+ },
+ {
+  "name": "line under clip (webgpu)",
+  "file": "webgpu-line-under-clip",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 228
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 336,
+  "width": {
+   "held": 0.0,
+   "wide": 1.0,
+   "thin": -1.039
+  },
+  "widthOk": true,
+  "pixels": 366792,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 208,
+  "controlWorst": 200,
+  "controlOver": 1151,
+  "ok": true
+ },
+ {
+  "name": "brush under clip (webgpu)",
+  "file": "webgpu-brush-under-clip",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 240
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 338,
+  "width": {
+   "held": -0.027,
+   "wide": 0.971,
+   "thin": -1.042
+  },
+  "widthOk": true,
+  "pixels": 366788,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 208,
+  "controlWorst": 200,
+  "controlOver": 1310,
+  "ok": true
+ },
+ {
+  "name": "move under clip (webgpu)",
+  "file": "webgpu-move-under-clip",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 254
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 7639,
+  "ok": true
+ },
+ {
+  "name": "rectangle under shadow (webgpu)",
+  "file": "webgpu-rectangle-under-shadow",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 262
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.009,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 73,
+  "controlWorst": 200,
+  "controlOver": 10356,
+  "ok": true
+ },
+ {
+  "name": "line under shadow (webgpu)",
+  "file": "webgpu-line-under-shadow",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 269
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.015,
+   "wide": 1.051,
+   "thin": -0.986
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 73,
+  "controlWorst": 200,
+  "controlOver": 3063,
+  "ok": true
+ },
+ {
+  "name": "brush under shadow (webgpu)",
+  "file": "webgpu-brush-under-shadow",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 276
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.059,
+   "wide": 0.97,
+   "thin": -1.05
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 73,
+  "controlWorst": 200,
+  "controlOver": 3067,
+  "ok": true
+ },
+ {
+  "name": "move under shadow (webgpu)",
+  "file": "webgpu-move-under-shadow",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 285
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 21549,
+  "ok": true
+ },
+ {
+  "name": "rectangle under shake (webgpu)",
+  "file": "webgpu-rectangle-under-shake",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 291
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.011,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 6548,
+  "ok": true
+ },
+ {
+  "name": "line under shake (webgpu)",
+  "file": "webgpu-line-under-shake",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 298
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.01,
+   "wide": 1.034,
+   "thin": -0.99
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 2524,
+  "ok": true
+ },
+ {
+  "name": "brush under shake (webgpu)",
+  "file": "webgpu-brush-under-shake",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 305
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.046,
+   "wide": 0.977,
+   "thin": -1.042
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 100,
+  "controlWorst": 200,
+  "controlOver": 2616,
+  "ok": true
+ },
+ {
+  "name": "move under shake (webgpu)",
+  "file": "webgpu-move-under-shake",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 314
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 16819,
+  "ok": true
+ },
+ {
+  "name": "first rectangle under blur (webgpu)",
+  "file": "webgpu-first-rectangle-under-blur",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 320
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.006,
+   "wide": 1.01,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 3,
+  "controlWorst": 130,
+  "controlOver": 11572,
+  "ok": true
+ },
+ {
+  "name": "first brush under blur (webgpu)",
+  "file": "webgpu-first-brush-under-blur",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 326
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.047,
+   "wide": 0.961,
+   "thin": -1.043
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 1,
+  "over": 0,
+  "worstAnywhere": 7,
+  "controlWorst": 116,
+  "controlOver": 4599,
+  "ok": true
+ },
+ {
+  "name": "first rectangle under clip (webgpu)",
+  "file": "webgpu-first-rectangle-under-clip",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 335
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 1064,
+  "width": {
+   "held": 0.002,
+   "wide": 1.011,
+   "thin": -0.998
+  },
+  "widthOk": true,
+  "pixels": 365558,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 96,
+  "controlOver": 1985,
+  "ok": true
+ },
+ {
+  "name": "first brush under clip (webgpu)",
+  "file": "webgpu-first-brush-under-clip",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 346
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 333,
+  "width": {
+   "held": -0.034,
+   "wide": 1.009,
+   "thin": -1.032
+  },
+  "widthOk": true,
+  "pixels": 366813,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 208,
+  "controlWorst": 96,
+  "controlOver": 1357,
+  "ok": true
+ },
+ {
+  "name": "first rectangle under colour (webgpu)",
+  "file": "webgpu-first-rectangle-under-colour",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 354
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.009,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 25,
+  "controlWorst": 100,
+  "controlOver": 7422,
+  "ok": true
+ },
+ {
+  "name": "first brush under colour (webgpu)",
+  "file": "webgpu-first-brush-under-colour",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 360
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.046,
+   "wide": 0.968,
+   "thin": -1.045
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 29,
+  "controlWorst": 100,
+  "controlOver": 2832,
+  "ok": true
+ },
+ {
+  "name": "first rectangle under shake (webgpu)",
+  "file": "webgpu-first-rectangle-under-shake",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 366
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.008,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 16680,
+  "ok": true
+ },
+ {
+  "name": "first brush under shake (webgpu)",
+  "file": "webgpu-first-brush-under-shake",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 373
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": -0.013,
+   "wide": 1.007,
+   "thin": -1.013
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 7208,
+  "ok": true
+ },
+ {
+  "name": "width of a first line alone, depth -6 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-alone,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 381
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.009,
+   "wide": 1.009,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 6492,
+  "ok": true
+ },
+ {
+  "name": "width of a later line alone, depth -6 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-alone,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 395
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.009,
+   "wide": 1.009,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 6432,
+  "ok": true
+ },
+ {
+  "name": "width of a first line alone, depth 0 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-alone,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 406
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.004,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 12124,
+  "ok": true
+ },
+ {
+  "name": "width of a later line alone, depth 0 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-alone,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 419
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.004,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 12004,
+  "ok": true
+ },
+ {
+  "name": "width of a first line alone, depth 3 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-alone,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 430
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.005,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 100,
+  "controlWorst": 200,
+  "controlOver": 17510,
+  "ok": true
+ },
+ {
+  "name": "width of a later line alone, depth 3 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-alone,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 445
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.005,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 100,
+  "controlWorst": 200,
+  "controlOver": 17317,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under colour, depth -6 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-colour,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 460
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.009,
+   "wide": 1.009,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 25,
+  "controlWorst": 100,
+  "controlOver": 6492,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under colour, depth -6 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-colour,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 476
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.009,
+   "wide": 1.009,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 25,
+  "controlWorst": 100,
+  "controlOver": 6489,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under colour, depth 0 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-colour,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 490
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.004,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 25,
+  "controlWorst": 100,
+  "controlOver": 12124,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under colour, depth 0 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-colour,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 504
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.004,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 25,
+  "controlWorst": 100,
+  "controlOver": 12122,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under colour, depth 3 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-colour,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 519
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.005,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 100,
+  "controlOver": 17510,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under colour, depth 3 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-colour,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 535
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.005,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 100,
+  "controlOver": 17508,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under blur, depth -6 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-blur,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 551
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.01,
+   "wide": 1.011,
+   "thin": -0.989
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 4,
+  "controlWorst": 200,
+  "controlOver": 10132,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under blur, depth -6 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-blur,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 567
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.01,
+   "wide": 1.011,
+   "thin": -0.99
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 4,
+  "controlWorst": 200,
+  "controlOver": 9924,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under blur, depth 0 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-blur,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 582
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.004,
+   "thin": -0.997
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 3,
+  "controlWorst": 200,
+  "controlOver": 17176,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under blur, depth 0 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-blur,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 596
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.003,
+   "wide": 1.004,
+   "thin": -0.997
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 3,
+  "controlWorst": 200,
+  "controlOver": 16892,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under blur, depth 3 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-blur,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 611
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.006,
+   "wide": 1.006,
+   "thin": -0.994
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 5,
+  "controlWorst": 200,
+  "controlOver": 23768,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under blur, depth 3 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-blur,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 627
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.006,
+   "wide": 1.006,
+   "thin": -0.994
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 5,
+  "controlWorst": 200,
+  "controlOver": 23536,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under clip, depth -6 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-clip,-depth--6",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 645
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 752,
+  "width": {
+   "held": 0.012,
+   "wide": 1.262,
+   "thin": -0.988
+  },
+  "widthOk": true,
+  "pixels": 366182,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 200,
+  "controlOver": 1806,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under clip, depth -6 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-clip,-depth--6",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 664
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 752,
+  "width": {
+   "held": 0.011,
+   "wide": 1.257,
+   "thin": -0.989
+  },
+  "widthOk": true,
+  "pixels": 366182,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 200,
+  "controlOver": 1746,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under clip, depth 0 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-clip,-depth-0",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 684
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 1040,
+  "width": {
+   "held": 0.001,
+   "wide": 1.013,
+   "thin": -0.999
+  },
+  "widthOk": true,
+  "pixels": 365606,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 200,
+  "controlOver": 3565,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under clip, depth 0 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-clip,-depth-0",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 702
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 1040,
+  "width": {
+   "held": 0.001,
+   "wide": 1.013,
+   "thin": -0.999
+  },
+  "widthOk": true,
+  "pixels": 365606,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 200,
+  "controlOver": 3445,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under clip, depth 3 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-clip,-depth-3",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 722
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 1280,
+  "width": {
+   "held": 0.004,
+   "wide": 1.013,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 365126,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 200,
+  "controlOver": 5228,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under clip, depth 3 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-clip,-depth-3",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 743
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 1280,
+  "width": {
+   "held": 0.003,
+   "wide": 1.013,
+   "thin": -0.997
+  },
+  "widthOk": true,
+  "pixels": 365126,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 156,
+  "controlWorst": 200,
+  "controlOver": 5035,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under shadow, depth -6 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-shadow,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 761
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.013,
+   "wide": 1.013,
+   "thin": -0.987
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 73,
+  "controlWorst": 200,
+  "controlOver": 9689,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under shadow, depth -6 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-shadow,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 777
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.012,
+   "wide": 1.016,
+   "thin": -0.988
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 73,
+  "controlWorst": 200,
+  "controlOver": 9353,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under shadow, depth 0 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-shadow,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 792
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.005,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 18043,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under shadow, depth 0 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-shadow,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 806
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.007,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 17491,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under shadow, depth 3 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-shadow,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 821
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.007,
+   "wide": 1.007,
+   "thin": -0.993
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 100,
+  "controlWorst": 200,
+  "controlOver": 26990,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under shadow, depth 3 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-shadow,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 837
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.007,
+   "wide": 1.009,
+   "thin": -0.993
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 100,
+  "controlWorst": 200,
+  "controlOver": 26009,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under shake, depth -6 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-shake,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 852
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.009,
+   "wide": 1.009,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 6572,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under shake, depth -6 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-shake,-depth--6",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 868
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.009,
+   "wide": 1.009,
+   "thin": -0.991
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 6512,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under shake, depth 0 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-shake,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 882
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.004,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 12124,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under shake, depth 0 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-shake,-depth-0",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 896
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.004,
+   "wide": 1.004,
+   "thin": -0.996
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 50,
+  "controlWorst": 200,
+  "controlOver": 12004,
+  "ok": true
+ },
+ {
+  "name": "width of a first line under shake, depth 3 (webgpu)",
+  "file": "webgpu-width-of-a-first-line-under-shake,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 910
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.005,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 100,
+  "controlWorst": 200,
+  "controlOver": 17510,
+  "ok": true
+ },
+ {
+  "name": "width of a later line under shake, depth 3 (webgpu)",
+  "file": "webgpu-width-of-a-later-line-under-shake,-depth-3",
+  "kind": "tool",
+  "way": false,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 926
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel, an edge to one pixel",
+  "width": {
+   "held": 0.005,
+   "wide": 1.005,
+   "thin": -0.995
+  },
+  "widthOk": true,
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 100,
+  "controlWorst": 200,
+  "controlOver": 17318,
+  "ok": true
+ },
+ {
+  "name": "rectangle on the mask (webgpu)",
+  "file": "webgpu-rectangle-on-the-mask",
+  "kind": "tool",
+  "way": true,
+  "edges": true,
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 942
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel but the thin line's, an edge to one pixel",
+  "wayPixels": 876,
+  "width": {
+   "held": 0.007,
+   "wide": 1.027,
+   "thin": -0.993
+  },
+  "widthOk": true,
+  "pixels": 365934,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 167,
+  "controlWorst": 200,
+  "controlOver": 614,
+  "ok": true
+ },
+ {
+  "name": "move of the mask (webgpu)",
+  "file": "webgpu-move-of-the-mask",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 956
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 223,
+  "controlOver": 11105,
+  "ok": true
+ }
+]

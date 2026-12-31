@@ -15,6 +15,22 @@ export interface RowKeyframe {
   readonly segmentAfter: 'constant' | 'interpolated';
 }
 
+/** When a row's effect acts (06 §2.7), as the kernel says it. */
+export interface RowEffect {
+  /** The frames it acts at, both ends included; null when it acts at none. */
+  readonly frames: { readonly start: number; readonly end: number } | null;
+  /** Why it does not act at the answer's current frame, or null when it does. */
+  readonly why: string | null;
+}
+
+/** One block of a particle effect (06 §3.8.2): its frames, both ends included, and its particle type. */
+export interface RowBlock {
+  readonly blockId: string;
+  readonly start: number;
+  readonly end: number;
+  readonly type: string;
+}
+
 /** One row of `timeline.rows.list` (04 §17.5). */
 export interface TimelineRow {
   readonly elementId: string;
@@ -29,6 +45,10 @@ export interface TimelineRow {
   readonly bar: RowBar | null;
   readonly keyframes: readonly RowKeyframe[];
   readonly childKeyframeFrames: readonly number[];
+  /** Of an effect. */
+  readonly effect?: RowEffect;
+  /** Of a particle effect, in their order. */
+  readonly blocks?: readonly RowBlock[];
 }
 
 export interface RowsAnswer {
@@ -93,6 +113,25 @@ function keyframe(v: unknown): RowKeyframe | null {
   return { frame: v['frame'], channels, segmentAfter: seg };
 }
 
+function rowEffect(v: unknown): RowEffect | null {
+  if (!isObj(v)) return null;
+  const f = v['frames'];
+  const frames = isObj(f) && num(f['start']) && num(f['end']) ? { start: f['start'], end: f['end'] } : null;
+  return { frames, why: str(v['why']) ? v['why'] : null };
+}
+
+function rowBlock(v: unknown): RowBlock | null {
+  if (!isObj(v) || !str(v['blockId']) || !num(v['start']) || !num(v['end']) || !str(v['type'])) return null;
+  return { blockId: v['blockId'], start: v['start'], end: v['end'], type: v['type'] };
+}
+
+/** The first frames of the blocks after the first: the lines a person drags. */
+export const blockEdges = (row: TimelineRow): number[] => (row.blocks ?? []).slice(1).map((b) => b.start);
+
+/** The block of a row at a frame. */
+export const blockAt = (row: TimelineRow, frame: number): RowBlock | undefined =>
+  row.blocks?.find((b) => b.start <= frame && frame <= b.end);
+
 function row(v: unknown): TimelineRow | null {
   if (!isObj(v)) return null;
   const b = bar(v['bar']);
@@ -111,6 +150,10 @@ function row(v: unknown): TimelineRow | null {
     return null;
   }
   const parent = v['parentId'];
+  const effect = rowEffect(v['effect']);
+  const blocks = Array.isArray(v['blocks'])
+    ? v['blocks'].map(rowBlock).filter((b): b is RowBlock => b !== null)
+    : [];
   const childFrames = Array.isArray(v['childKeyframeFrames']) ? v['childKeyframeFrames'].filter(num) : [];
   return {
     elementId: v['elementId'],
@@ -125,6 +168,8 @@ function row(v: unknown): TimelineRow | null {
     bar: b,
     keyframes: v['keyframes'].map(keyframe).filter((k): k is RowKeyframe => k !== null),
     childKeyframeFrames: childFrames,
+    ...(effect ? { effect } : {}),
+    ...(blocks.length > 0 ? { blocks } : {}),
   };
 }
 
@@ -227,8 +272,21 @@ export const TRANSFORMABLE = new Set([
   'camera',
 ]);
 
-/** Types that can be parents (04 §9.2; the kernel's `parentable`). */
-export const PARENTABLE = new Set(['peg', 'effect', 'skeleton', 'bone', 'camera']);
+/** Types that can be parents (04 §9.2; the kernel's `parentable`: these and every effect type). */
+export const PARENTABLE = new Set([
+  'peg',
+  'camera',
+  'skeleton',
+  'bone',
+  'effectParameter',
+  'colourTransform',
+  'clipping',
+  'dropShadow',
+  'blur',
+  'shake',
+  'particleNature',
+  'particleImpact',
+]);
 
 /** A CSS colour from the kernel's `#RRGGBBAA`. */
 export function cssColour(hex: string | null | undefined, fallback = '#808080'): string {

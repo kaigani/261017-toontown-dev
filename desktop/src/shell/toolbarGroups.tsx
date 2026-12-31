@@ -69,14 +69,16 @@ export function AidGroupItem({ item }: { item: string }) {
   const grid = obj(aids['grid']);
   const onion = obj(aids['onionSkin']);
   const availability = useAvailability(REFS);
-  const gridOn = enabledIn(availability(GRID_REF));
-  const onionOn = enabledIn(availability(ONION_REF));
+  const gridFacts = availability(GRID_REF);
+  const onionFacts = availability(ONION_REF);
+  const gridOn = enabledIn(gridFacts);
+  const onionOn = enabledIn(onionFacts);
   if (item === 'gridType') {
     const current = typeof grid['type'] === 'string' ? grid['type'] : 'normal';
     return (
       <select
         aria-label="Grid type"
-        title="Grid type"
+        title={gridFacts?.reason ?? 'Grid type'}
         value={current}
         disabled={!gridOn}
         data-tt-role="field"
@@ -103,7 +105,7 @@ export function AidGroupItem({ item }: { item: string }) {
         type="button"
         aria-label="Overlay"
         aria-pressed={on}
-        title="Grid over the drawings"
+        title={gridFacts?.reason ?? 'Grid over the drawings'}
         disabled={!gridOn}
         data-tt-role="button"
         data-tt-id="mainToolbar.gridOverlay"
@@ -124,7 +126,7 @@ export function AidGroupItem({ item }: { item: string }) {
     return (
       <select
         aria-label={label}
-        title={label}
+        title={onionFacts?.reason ?? label}
         value={String(current)}
         disabled={!onionOn}
         data-tt-role="field"

@@ -29,6 +29,10 @@ fn scene_and_load_are_repeatable_pure_queries() {
     let h = ready();
     let before = rev(&h);
     let history = ok(&h, "edit.history.get", json!({}));
+    // Ruling G-70 item 3: the font list is read first. While it is read, a call of another engine of this process that
+    // waits for it tells every engine (`shell.fontsLoading`, host-only), which is no event of these queries (run
+    // 52875910717, macOS); once it is read nothing is told, and every event is still refused here.
+    assert!(tt_vector::fonts::ready_within(std::time::Duration::from_secs(60)).is_ok());
     let events = h.subscribe();
     let a = h.canvas_scene("drawingView").unwrap();
     let p = h.canvas_drawing(None, 1, 0, Default::default()).unwrap();

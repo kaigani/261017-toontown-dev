@@ -1,0 +1,1963 @@
+{
+  "step": 25,
+  "checks": [],
+  "assertions": [],
+  "ids": {
+    "pal": "pal_01K7JJN8005JWPE8WAEEYS182E",
+    "day": "sty_01K7JJN801N40PRX2ZJEG5Y8WV",
+    "night": "sty_01K7JJN8022PNY6D5CS0C3KTHB",
+    "Red": "col_01K7JJN803MB3D48M5P5K7RXVF",
+    "Green": "col_01K7JJN8042K939Y9KNQW2QEYP",
+    "Glass": "col_01K7JJN805CP1S3S7MFC4EEWD9",
+    "Fade": "col_01K7JJN806J0ETQDSV8PSKC1PD",
+    "Glow": "col_01K7JJN8075WR5V4JSHQR1ATCG",
+    "Tex": "col_01K7JJN808A51D2NMQYV3G301W",
+    "el": "el_01K7JJN8006KR2CFBDFMSB74X5",
+    "drawing": "dr_01K7JJN80047HYCRW4XVVJG3AM",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_J6GSWFF34153DZRM72E2SGB0PY",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_2G9XD8SG89AV7DQ44XME17FRVF",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_SQG33FAWN7QDFFRBH370NYKC7K",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_CVW105139FM3SC3JH2CN29PMF9",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_769GN4C9NPMTTAXRMDBTSJ2C18"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "before": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:24:57.544Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:24:57.597Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:24:57.653Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:24:57.717Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:24:57.808Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:24:57.834Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:24:57.886Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:24:57.921Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:24:57.959Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:24:58.001Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:24:58.041Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:24:58.087Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:24:58.128Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:24:58.167Z",
+        "objectCount": 2
+      }
+    ],
+    "position": 14,
+    "cleanPosition": 0,
+    "total": 14
+  },
+  "no-projectDisabled": [
+    {
+      "id": "colour.palette",
+      "text": "",
+      "value": "",
+      "title": "No project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1006,
+        "y": 95,
+        "width": 38,
+        "height": 25,
+        "top": 95,
+        "right": 1044,
+        "bottom": 120,
+        "left": 1006
+      }
+    },
+    {
+      "id": "colour.style",
+      "text": "",
+      "value": "",
+      "title": "No project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1048,
+        "y": 95,
+        "width": 38,
+        "height": 25,
+        "top": 95,
+        "right": 1086,
+        "bottom": 120,
+        "left": 1048
+      }
+    },
+    {
+      "id": "colour.addColour",
+      "text": "Add Colour",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1006,
+        "y": 124,
+        "width": 83.578125,
+        "height": 23,
+        "top": 124,
+        "right": 1089.578125,
+        "bottom": 147,
+        "left": 1006
+      }
+    },
+    {
+      "id": "colour.addTexture",
+      "text": "Add Texture\u2026",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1093.578125,
+        "y": 124,
+        "width": 96.171875,
+        "height": 23,
+        "top": 124,
+        "right": 1189.75,
+        "bottom": 147,
+        "left": 1093.578125
+      }
+    },
+    {
+      "id": "colour.editColour",
+      "text": "Edit Colour\u2026",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1006,
+        "y": 151,
+        "width": 91.1875,
+        "height": 23,
+        "top": 151,
+        "right": 1097.1875,
+        "bottom": 174,
+        "left": 1006
+      }
+    },
+    {
+      "id": "colour.deleteColour",
+      "text": "Delete Colour",
+      "value": "",
+      "title": "no project is open",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1101.1875,
+        "y": 151,
+        "width": 96.9375,
+        "height": 23,
+        "top": 151,
+        "right": 1198.125,
+        "bottom": 174,
+        "left": 1101.1875
+      }
+    }
+  ],
+  "disabledHovers": [
+    {
+      "state": "no-project",
+      "id": "colour.palette",
+      "title": "No project is open",
+      "shownText": "D\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\n\nNo project is open.\n\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nAgent: mcp"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.style",
+      "title": "No project is open",
+      "shownText": "D\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\n\nNo project is open.\n\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nAgent: mcp"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.addColour",
+      "title": "no project is open",
+      "shownText": "D\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\n\nNo project is open.\n\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nAgent: mcp"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.addTexture",
+      "title": "no project is open",
+      "shownText": "D\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\n\nNo project is open.\n\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nAgent: mcp"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.editColour",
+      "title": "no project is open",
+      "shownText": "D\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\n\nNo project is open.\n\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nAgent: mcp"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.deleteColour",
+      "title": "no project is open",
+      "shownText": "D\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\n\nNo project is open.\n\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nAgent: mcp"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.addColour",
+      "title": "Add Colour \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.addTexture",
+      "title": "Add Texture\u2026 \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.editColour",
+      "title": "Edit Colour\u2026 \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.deleteColour",
+      "title": "Delete Colour \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.replaceUses",
+      "title": "Replace Uses of This Colour With\u2026 \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.newPalette",
+      "title": "New Palette\u2026 \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.duplicatePalette",
+      "title": "Duplicate Palette \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.renamePalette",
+      "title": "Rename Palette\u2026 \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.deletePalette",
+      "title": "Delete Palette\u2026 \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.importPalette",
+      "title": "Import Palette\u2026 \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.exportPalette",
+      "title": "Export Palette\u2026 \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.autoUpdate",
+      "title": "Auto Colour Update \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.duplicateStyle",
+      "title": "Duplicate Style \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.renameStyle",
+      "title": "Rename Style\u2026 \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.deleteStyle",
+      "title": "Delete Style \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.tintOffset",
+      "title": "Tint Offset\u2026 \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.tintBlend",
+      "title": "Tint Blend\u2026 \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.missing",
+      "title": "List Missing Colours \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "no-project",
+      "id": "colour.contextMenu.recover",
+      "title": "Recover Colours \u2014 no project is open",
+      "shownText": "roject is open\nReplace Uses of This Colour With\u2026\nno project is open\nShow Colour Names\nPalette\nNew Palette\u2026\nno project is open\nDuplicate Palette\nno project is open\nRename Palette\u2026\nno project is open\nDelete Palette\u2026\nno project is open\nImport Palette\u2026\nno project is open\nExport Palette\u2026\nno project is open\nAuto Colour Update\nno project is open\nStyle\nDuplicate Style\nno project is open\nRename Style\u2026\nno project is open\nDelete Style\nno project is open\nTint Offset\u2026\nno project is open\nTint Blend\u2026\nno project is open\nMissing colours\nList Missing Colours\nno project is open\nRecover Colours\nno project is open"
+    },
+    {
+      "state": "empty-palette",
+      "id": "colour.editColour",
+      "title": "no colour `@current`",
+      "shownText": "ll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp"
+    },
+    {
+      "state": "empty-palette",
+      "id": "colour.contextMenu.editColour",
+      "title": "Edit Colour\u2026 \u2014 no colour `@current`",
+      "shownText": "background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\nColour\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nno colour `@current`\nDelete Colour\nReplace Uses of This Colour With\u2026\ngive fromColourId and toColourId, or map\nShow Colour Names\nPalette\nNew Palette\u2026\nDuplicate Palette\nRename Palette\u2026\nDelete Palette\u2026\nImport Palette\u2026\nExport Palette\u2026\nAuto Colour Update\nStyle\nDuplicate Style\nRename Style\u2026\nDelete Style\nTint Offset\u2026\nTint Blend\u2026\nMissing colours\nList Missing Colours\nRecover Colours"
+    },
+    {
+      "state": "empty-palette",
+      "id": "colour.contextMenu.replaceUses",
+      "title": "Replace Uses of This Colour With\u2026 \u2014 give fromColourId and toColourId, or map",
+      "shownText": "background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\nColour\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nno colour `@current`\nDelete Colour\nReplace Uses of This Colour With\u2026\ngive fromColourId and toColourId, or map\nShow Colour Names\nPalette\nNew Palette\u2026\nDuplicate Palette\nRename Palette\u2026\nDelete Palette\u2026\nImport Palette\u2026\nExport Palette\u2026\nAuto Colour Update\nStyle\nDuplicate Style\nRename Style\u2026\nDelete Style\nTint Offset\u2026\nTint Blend\u2026\nMissing colours\nList Missing Colours\nRecover Colours"
+    }
+  ],
+  "no-projectMenuDisabled": [
+    {
+      "id": "colour.contextMenu.addColour",
+      "text": "Add Colour",
+      "value": "",
+      "title": "Add Colour \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 132,
+        "width": 204.875,
+        "height": 23,
+        "top": 132,
+        "right": 1072.875,
+        "bottom": 155,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.addTexture",
+      "text": "Add Texture\u2026",
+      "value": "",
+      "title": "Add Texture\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 155,
+        "width": 217.46875,
+        "height": 23,
+        "top": 155,
+        "right": 1085.46875,
+        "bottom": 178,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.editColour",
+      "text": "Edit Colour\u2026",
+      "value": "",
+      "title": "Edit Colour\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 178,
+        "width": 212.484375,
+        "height": 23,
+        "top": 178,
+        "right": 1080.484375,
+        "bottom": 201,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.deleteColour",
+      "text": "Delete Colour",
+      "value": "",
+      "title": "Delete Colour \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 201,
+        "width": 218.234375,
+        "height": 23,
+        "top": 201,
+        "right": 1086.234375,
+        "bottom": 224,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.replaceUses",
+      "text": "Replace Uses of This Colour With\u2026",
+      "value": "",
+      "title": "Replace Uses of This Colour With\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 224,
+        "width": 337.6875,
+        "height": 23,
+        "top": 224,
+        "right": 1205.6875,
+        "bottom": 247,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.newPalette",
+      "text": "New Palette\u2026",
+      "value": "",
+      "title": "New Palette\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 299,
+        "width": 217.3125,
+        "height": 23,
+        "top": 299,
+        "right": 1085.3125,
+        "bottom": 322,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.duplicatePalette",
+      "text": "Duplicate Palette",
+      "value": "",
+      "title": "Duplicate Palette \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 322,
+        "width": 236.109375,
+        "height": 23,
+        "top": 322,
+        "right": 1104.109375,
+        "bottom": 345,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.renamePalette",
+      "text": "Rename Palette\u2026",
+      "value": "",
+      "title": "Rename Palette\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 345,
+        "width": 237.5625,
+        "height": 23,
+        "top": 345,
+        "right": 1105.5625,
+        "bottom": 368,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.deletePalette",
+      "text": "Delete Palette\u2026",
+      "value": "",
+      "title": "Delete Palette\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 368,
+        "width": 228.46875,
+        "height": 23,
+        "top": 368,
+        "right": 1096.46875,
+        "bottom": 391,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.importPalette",
+      "text": "Import Palette\u2026",
+      "value": "",
+      "title": "Import Palette\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 391,
+        "width": 230.234375,
+        "height": 23,
+        "top": 391,
+        "right": 1098.234375,
+        "bottom": 414,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.exportPalette",
+      "text": "Export Palette\u2026",
+      "value": "",
+      "title": "Export Palette\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 414,
+        "width": 228.125,
+        "height": 23,
+        "top": 414,
+        "right": 1096.125,
+        "bottom": 437,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.autoUpdate",
+      "text": "Auto Colour Update",
+      "value": "",
+      "title": "Auto Colour Update \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 437,
+        "width": 254.546875,
+        "height": 23,
+        "top": 437,
+        "right": 1122.546875,
+        "bottom": 460,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.duplicateStyle",
+      "text": "Duplicate Style",
+      "value": "",
+      "title": "Duplicate Style \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 489,
+        "width": 224.234375,
+        "height": 23,
+        "top": 489,
+        "right": 1092.234375,
+        "bottom": 512,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.renameStyle",
+      "text": "Rename Style\u2026",
+      "value": "",
+      "title": "Rename Style\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 512,
+        "width": 225.6875,
+        "height": 23,
+        "top": 512,
+        "right": 1093.6875,
+        "bottom": 535,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.deleteStyle",
+      "text": "Delete Style",
+      "value": "",
+      "title": "Delete Style \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 535,
+        "width": 207.0625,
+        "height": 23,
+        "top": 535,
+        "right": 1075.0625,
+        "bottom": 558,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.tintOffset",
+      "text": "Tint Offset\u2026",
+      "value": "",
+      "title": "Tint Offset\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 558,
+        "width": 208.765625,
+        "height": 23,
+        "top": 558,
+        "right": 1076.765625,
+        "bottom": 581,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.tintBlend",
+      "text": "Tint Blend\u2026",
+      "value": "",
+      "title": "Tint Blend\u2026 \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 581,
+        "width": 206.53125,
+        "height": 23,
+        "top": 581,
+        "right": 1074.53125,
+        "bottom": 604,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.missing",
+      "text": "List Missing Colours",
+      "value": "",
+      "title": "List Missing Colours \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 633,
+        "width": 253.453125,
+        "height": 23,
+        "top": 633,
+        "right": 1121.453125,
+        "bottom": 656,
+        "left": 868
+      }
+    },
+    {
+      "id": "colour.contextMenu.recover",
+      "text": "Recover Colours",
+      "value": "",
+      "title": "Recover Colours \u2014 no project is open",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 868,
+        "y": 656,
+        "width": 232.046875,
+        "height": 23,
+        "top": 656,
+        "right": 1100.046875,
+        "bottom": 679,
+        "left": 868
+      }
+    }
+  ],
+  "captures": [
+    "step25-no-project-menu.png",
+    "step25-empty-palette.png",
+    "step25-empty-palette-menu.png",
+    "step25-empty-delete-result.png"
+  ],
+  "pixelSamples": {
+    "no-project-menu": {
+      "chips": {},
+      "size": [
+        1280,
+        800
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "rectangles": {
+        "Red": [
+          255,
+          0,
+          0
+        ],
+        "Green": [
+          0,
+          255,
+          0
+        ]
+      }
+    },
+    "empty-palette": {
+      "chips": {},
+      "size": [
+        261,
+        727
+      ],
+      "clip": {
+        "x": 1019.078125,
+        "y": 44,
+        "width": 261,
+        "height": 727,
+        "top": 44,
+        "right": 1280.078125,
+        "bottom": 771,
+        "left": 1019.078125
+      }
+    },
+    "empty-palette-menu": {
+      "chips": {},
+      "size": [
+        1280,
+        800
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "rectangles": {
+        "Red": [
+          255,
+          0,
+          0
+        ],
+        "Green": [
+          0,
+          255,
+          0
+        ]
+      }
+    },
+    "empty-delete-result": {
+      "chips": {},
+      "size": [
+        1280,
+        800
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "rectangles": {
+        "Red": [
+          153,
+          0,
+          0
+        ],
+        "Green": [
+          0,
+          120,
+          0
+        ]
+      }
+    }
+  },
+  "no-projectEditor": false,
+  "emptyState": {
+    "current": {
+      "paletteId": "pal_01K7JJN8005JWPE8WAEEYS182E",
+      "colourId": null,
+      "styleId": "sty_01K7JJN801N40PRX2ZJEG5Y8WV",
+      "swatch": null
+    },
+    "swatches": {
+      "paletteId": "pal_01K7JJN8005JWPE8WAEEYS182E",
+      "styleId": "sty_01K7JJN801N40PRX2ZJEG5Y8WV",
+      "swatches": []
+    },
+    "controls": [
+      {
+        "id": "colour",
+        "text": "Colour",
+        "title": "",
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": null,
+        "rect": {
+          "x": 1019.078125,
+          "y": 44,
+          "width": 261,
+          "height": 727,
+          "top": 44,
+          "right": 1280.078125,
+          "bottom": 771,
+          "left": 1019.078125
+        }
+      },
+      {
+        "id": "colour.palette",
+        "text": "DefaultRev Colours",
+        "value": "pal_01K7JJN8005JWPE8WAEEYS182E",
+        "title": "Palette",
+        "disabled": false,
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": null,
+        "rect": {
+          "x": 1023.078125,
+          "y": 48,
+          "width": 106,
+          "height": 25,
+          "top": 48,
+          "right": 1129.078125,
+          "bottom": 73,
+          "left": 1023.078125
+        }
+      },
+      {
+        "id": "colour.palette.pal_01M9YHJ28Z783T64P10VE66VR1",
+        "text": "Default",
+        "value": "pal_01M9YHJ28Z783T64P10VE66VR1",
+        "title": "",
+        "disabled": false,
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "id": "colour.palette.pal_01K7JJN8005JWPE8WAEEYS182E",
+        "text": "Rev Colours",
+        "value": "pal_01K7JJN8005JWPE8WAEEYS182E",
+        "title": "",
+        "disabled": false,
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "id": "colour.style",
+        "text": "DayNight",
+        "value": "sty_01K7JJN801N40PRX2ZJEG5Y8WV",
+        "title": "Style of the current scene",
+        "disabled": false,
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": null,
+        "rect": {
+          "x": 1133.078125,
+          "y": 48,
+          "width": 71,
+          "height": 25,
+          "top": 48,
+          "right": 1204.078125,
+          "bottom": 73,
+          "left": 1133.078125
+        }
+      },
+      {
+        "id": "colour.style.sty_01K7JJN801N40PRX2ZJEG5Y8WV",
+        "text": "Day",
+        "value": "sty_01K7JJN801N40PRX2ZJEG5Y8WV",
+        "title": "Used by 1 scene",
+        "disabled": false,
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "id": "colour.style.sty_01K7JJN8022PNY6D5CS0C3KTHB",
+        "text": "Night",
+        "value": "sty_01K7JJN8022PNY6D5CS0C3KTHB",
+        "title": "Not used by a scene",
+        "disabled": false,
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "id": "colour.menuButton",
+        "text": "\u22ef",
+        "value": "",
+        "title": "Colour menu",
+        "disabled": false,
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": null,
+        "rect": {
+          "x": 1208.078125,
+          "y": 48,
+          "width": 29,
+          "height": 25,
+          "top": 48,
+          "right": 1237.078125,
+          "bottom": 73,
+          "left": 1208.078125
+        }
+      },
+      {
+        "id": "colour.addColour",
+        "text": "Add Colour",
+        "value": "",
+        "title": "Add Colour",
+        "disabled": false,
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": null,
+        "rect": {
+          "x": 1023.078125,
+          "y": 77,
+          "width": 83.578125,
+          "height": 23,
+          "top": 77,
+          "right": 1106.65625,
+          "bottom": 100,
+          "left": 1023.078125
+        }
+      },
+      {
+        "id": "colour.addTexture",
+        "text": "Add Texture\u2026",
+        "value": "",
+        "title": "Add Texture\u2026",
+        "disabled": false,
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": null,
+        "rect": {
+          "x": 1110.65625,
+          "y": 77,
+          "width": 96.171875,
+          "height": 23,
+          "top": 77,
+          "right": 1206.828125,
+          "bottom": 100,
+          "left": 1110.65625
+        }
+      },
+      {
+        "id": "colour.editColour",
+        "text": "Edit Colour\u2026",
+        "value": "",
+        "title": "no colour `@current`",
+        "disabled": true,
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": null,
+        "rect": {
+          "x": 1023.078125,
+          "y": 104,
+          "width": 91.1875,
+          "height": 23,
+          "top": 104,
+          "right": 1114.265625,
+          "bottom": 127,
+          "left": 1023.078125
+        }
+      },
+      {
+        "id": "colour.deleteColour",
+        "text": "Delete Colour",
+        "value": "",
+        "title": "Delete Colour",
+        "disabled": false,
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": null,
+        "rect": {
+          "x": 1118.265625,
+          "y": 104,
+          "width": 96.9375,
+          "height": 23,
+          "top": 104,
+          "right": 1215.203125,
+          "bottom": 127,
+          "left": 1118.265625
+        }
+      },
+      {
+        "id": "colour.showNames",
+        "text": "Hide Names",
+        "value": "",
+        "title": "Hide Names",
+        "disabled": false,
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": "true",
+        "rect": {
+          "x": 1023.078125,
+          "y": 131,
+          "width": 88.25,
+          "height": 23,
+          "top": 131,
+          "right": 1111.328125,
+          "bottom": 154,
+          "left": 1023.078125
+        }
+      },
+      {
+        "id": "colour.swatches",
+        "text": "",
+        "title": "",
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": null,
+        "rect": {
+          "x": 1023.078125,
+          "y": 158,
+          "width": 253,
+          "height": 589.40625,
+          "top": 158,
+          "right": 1276.078125,
+          "bottom": 747.40625,
+          "left": 1023.078125
+        }
+      },
+      {
+        "id": "colour.usage",
+        "text": "",
+        "title": "",
+        "ariaDisabled": null,
+        "selected": null,
+        "pressed": null,
+        "rect": {
+          "x": 1023.078125,
+          "y": 751.40625,
+          "width": 253,
+          "height": 15.59375,
+          "top": 751.40625,
+          "right": 1276.078125,
+          "bottom": 767,
+          "left": 1023.078125
+        }
+      }
+    ]
+  },
+  "empty-paletteDisabled": [
+    {
+      "id": "colour.editColour",
+      "text": "Edit Colour\u2026",
+      "value": "",
+      "title": "no colour `@current`",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 1023.078125,
+        "y": 104,
+        "width": 91.1875,
+        "height": 23,
+        "top": 104,
+        "right": 1114.265625,
+        "bottom": 127,
+        "left": 1023.078125
+      }
+    }
+  ],
+  "empty-paletteMenuDisabled": [
+    {
+      "id": "colour.contextMenu.editColour",
+      "text": "Edit Colour\u2026",
+      "value": "",
+      "title": "Edit Colour\u2026 \u2014 no colour `@current`",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 763,
+        "y": 132,
+        "width": 225.09375,
+        "height": 23,
+        "top": 132,
+        "right": 988.09375,
+        "bottom": 155,
+        "left": 763
+      }
+    },
+    {
+      "id": "colour.contextMenu.replaceUses",
+      "text": "Replace Uses of This Colour With\u2026",
+      "value": "",
+      "title": "Replace Uses of This Colour With\u2026 \u2014 give fromColourId and toColourId, or map",
+      "disabled": false,
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 763,
+        "y": 178,
+        "width": 455.046875,
+        "height": 23,
+        "top": 178,
+        "right": 1218.046875,
+        "bottom": 201,
+        "left": 763
+      }
+    }
+  ],
+  "empty-paletteEditor": false,
+  "emptyDeleteBefore": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.494Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.502Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.509Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.513Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.527Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.537Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.541Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.545Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.550Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.555Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.560Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.566Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.572Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.581Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.934Z",
+        "objectCount": 3
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.943Z",
+        "objectCount": 3
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.952Z",
+        "objectCount": 2
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.959Z",
+        "objectCount": 3
+      },
+      {
+        "index": 19,
+        "stepId": "u-19",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.969Z",
+        "objectCount": 3
+      },
+      {
+        "index": 20,
+        "stepId": "u-20",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.976Z",
+        "objectCount": 3
+      }
+    ],
+    "position": 20,
+    "cleanPosition": 0,
+    "total": 20
+  },
+  "emptyDeleteAfter": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.494Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.502Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.509Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.513Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.527Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.537Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.541Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.545Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.550Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.555Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.560Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.566Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.572Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.581Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.934Z",
+        "objectCount": 3
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.943Z",
+        "objectCount": 3
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.952Z",
+        "objectCount": 2
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.959Z",
+        "objectCount": 3
+      },
+      {
+        "index": 19,
+        "stepId": "u-19",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.969Z",
+        "objectCount": 3
+      },
+      {
+        "index": 20,
+        "stepId": "u-20",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.976Z",
+        "objectCount": 3
+      }
+    ],
+    "position": 20,
+    "cleanPosition": 0,
+    "total": 20
+  },
+  "emptyDeleteMessage": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent acting: mcp (History)\nError colour.swatch.delete\n\ninvalid parameters for colour.swatch.delete: /colourId: required\n\nDetails\nOK",
+  "after": {
+    "entries": [
+      {
+        "index": 1,
+        "stepId": "u-1",
+        "label": "Delete Elements",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.494Z",
+        "objectCount": 4
+      },
+      {
+        "index": 2,
+        "stepId": "u-2",
+        "label": "Add Palette",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.502Z",
+        "objectCount": 11
+      },
+      {
+        "index": 3,
+        "stepId": "u-3",
+        "label": "New Elements",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.509Z",
+        "objectCount": 4
+      },
+      {
+        "index": 4,
+        "stepId": "u-4",
+        "label": "Create Drawing",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.513Z",
+        "objectCount": 3
+      },
+      {
+        "index": 5,
+        "stepId": "u-5",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.527Z",
+        "objectCount": 3
+      },
+      {
+        "index": 6,
+        "stepId": "u-6",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.537Z",
+        "objectCount": 2
+      },
+      {
+        "index": 7,
+        "stepId": "u-7",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.541Z",
+        "objectCount": 3
+      },
+      {
+        "index": 8,
+        "stepId": "u-8",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.545Z",
+        "objectCount": 2
+      },
+      {
+        "index": 9,
+        "stepId": "u-9",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.550Z",
+        "objectCount": 3
+      },
+      {
+        "index": 10,
+        "stepId": "u-10",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.555Z",
+        "objectCount": 2
+      },
+      {
+        "index": 11,
+        "stepId": "u-11",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.560Z",
+        "objectCount": 3
+      },
+      {
+        "index": 12,
+        "stepId": "u-12",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.566Z",
+        "objectCount": 2
+      },
+      {
+        "index": 13,
+        "stepId": "u-13",
+        "label": "Rectangle Tool",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.572Z",
+        "objectCount": 3
+      },
+      {
+        "index": 14,
+        "stepId": "u-14",
+        "label": "Paint",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:22.581Z",
+        "objectCount": 2
+      },
+      {
+        "index": 15,
+        "stepId": "u-15",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.934Z",
+        "objectCount": 3
+      },
+      {
+        "index": 16,
+        "stepId": "u-16",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.943Z",
+        "objectCount": 3
+      },
+      {
+        "index": 17,
+        "stepId": "u-17",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.952Z",
+        "objectCount": 2
+      },
+      {
+        "index": 18,
+        "stepId": "u-18",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.959Z",
+        "objectCount": 3
+      },
+      {
+        "index": 19,
+        "stepId": "u-19",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.969Z",
+        "objectCount": 3
+      },
+      {
+        "index": 20,
+        "stepId": "u-20",
+        "label": "Remove Colour",
+        "source": "agent",
+        "agentSessionId": "s1-069875",
+        "agentName": "mcp",
+        "time": "2026-12-16T04:25:23.976Z",
+        "objectCount": 3
+      }
+    ],
+    "position": 20,
+    "cleanPosition": 0,
+    "total": 20
+  }
+}

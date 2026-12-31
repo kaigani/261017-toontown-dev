@@ -1,0 +1,50 @@
+[
+  {
+    "check": "Red round(255*.75),0,round(255*.25) = 191,0,64",
+    "pass": true,
+    "detail": {
+      "rgba": "#BF0040FF"
+    }
+  },
+  {
+    "check": "Glass alpha round(128+127*.25) = 160",
+    "pass": true,
+    "detail": {
+      "rgba": "#BFBFFFA0"
+    }
+  },
+  {
+    "check": "every swatch value restored",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "default preview is half red",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "blue25 preview matches commit",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "one Blend Style",
+    "pass": true,
+    "detail": null
+  },
+  {
+    "check": "blend chip visible",
+    "pass": false,
+    "detail": {
+      "x": 482,
+      "y": 255,
+      "width": 0,
+      "height": 0,
+      "top": 255,
+      "right": 482,
+      "bottom": 255,
+      "left": 482
+    }
+  }
+]

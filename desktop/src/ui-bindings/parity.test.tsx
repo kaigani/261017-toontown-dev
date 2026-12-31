@@ -23,6 +23,7 @@ import {
 import { CATEGORIES } from '../prefs/categories';
 import { itemRef } from '../shell/toolbarItems';
 import { callSitesOf, isProductFile, rustCallSites, tsCallSites } from '../test-support/callSites';
+import timelineLayout from '../timeline/timeline-layout.json';
 import menu from './menu.json';
 import { collect, GUI_ONLY_REASONS, type Action } from './parity';
 
@@ -71,11 +72,88 @@ const SESSIONS = {
 
 /** A host whose answers show every conditional part of a surface: an agent connected, history entries, a recovery
  *  entry, keymap bindings that can clash. */
+interface EffectSchema {
+  readonly properties: Readonly<Record<string, { readonly default: unknown }>>;
+}
+
+const COLOUR_LIST = {
+  palettes: [
+    {
+      id: 'pal_1',
+      name: 'Main',
+      hidden: false,
+      styles: [
+        { id: 'sty_day', name: 'Day' },
+        { id: 'sty_night', name: 'Night' },
+      ],
+      swatchCount: 3,
+    },
+    {
+      id: 'pal_2',
+      name: 'Effects',
+      hidden: false,
+      styles: [{ id: 'sty_fx', name: 'Default' }],
+      swatchCount: 0,
+    },
+  ],
+  currentPaletteId: 'pal_1',
+};
+const COLOUR_PALETTE = {
+  id: 'pal_1',
+  name: 'Main',
+  styles: COLOUR_LIST.palettes[0]?.styles ?? [],
+  swatches: [
+    {
+      colourId: 'col_skin',
+      name: 'Skin',
+      kind: 'solid',
+      deformable: false,
+      values: { sty_day: { rgba: '#F2D3B4FF' } },
+    },
+    {
+      colourId: 'col_sky',
+      name: 'Sky',
+      kind: 'linearGradient',
+      deformable: false,
+      values: {
+        sty_day: {
+          stops: [
+            { position: 0, rgba: '#FFFFFFFF' },
+            { position: 1, rgba: '#0000FFFF' },
+          ],
+        },
+      },
+    },
+    {
+      colourId: 'col_wood',
+      name: 'Wood',
+      kind: 'texture',
+      deformable: false,
+      values: { sty_day: { image: 'img_1', tile: true, width: 4, height: 4 } },
+      thumbnail: 'iVBORw0KGgo=',
+    },
+  ],
+  hidden: false,
+};
+
 function host(project: boolean): ScriptedHost {
   return createScriptedHost({
     'app.state.get': () => ok(project ? PROJECT_STATE : NO_PROJECT_STATE),
+    // The rail with the Effect tools palette beside the drawing tools (M7 C7.2b, design note 5 §3), and the Effect
+    // preview panel's tab beside the history's (M7 C7.3b, design note 7 §8).
     'workspace.get': () =>
-      ok({ ...DEFAULT_LAYOUT, mainToolbar: { visible: true, items: TOOLBAR }, fullScreen: DEFAULT_LAYOUT }),
+      ok({
+        ...DEFAULT_LAYOUT,
+        docks: {
+          ...DEFAULT_LAYOUT.docks,
+          right: DEFAULT_LAYOUT.docks.right.map((d) =>
+            d.current === 'history' ? { ...d, tabs: [...d.tabs, 'effectPreview'] } : d,
+          ),
+        },
+        toolPalettes: [...DEFAULT_LAYOUT.toolPalettes, { id: 'effectTools', visible: true, floating: false }],
+        mainToolbar: { visible: true, items: TOOLBAR },
+        fullScreen: DEFAULT_LAYOUT,
+      }),
     'tool.list': () => ok({ tools: TOOLS.map((toolId) => ({ toolId })), activeToolId: 'brush' }),
     'view.list': () => ok([{ viewId: 'cameraView', type: 'camera' }]),
     'agent.server.status': () => ok(SESSIONS),
@@ -159,6 +237,48 @@ function host(project: boolean): ScriptedHost {
         ],
       }),
     'anim.camera.current.get': () => ok({ cameraId: 'cam_1' }),
+    // The Colour panel (M7 C7.1b, design note 3 §3): two palettes, the current one with a solid, a gradient and a texture.
+    'colour.palette.list': () => ok(COLOUR_LIST),
+    'colour.palette.get': () => ok(COLOUR_PALETTE),
+    // The list queries (design note 3 §3.6): the swatches in the scene's style, the styles with their scenes, a use.
+    'colour.swatch.list': () =>
+      ok({
+        paletteId: 'pal_1',
+        styleId: 'sty_day',
+        swatches: COLOUR_PALETTE.swatches.map((s, index) => ({
+          colourId: s.colourId,
+          name: s.name,
+          kind: s.kind,
+          index,
+          deformable: s.deformable,
+          value: s.values.sty_day,
+        })),
+      }),
+    'colour.style.list': () =>
+      ok({
+        styles: [
+          { id: 'sty_day', name: 'Day', index: 0, sceneIds: ['sc_1'] },
+          { id: 'sty_night', name: 'Night', index: 1, sceneIds: [] },
+        ],
+      }),
+    'colour.usage.list': (p) =>
+      ok({
+        uses: [{ colourId: p['colourId'], drawingId: 'dr_1', zones: 1, lines: 0, brushStrokes: 0, texts: 0 }],
+        pens: [],
+        total: 1,
+      }),
+    'colour.current.get': () =>
+      ok({ paletteId: 'pal_1', colourId: 'col_skin', styleId: 'sty_day', swatch: null }),
+    'colour.sceneStyles.get': () => ok({ sceneId: 'sc_1', styles: { pal_1: 'sty_day', pal_2: 'sty_fx' } }),
+    'colour.missing.list': () =>
+      ok({ missing: [{ colourId: 'col_gone', drawingIds: ['dr_1'], recoverable: true }] }),
+    'colour.swatch.get': () =>
+      ok({
+        paletteId: 'pal_1',
+        index: 0,
+        swatch: COLOUR_PALETTE.swatches[0],
+        resolved: { rgba: '#F2D3B4FF' },
+      }),
     // The toolbar customisation sheet (M4 C4.4a): the main toolbar's items and the items it allows.
     'window.toolbar.list': () =>
       ok([
@@ -174,6 +294,18 @@ function host(project: boolean): ScriptedHost {
     'tool.settings.get': () =>
       ok({ placeBehind: false, drawTopLayer: false, snapToContour: false, symmetry: { mode: 'none' } }),
     'colour.gapClosing.get': () => ok({ mode: 'off', tolerancesPx: { small: 3, medium: 8, large: 16 } }),
+    // Preferences › Display, "Final pictures" (M7 C7.2b, design note 5 §5.4).
+    'fx.renderer.options.get': () =>
+      ok({
+        values: {
+          interactiveAntialiasing: false,
+          overlayBuffering: true,
+          finalHighQualityTextures: true,
+          finalTextureCacheMB: 2048,
+          previewCacheMB: 300,
+        },
+      }),
+    'fx.renderer.capabilities.get': () => ok({ recommendedTextureCacheMB: 1024 }),
     // The Timeline (M5 C5.1b): a parent peg with a child, a collapsed parent, a clipping effect, a cell selection.
     'timeline.view.set': () => ok({ zoomLevel: 6, firstFrame: 1, lastFrame: 60 }),
     'timeline.rows.list': () => ok(TIMELINE_ROWS),
@@ -242,6 +374,16 @@ const TIMELINE_ROWS = (() => {
       row({ elementId: 'el_clip', name: 'Clip', type: 'clipping', locked: true }),
       row({ elementId: 'el_rig', name: 'Rig', type: 'skeleton' }),
       row({ elementId: 'el_bone', name: 'Bone 1', type: 'bone', depth: 1, parentId: 'el_rig' }),
+      row({ elementId: 'el_blur', name: 'Blur 1', type: 'blur' }),
+      row({
+        elementId: 'el_snow',
+        name: 'Snow 1',
+        type: 'particleNature',
+        blocks: [
+          { blockId: 'pb_1', type: 'snow', start: 1, end: 12 },
+          { blockId: 'pb_2', type: 'rain', start: 13, end: 24 },
+        ],
+      }),
     ],
   };
 })();
@@ -269,10 +411,10 @@ const TOOL_OPTIONS: Record<string, Record<string, unknown>> = {
   },
 };
 
-function mount(h: ScriptedHost, floatPanel?: string) {
+function mount(h: ScriptedHost, floatPanel?: string, surface?: 'colourEditor') {
   render(
     <HostProvider api={createHostApi(h)}>
-      <App {...(floatPanel ? { floatPanel } : {})} />
+      <App {...(floatPanel ? { floatPanel } : {})} {...(surface ? { surface } : {})} />
     </HostProvider>,
   );
 }
@@ -409,10 +551,45 @@ async function surfaces(): Promise<Surface[]> {
       fireEvent.keyDown(menu, { key: 'Escape' });
     });
   }
+  // M7 C7.1b (03 §8.7; design note 3 §6): with the Edit Texture tool active, the Drawing family's menu leads with Copy and
+  // Paste Fill Mapping.
+  h.handlers['tool.active.get'] = () => ok({ toolId: 'editTexture' });
+  act(() => {
+    h.event('tool.active.changed', { toolId: 'editTexture' });
+  });
+  // The canvas reads the active tool on the event; the menu is collected once that read has answered.
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+  mark(h);
+  act(() => {
+    fireEvent.contextMenu(view, { clientX: 40, clientY: 40 });
+  });
+  const fillMenu = await waitFor(() => {
+    const m = document.querySelector('[data-tt-id="cameraView.drawingMenu"]');
+    if (!m?.querySelector('[data-tt-command="colour.fillMapping.get"]'))
+      throw new Error('no Edit Texture menu');
+    return m;
+  });
+  out.push(await settled('viewContextMenu:editTexture', fillMenu));
+  act(() => {
+    fireEvent.keyDown(fillMenu, { key: 'Escape' });
+  });
 
   // The Timeline's context menus (M5 C5.1b; view note §5): a row's, the cells' and the ruler's, each with the dialogs
   // its items open (view note §7).
   const timelineMenus: [string, string, () => void, string[]][] = [
+    // The toolbar's Add and its quick-add for an effect (04 line 226; ruling G-47 item 5).
+    ...(['timeline.add', 'timeline.addEffect'] as const).map((id): [string, string, () => void, string[]] => [
+      id === 'timeline.add' ? 'add' : 'addEffect',
+      `${id}Menu`,
+      () => {
+        const b = document.querySelector(`[data-tt-id="${id}"]`);
+        if (!b) throw new Error(`no ${id}`);
+        fireEvent.click(b);
+      },
+      [],
+    ]),
     [
       'row',
       'timeline.rowMenu',
@@ -441,16 +618,18 @@ async function surfaces(): Promise<Surface[]> {
       },
       [],
     ],
-    ...(['skeleton:el_rig', 'bone:el_bone'] as const).map((k): [string, string, () => void, string[]] => [
-      `row:${k.split(':')[0]}`,
-      'timeline.rowMenu',
-      () => {
-        const r = document.querySelector(`[data-tt-id="timeline.row.${k.split(':')[1]}"]`);
-        if (!r) throw new Error('no Timeline row rendered');
-        fireEvent.contextMenu(r, { clientX: 40, clientY: 300 });
-      },
-      [],
-    ]),
+    ...(['skeleton:el_rig', 'bone:el_bone', 'blur:el_blur', 'particles:el_snow'] as const).map(
+      (k): [string, string, () => void, string[]] => [
+        `row:${k.split(':')[0]}`,
+        'timeline.rowMenu',
+        () => {
+          const r = document.querySelector(`[data-tt-id="timeline.row.${k.split(':')[1]}"]`);
+          if (!r) throw new Error('no Timeline row rendered');
+          fireEvent.contextMenu(r, { clientX: 40, clientY: 300 });
+        },
+        [],
+      ],
+    ),
     [
       'cells',
       'timeline.cellMenu',
@@ -460,6 +639,20 @@ async function surfaces(): Promise<Surface[]> {
         fireEvent.contextMenu(t, { clientX: 40, clientY: 5 });
       },
       ['timeline.cell.extendChildren'],
+    ],
+    [
+      'cells:particles',
+      'timeline.cellMenu',
+      () => {
+        const t = document.querySelector('[data-tt-id="timeline.tracks"]');
+        if (!t) throw new Error('no Timeline tracks rendered');
+        // The particle effect's row: the eighth shown, for the one under the collapsed group is not.
+        fireEvent.contextMenu(t, {
+          clientX: 40,
+          clientY: 7 * timelineLayout.rowHeight + 5,
+        });
+      },
+      [],
     ],
     [
       'ruler',
@@ -686,6 +879,24 @@ async function surfaces(): Promise<Surface[]> {
   act(() => {
     help.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
   });
+  // The tint dialogs (M7 C7.1b, design note 3 §5), opened by the kernel's notice.
+  for (const [mode, title] of [
+    ['offset', 'Tint Offset'],
+    ['blend', 'Tint Blend'],
+  ] as const) {
+    mark(h);
+    act(() => {
+      h.event('shell.tintDialog', { open: true, mode, paletteId: 'pal_1', styleId: 'sty_day' });
+    });
+    const tint = await screen.findByRole('dialog', { name: title });
+    out.push(await settled(`dialog:${title}`, tint));
+    act(() => {
+      tint.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
+    });
+    await waitFor(() => {
+      if (screen.queryByRole('dialog', { name: title })) throw new Error(`${title} still open`);
+    });
+  }
   // A job's progress window (Cancel).
   mark(h);
   act(() => {
@@ -1520,6 +1731,370 @@ async function surfaces(): Promise<Surface[]> {
       throw new Error('no recording options yet');
   });
   out.push(await settled('float:motionRecording', document.body));
+  cleanup();
+
+  // M7 C7.2b (design note 5 §5): an effect's page for each type, with the kernel's own facts of the type, and under Shake
+  // the presets with their two menus and the dialogs that ask for a name.
+  const effectTypes = (
+    readJson('desktop/src/test-support/effect-types.json') as {
+      types: {
+        type: string;
+        paramsSchema: EffectSchema;
+        particleTypes?: { type: string; paramsSchema: EffectSchema; spriteSets: string[] }[];
+      }[];
+    }
+  ).types;
+  for (const type of ['colourTransform', 'clipping', 'dropShadow', 'blur', 'shake']) {
+    const facts = effectTypes.find((t) => t.type === type);
+    if (!facts) throw new Error(`no facts of ${type}`);
+    const values = Object.fromEntries(
+      Object.entries(facts.paramsSchema.properties).map(([name, p]) => [name, p.default]),
+    );
+    const fx = host(true);
+    fx.handlers['cell.selection.get'] = () =>
+      ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_fx', currentFrame: 1 });
+    fx.handlers['element.get'] = () =>
+      ok({ ...BONE_ELEMENT, id: 'el_fx', name: 'Fx', elementType: type, start: 1, duration: 24, loops: 1 });
+    fx.handlers['playback.state.get'] = () => ok({ playing: false });
+    fx.handlers['fx.types.get'] = () => ok(facts);
+    fx.handlers['fx.get'] = () =>
+      ok({
+        id: 'el_fx',
+        type,
+        startFrame: 1,
+        duration: 24,
+        loops: 1,
+        animated: false,
+        dynamic: {},
+        slots: type === 'clipping' ? [{ slot: 'mask', elementId: 'el_m', childIds: ['el_bob'] }] : [],
+      });
+    const transform = { xAxis: { x: 1, y: 0 }, yAxis: { x: 0, y: 1 }, origin: { x: 0, y: 0 } };
+    fx.handlers['fx.params.get'] = () =>
+      ok({
+        values: { ...values, ...(type === 'dropShadow' ? { transform } : {}) },
+        isKeyframe: false,
+        derived: {},
+      });
+    fx.handlers['fx.preset.list'] = () =>
+      ok({
+        presets: [
+          {
+            id: 'user.1',
+            name: 'Mine',
+            effectType: type,
+            source: 'user',
+            particleType: null,
+            variant: null,
+            tags: [],
+          },
+        ],
+      });
+    fx.handlers['fx.preset.get'] = () => ok({ thumbnail: 'iVBORw0KGgo=' });
+    mount(fx, 'properties');
+    await screen.findByText('Draw on Top Layer');
+    mark(fx);
+    act(() => {
+      fireEvent.click(screen.getByRole('tab', { name: 'Element' }));
+    });
+    await waitFor(() => {
+      if (!document.querySelector('[data-tt-id="properties.effect"]')) throw new Error(`no ${type} page yet`);
+    });
+    if (type === 'shake')
+      await waitFor(() => {
+        if (!document.querySelector('[data-tt-id="properties.effect.presets.user.1"] img'))
+          throw new Error('no preset picture yet');
+      });
+    out.push(await settled(`float:properties:${type}`, document.body));
+    if (type === 'shake') {
+      const menuOf = async (open: () => void) => {
+        mark(fx);
+        act(open);
+        return screen.findByRole('menu');
+      };
+      const presetMenuOpen = () =>
+        menuOf(() => {
+          const b = document.querySelector('[data-tt-id="properties.effect.presets.user.1"]');
+          if (b) fireEvent.contextMenu(b);
+        });
+      out.push(await settled('presetContextMenu', await presetMenuOpen()));
+      fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+      const gridMenuOpen = () =>
+        menuOf(() => {
+          document.querySelector<HTMLElement>('[data-tt-id="properties.effect.presets.menu"]')?.click();
+        });
+      out.push(await settled('presetsContextMenu', await gridMenuOpen()));
+      fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+      const dialogs = [
+        [
+          'Save as Preset',
+          () => document.querySelector<HTMLElement>('[data-tt-id="properties.effect.presets.save"]')?.click(),
+        ],
+        [
+          'Rename Preset',
+          () => {
+            screen.getByRole('menuitem', { name: 'Rename…' }).click();
+          },
+        ],
+      ] as const;
+      for (const [title, open] of dialogs) {
+        if (title === 'Rename Preset') {
+          await presetMenuOpen();
+          await waitFor(() => {
+            if (screen.getByRole('menuitem', { name: 'Rename…' }).getAttribute('aria-disabled') === 'true')
+              throw new Error('Rename not enabled');
+          });
+        }
+        mark(fx);
+        act(() => {
+          open();
+        });
+        const dialog = await screen.findByRole('dialog', { name: title });
+        out.push(await settled(`dialog:${title}`, dialog));
+        act(() => {
+          dialog.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
+        });
+        await waitFor(() => {
+          if (screen.queryByRole('dialog', { name: title })) throw new Error(`${title} still open`);
+        });
+      }
+    }
+    cleanup();
+  }
+
+  // M7 C7.3b (design note 7 §6): a particle effect's page for both effect types, a snow block among others and a magic
+  // one with its variants, and the count that comes after it.
+  for (const [type, elementType, particleType, variant] of [
+    ['natureParticles', 'particleNature', 'snow', null],
+    ['actionParticles', 'particleImpact', 'magic', 'bubbles'],
+  ] as const) {
+    const facts = effectTypes.find((t) => t.type === type);
+    const own = facts?.particleTypes?.find((t) => t.type === particleType);
+    if (!own) throw new Error(`no facts of ${particleType}`);
+    const values = Object.fromEntries(
+      Object.entries(own.paramsSchema.properties).map(([name, p]) => [name, p.default]),
+    );
+    const fx = host(true);
+    fx.handlers['cell.selection.get'] = () =>
+      ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_fx', currentFrame: 1 });
+    fx.handlers['element.get'] = () =>
+      ok({ ...BONE_ELEMENT, id: 'el_fx', name: 'Fx', elementType, start: 1, duration: 48, loops: 1 });
+    fx.handlers['playback.state.get'] = () => ok({ playing: false });
+    fx.handlers['fx.types.get'] = () => ok(facts);
+    fx.handlers['fx.spriteSet.list'] = () =>
+      ok({
+        spriteSets: own.spriteSets.map((id) => ({
+          id,
+          name: id,
+          particleTypes: [particleType],
+          variantCount: 1,
+        })),
+      });
+    fx.handlers['effect_page'] = () => ({
+      effectId: 'el_fx',
+      asked: 1,
+      frame: 1,
+      inside: true,
+      first: 1,
+      last: 48,
+      count: 2,
+      previousBlock: null,
+      nextBlock: 25,
+      block: {
+        id: 'pb_1',
+        index: 0,
+        type: particleType,
+        variant,
+        presetId: null,
+        seed: 7,
+        spriteSetId: null,
+      },
+      known: true,
+      bounces: false,
+      values: { ...values, firstFrame: 1, duration: 24, simulationStart: 1 },
+      isKeyframe: false,
+      animated: false,
+      previousKey: null,
+      nextKey: 30,
+      drawings: 0,
+      liveCount: null,
+    });
+    fx.handlers['fx.params.get'] = () => ok({ values: {}, isKeyframe: false, derived: { liveCount: 12 } });
+    fx.handlers['fx.preset.list'] = () =>
+      ok({
+        presets: [
+          {
+            id: 'builtin.one',
+            name: 'One',
+            effectType: type,
+            source: 'builtin',
+            particleType,
+            variant: null,
+            tags: [],
+          },
+        ],
+      });
+    fx.handlers['fx.preset.get'] = () => ok({ thumbnail: 'iVBORw0KGgo=' });
+    mount(fx, 'properties');
+    await screen.findByText('Draw on Top Layer');
+    mark(fx);
+    act(() => {
+      fireEvent.click(screen.getByRole('tab', { name: 'Element' }));
+    });
+    await screen.findByText('12 at this frame');
+    await waitFor(() => {
+      if (!document.querySelector('[data-tt-id="properties.effect.presets.builtin.one"] img'))
+        throw new Error('no preset picture yet');
+    });
+    out.push(await settled(`float:properties:${type}`, document.body));
+    cleanup();
+  }
+
+  // M7 C7.3b (design note 7 §8): the Effect preview panel, at rest with a kept frame, then while a job renders.
+  for (const rendering of [false, true]) {
+    const preview = host(true);
+    preview.handlers['fx.preview.options.get'] = () =>
+      ok({ size: 'quarter', followCurrentFrame: true, defaultRange: 'single' });
+    preview.handlers['fx.preview.status.get'] = () =>
+      ok({
+        rendering,
+        ...(rendering ? { jobId: 'job_1', step: 'frame 2 of 9', progress: 0.1 } : {}),
+        cacheUsedMB: 0.5,
+        usedPercent: 0.3,
+        sizes: [{ size: 'quarter', width: 480, height: 270 }],
+      });
+    mark(preview);
+    mount(preview, 'effectPreview');
+    await screen.findByText('Quarter (480 x 270)');
+    await screen.findByRole('button', { name: rendering ? 'Stop' : 'Render' });
+    out.push(await settled(`float:effectPreview${rendering ? ':rendering' : ''}`, document.body));
+    cleanup();
+  }
+
+  // M7 C7.1b (design note 3 §3): the Colour panel in a floating window, its context menu, and the dialogs of the
+  // colour commands that collect a value first (§3.4).
+  const colour = host(true);
+  mark(colour);
+  mount(colour, 'colour');
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="colour.swatch.col_wood"]')) throw new Error('no swatches yet');
+  });
+  out.push(await settled('float:colour', document.body));
+  // A pointer resting on a swatch counts its uses (design note 3 §3.6).
+  mark(colour);
+  const skin = document.querySelector('[data-tt-id="colour.swatch.col_skin"]');
+  if (skin) fireEvent.pointerEnter(skin);
+  await waitFor(
+    () => {
+      if (document.querySelector('[data-tt-id="colour.usage"]')?.textContent !== 'Skin: 1 use in 1 drawing')
+        throw new Error('no usage line yet');
+    },
+    { timeout: 3000 },
+  );
+  out.push(await settled('float:colour:usage', document.body));
+  if (skin) fireEvent.pointerLeave(skin);
+  const openColourMenu = async () => {
+    act(() => {
+      document.querySelector<HTMLElement>('[data-tt-id="colour.menuButton"]')?.click();
+    });
+    return screen.findByRole('menu');
+  };
+  mark(colour);
+  out.push(await settled('colourContextMenu', await openColourMenu()));
+  // Each item that opens a dialog: the dialog as it settles.
+  const colourDialogs: [string, string][] = [
+    ['newPalette', 'New Palette'],
+    ['renamePalette', 'Rename Palette'],
+    ['renameStyle', 'Rename Style'],
+    ['exportPalette', 'Export Palette'],
+    ['replaceUses', 'Replace Uses of a Colour'],
+    ['missing', 'Missing Colours'],
+  ];
+  for (const [item, title] of colourDialogs) {
+    if (!screen.queryByRole('menu')) await openColourMenu();
+    mark(colour);
+    act(() => {
+      document.querySelector<HTMLElement>(`[data-tt-id="colour.contextMenu.${item}"]`)?.click();
+    });
+    const dialog = await screen.findByRole('dialog', { name: title });
+    out.push(await settled(`dialog:${title}`, dialog));
+    act(() => {
+      dialog.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
+    });
+    await waitFor(() => {
+      if (screen.queryByRole('dialog', { name: title })) throw new Error(`${title} still open`);
+    });
+  }
+  cleanup();
+
+  // M7 C7.1b (design note 3 §4): the colour editor's own window, on the current colour.
+  const colourEditor = host(true);
+  colourEditor.editorTarget = { paletteId: 'pal_1', colourId: 'col_skin', styleId: 'sty_day' };
+  mark(colourEditor);
+  mount(colourEditor, undefined, 'colourEditor');
+  await waitFor(() => {
+    if (document.querySelector<HTMLInputElement>('[data-tt-id="colourEditor.name"]')?.value !== 'Skin')
+      throw new Error('the editor has not read its swatch');
+  });
+  out.push(await settled('colourEditor', document.body));
+  cleanup();
+
+  // The same window on a gradient: the gradient bar, its add row and its stops (design note 3 §4.3).
+  const gradientEditor = host(true);
+  gradientEditor.handlers['colour.swatch.get'] = () =>
+    ok({
+      paletteId: 'pal_1',
+      index: 1,
+      swatch: {
+        colourId: 'col_sky',
+        name: 'Sky',
+        kind: 'linearGradient',
+        deformable: false,
+        values: {
+          sty_day: {
+            stops: [
+              { position: 0, rgba: '#000000FF' },
+              { position: 1, rgba: '#FFFFFFFF' },
+            ],
+          },
+        },
+      },
+      resolved: {},
+    });
+  gradientEditor.editorTarget = { paletteId: 'pal_1', colourId: 'col_sky', styleId: 'sty_day' };
+  mark(gradientEditor);
+  mount(gradientEditor, undefined, 'colourEditor');
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="colourEditor.stop.1"]'))
+      throw new Error('the bar has not drawn');
+  });
+  out.push(await settled('colourEditor:gradient', document.body));
+  cleanup();
+
+  // The same window on a texture: its properties (design note 3 §4.5).
+  const textureEditor = host(true);
+  textureEditor.handlers['colour.swatch.get'] = () =>
+    ok({
+      paletteId: 'pal_1',
+      index: 2,
+      swatch: {
+        colourId: 'col_wood',
+        name: 'Wood',
+        kind: 'texture',
+        deformable: false,
+        values: { sty_day: { image: 'textures/wood.png', tile: true, width: 64, height: 32 } },
+      },
+      resolved: { image: 'textures/wood.png', tile: true, width: 64, height: 32 },
+      width: 64,
+      height: 32,
+    });
+  textureEditor.editorTarget = { paletteId: 'pal_1', colourId: 'col_wood', styleId: 'sty_day' };
+  mark(textureEditor);
+  mount(textureEditor, undefined, 'colourEditor');
+  await waitFor(() => {
+    if (document.querySelector<HTMLInputElement>('[data-tt-id="textureProperties.name"]')?.value !== 'Wood')
+      throw new Error('the texture properties have not read their swatch');
+  });
+  out.push(await settled('colourEditor:texture', document.body));
   cleanup();
   return out;
 }

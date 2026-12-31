@@ -56,6 +56,7 @@ def _load(name: str, file: str):
 d39 = _load("c43d39flows", "c43-d39-bindings.py")
 e2e, e6 = d39.e2e, d39.e6
 choose_menu, key, type_text, spec_line = d39.choose_menu, d39.key, d39.type_text, d39.spec_line
+type_path = d39.type_path
 
 VK_CONTROL, VK_SHIFT, VK_MENU, VK_RETURN, VK_ESCAPE = 0x11, 0x10, 0x12, 0x0D, 0x1B
 #: The commands a flow's choice can send; anything else the page sends is recorded beside the row, not compared.
@@ -79,6 +80,12 @@ FLOW_COMMANDS = {
     "anim.stretch.apply",
     # M6 C6.2b: Cut Special on pegs or elements (the channel dialog, 05 §15).
     "anim.channel.cut",
+    # M7 C7.1b: the Colour panel's dialogs and questions (`colour_rows`).
+    "colour.palette.create", "colour.palette.rename", "colour.style.rename", "colour.palette.delete",
+    "colour.palette.export", "colour.recolour.apply", "colour.recovery.run", "colour.tintOffset.apply",
+    "colour.tintBlend.apply",
+    # M7 C7.2b: the preset dialogs and questions (`effects_flows`).
+    "fx.preset.create", "fx.preset.rename", "fx.preset.delete",
 }
 
 
@@ -88,7 +95,9 @@ def _ipc(self, body: str) -> None:
         outer = json.loads(body)
         req = json.loads(outer["json"]) if isinstance(outer, dict) and isinstance(outer.get("json"), str) else outer
         call = {"command": req.get("command"), "params": req.get("params") or {}}
-        if (req.get("options") or {}).get("dryRun"):
+        # A dry run is an option, or a `dryRun: true` parameter where the command declares one (the tint dialogs'
+        # previews, M7 C7.1b).
+        if (req.get("options") or {}).get("dryRun") or call["params"].get("dryRun") is True:
             call["dryRun"] = True
         self.calls.append(call)
     except (ValueError, TypeError, KeyError, AttributeError):
@@ -334,7 +343,7 @@ def unsaved_rows(t: Flows, only_quit: str | None) -> list:
 
     async def open_done(ctx):
         await asyncio.sleep(1.8)
-        type_text(str(fx["other"]))
+        type_path(fx["other"])
         key(VK_RETURN)
         await asyncio.sleep(3.0)
 
@@ -445,7 +454,7 @@ def save_as_rows(t: Flows) -> list:
         async def flow(ctx, choice=choice, button=button):
             choose_menu(["File", "Save As"])
             await asyncio.sleep(1.8)
-            type_text(str(fx["other"]))
+            type_path(fx["other"])
             key(VK_RETURN)
             await asyncio.sleep(1.2)
             key(0x59 if choice == "yes" else 0x4E)  # the native "replace?" question: Y or N
@@ -534,7 +543,7 @@ def default_rows(t: Flows) -> list:
     async def import_enter(ctx):
         t.click("keymap.import")
         await asyncio.sleep(1.8)
-        type_text(str(keys_file))
+        type_path(keys_file)
         key(VK_RETURN)
         if not await t.wait_for("message.keymap.importMode"):
             raise RuntimeError("the Merge / Replace / Cancel question did not appear")
@@ -612,7 +621,7 @@ def keymap_rows(t: Flows) -> list:
         async def flow(ctx, choice=choice, button=button):
             t.click("keymap.import")
             await asyncio.sleep(1.8)
-            type_text(str(keys_file))
+            type_path(keys_file)
             key(VK_RETURN)
             if not await t.wait_for("message.keymap.importMode"):
                 raise RuntimeError("the Merge / Replace / Cancel question did not appear")
@@ -1339,7 +1348,7 @@ def dismiss_rows(t: Flows) -> list:
         junk.write_bytes(b"this is not a project package")
         choose_menu(["File", "Open"])
         await asyncio.sleep(1.8)
-        type_text(str(junk))
+        type_path(junk)
         key(VK_RETURN)
         await asyncio.sleep(2.5)
         ident = t.cdp.js("document.querySelector('[role=alertdialog]')?.dataset.ttId")
@@ -2106,6 +2115,542 @@ def xsheet_rows(t: Flows) -> list:
     return rows
 
 
+def colour_rows(t: Flows) -> list:
+    """The Colour panel's dialogs and questions (M7 C7.1b; 03 §2.2, §3.6, §3.7, §4.5, §4.6, §9.3, §15; M7 design note 3
+    §3.5), each choice of each: opened from the panel's context menu (a real secondary click on the panel, then a real
+    click on the item), a typed value or the dialog's own default, then a real click on its button (or a real Enter on a
+    question). OK sends exactly the command the dialog completes; Cancel sends nothing and changes nothing. Every row
+    starts from its own fixture: the palette "D44 Colours" (styles Day and Night; Red and Green) current with Red the
+    current colour, and "D44 Second" beside it (Delete Palette needs two)."""
+    rows = []
+    cmd = t.cmd
+    keep: dict = {}
+
+    async def run(n, p):  # a step tolerated when it has nothing to do
+        return await e2e.run_cmd(t.s, n, p)
+
+    async def palettes():
+        return (await cmd("colour.palette.list", {"includeHidden": True})).get("palettes") or []
+
+    async def base(ctx):
+        await t.prepare_dirty()
+        if "before" not in keep:
+            keep["before"] = {x["id"] for x in await palettes()}
+        await run("colour.editor.close", {"commit": False})
+        for x in await palettes():
+            if x["id"] not in keep["before"]:
+                await run("colour.palette.delete", {"paletteId": x["id"], "confirm": True})
+        made = await cmd("colour.palette.create", {
+            "name": "D44 Colours", "styles": ["Day", "Night"], "makeCurrent": True, "swatches": [
+                {"name": "Red", "value": {"rgba": "#FF0000FF"}},
+                {"name": "Green", "value": {"rgba": "#00FF00FF"}},
+                {"name": "Spare", "value": {"rgba": "#808080FF"}}]})
+        ctx["pal"] = made.get("paletteId")
+        ctx["day"], ctx["night"] = (made.get("styleIds") or [None, None])[:2]
+        ctx["red"], ctx["green"], ctx["spare"] = (made.get("colourIds") or [None, None, None])[:3]
+        second = await cmd("colour.palette.create", {"name": "D44 Second", "makeCurrent": False,
+                                                     "swatches": [{"name": "Blue", "value": {"rgba": "#0000FFFF"}}]})
+        ctx["pal2"] = second.get("paletteId")
+        await cmd("colour.palette.select", {"paletteId": ctx["pal"]})
+        await cmd("colour.style.select", {"paletteId": ctx["pal"], "styleId": ctx["day"]})
+        await cmd("colour.current.set", {"colourId": ctx["red"]})
+        await cmd("window.panel.set", {"panelId": "colour", "visible": True, "floating": False, "focus": True})
+        if not await t.wait_for(f"colour.swatch.{ctx['red']}"):
+            raise RuntimeError("the Colour panel does not show the fixture's palette")
+        keep["position"] = (await cmd("edit.history.get", {"limit": 1})).get("position")
+        await asyncio.sleep(0.5)
+
+    async def history_back():
+        # The drawing's changes of a row undone (the next fixture replaces the palettes themselves).
+        with contextlib.suppress(Exception):
+            await cmd("edit.history.move", {"position": keep["position"]})
+
+    async def state(ctx):
+        cur = await cmd("colour.current.get", {})
+        hist = await cmd("edit.history.get", {"limit": 1})
+        styles = (await run("colour.style.list", {"paletteId": ctx["pal"]})).get("result") or {}
+        missing = (await run("colour.missing.list", {})).get("result") or {}
+        return {"palettes": sorted((x["id"], x.get("name")) for x in await palettes()),
+                "current": [cur.get("paletteId"), cur.get("colourId"), cur.get("styleId")],
+                "styles": [(x.get("id") or x.get("styleId"), x.get("name")) for x in styles.get("styles") or []],
+                "missing": len(missing.get("missing") or []),
+                "history": [hist.get("position"), hist.get("total")]}
+
+    def context(item):
+        async def open_(ctx):
+            key(VK_ESCAPE)
+            r = t.rect("colour")
+            if not r or r.get("hidden"):
+                raise RuntimeError("the Colour panel is absent")
+            h = d39.front()
+            origin = d39.wintypes.POINT(0, 0)
+            d39.u32.ClientToScreen(h, d39.ctypes.byref(origin))
+            d39.right_click_screen(origin.x + r["x"] * r["dpr"], origin.y + r["y"] * r["dpr"])
+            ident = f"colour.contextMenu.{item}"
+            # The item shows enabled once the kernel's availability answered (a wait for a state, D-45).
+            for _ in range(100):
+                if t.cdp.js("document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')?.getAttribute('aria-disabled') ?? null"
+                            % json.dumps(ident)) == "false":
+                    break
+                await asyncio.sleep(0.1)
+            else:
+                raise RuntimeError(f"the context menu has no enabled {ident}")
+            t.click(ident)
+            return f"a real secondary click on the Colour panel, a real click on {item}"
+        return open_
+
+    def typed(field, value):
+        async def set_(ctx):
+            t.click(field)
+            select_field()
+            type_text(value)
+        return set_
+
+    async def nothing_set(_ctx):
+        return None
+
+    def row(name, spec, item, dialog, set_value, expect, effect, submit="OK", setup=base, cleanup=None):
+        for choice, button in (("submit", submit), ("cancel", "Cancel")):
+            async def flow(ctx, choice=choice, button=button):
+                how = await context(item)(ctx)
+                if not await t.wait_for(dialog, 8):
+                    raise RuntimeError(f"the dialog {dialog} did not open")
+                await asyncio.sleep(0.4)
+                await set_value(ctx)
+                await asyncio.sleep(0.4)
+                t.click(f"{dialog}.{choice}")
+                await asyncio.sleep(1.0)
+                ctx["open"] = t.exists(dialog)
+                return f"{how}, a real click on {button}"
+
+            rows.append({"name": f"{name} › {button}", "spec": spec, "path": ["Colour", "context menu", name],
+                         "choice": button, "setup": setup, "state": state, "flow": flow,
+                         "expect": (lambda c: (lambda ctx: expect(ctx)) if c == "submit" else (lambda ctx: []))(choice),
+                         "effect": (lambda c: lambda b, a, ctx: not ctx.get("open")
+                                    and effect(b, a, ctx, c == "submit"))(choice),
+                         "cleanup": cleanup})
+
+    def unchanged_unless(test):
+        return lambda b, a, ctx, ok: test(b, a, ctx) if ok else a == b
+
+    # ----- the name prompts (03 §2.2, §3.2, §4.3; design note 3 §3.5): a refused name keeps the prompt (E-53) -------
+    row("New Palette", f"03 §2.2, §3.2; {spec_line('colour.palette.create')}", "newPalette", "colour.newPalette",
+        typed("colour.newPalette.value", "D44 New"),
+        lambda ctx: [("colour.palette.create", {"name": "D44 New"}, [])],
+        unchanged_unless(lambda b, a, ctx: "D44 New" in [n for _, n in a["palettes"]]))
+    row("Rename Palette", f"03 §2.2; {spec_line('colour.palette.rename')}", "renamePalette", "colour.renamePalette",
+        typed("colour.renamePalette.value", "D44 Renamed"),
+        lambda ctx: [("colour.palette.rename", {"paletteId": ctx["pal"], "name": "D44 Renamed"}, [])],
+        unchanged_unless(lambda b, a, ctx: (ctx["pal"], "D44 Renamed") in a["palettes"]))
+    row("Rename Style", f"03 §2.2, §4.3; {spec_line('colour.style.rename')}", "renameStyle", "colour.renameStyle",
+        typed("colour.renameStyle.value", "Dawn"),
+        lambda ctx: [("colour.style.rename", {"paletteId": ctx["pal"], "styleId": ctx["day"], "name": "Dawn"}, [])],
+        unchanged_unless(lambda b, a, ctx: (ctx["day"], "Dawn") in a["styles"]))
+
+    async def refused_flow(ctx):
+        how = await context("newPalette")(ctx)
+        if not await t.wait_for("colour.newPalette", 8):
+            raise RuntimeError("the prompt colour.newPalette did not open")
+        await asyncio.sleep(0.4)
+        await typed("colour.newPalette.value", "D44 Colours")(ctx)
+        await asyncio.sleep(0.4)
+        t.click("colour.newPalette.submit")
+        if not await t.wait_for("colour.newPalette.refusal", 8):
+            raise RuntimeError("the refusal did not show")
+        ctx["answers"] = t.cdp.js(
+            "(() => { const q = (id) => document.querySelector('[data-tt-id=' + JSON.stringify(id) + ']');"
+            " const f = q('colour.newPalette.value'); const r = q('colour.newPalette.refusal');"
+            " return {open: !!q('colour.newPalette'), value: f ? f.value : null, refusal: r ? r.textContent : null,"
+            " boxes: Array.from(document.querySelectorAll('[role=alertdialog]')).length}; })()")
+        t.click("colour.newPalette.cancel")
+        await asyncio.sleep(0.6)
+        return f"{how}, an existing name typed, a real click on OK (refused), then Cancel"
+
+    def refused_kept(b, a, ctx):
+        o = ctx.get("answers") or {}
+        return (a == b and o.get("open") is True and o.get("value") == "D44 Colours" and bool(o.get("refusal"))
+                and o.get("boxes") == 0)
+
+    rows.append({"name": "New Palette › OK refused (stays open)",
+                 "spec": f"03 §3.2; {spec_line('colour.palette.create')}; ruling E-53",
+                 "path": ["Colour", "context menu", "New Palette"], "choice": "OK (refused)", "setup": base,
+                 "state": state, "flow": refused_flow,
+                 "expect": lambda ctx: [("colour.palette.create", {"name": "D44 Colours"}, [])],
+                 "effect": refused_kept})
+
+    # ----- Delete Palette (03 §3.5): the kernel names what goes, the question defaults to Cancel (D-49) --------------
+    for choice, button in (("delete", "Delete"), ("cancel", "Cancel"), ("enter", "Enter (default Cancel)")):
+        async def delete_flow(ctx, choice=choice, button=button):
+            how = await context("deletePalette")(ctx)
+            if not await t.wait_for("message.colour.deletePalette", 8):
+                raise RuntimeError("the Delete Palette question did not appear")
+            ctx["default"] = t.cdp.js("document.activeElement && document.activeElement.dataset.ttId")
+            if choice == "enter":
+                key(VK_RETURN)
+            else:
+                t.click(f"message.{choice}")
+            return f"{how}, then {'a real Enter' if choice == 'enter' else 'a real click on ' + button}"
+
+        def delete_expect(ctx, choice=choice):
+            asked = ("colour.palette.delete", {"paletteId": ctx["pal"]}, ["confirm"])
+            if choice == "delete":
+                return [asked, ("colour.palette.delete", {"paletteId": ctx["pal"], "confirm": True}, [])]
+            return [asked]
+
+        def delete_effect(b, a, ctx, choice=choice):
+            gone = ctx["pal"] not in [i for i, _ in a["palettes"]]
+            if choice == "delete":
+                return gone
+            return a == b and (choice != "enter" or ctx.get("default") == "message.cancel")
+
+        rows.append({"name": f"Delete Palette › {button}", "spec": f"03 §2.2, §3.5; {spec_line('colour.palette.delete')}",
+                     "path": ["Colour", "context menu", "Delete Palette"], "choice": button, "setup": base,
+                     "state": state, "flow": delete_flow, "expect": delete_expect, "effect": delete_effect})
+
+    # ----- Export Palette (03 §3.7): the chooser, then the system save choice. An existing file is the save choice's
+    # one question (ruling D-49 item 1): its Yes writes with overwrite, its No leaves the choice open and Escape then
+    # sends nothing ------------------------------------------------------------------------------------------------
+    def export_file():
+        return t.work / "d44-export.animpal"
+
+    async def no_export(ctx):
+        await base(ctx)
+        with contextlib.suppress(FileNotFoundError):
+            export_file().unlink()
+
+    async def existing_export(ctx):
+        await base(ctx)
+        await cmd("colour.palette.export", {"paletteIds": [ctx["pal2"]], "path": str(export_file()), "overwrite": True})
+
+    async def export_state(ctx):
+        return {**await state(ctx), "file": sha(export_file())}
+
+    def export_expect(ctx):
+        return [("colour.palette.export", {"paletteIds": [ctx["pal"]], "path": lambda v: same_path(v, export_file()),
+                                           "overwrite": True}, [])]
+
+    for choice, button, setup in (("new", "Export…", no_export), ("cancel", "Cancel", no_export),
+                                  ("yes", "native Yes", existing_export), ("no", "native No", existing_export)):
+        async def export_flow(ctx, choice=choice, button=button):
+            how = await context("exportPalette")(ctx)
+            if not await t.wait_for("colour.export", 8):
+                raise RuntimeError("the Export Palette chooser did not open")
+            await asyncio.sleep(0.4)
+            if choice == "cancel":
+                t.click("colour.export.cancel")
+                await asyncio.sleep(0.8)
+                return f"{how}, a real click on Cancel"
+            t.click("colour.export.submit")
+            await asyncio.sleep(1.8)
+            type_path(export_file())
+            key(VK_RETURN)
+            await asyncio.sleep(1.2)
+            said = "a typed new path, Enter"
+            if choice in ("yes", "no"):
+                key(0x59 if choice == "yes" else 0x4E)  # the native "replace?" question: Y or N
+                said = f"a typed existing path, Enter, the native question's {button}"
+                if choice == "no":
+                    await asyncio.sleep(0.8)
+                    key(VK_ESCAPE)  # the save choice, still open after No, cancelled
+            await asyncio.sleep(2.0)
+            ctx["questions"] = t.cdp.js("document.querySelectorAll('[role=alertdialog]').length")
+            return f"{how}, a real click on Export…, {said}"
+
+        def export_effect(b, a, ctx, choice=choice):
+            if ctx.get("questions"):
+                return False  # no application question after the native one
+            if choice in ("new", "yes"):
+                return a["file"] is not None and a["file"] != b["file"]
+            return a == b
+
+        rows.append({"name": f"Export Palette{' (existing file)' if choice in ('yes', 'no') else ''} › {button}",
+                     "spec": f"03 §3.7; {spec_line('colour.palette.export')}; ruling D-49 item 1",
+                     "path": ["Colour", "context menu", "Export Palette"], "choice": button, "setup": setup,
+                     "state": export_state, "flow": export_flow,
+                     "expect": (lambda c: export_expect if c in ("new", "yes") else (lambda ctx: []))(choice),
+                     "effect": export_effect})
+
+    # ----- Replace Uses of a Colour (03 §9.3): a zone of Bob's drawing painted Red; Green (the first other) replaces it
+    async def painted(ctx):
+        await base(ctx)
+        r = await cmd("draw.rectangle.add", {"from": {"x": -20, "y": -20}, "to": {"x": 20, "y": 20}, "layer": "new"})
+        await cmd("colour.paint.apply", {"objectIds": (r.get("zoneIds") or [None])[:1], "colourId": ctx["red"]})
+        await asyncio.sleep(0.4)
+
+    row("Replace Uses of a Colour", f"03 §2.2, §9.3; {spec_line('colour.recolour.apply')}", "replaceUses",
+        "colour.replace", nothing_set,
+        lambda ctx: [("colour.recolour.apply", {"fromColourId": ctx["red"], "toColourId": ctx["green"]}, [])],
+        unchanged_unless(lambda b, a, ctx: a["history"][0] == b["history"][0] + 1), submit="Replace",
+        setup=painted, cleanup=history_back)
+
+    # ----- Missing Colours (03 §15): a zone painted Spare, then Spare deleted ---------------------------------------
+    async def spare_missing(ctx):
+        await base(ctx)
+        r = await cmd("draw.rectangle.add", {"from": {"x": -20, "y": -20}, "to": {"x": 20, "y": 20}, "layer": "new"})
+        await cmd("colour.paint.apply", {"objectIds": (r.get("zoneIds") or [None])[:1], "colourId": ctx["spare"]})
+        await cmd("colour.swatch.delete", {"colourId": ctx["spare"]})
+        await asyncio.sleep(0.4)
+
+    row("Missing Colours", f"03 §2.2, §15; {spec_line('colour.recovery.run')}", "missing", "colour.missing",
+        nothing_set, lambda ctx: [("colour.recovery.run", {"all": True}, [])],
+        unchanged_unless(lambda b, a, ctx: b["missing"] > 0 and a["missing"] == 0), submit="Recover Colours",
+        setup=spare_missing, cleanup=history_back)
+
+    # ----- Tint Offset and Tint Blend (03 §4.5, §4.6; design note 3 §5): the dialog previews by dry runs (not sent);
+    # OK sends the command once on the current palette and style -----------------------------------------------------
+    async def red_offset(ctx):
+        t.click("colour.tintOffset.red")
+        select_field()
+        type_text("40")
+        key(0x09)  # Tab: the field commits (Enter would submit the dialog)
+        await asyncio.sleep(0.6)
+
+    row("Tint Offset", f"03 §4.5; {spec_line('colour.tintOffset.apply')}", "tintOffset", "colour.tintOffset",
+        red_offset,
+        lambda ctx: [("colour.tintOffset.apply", {"paletteId": ctx["pal"], "styleId": ctx["day"], "mode": "rgb",
+                                                  "red": 40, "green": 0, "blue": 0}, [])],
+        unchanged_unless(lambda b, a, ctx: a["history"][0] == b["history"][0] + 1))
+    row("Tint Blend", f"03 §4.6; {spec_line('colour.tintBlend.apply')}", "tintBlend", "colour.tintBlend",
+        nothing_set,
+        lambda ctx: [("colour.tintBlend.apply", {"paletteId": ctx["pal"], "styleId": ctx["day"], "blending": 50}, [])],
+        unchanged_unless(lambda b, a, ctx: a["history"][0] == b["history"][0] + 1))
+    return rows
+
+
+def effects_flows(t: Flows) -> list:
+    """The preset dialogs and questions (M7 C7.2b; 06 §3.7; design note 5 §5.3), each choice of each, from the preset grid
+    of a Blur's page: its button, a preset's menu (a real secondary click) and the grid's own menu. OK sends exactly one
+    command with the typed name; Cancel sends nothing. A taken name of Save as Preset asks: Replace, Keep Both or Cancel
+    (the default), which goes back to the typed name. Every row starts with the person's presets "D44 Soft" and
+    "D44 Hard" of a Blur with a radius of 20 and of 80, the effect at 20."""
+    rows = []
+    cmd = t.cmd
+    grid = "properties.effect.presets"
+
+    async def presets():
+        found = (await cmd("fx.preset.list", {"source": "user"})).get("presets") or []
+        return {p["id"]: p["name"] for p in found}
+
+    async def base(ctx):
+        await t.prepare_dirty()
+        for p in await presets():
+            await cmd("fx.preset.delete", {"presetId": p, "confirm": True})
+        for e in (await cmd("fx.list", {})).get("effects") or []:
+            await cmd("element.delete", {"elementIds": [e["id"]]})
+        made = await cmd("fx.create", {"type": "blur", "name": "D44 Blur", "params": {"radius": 80}})
+        ctx["fx"] = (made.get("effectIds") or [None])[0]
+        ctx["hard"] = (await cmd("fx.preset.create", {"name": "D44 Hard", "effectId": ctx["fx"]})).get("presetId")
+        await cmd("fx.params.set", {"effectId": ctx["fx"], "values": {"radius": 20}})
+        ctx["soft"] = (await cmd("fx.preset.create", {"name": "D44 Soft", "effectId": ctx["fx"]})).get("presetId")
+        await cmd("app.context.set", {"elementId": ctx["fx"], "frame": 1})
+        await cmd("window.panel.set", {"panelId": "properties", "visible": True, "floating": False, "focus": True})
+        await asyncio.sleep(0.5)
+        t.click("properties.page.element")
+        if not await t.wait_for(f"{grid}.{ctx['soft']}"):
+            raise RuntimeError("the preset grid does not show the fixture's preset")
+        await asyncio.sleep(0.5)
+
+    async def block_base(ctx):
+        """M7 C7.3b: a particle effect's page, whose grid saves its block (06 §3.8.5)."""
+        await base(ctx)
+        made = await cmd("fx.create", {"type": "natureParticles", "name": "D44 Particles", "startFrame": 1, "duration": 24})
+        ctx["fx"] = (made.get("effectIds") or [None])[0]
+        block = await cmd("fx.block.get", {"effectId": ctx["fx"], "frame": 1})
+        ctx["blk"], ctx["type"] = block["id"], block["type"]
+        await cmd("app.context.set", {"elementId": ctx["fx"], "frame": 1})
+        if not await t.wait_for("properties.effect.block.place"):
+            raise RuntimeError("the particle effect's page is not shown")
+        await asyncio.sleep(0.5)
+
+    async def state(_ctx):
+        out = {}
+        for i, name in (await presets()).items():
+            body = await cmd("fx.preset.get", {"presetId": i})
+            out[i] = [name, json.dumps(body, sort_keys=True, default=str)]
+        return out
+
+    def names(s):
+        return sorted(v[0] for v in s.values())
+
+    def radii(s):
+        """The stored radius of each preset, sorted."""
+        return sorted(json.loads(v[1])["dynamic"]["radius"]["value"] for v in s.values())
+
+    async def from_button(_ctx):
+        t.click(f"{grid}.save")
+        return "a real click on Save as Preset…"
+
+    async def item_shown(item):
+        ident = f"{grid}.contextMenu.{item}"
+        # The item shows enabled once the kernel's availability answered (a wait for a state, D-45).
+        for _ in range(100):
+            if t.cdp.js("document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')?.getAttribute('aria-disabled') ?? null"
+                        % json.dumps(ident)) == "false":
+                break
+            await asyncio.sleep(0.1)
+        else:
+            raise RuntimeError(f"the menu has no enabled {ident}")
+        await asyncio.sleep(0.3)
+        t.click(ident)
+
+    async def from_menu(_ctx):
+        t.click(f"{grid}.menu")
+        await item_shown("save")
+        return "real clicks on the presets menu and Save as Preset…"
+
+    def preset_item(item):
+        async def open_(ctx):
+            r = t.rect(f"{grid}.{ctx['soft']}")
+            if not r or r.get("hidden"):
+                raise RuntimeError("the preset's button is absent")
+            h = d39.front()
+            origin = d39.wintypes.POINT(0, 0)
+            d39.u32.ClientToScreen(h, d39.ctypes.byref(origin))
+            d39.right_click_screen(origin.x + r["x"] * r["dpr"], origin.y + r["y"] * r["dpr"])
+            await item_shown(item)
+            return f"a real secondary click on the preset, a real click on {item}"
+        return open_
+
+    async def typed(dialog, text):
+        if not await t.wait_for(dialog, 8):
+            raise RuntimeError(f"the prompt {dialog} did not open")
+        await asyncio.sleep(0.4)
+        t.click(f"{dialog}.value")
+        select_field()
+        type_text(text)
+        await asyncio.sleep(0.3)
+
+    def prompt_row(name, dialog, command, open_, text, want, effect, choice, button, suffix=None, start=base):
+        async def flow(ctx):
+            how = await open_(ctx)
+            await typed(dialog, text)
+            t.click(f"{dialog}.{choice}")
+            await asyncio.sleep(1.0)
+            ctx["open"] = t.exists(dialog)
+            return f"{how}, {text!r} typed, a real click on {button}"
+        rows.append({"name": f"{name} › {suffix or button}", "spec": f"06 §3.7; {spec_line(command)}",
+                     "path": ["Properties", "Presets", name], "choice": button, "setup": start, "state": state, "flow": flow,
+                     "expect": (lambda ctx: [(command, want(ctx), [])]) if choice == "submit" else (lambda ctx: []),
+                     "effect": lambda b, a, ctx: not ctx.get("open") and (effect(b, a, ctx) if choice == "submit" else a == b)})
+
+    def refused_row(name, dialog, command, open_, text, want):
+        async def flow(ctx):
+            how = await open_(ctx)
+            await typed(dialog, text)
+            t.click(f"{dialog}.submit")
+            if not await t.wait_for(f"{dialog}.refusal", 8):
+                raise RuntimeError("the refusal did not show")
+            ctx["answers"] = t.cdp.js(
+                "(() => { const q = (s) => document.querySelector('[data-tt-id=' + JSON.stringify(%s + s) + ']');"
+                " return {open: !!q(''), value: q('.value')?.value ?? null, refusal: q('.refusal')?.textContent ?? null,"
+                " boxes: document.querySelectorAll('[role=alertdialog]').length}; })()" % json.dumps(dialog))
+            t.click(f"{dialog}.cancel")
+            await asyncio.sleep(0.6)
+            return f"{how}, a name that is refused, a real click on OK, then Cancel"
+
+        def kept(b, a, ctx):
+            o = ctx.get("answers") or {}
+            return a == b and o.get("open") is True and o.get("value") == text and bool(o.get("refusal")) and o.get("boxes") == 0
+        rows.append({"name": f"{name} › OK refused (stays open)", "spec": f"06 §3.7; {spec_line(command)}; ruling E-53",
+                     "path": ["Properties", "Presets", name], "choice": "OK (refused)", "setup": base, "state": state,
+                     "flow": flow, "expect": lambda ctx: [(command, want(ctx), [])], "effect": kept})
+
+    save = ("Save as Preset", "fx.savePreset", "fx.preset.create")
+    new = lambda ctx: {"effectId": ctx["fx"], "name": "D44 New"}  # noqa: E731
+    one_more = lambda b, a, ctx: names(a) == sorted([*names(b), "D44 New"])  # noqa: E731
+    prompt_row(*save, from_button, "D44 New", new, one_more, "submit", "OK")
+    prompt_row(*save, from_button, "D44 New", new, one_more, "cancel", "Cancel")
+    prompt_row(*save, from_menu, "D44 New", new, one_more, "submit", "OK", suffix="from the presets menu")
+    # M7 C7.3b: a particle block's.
+    of_block = lambda ctx: {"effectId": ctx["fx"], "blockId": ctx["blk"], "name": "D44 New"}  # noqa: E731
+    saved_block = lambda b, a, ctx: one_more(b, a, ctx) and any(  # noqa: E731
+        v[0] == "D44 New" and json.loads(v[1]).get("particleType") == ctx["type"] for v in a.values())
+    prompt_row(*save, from_button, "D44 New", of_block, saved_block, "submit", "OK", suffix="from a particle block", start=block_base)
+    long_name = "D44 " + "x" * 60
+    refused_row(*save, from_button, long_name, lambda ctx: {"effectId": ctx["fx"], "name": long_name})
+
+    rename = ("Rename Preset", "fx.renamePreset", "fx.preset.rename")
+    calm = lambda ctx: {"presetId": ctx["soft"], "name": "D44 Calm"}  # noqa: E731
+    renamed = lambda b, a, ctx: a[ctx["soft"]][0] == "D44 Calm" and names(a) == ["D44 Calm", "D44 Hard"]  # noqa: E731
+    prompt_row(*rename, preset_item("rename"), "D44 Calm", calm, renamed, "submit", "OK")
+    prompt_row(*rename, preset_item("rename"), "D44 Calm", calm, renamed, "cancel", "Cancel")
+    refused_row(*rename, preset_item("rename"), "D44 Hard", lambda ctx: {"presetId": ctx["soft"], "name": "D44 Hard"})
+
+    # ----- the question about a taken name (D-49: Cancel is the default and goes back to the name typed) --------------
+    for choice, button in (("replace", "Replace"), ("keepBoth", "Keep Both"), ("cancel", "Cancel"),
+                           ("enter", "Enter (default Cancel)")):
+        async def taken_flow(ctx, choice=choice, button=button):
+            how = await from_button(ctx)
+            await typed("fx.savePreset", "D44 Hard")
+            t.click("fx.savePreset.submit")
+            if not await t.wait_for("message.fx.presetExists", 8):
+                raise RuntimeError("the question about the taken name did not appear")
+            ctx["default"] = t.cdp.js("document.activeElement && document.activeElement.dataset.ttId")
+            if choice == "enter":
+                key(VK_RETURN)
+            else:
+                t.click(f"message.{choice}")
+            if choice in ("cancel", "enter"):
+                if not await t.wait_for("fx.savePreset", 8):
+                    raise RuntimeError("Cancel did not go back to the prompt")
+                ctx["answers"] = t.cdp.js("document.querySelector('[data-tt-id=\"fx.savePreset.value\"]')?.value ?? null")
+                t.click("fx.savePreset.cancel")
+                await asyncio.sleep(0.6)
+            ctx["open"] = t.exists("fx.savePreset")
+            return f"{how}, the name of another preset, OK, then {'a real Enter' if choice == 'enter' else 'a real click on ' + button}"
+
+        def taken_expect(ctx, choice=choice):
+            asked = ("fx.preset.create", {"effectId": ctx["fx"], "name": "D44 Hard"}, ["onConflict"])
+            how = {"replace": "replace", "keepBoth": "rename"}.get(choice)
+            return [asked, *([("fx.preset.create", {"effectId": ctx["fx"], "name": "D44 Hard", "onConflict": how}, [])] if how else [])]
+
+        def taken_effect(b, a, ctx, choice=choice):
+            if ctx.get("open") or ctx.get("default") != "message.cancel":
+                return False
+            if choice == "replace":
+                # Its values are the effect's now (a radius of 20, as D44 Soft has), and no third preset is there.
+                return names(a) == names(b) and radii(b) == [20, 80] and radii(a) == [20, 20]
+            if choice == "keepBoth":
+                return len(a) == len(b) + 1 and names(b) == sorted(set(names(a)) & set(names(b))) and radii(a) == [20, 20, 80]
+            return a == b and ctx.get("answers") == "D44 Hard"
+        rows.append({"name": f"Save as Preset (a taken name) › {button}", "spec": f"06 §3.7; {spec_line('fx.preset.create')}; ruling D-49",
+                     "path": ["Properties", "Presets", "Save as Preset"], "choice": button, "setup": base, "state": state,
+                     "flow": taken_flow, "expect": taken_expect, "effect": taken_effect})
+
+    # ----- Delete Preset (06 §3.7): it cannot be undone, so the kernel asks; Cancel is the default (D-49) --------------
+    for choice, button in (("delete", "Delete"), ("cancel", "Cancel"), ("enter", "Enter (default Cancel)")):
+        async def delete_flow(ctx, choice=choice, button=button):
+            how = await preset_item("delete")(ctx)
+            if not await t.wait_for("message.fx.deletePreset", 8):
+                raise RuntimeError("the Delete Preset question did not appear")
+            ctx["default"] = t.cdp.js("document.activeElement && document.activeElement.dataset.ttId")
+            if choice == "enter":
+                key(VK_RETURN)
+            else:
+                t.click(f"message.{choice}")
+            return f"{how}, then {'a real Enter' if choice == 'enter' else 'a real click on ' + button}"
+
+        def delete_expect(ctx, choice=choice):
+            asked = ("fx.preset.delete", {"presetId": ctx["soft"]}, ["confirm"])
+            return [asked, *([("fx.preset.delete", {"presetId": ctx["soft"], "confirm": True}, [])] if choice == "delete" else [])]
+
+        def delete_effect(b, a, ctx, choice=choice):
+            if ctx.get("default") != "message.cancel":
+                return False
+            return names(a) == ["D44 Hard"] if choice == "delete" else a == b
+        rows.append({"name": f"Delete Preset › {button}", "spec": f"06 §3.7; {spec_line('fx.preset.delete')}; ruling D-49",
+                     "path": ["Properties", "Presets", "Delete Preset"], "choice": button, "setup": base, "state": state,
+                     "flow": delete_flow, "expect": delete_expect, "effect": delete_effect})
+
+    async def effects_gone():
+        for p in await presets():
+            await cmd("fx.preset.delete", {"presetId": p, "confirm": True})
+        for e in (await cmd("fx.list", {})).get("effects") or []:
+            await cmd("element.delete", {"elementIds": [e["id"]]})
+    rows[-1]["cleanup"] = effects_gone
+    return rows
+
+
 async def fixture(t: Flows) -> None:
     cmd = t.cmd
     flow, other = t.work / "Flow.animpkg", t.work / "Other.animpkg"
@@ -2164,7 +2709,8 @@ async def session(app: str, run, out: Path, work: Path, group: str, only: set, s
             await fixture(t)
             if group == "main":
                 rows = [*unsaved_rows(t, None), *save_as_rows(t), *keymap_rows(t), *workspace_rows(t), *toolbar_rows(t), *undo_back_rows(t), *preferences_rows(t),
-                        *form_rows(t), *dismiss_rows(t), *default_rows(t), *modal_kind_rows(t), *timeline_rows(t), *xsheet_rows(t), jobs_row(t)]
+                        *form_rows(t), *dismiss_rows(t), *default_rows(t), *modal_kind_rows(t), *timeline_rows(t), *xsheet_rows(t), *colour_rows(t),
+                        *effects_flows(t), jobs_row(t)]
             elif group == "token":
                 rows = token_rows(t)
             elif group == "confirm":

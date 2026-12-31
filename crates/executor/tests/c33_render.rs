@@ -43,9 +43,12 @@ fn sizes_scale_and_limits() {
     assert_eq!(err(&h, "render.frame.run", json!({ "width": 8192, "scale": 2 })).code, "limit.exceeded");
     assert_eq!(err(&h, "render.frame.run", json!({ "scale": 9 })).code, "arg.invalid");
     let l = ok(&h, "render.limits.get", json!({}));
+    // `maxBatchParticleSteps`: the particle steps one step of a batch may make (M7 C7.3a, ruling G-56 item 2;
+    // `c73/reads.rs` reads it too).
     assert_eq!(
         l,
-        json!({ "maxInlinePixels": 2048, "maxInlineBytes": 8_388_608, "maxWidth": 8192, "maxHeight": 8192, "formats": ["png", "jpeg", "tga", "bmp"] })
+        json!({ "maxInlinePixels": 2048, "maxInlineBytes": 8_388_608, "maxWidth": 8192, "maxHeight": 8192,
+                "formats": ["png", "jpeg", "tga", "bmp"], "maxBatchParticleSteps": 3_000_000 })
     );
     // Over the inline limit: a typed refusal with the limits, before anything is written.
     let e = err(&h, "render.frame.run", json!({ "frame": 1, "width": 3000 }));

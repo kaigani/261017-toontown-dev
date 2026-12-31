@@ -31,7 +31,13 @@ const PAGE_ACTIONS = [
   { id: 'next', label: 'Next', command: 'anim.path.point.select', relation: 'next' },
 ] as const;
 /** Events after which the points are read again (none of them comes per played frame). */
-const REREAD = new Set(['anim.changed', 'doc.changed', 'edit.selection.changed', 'project.opened']);
+const REREAD = new Set([
+  'anim.changed',
+  'doc.changed',
+  'edit.selection.changed',
+  'project.opened',
+  'project.closed',
+]);
 
 /** The scene views' path preview for a TCB drag (`null` ends it): `CanvasView` answers it in each scene view. */
 export const PATH_PREVIEW_EVENT = 'tt-path-preview';
@@ -156,7 +162,7 @@ export function MotionPointPage() {
     return (
       <div key={id} className="field">
         <label>
-          {d ? `${label} (${d.unit})` : label}{' '}
+          <span className="field-label">{d ? `${label} (${d.unit})` : label}</span>{' '}
           <NumericField
             id={`${PREFIX}.${id}`}
             label={label}
@@ -179,7 +185,7 @@ export function MotionPointPage() {
     members: Record<string, unknown>,
     disabled = false,
   ) => (
-    <label key={id} className="field">
+    <label key={id} className="field check-field">
       <input
         type="checkbox"
         checked={on}
@@ -208,7 +214,7 @@ export function MotionPointPage() {
     };
     return (
       <label key={key} className="field">
-        {label}{' '}
+        <span className="field-label">{label}</span>{' '}
         <input
           type="range"
           min={-1}
@@ -240,7 +246,7 @@ export function MotionPointPage() {
   return (
     <div className="motion-point-page" data-tt-role="group" data-tt-id={PREFIX}>
       <div className="field">
-        Owner{' '}
+        <span className="field-label">Owner</span>{' '}
         <span data-tt-role="text" data-tt-id={`${PREFIX}.owner`}>
           {facts.owner}
         </span>
@@ -255,7 +261,7 @@ export function MotionPointPage() {
         numeric('frame', 'Frame', first.frame, (v) => ({ frame: v }), { min: 1, integer: true })
       ) : (
         <div className="field">
-          Frame{' '}
+          <span className="field-label">Frame</span>{' '}
           <span data-tt-role="text" data-tt-id={`${PREFIX}.frame`}>
             {first.kind === 'key' ? String(first.frame) : first.frame.toFixed(2)}
           </span>

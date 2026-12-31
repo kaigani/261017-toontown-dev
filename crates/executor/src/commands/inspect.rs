@@ -12,13 +12,14 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use tt_anim::num::tidy;
 use tt_model::document::Document;
+use tt_model::entities::effect::ParticleBackground;
 use tt_model::entities::element::ElementType;
 use tt_registry::{CommandError, command};
-use tt_vector::geom::{Affine, P};
+use tt_vector::geom::{self, Affine, P};
 
 use super::common::{Point, Rect};
 use super::render;
-use super::render_list::{self, DU_PER_FIELD, Overrides, RenderList, Request, Verdict};
+use super::render_list::{self, Crowd, DU_PER_FIELD, Overrides, RenderList, Request, Thing, Verdict};
 use crate::cx::Cx;
 
 /// Description detail.
@@ -98,6 +99,15 @@ pub(crate) struct WorldTransform {
     skew: f64,
 }
 
+/// The particle block an effect shows.
+#[derive(Debug, Clone, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Particles {
+    block_id: String,
+    /// How many particles there are at the frame.
+    count: usize,
+}
+
 /// A visible element (11 §7.5).
 #[derive(Debug, Clone, Serialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
@@ -109,11 +119,14 @@ pub(crate) struct Described {
     drawing_id: Option<String>,
     world_transform: WorldTransform,
     camera_bounds: CameraBounds,
-    /// 1: elements have no opacity until effects (M7).
+    /// The opacity an opaque part keeps under the Colour Transforms above it, 0 to 1.
     opacity: f64,
-    /// Active effects (none until M7).
+    /// The effects acting on it at the frame, the nearest first: `{effectId, type}`.
     effects: Vec<Value>,
-    /// `drawing`, `image` (full detail).
+    /// For a particle effect, its block at the frame; the transform is the effect's, its bounds hold them all.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    particles: Option<Particles>,
+    /// `drawing`, `image`, a particle effect's type (full detail).
     #[serde(skip_serializing_if = "Option::is_none")]
     kind: Option<String>,
     /// `normal`, `foreground`, `background`, `envelope` (full detail).
@@ -173,6 +186,7 @@ fn frame_list(
     frame: Option<u32>,
     camera: Option<&str>,
     overrides: &Overrides,
+    effects: bool,
 ) -> Result<(Document, RenderList), CommandError> {
     let scene = render::scene_param(cx, scene)?;
     let frame = render::frame_param(cx, frame)?;
@@ -188,11 +202,27 @@ fn frame_list(
         only: None,
         overrides,
         never_wait: false,
+        effects,
+        stand: None,
     };
     let mut ev = super::anim_common::evaluator(&doc, "describing a frame");
     let list = render_list::build(&doc, &req, &mut ev)?;
     drop(ev);
     Ok((doc, list))
+}
+
+/// The effects of `acting` above element `id`, the nearest first.
+fn above(
+    doc: &Document,
+    parents: &std::collections::BTreeMap<tt_model::Id, Option<tt_model::Id>>,
+    id: &tt_model::Id,
+    acting: &std::collections::BTreeSet<tt_model::Id>,
+) -> Vec<Value> {
+    let up = |id: &tt_model::Id| parents.get(id).cloned().flatten();
+    std::iter::successors(up(id), up)
+        .filter(|p| acting.contains(p))
+        .filter_map(|p| doc.element(&p).map(|e| json!({ "effectId": p.as_str(), "type": e.element_type().as_str() })))
+        .collect()
 }
 
 fn role_str(r: tt_model::entities::element::Role) -> &'static str {
@@ -216,16 +246,99 @@ fn role_str(r: tt_model::entities::element::Role) -> &'static str {
     agent_only = "agents verify frames structurally (11 §7.5 describe_frame)",
 )]
 pub(crate) fn inspect_frame_describe(cx: &mut Cx, p: FrameParams) -> Result<Description, CommandError> {
-    let overrides = render::overrides(cx, p.include.as_deref(), p.exclude.as_deref())?;
-    let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, p.camera_id.as_deref(), &overrides)?;
-    let full = p.detail == Detail::Full;
-    let to_cam = render::image_to_camera(&list);
-    let cam = Affine(to_cam);
+    cx.read_off(move |cx| described(cx, &p))
+}
+
+/// An element's place in the camera frame, from its box in output pixels.
+fn camera_bounds(list: &RenderList, px: &geom::Rect) -> CameraBounds {
     let (w, h) = (f64::from(list.width), f64::from(list.height));
+    CameraBounds {
+        normalized: Box2 {
+            x: tidy(px.min_x / w),
+            y: tidy(px.min_y / h),
+            width: tidy((px.max_x - px.min_x) / w),
+            height: tidy((px.max_y - px.min_y) / h),
+        },
+        fields: Box2::of(&render_list::map_rect(&Affine(render::image_to_camera(list)), px)),
+        pixels: Box2::of(px),
+    }
+}
+
+fn world_transform(m: &tt_anim::matrix::Mat4) -> WorldTransform {
+    let d = m.decompose();
+    WorldTransform {
+        matrix: m.0.iter().map(|v| tidy(*v)).collect(),
+        position: d.position.map(tidy),
+        rotation: tidy(d.rotation),
+        scale: [tidy(d.sx), tidy(d.sy)],
+        skew: tidy(d.skew),
+    }
+}
+
+/// A particle block as an element of the frame: named once, with its count.
+fn crowd(
+    cx: &Cx,
+    doc: &Document,
+    list: &RenderList,
+    c: &Crowd,
+    full: bool,
+    effects: Vec<Value>,
+) -> Result<Result<Described, Omitted>, CommandError> {
+    let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
+    let (id, s) = (&c.swarm.effect, &c.swarm);
+    let (count, held) = list.extent(doc, blobs, &cx.planar_cache(), c)?;
+    let element = doc.element(id);
+    let name = element.map(|e| e.name().clone()).unwrap_or_default();
+    let frame = geom::Rect { min_x: 0.0, min_y: 0.0, max_x: f64::from(list.width), max_y: f64::from(list.height) };
+    let sky = s.background != ParticleBackground::Transparent;
+    let px = if sky { Some(held.map_or(frame, |r| r.union(frame))) } else { held };
+    let seen = |r: &geom::Rect| r.max_x > 0.0 && r.min_x < frame.max_x && r.max_y > 0.0 && r.min_y < frame.max_y;
+    let Some(px) = px.filter(seen) else {
+        let why = if count == 0 { Verdict::Empty } else { Verdict::OutOfFrame };
+        return Ok(Err(Omitted {
+            element_id: id.as_str().to_owned(),
+            name,
+            reason: why.as_str().to_owned(),
+            drawing_id: None,
+        }));
+    };
+    Ok(Ok(Described {
+        element_id: id.as_str().to_owned(),
+        name,
+        drawing_id: None,
+        world_transform: world_transform(&s.world),
+        camera_bounds: camera_bounds(list, &px),
+        opacity: tidy(c.opacity),
+        effects,
+        particles: Some(Particles { block_id: s.block.as_str().to_owned(), count }),
+        kind: element.filter(|_| full).map(|e| e.element_type().as_str().to_owned()),
+        role: element.filter(|_| full).map(|e| role_str(*e.role()).to_owned()),
+        depth: full.then(|| tidy(s.world.translation()[2])),
+        drawing_to_image: None,
+        drawing_bounds: None,
+    }))
+}
+
+/// What a frame shows.
+fn described(cx: &Cx, p: &FrameParams) -> Result<Description, CommandError> {
+    let overrides = render::overrides(cx, p.include.as_deref(), p.exclude.as_deref())?;
+    let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, p.camera_id.as_deref(), &overrides, true)?;
+    let full = p.detail == Detail::Full;
+    let parents = doc.scene(&list.scene).map(|s| tt_anim::hierarchy::parents(s.tree())).unwrap_or_default();
     let mut elements = Vec::new();
     let mut omitted = Vec::new();
-    let mut warnings = Vec::new();
-    for en in &list.entries {
+    let mut warnings = list.warnings.clone();
+    for thing in list.things() {
+        let en = match thing {
+            Thing::Entry(en) => en,
+            Thing::Crowd(c) => {
+                match crowd(cx, &doc, &list, c, full, above(&doc, &parents, &c.swarm.effect, &list.effects))? {
+                    Ok(d) => elements.push(d),
+                    Err(o) => omitted.push(o),
+                }
+                continue;
+            }
+        };
         let drawing_id = en.drawing.as_ref().map(|d| d.as_str().to_owned());
         if en.verdict != Verdict::Drawn {
             if en.verdict == Verdict::Empty {
@@ -242,31 +355,15 @@ pub(crate) fn inspect_frame_describe(cx: &mut Cx, p: FrameParams) -> Result<Desc
             continue;
         }
         let Some(px) = en.pixel_box else { continue };
-        let d = en.world.decompose();
-        let fields = render_list::map_rect(&cam, &px);
         elements.push(Described {
             element_id: en.id.as_str().to_owned(),
             name: en.name.clone(),
             drawing_id,
-            world_transform: WorldTransform {
-                matrix: en.world.0.iter().map(|v| tidy(*v)).collect(),
-                position: d.position.map(tidy),
-                rotation: tidy(d.rotation),
-                scale: [tidy(d.sx), tidy(d.sy)],
-                skew: tidy(d.skew),
-            },
-            camera_bounds: CameraBounds {
-                normalized: Box2 {
-                    x: tidy(px.min_x / w),
-                    y: tidy(px.min_y / h),
-                    width: tidy((px.max_x - px.min_x) / w),
-                    height: tidy((px.max_y - px.min_y) / h),
-                },
-                fields: Box2::of(&fields),
-                pixels: Box2::of(&px),
-            },
-            opacity: 1.0,
-            effects: Vec::new(),
+            world_transform: world_transform(&en.world),
+            camera_bounds: camera_bounds(&list, &px),
+            opacity: tidy(en.opacity),
+            effects: above(&doc, &parents, &en.id, &list.effects),
+            particles: None,
             kind: full.then(|| en.kind.as_str().to_owned()),
             role: full.then(|| role_str(en.role).to_owned()),
             depth: full.then(|| tidy(en.z)),
@@ -337,13 +434,13 @@ pub(crate) struct HitParams {
 #[derive(Debug, Clone, Serialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct HitOut {
-    element_id: String,
+    pub(crate) element_id: String,
     drawing_id: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     layer_id: Option<String>,
-    object_id: String,
-    /// `zone`, `brush`, `pencil`, `text`, `bitmap`.
-    kind: String,
+    pub(crate) object_id: String,
+    /// `zone`, `brush`, `pencil`, `text`, `bitmap`; `particles` for a particle effect, which is then the object.
+    pub(crate) kind: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     colour_id: Option<String>,
 }
@@ -407,21 +504,27 @@ fn bitmap_opaque(cx: &Cx, d: &tt_model::entities::drawing::Drawing, node_id: &st
     agent_only = "agents locate objects by position (11 §7.5 hit_test)",
 )]
 pub(crate) fn inspect_hit_test(cx: &mut Cx, p: HitParams) -> Result<Hits, CommandError> {
+    cx.read_off(move |cx| hit_test(cx, &p))
+}
+
+/// What is drawn at a point of a space.
+fn hit_test(cx: &mut Cx, p: &HitParams) -> Result<Hits, CommandError> {
     if p.space == Space::View {
         // A Camera view's pixels reach the scene through the camera (views note §6): the image-space hit test at the
         // output pixel under the view point, the table around the frame included (the view shows it).
         if ortho_window(cx, p.view.as_deref())?.is_some() {
-            return view_hits(cx, &p);
+            return view_hits(cx, p);
         }
         if let Some((_, chain)) = camera_window(cx, p.view.as_deref())? {
             if !(p.point.x.is_finite() && p.point.y.is_finite()) {
                 return Err(super::common::invalid("/point", "the point must be finite"));
             }
             let pixel = view_to_output(&chain, crate::shell::Point { x: p.point.x, y: p.point.y })?;
-            let hits = image_hits(cx, Some(chain.scene.as_str()), Some(chain.frame), P::new(pixel.x, pixel.y), true)?;
+            let at = P::new(pixel.x, pixel.y);
+            let hits = image_hits(cx, Some(chain.scene.as_str()), Some(chain.frame), at, true, Steps::Made)?;
             return Ok(Hits { hits });
         }
-        return view_hits(cx, &p);
+        return view_hits(cx, p);
     }
     if p.view.is_some() {
         return Err(super::common::invalid("/view", "`view` applies to view-space points"));
@@ -432,7 +535,7 @@ pub(crate) fn inspect_hit_test(cx: &mut Cx, p: HitParams) -> Result<Hits, Comman
     if !(p.point.x.is_finite() && p.point.y.is_finite()) {
         return Err(super::common::invalid("/point", "the point must be finite"));
     }
-    let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, None, &Overrides::NONE)?;
+    let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, None, &Overrides::NONE, true)?;
     let pixel = match p.space {
         Space::Image => P::new(p.point.x, p.point.y),
         Space::Camera => Affine(render::invert(render::image_to_camera(&list))).apply(P::new(p.point.x, p.point.y)),
@@ -442,7 +545,7 @@ pub(crate) fn inspect_hit_test(cx: &mut Cx, p: HitParams) -> Result<Hits, Comman
         },
     };
     // One render list per query (each node evaluated once per frame, C33-R1).
-    let hits = hits_in(cx, &doc, &list, pixel, false)?;
+    let hits = hits_in(cx, &doc, &list, pixel, false, Steps::Made)?;
     Ok(Hits { hits })
 }
 
@@ -470,10 +573,11 @@ pub(crate) fn ortho_hits(
         return Err(super::common::invalid("/point", "the point must be finite"));
     }
     let (scene, _) = crate::canvas::ortho_composition(cx, &w.view_id)?;
-    ortho_hits_in(cx, &scene, at)
+    ortho_hits_in(cx, &scene, at, crate::scene_gesture::PICK_PX)
 }
 
-/// [`ortho_hits`] in a composition already built (a press's: ruling F-14, one composition per press).
+/// [`ortho_hits`] in a composition already built (a press's: ruling F-14, one composition per press), within `near`
+/// view pixels.
 ///
 /// # Errors
 /// `project.none`.
@@ -481,11 +585,12 @@ pub(crate) fn ortho_hits_in(
     cx: &Cx,
     scene: &crate::canvas::Scene,
     at: crate::shell::Point,
+    near: f64,
 ) -> Result<Vec<HitOut>, CommandError> {
     let doc = cx.document()?;
     let mut hits = Vec::new();
     for s in scene.segments.iter().flatten().rev() {
-        if crate::scene_pick::near_outline(&s.outline, [at.x, at.y], crate::scene_gesture::PICK_PX) {
+        if crate::scene_pick::near_outline(&s.outline, [at.x, at.y], near) {
             let drawing = tt_model::Id::parse(&s.element_id)
                 .ok()
                 .and_then(|e| crate::app::AppContext::exposed_drawing(doc, &e, cx.app().frame))
@@ -502,7 +607,7 @@ pub(crate) fn ortho_hits_in(
         }
     }
     for c in scene.cameras.iter().flatten() {
-        if crate::scene_pick::near_camera(c, [at.x, at.y]) {
+        if crate::scene_pick::near_camera(c, [at.x, at.y], near) {
             hits.push(HitOut {
                 element_id: c.element_id.clone(),
                 drawing_id: String::new(),
@@ -545,8 +650,18 @@ fn view_to_output(
     Ok(crate::camera_view::apply(&inv, v))
 }
 
+/// What a hit test does with a particle block whose state at the frame is not kept (ruling G-31 item 7).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Steps {
+    /// Steps it: a query on its caller's thread.
+    Made,
+    /// Passes it over: a gesture, on the document thread. What a view has drawn is kept.
+    Kept,
+}
+
 /// The objects under output pixel `pixel` of a frame, front-most first: each element's drawing at the point through
-/// its plane matrix. `around`: the elements outside the camera frame too (a Camera view shows the table around it).
+/// its plane matrix. `around`: as a Camera view shows it, the elements outside the camera frame too (it shows the table
+/// around it) and without effects while the all-effects switch is off.
 ///
 /// # Errors
 /// `render.noScene`, `render.noCamera`, the evaluator's and the planar map's refusals.
@@ -556,9 +671,11 @@ pub(crate) fn image_hits(
     frame: Option<u32>,
     pixel: P,
     around: bool,
+    steps: Steps,
 ) -> Result<Vec<HitOut>, CommandError> {
-    let (doc, list) = frame_list(cx, scene_id, frame, None, &Overrides::NONE)?;
-    hits_in(cx, &doc, &list, pixel, around)
+    let effects = !around || super::anim_display::effects_shown(cx);
+    let (doc, list) = frame_list(cx, scene_id, frame, None, &Overrides::NONE, effects)?;
+    hits_in(cx, &doc, &list, pixel, around, steps)
 }
 
 /// The objects under output pixel `pixel` of a built render list, front-most first (see [`image_hits`]).
@@ -571,11 +688,34 @@ pub(crate) fn hits_in(
     list: &RenderList,
     pixel: P,
     around: bool,
+    steps: Steps,
 ) -> Result<Vec<HitOut>, CommandError> {
     let cache = cx.planar_cache();
     let mut hits = Vec::new();
     let shown = |v: Verdict| v == Verdict::Drawn || (around && v == Verdict::OutOfFrame);
-    for en in list.entries.iter().rev().filter(|en| shown(en.verdict)) {
+    // What the effects above leave to be seen at the point (06 §6.8), asked only when something under them is hit.
+    let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
+    let mut sight = render_list::Sight::new(doc, blobs, &cache, list, pixel);
+    for thing in list.things().into_iter().rev() {
+        let en = match thing {
+            Thing::Entry(en) if shown(en.verdict) => en,
+            Thing::Entry(_) => continue,
+            Thing::Crowd(c) => {
+                let there = steps == Steps::Made || c.swarm.ready(doc, &cache)?;
+                if there && c.opacity > 0.0 && sight.covered(c)? && sight.through(&c.clips, &c.fades)? {
+                    let id = c.swarm.effect.as_str().to_owned();
+                    hits.push(HitOut {
+                        element_id: id.clone(),
+                        drawing_id: String::new(),
+                        layer_id: None,
+                        object_id: id,
+                        kind: "particles".to_owned(),
+                        colour_id: None,
+                    });
+                }
+                continue;
+            }
+        };
         let (Some(m), Some(did)) = (en.to_pixel, en.drawing.as_ref()) else { continue };
         let Some(d) = doc.drawing(did) else { continue };
         let q = match &en.skin {
@@ -599,10 +739,18 @@ pub(crate) fn hits_in(
         }) {
             continue;
         }
+        // Faded out by the colour transforms above it: nothing of it is seen.
+        if en.opacity == 0.0 {
+            continue;
+        }
         let zones = crate::planar::drawing_zones(&cache, d)?;
-        for hit in super::colour::hits(d, &zones, q, 0.0, false)? {
+        let found = super::colour::hits(d, &zones, q, 0.0, false)?;
+        if found.is_empty() || !sight.through(&en.clips, &en.fades)? {
+            continue;
+        }
+        for hit in found {
             let kind = hit.kind.as_str();
-            if kind == "bitmap" && !bitmap_opaque(cx, d, &hit.id, q) {
+            if kind == "bitmap" && !bitmap_opaque(cx, d, &hit.id, q) || sight.faded(en, d, &zones, &hit.id, q)? {
                 continue;
             }
             hits.push(HitOut {
@@ -618,7 +766,63 @@ pub(crate) fn hits_in(
     Ok(hits)
 }
 
+/// Elements by their place from the top.
+type Ranks = std::collections::BTreeMap<String, usize>;
+
+/// What a view shows at each of `points` (a pick's: the asked point first, the others within `near` view pixels of it),
+/// top-most first, with the place from the top of each element that can be hit: one composition for all of them. A Top
+/// or Side view picks by distance, so it answers for the first point alone.
+///
+/// # Errors
+/// `view.notFound`; the composition's and the planar map's refusals.
+pub(crate) fn hits_over(
+    cx: &Cx,
+    view: &str,
+    points: &[crate::shell::Point],
+    near: f64,
+) -> Result<(Vec<Vec<HitOut>>, Ranks), CommandError> {
+    let places = |ids: &mut dyn Iterator<Item = &str>| {
+        let mut out = Ranks::new();
+        for (i, id) in ids.enumerate() {
+            out.entry(id.to_owned()).or_insert(i);
+        }
+        out
+    };
+    if let Some(w) = ortho_window(cx, Some(view))? {
+        let (scene, _) = crate::canvas::ortho_composition(cx, &w.view_id)?;
+        let hits = points.first().map(|at| ortho_hits_in(cx, &scene, *at, near)).transpose()?.unwrap_or_default();
+        let places = places(&mut hits.iter().map(HitOut::element_id));
+        return Ok((vec![hits], places));
+    }
+    if let Some((_, chain)) = camera_window(cx, Some(view))? {
+        let effects = super::anim_display::effects_shown(cx);
+        let (scene, frame) = (Some(chain.scene.as_str()), Some(chain.frame));
+        let (doc, list) = frame_list(cx, scene, frame, None, &Overrides::NONE, effects)?;
+        let mut out = Vec::with_capacity(points.len());
+        for at in points {
+            let pixel = view_to_output(&chain, *at)?;
+            out.push(hits_in(cx, &doc, &list, P::new(pixel.x, pixel.y), true, Steps::Made)?);
+        }
+        return Ok((out, places(&mut list.things().iter().rev().map(|t| t.id().as_str()))));
+    }
+    let hits = points.iter().map(|at| view_hit_list(cx, Some(view), *at, Steps::Made)).collect::<Result<_, _>>()?;
+    Ok((hits, std::collections::BTreeMap::new()))
+}
+
 impl HitOut {
+    /// A hit for a test of the hits' order.
+    #[cfg(test)]
+    pub(crate) fn of(element: &str, object: &str, kind: &str) -> Self {
+        Self {
+            element_id: element.to_owned(),
+            drawing_id: String::new(),
+            layer_id: None,
+            object_id: object.to_owned(),
+            kind: kind.to_owned(),
+            colour_id: None,
+        }
+    }
+
     /// The element hit.
     pub(crate) fn element_id(&self) -> &str {
         &self.element_id
@@ -630,19 +834,26 @@ fn view_hits(cx: &Cx, p: &HitParams) -> Result<Hits, CommandError> {
     if !(p.point.x.is_finite() && p.point.y.is_finite()) {
         return Err(super::common::invalid("/point", "the point must be finite"));
     }
-    let hits = view_hit_list(cx, p.view.as_deref(), crate::shell::Point { x: p.point.x, y: p.point.y })?;
+    let at = crate::shell::Point { x: p.point.x, y: p.point.y };
+    let hits = view_hit_list(cx, p.view.as_deref(), at, Steps::Made)?;
     Ok(Hits { hits })
 }
 
 /// The objects of the Drawing view's current drawing under a view point, top-most first (`inspect.hitTest` in view
 /// space; the `pointer` tool's final hover).
-pub(crate) fn view_hit_list(cx: &Cx, view: Option<&str>, at: crate::shell::Point) -> Result<Vec<HitOut>, CommandError> {
+pub(crate) fn view_hit_list(
+    cx: &Cx,
+    view: Option<&str>,
+    at: crate::shell::Point,
+    steps: Steps,
+) -> Result<Vec<HitOut>, CommandError> {
     if let Some(w) = ortho_window(cx, view)? {
         return ortho_hits(cx, &w, at);
     }
     if let Some((_, chain)) = camera_window(cx, view)? {
         let pixel = view_to_output(&chain, at)?;
-        return image_hits(cx, Some(chain.scene.as_str()), Some(chain.frame), P::new(pixel.x, pixel.y), true);
+        let at = P::new(pixel.x, pixel.y);
+        return image_hits(cx, Some(chain.scene.as_str()), Some(chain.frame), at, true, steps);
     }
     let w = super::view::drawing_view(cx, view)?;
     let q = super::view::to_drawing(w, at);
@@ -774,6 +985,13 @@ fn singular(what: &str) -> CommandError {
     agent_only = "agents convert between coordinate spaces (11 §7.5 convert_coordinates)",
 )]
 pub(crate) fn inspect_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Result<Points, CommandError> {
+    converted(cx, p, true)
+}
+
+/// [`inspect_coordinates_convert`] through a picture with its effects or, as the views may draw it, without. Between
+/// an element's own spaces and the picture's, the element stands where the picture shows it: moved by the Shakes above
+/// it. To and from the scene it stands where the evaluator has it, which is where a command's scene points go.
+fn converted(cx: &Cx, p: ConvertParams, effects: bool) -> Result<Points, CommandError> {
     // View space is the Drawing view's pixels (SI-109; M4 C4.2): view points pass through drawing space with the one
     // mapping (design note 6), so `view` converts to and from every other space.
     let (vf, vt) = (p.from == "view", p.to == "view");
@@ -803,7 +1021,7 @@ pub(crate) fn inspect_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Resu
             pts
         } else {
             let q = ConvertParams { from, to, points: pts, view: None, ..p };
-            inspect_coordinates_convert(cx, q)?.points
+            converted(cx, q, effects)?.points
         };
         let out = if vt {
             inner
@@ -847,7 +1065,7 @@ pub(crate) fn inspect_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Resu
             pts
         } else {
             let q = ConvertParams { from, to, points: pts, view: None, frame, ..p };
-            inspect_coordinates_convert(cx, q)?.points
+            converted(cx, q, super::anim_display::effects_shown(cx))?.points
         };
         let out = if vt {
             inner
@@ -886,7 +1104,7 @@ pub(crate) fn inspect_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Resu
             pts
         } else {
             let q = ConvertParams { from, to, points: pts, view: None, ..p };
-            inspect_coordinates_convert(cx, q)?.points
+            converted(cx, q, effects)?.points
         };
         let out = if vt {
             inner
@@ -909,8 +1127,9 @@ pub(crate) fn inspect_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Resu
     if p.points.iter().any(|q| !(q.x.is_finite() && q.y.is_finite() && q.z.is_none_or(f64::is_finite))) {
         return Err(super::common::invalid("/points", "points must be finite"));
     }
-    let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, None, &Overrides::NONE)?;
+    let (doc, list) = frame_list(cx, p.scene_id.as_deref(), p.frame, None, &Overrides::NONE, effects)?;
     let needs_element = |s: CSpace| matches!(s, CSpace::Drawing | CSpace::Local | CSpace::Parent);
+    let of_picture = |s: CSpace| matches!(s, CSpace::Image | CSpace::Camera | CSpace::CameraNormalized);
     let (world, parent) = if needs_element(from) || needs_element(to) {
         let r = p.element_id.as_deref().ok_or_else(|| {
             super::common::invalid("/elementId", "the drawing, local and parent spaces need elementId")
@@ -920,7 +1139,12 @@ pub(crate) fn inspect_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Resu
         let f = f64::from(list.frame);
         let w = ev.world(&id, f).map_err(super::anim_common::eval_error)?;
         let pw = ev.parent_world(&id, f).map_err(super::anim_common::eval_error)?;
-        (Some(w), Some(pw))
+        let shift = if effects && (of_picture(from) || of_picture(to)) {
+            super::render_tree::shift_above(&doc, &mut ev, &id, f)?
+        } else {
+            [0.0; 3]
+        };
+        (Some(render_list::moved_by(&w, shift)), Some(render_list::moved_by(&pw, shift)))
     } else {
         (None, None)
     };
@@ -1127,6 +1351,40 @@ fn draw_digits(buf: &mut [u8], w: u32, x: u32, y: u32, text: &str) {
     agent_only = "agents review motion in one image (11 §7.5 render_contact_sheet)",
 )]
 pub(crate) fn inspect_contact_sheet_render(cx: &mut Cx, p: ContactSheetParams) -> Result<ContactSheet, CommandError> {
+    let Sheet { png, width, height, cells, document_revision, warnings } = cx.picture(|cx| plan_sheet(cx, &p))?;
+    let (side, max_bytes) = render::inline_limits(cx);
+    if width.max(height) > side || png.len() as u64 > max_bytes {
+        return Err(CommandError::with_details(
+            "render.inlineTooLarge",
+            format!("a {width} x {height} contact sheet of {} bytes is over the inline limits", png.len()),
+            json!({ "maxInlinePixels": side, "maxInlineBytes": max_bytes, "width": width, "height": height, "bytes": png.len() }),
+        )
+        .hint("use fewer columns or a smaller cellWidth"));
+    }
+    Ok(ContactSheet {
+        sha256: render::sha256_hex(&png),
+        bytes: png.len() as u64,
+        png: tt_persist::b64::encode(&png),
+        width,
+        height,
+        cells,
+        document_revision,
+        warnings,
+    })
+}
+
+/// A contact sheet's picture and what its answer says of it.
+struct Sheet {
+    png: Vec<u8>,
+    width: u32,
+    height: u32,
+    cells: Vec<Cell>,
+    document_revision: u64,
+    warnings: Vec<Value>,
+}
+
+/// Checks a contact sheet's parameters and takes what its picture needs; the work makes its cells and the PNG.
+fn plan_sheet(cx: &mut Cx, p: &ContactSheetParams) -> Result<crate::offload::Work<Sheet>, CommandError> {
     let frames: Vec<u32> = match &p.frames {
         FrameSelection::List(l) => l.clone(),
         FrameSelection::Range { from, to, step } => {
@@ -1161,66 +1419,52 @@ pub(crate) fn inspect_contact_sheet_render(cx: &mut Cx, p: ContactSheetParams) -
     render::inline_side(cx, sheet_w, sheet_h)?;
     let overrides = render::overrides(cx, p.include.as_deref(), p.exclude.as_deref())?;
     let bg = render::background(&doc, &scene, "scene")?;
-    let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
-    let cache = cx.planar_cache();
-    let mut sheet = vec![255u8; (sheet_w * sheet_h * 4) as usize];
-    let mut cells = Vec::with_capacity(frames.len());
-    let mut warnings: Vec<Value> = Vec::new();
-    for (i, f) in frames.iter().enumerate() {
-        let i = u32::try_from(i).unwrap_or(0);
-        let (col, row) = (i % cols, i / cols);
-        let x = SHEET_GAP + col * (cw + SHEET_GAP);
-        let y = SHEET_GAP + row * (ch + band + SHEET_GAP);
-        let req = Request {
-            scene: &scene,
-            frame: *f,
-            camera: None,
-            width: cw,
-            height: ch,
-            only: None,
-            overrides: &overrides,
-            never_wait: false,
-        };
-        let r = render::render_frame(&doc, blobs, &cache, &req, bg, &|| false)?;
-        for w in r.warnings {
-            if !warnings.contains(&w) {
-                warnings.push(w);
+    let (blobs, cache) = (cx.project().ok().map(|pr| pr.store.blobs.clone()), cx.planar_cache());
+    let smooth = super::fx_view::smooth_textures(cx, render::Quality::Final);
+    Ok(Box::new(move || {
+        let mut sheet = vec![255u8; (sheet_w * sheet_h * 4) as usize];
+        let mut cells = Vec::with_capacity(frames.len());
+        let mut warnings: Vec<Value> = Vec::new();
+        for (i, f) in frames.iter().enumerate() {
+            let i = u32::try_from(i).unwrap_or(0);
+            let (col, row) = (i % cols, i / cols);
+            let x = SHEET_GAP + col * (cw + SHEET_GAP);
+            let y = SHEET_GAP + row * (ch + band + SHEET_GAP);
+            let req = Request {
+                scene: &scene,
+                frame: *f,
+                camera: None,
+                width: cw,
+                height: ch,
+                only: None,
+                overrides: &overrides,
+                never_wait: false,
+                effects: true,
+                stand: None,
+            };
+            let r = render::render_frame(&doc, blobs.as_ref(), &cache, &req, (bg, smooth), &|| false)?;
+            for w in r.warnings {
+                if !warnings.contains(&w) {
+                    warnings.push(w);
+                }
             }
+            for yy in 0..ch {
+                let src = (yy * cw * 4) as usize;
+                let dst = (((y + yy) * sheet_w + x) * 4) as usize;
+                sheet[dst..dst + (cw * 4) as usize].copy_from_slice(&r.pixels[src..src + (cw * 4) as usize]);
+            }
+            if band > 0 {
+                draw_digits(&mut sheet, sheet_w, x + 2, y + ch + 2, &f.to_string());
+            }
+            cells.push(Cell { frame: *f, x, y, w: cw, h: ch });
         }
-        for yy in 0..ch {
-            let src = (yy * cw * 4) as usize;
-            let dst = (((y + yy) * sheet_w + x) * 4) as usize;
-            sheet[dst..dst + (cw * 4) as usize].copy_from_slice(&r.pixels[src..src + (cw * 4) as usize]);
-        }
-        if band > 0 {
-            draw_digits(&mut sheet, sheet_w, x + 2, y + ch + 2, &f.to_string());
-        }
-        cells.push(Cell { frame: *f, x, y, w: cw, h: ch });
-    }
-    // Encoding is bounded by the sheet size checked above; the caller's cancellation is observed around it.
-    render::observe_cancel()?;
-    let png = tt_render::encode_png(&sheet, sheet_w, sheet_h)
-        .map_err(|e| CommandError::with_details("render.failed", e.to_string(), json!({})))?;
-    render::observe_cancel()?;
-    let (side, max_bytes) = render::inline_limits(cx);
-    if sheet_w.max(sheet_h) > side || png.len() as u64 > max_bytes {
-        return Err(CommandError::with_details(
-            "render.inlineTooLarge",
-            format!("a {sheet_w} x {sheet_h} contact sheet of {} bytes is over the inline limits", png.len()),
-            json!({ "maxInlinePixels": side, "maxInlineBytes": max_bytes, "width": sheet_w, "height": sheet_h, "bytes": png.len() }),
-        )
-        .hint("use fewer columns or a smaller cellWidth"));
-    }
-    Ok(ContactSheet {
-        sha256: render::sha256_hex(&png),
-        bytes: png.len() as u64,
-        png: tt_persist::b64::encode(&png),
-        width: sheet_w,
-        height: sheet_h,
-        cells,
-        document_revision: doc.document_rev(),
-        warnings,
-    })
+        // Encoding is bounded by the sheet size checked above; the caller's cancellation is observed around it.
+        render::observe_cancel()?;
+        let png = tt_render::encode_png(&sheet, sheet_w, sheet_h)
+            .map_err(|e| CommandError::with_details("render.failed", e.to_string(), json!({})))?;
+        render::observe_cancel()?;
+        Ok(Sheet { png, width: sheet_w, height: sheet_h, cells, document_revision: doc.document_rev(), warnings })
+    }))
 }
 
 /// `inspect.ui.tree` parameters (11 §7.5 `inspect_ui`).
@@ -1486,7 +1730,9 @@ fn redact_gestures(n: &mut Value) {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ScreenshotParams {
-    /// Window, view, panel or dialog.
+    /// Window, view, panel or dialog. Attached, the picture is of the real window as it is at that moment: a value or a
+    /// shape that a person holds before its release is in it, though the document has it only after. Headless, it is the
+    /// committed document.
     #[serde(default = "window")]
     target: String,
     /// Region.
@@ -1597,22 +1843,7 @@ fn virtual_screenshot(cx: &Cx, p: &ScreenshotParams) -> Result<ScreenshotResult,
     // The Camera view (C4.3a): the final renderer's camera walk at the view's frame, drawn through the view transform
     // (camera-view note §2); the list is built here, the items and pixels on the job thread.
     let camera = if camera_view {
-        let chain = crate::camera_view::chain(cx, w)?;
-        let overrides = Overrides::default();
-        let req = render_list::Request {
-            scene: &chain.scene,
-            frame: chain.frame,
-            camera: None,
-            width: chain.width,
-            height: chain.height,
-            only: None,
-            overrides: &overrides,
-            never_wait: false,
-        };
-        let docr = cx.document()?;
-        let mut ev = super::anim_common::evaluator(docr, "capturing the Camera view");
-        let list = render_list::build(docr, &req, &mut ev)?;
-        let m = chain.output_to_view;
+        let (list, m) = crate::effect_picture::view_list(cx, w, "capturing the Camera view")?;
         Some((list, [m[0], m[1], m[2], m[3], m[4] - region.0, m[5] - region.1]))
     } else {
         None
@@ -1631,6 +1862,7 @@ fn virtual_screenshot(cx: &Cx, p: &ScreenshotParams) -> Result<ScreenshotResult,
         ortho,
         doc,
         drawing_id: drawing_id.clone(),
+        styles: if cx.document().is_ok() { super::colour_model::shown_styles(cx)? } else { Default::default() },
         cache: cx.planar_cache(),
         blobs: cx.project().ok().map(|pr| pr.store.blobs.clone()),
         raster: super::draw_render::Raster {
@@ -1707,6 +1939,8 @@ struct Capture {
     ortho: Option<Vec<tt_render::Item>>,
     doc: Option<tt_model::document::Document>,
     drawing_id: Option<tt_model::Id>,
+    /// The styles the Drawing view shows (the current scene's).
+    styles: super::colour_model::Styles,
     cache: crate::planar::SharedCache,
     blobs: Option<tt_persist::container::Blobs>,
     raster: super::draw_render::Raster,
@@ -1725,14 +1959,8 @@ impl Capture {
         }
         if let (Some((list, m)), Some(doc)) = (self.camera.as_ref(), self.doc.as_ref()) {
             let work = u64::from(r.width) * u64::from(r.height) / 1024;
-            let (items, _, _) = render_list::items(doc, self.blobs.as_ref(), &self.cache, list, work)?;
-            let scene = tt_render::Scene {
-                width: r.width,
-                height: r.height,
-                background: r.background,
-                items: vec![tt_render::Item::Layer { transform: *m, items }],
-            };
-            let pixels = render::rasterise(&scene, stop)?;
+            let picture = render_list::picture(doc, self.blobs.as_ref(), &self.cache, list, work)?.through(&Affine(*m));
+            let pixels = render::rasterise_picture(picture, (r.width, r.height), r.background, stop)?;
             return self.encode(&pixels);
         }
         let drawing =
@@ -1745,7 +1973,7 @@ impl Capture {
                     selection: None,
                     stop,
                 };
-                super::draw_render::rasterise_with(&src, doc, d, None, r, std::time::Instant::now())?.0
+                super::draw_render::rasterise_with(&src, doc, d, self.styles.clone(), r, std::time::Instant::now())?.0
             }
             None => r.background.repeat(r.width as usize * r.height as usize),
         };
@@ -1784,7 +2012,8 @@ pub(crate) struct ScreenshotResult {
     target: String,
     /// The view window captured.
     view_id: String,
-    /// `virtual` (headless) or `gui` (attached, C4.2b).
+    /// `virtual` (headless: the committed document) or `gui` (attached: what the window shows, a value held before its
+    /// release included).
     source: String,
     /// The drawing shown.
     drawing_id: Option<String>,

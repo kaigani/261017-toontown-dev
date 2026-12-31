@@ -111,10 +111,10 @@ fn stubs_and_declarations_name_their_owners() {
     // A later checkpoint's command stays a declared stub until it is implemented (`draw.vectorize.preview` was the
     // example until M2 C2.4 implemented it, `element.create` until M3 C3.1, `timeline.rows.list` until M5 C5.1a,
     // `xsheet.display.set` until M5 C5.2a, `anim.flip.apply` until M6 C6.1a, `anim.bone.create` and
-    // `anim.skeleton.deform.get` until M6 C6.3a).
+    // `anim.skeleton.deform.get` until M6 C6.3a, `colour.palette.create` until M7 C7.1a).
     assert_eq!(
-        registry().get("colour.palette.create").map(|e| e.status()),
-        Some(Status::NotImplemented { owner: tt_registry::owner_of("colour.palette.create") })
+        registry().get("sound.waveform.get").map(|e| e.status()),
+        Some(Status::NotImplemented { owner: tt_registry::owner_of("sound.waveform.get") })
     );
 }
 

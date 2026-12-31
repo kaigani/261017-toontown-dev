@@ -92,9 +92,11 @@ fn p5_a_refused_gesture_answers_its_command_s_refusal_and_ends_the_call() {
 #[test]
 fn tools_without_built_gestures_say_so_and_drawing_space_events_map_back() {
     let h = ready();
-    // SI-129: Edit Texture's gestures are M7 C7.1's (the Text tool's are built since C4.4b, design note 5).
-    let e = pointer(&h, "editTexture", drag(&[(1000.0, 500.0), (1000.0, 500.0)])).error.unwrap();
-    assert_eq!((e.code.as_str(), &e.details["owner"]), ("command.notImplemented", &json!("M7 C7.1")));
+    // SI-129: every tool's gestures are built since M7 C7.1a built Edit Texture's (the Text tool's since C4.4b, design
+    // note 5): a click on nothing with Edit Texture selects nothing (design note M7-design-edit-texture §3).
+    let r = pointer(&h, "editTexture", drag(&[(1000.0, 500.0), (1000.0, 500.0)])).result.unwrap();
+    assert_eq!(r["commands"][1]["commandId"], "draw.selection.set", "{r}");
+    assert_eq!(r["commands"][1]["params"]["ids"], json!([]), "{r}");
     // `space: "drawing"` events are converted to view pixels at the press: the same command as view events.
     let a = ready();
     let view = a.pointer(

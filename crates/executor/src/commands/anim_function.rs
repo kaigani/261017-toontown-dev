@@ -17,8 +17,8 @@ use tt_model::entities::element::Element;
 use tt_registry::{CommandError, command};
 
 use super::anim_common::{
-    ChannelEdit, check_channel, check_value, data_of, default_shape, emit_changed, frame_invalid, frame_of, key_frame,
-    new_key, node, node_id, unsupported,
+    ChannelEdit, also_changed, check_channel, check_key, check_value, data_of, default_shape, emit_changed,
+    frame_invalid, frame_of, key_frame, new_key, node, node_id, unsupported,
 };
 use super::anim_path::{key_exists, path_of};
 use super::timing::{Budget, Changes, as_u32, err};
@@ -379,7 +379,9 @@ pub(crate) struct SetKey {
     preset: Option<Easing>,
 }
 
-/// `anim.function.set` parameters.
+/// `anim.function.set` parameters. On an effect the keys given are keyframes of every animatable
+/// parameter (06 §2.10): the others keep their own keys and get one at each new frame with the value they have there;
+/// `alsoChanged` names them.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct FunctionSetParams {
@@ -403,6 +405,9 @@ pub(crate) struct FunctionSetResult {
     node_id: String,
     channel: String,
     key_count: u32,
+    /// The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    also_changed: Option<Vec<String>>,
 }
 
 /// Clamps handles per 05 §10.3 against neighbouring frames.
@@ -472,7 +477,7 @@ pub(crate) fn anim_function_set(cx: &mut Cx, p: FunctionSetParams) -> Result<Fun
             }
             stored = velocity_u(&pinned, f, k.value);
         } else {
-            check_value(&p.channel, k.value)?;
+            check_key(e, &p.channel, k.value, "/keys")?;
         }
         let shape = default_shape(cx);
         let mut v = match existing.get(&local) {
@@ -504,6 +509,7 @@ pub(crate) fn anim_function_set(cx: &mut Cx, p: FunctionSetParams) -> Result<Fun
     let mut keys: Vec<Value> = out.into_values().collect();
     clamp_handles(&mut keys);
     let count = keys.len();
+    edit.whole.insert(p.channel.clone(), None);
     edit.set_keys(cx, &p.channel, keys)?;
     if let Some(c) = p.curve_type
         && let Some(ch) = edit.channel_mut(&p.channel)?
@@ -511,15 +517,22 @@ pub(crate) fn anim_function_set(cx: &mut Cx, p: FunctionSetParams) -> Result<Fun
         ch["curveType"] = json!(c);
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
-    Ok(FunctionSetResult { node_id: id.as_str().to_owned(), channel: p.channel, key_count: as_u32(count) })
+    Ok(FunctionSetResult {
+        node_id: id.as_str().to_owned(),
+        channel: p.channel,
+        key_count: as_u32(count),
+        also_changed: also_changed([&edit]),
+    })
 }
 
 // ----- anim.function.key.add ---------------------------------------------------------------------------------------
 
-/// `anim.function.key.add` parameters.
+/// `anim.function.key.add` parameters. On an effect a new key makes a keyframe of every animatable
+/// parameter (06 §2.10): the others get a key at its frame with the value and, on a held, straight or spline segment,
+/// the curve they have; `alsoChanged` names them.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct KeyAddParams {
@@ -537,20 +550,25 @@ pub(crate) struct KeyAddParams {
 
 /// `{frame, value}`.
 #[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct FrameValue {
     /// Scene frame.
     frame: f64,
     /// Value.
     value: f64,
+    /// The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    also_changed: Option<Vec<String>>,
 }
 
-/// The current value of a channel at a cycle frame (fields for `velocity`).
-fn current_value(data: &NodeData, channel: &str, f: f64) -> f64 {
+/// The current value of a channel at a cycle frame (fields for `velocity`); an effect parameter without a curve has its
+/// constant (06 §2.10).
+fn current_value(e: &Element, data: &NodeData, channel: &str, f: f64) -> f64 {
     match channel {
         "velocity" => data.velocity_at(f),
-        c => data.curve_at(c, f).unwrap_or(match c {
+        c => data.curve_at(c, f).unwrap_or_else(|| match c {
             "scale.x" | "scale.y" => 1.0,
-            _ => 0.0,
+            _ => super::fx_params::constant_of(e, c).unwrap_or(0.0),
         }),
     }
 }
@@ -578,7 +596,10 @@ pub(crate) fn anim_function_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<Fram
         return Err(key_exists(p.frame));
     }
     let f = f64::from(local);
-    let value = p.value.unwrap_or_else(|| current_value(&data, &p.channel, f));
+    let value = p.value.unwrap_or_else(|| {
+        let v = current_value(e, &data, &p.channel, f);
+        super::fx_params::animated_param(*e.element_type(), &p.channel).map_or(v, |q| q.stored(v))
+    });
     if p.channel == "velocity" {
         let path = velocity_path(e, &data)?;
         let pinned = pins(path);
@@ -588,19 +609,21 @@ pub(crate) fn anim_function_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<Fram
         check_value("velocity", value)?;
         put_key(cx, &mut edit, e, "velocity", local, velocity_u(&pinned, f, value))?;
     } else {
-        check_value(&p.channel, value)?;
+        check_key(e, &p.channel, value, "/value")?;
         put_key(cx, &mut edit, e, &p.channel, local, value)?;
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
-    Ok(FrameValue { frame: tidy(p.frame), value: tidy(value) })
+    Ok(FrameValue { frame: tidy(p.frame), value: tidy(value), also_changed: also_changed([&edit]) })
 }
 
 // ----- anim.function.key.set ---------------------------------------------------------------------------------------
 
-/// `anim.function.key.set` parameters.
+/// `anim.function.key.set` parameters. On an effect `newFrame` moves the keyframe, so the keys of every
+/// animatable parameter at that frame go along (06 §2.10; `alsoChanged` names them); onto another keyframe it is refused
+/// with `anim.keyExists`. A value and an easing are the function's own.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct KeySetParams {
@@ -699,7 +722,8 @@ fn projection_key_set(cx: &mut Cx, p: &KeySetParams, id: &Id, data: &NodeData) -
         "y" => 1,
         _ => 2,
     };
-    Ok(FrameValue { frame: tidy(p.new_frame.unwrap_or(p.frame)), value: tidy(p.value.unwrap_or(pos[index])) })
+    let frame = tidy(p.new_frame.unwrap_or(p.frame));
+    Ok(FrameValue { frame, value: tidy(p.value.unwrap_or(pos[index])), also_changed: None })
 }
 
 #[command(
@@ -757,7 +781,7 @@ pub(crate) fn anim_function_key_set(cx: &mut Cx, p: KeySetParams) -> Result<Fram
         keys[i]["value"].as_f64().unwrap_or(0.0)
     };
     if let Some(v) = p.value {
-        check_value(if is_velocity { "velocity" } else { &p.channel }, v)?;
+        check_key(e, if is_velocity { "velocity" } else { &p.channel }, v, "/value")?;
         value = v;
         keys[i]["value"] = json!(if is_velocity { velocity_u(&pinned, f, v) } else { v });
     }
@@ -811,15 +835,16 @@ pub(crate) fn anim_function_key_set(cx: &mut Cx, p: KeySetParams) -> Result<Fram
     clamp_handles(&mut keys);
     edit.set_keys(cx, &p.channel, keys)?;
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
-    Ok(FrameValue { frame: tidy(frame), value: tidy(value) })
+    Ok(FrameValue { frame: tidy(frame), value: tidy(value), also_changed: also_changed([&edit]) })
 }
 
 // ----- anim.function.key.remove ------------------------------------------------------------------------------------
 
-/// `anim.function.key.remove` parameters.
+/// `anim.function.key.remove` parameters. On an effect the keyframe goes: the keys of every animatable
+/// parameter at the frames are removed (06 §2.10); `alsoChanged` names them.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct KeyRemoveParams {
@@ -835,9 +860,13 @@ pub(crate) struct KeyRemoveParams {
 
 /// `{removed}`.
 #[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct RemovedResult {
-    /// How many keys went.
+    /// How many keys of the channel went.
     removed: u32,
+    /// The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    also_changed: Option<Vec<String>>,
 }
 
 #[command(
@@ -877,15 +906,17 @@ pub(crate) fn anim_function_key_remove(cx: &mut Cx, p: KeyRemoveParams) -> Resul
     }
     edit.set_keys(cx, &p.channel, keys)?;
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
-    Ok(RemovedResult { removed: as_u32(removed) })
+    Ok(RemovedResult { removed: as_u32(removed), also_changed: also_changed([&edit]) })
 }
 
 // ----- anim.function.key.duplicate ---------------------------------------------------------------------------------
 
-/// `anim.function.key.duplicate` parameters.
+/// `anim.function.key.duplicate` parameters. On an effect the copy makes a keyframe of every animatable
+/// parameter (06 §2.10): the others get a key at its frame with the value and, on a held, straight or spline segment,
+/// the curve they have; `alsoChanged` names them.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct KeyDuplicateParams {
@@ -902,9 +933,13 @@ pub(crate) struct KeyDuplicateParams {
 
 /// `{frame}`.
 #[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct FrameResult {
     /// The copy's scene frame.
     frame: i64,
+    /// The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    also_changed: Option<Vec<String>>,
 }
 
 #[command(
@@ -946,10 +981,10 @@ pub(crate) fn anim_function_key_duplicate(cx: &mut Cx, p: KeyDuplicateParams) ->
     edit.touch(to);
     edit.set_keys(cx, &p.channel, keys)?;
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
-    Ok(FrameResult { frame: p.to_frame })
+    Ok(FrameResult { frame: p.to_frame, also_changed: also_changed([&edit]) })
 }
 
 // ----- anim.function.curveType.set ---------------------------------------------------------------------------------
@@ -1006,7 +1041,7 @@ pub(crate) fn anim_function_curve_type_set(cx: &mut Cx, p: CurveTypeParams) -> R
         edit.changed.insert(p.channel.clone());
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(CurveTypeResult { channel: p.channel, curve_type: p.curve_type })
@@ -1138,15 +1173,15 @@ pub(crate) fn anim_function_preset_apply(cx: &mut Cx, p: PresetParams) -> Result
     }
     edit.set_keys(cx, &p.channel, keys)?;
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(PresetResult { segments: as_u32(chosen.len()) })
 }
 
 /// The cycle frame of a local frame for key defaults (used by [`super::anim_key`]).
-pub(crate) fn pose_value(data: &NodeData, channel: &str, f: f64) -> f64 {
-    current_value(data, channel, f)
+pub(crate) fn pose_value(e: &Element, data: &NodeData, channel: &str, f: f64) -> f64 {
+    current_value(e, data, channel, f)
 }
 
 /// The motion keyframes' local frames.

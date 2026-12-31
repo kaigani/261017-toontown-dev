@@ -3,6 +3,7 @@
 // and nothing is sent. Every choice of every dialog is a D-44 row.
 import { useEffect, useRef, useState } from 'react';
 
+import { ColourChooserButton } from '../colour/ColourChooser';
 import { Dialog } from '../shell/dialogs';
 import { NumericField } from '../shell/NumericField';
 import { FieldRefusal as Refusal } from '../shell/FieldRefusal';
@@ -89,12 +90,19 @@ export function TextDialog(props: {
   initial: string;
   command: string;
   multiline?: boolean;
+  /** A colour field: the colour chooser beside it fills the text (M7 design note 3 §4.4). */
+  colour?: boolean;
   submit: (t: string) => Promise<string | null>;
   onDone: (t: string | null) => void;
 }) {
   const [text, setText] = useState(props.initial);
   const focus = useRef<HTMLElement | null>(null);
   const typed = useTypedSubmit(focus);
+  // A prefilled name opens selected, so typing replaces it (03 §3.3; M7 ruling G-25 item 8): every one-line prompt. A
+  // note keeps its caret, as its text is edited, not replaced.
+  useEffect(() => {
+    if (focus.current instanceof HTMLInputElement) focus.current.select();
+  }, []);
   const field = {
     autoFocus: true,
     value: text,
@@ -123,25 +131,36 @@ export function TextDialog(props: {
       submitLabel="OK"
       command={props.command}
     >
-      <label>
-        {props.label}{' '}
-        {props.multiline ? (
-          <textarea
-            {...field}
-            rows={4}
-            onChange={(e) => {
-              setText(e.target.value);
-            }}
-          />
-        ) : (
-          <input
-            {...field}
-            onChange={(e) => {
-              setText(e.target.value);
-            }}
+      <div className={props.colour ? 'colour-field-line' : undefined}>
+        <label>
+          {props.label}{' '}
+          {props.multiline ? (
+            <textarea
+              {...field}
+              rows={4}
+              onChange={(e) => {
+                setText(e.target.value);
+              }}
+            />
+          ) : (
+            <input
+              {...field}
+              onChange={(e) => {
+                setText(e.target.value);
+              }}
+            />
+          )}
+        </label>
+        {props.colour && (
+          <ColourChooserButton
+            id={`${props.id}.chooser`}
+            value={text.trim()}
+            alpha={false}
+            label={props.label}
+            onPick={setText}
           />
         )}
-      </label>
+      </div>
       <Refusal id={props.id} text={typed.refusal} />
     </Dialog>
   );
@@ -273,34 +292,52 @@ export function ColoursDialog(props: {
       submitDisabled={marker === '' && background === ''}
       command="element.colour.set"
     >
-      <label>
-        Marker colour{' '}
-        <input
-          autoFocus
-          ref={(el) => {
-            focus.current = el;
-          }}
-          value={marker}
-          placeholder="#RRGGBB"
-          data-tt-role="field"
-          data-tt-id="timelineColours.marker"
-          onChange={(e) => {
-            setMarker(e.target.value);
-          }}
+      <div className="colour-field-line">
+        <label>
+          Marker colour{' '}
+          <input
+            autoFocus
+            ref={(el) => {
+              focus.current = el;
+            }}
+            value={marker}
+            placeholder="#RRGGBB"
+            data-tt-role="field"
+            data-tt-id="timelineColours.marker"
+            onChange={(e) => {
+              setMarker(e.target.value);
+            }}
+          />
+        </label>
+        <ColourChooserButton
+          id="timelineColours.marker.chooser"
+          value={marker.trim()}
+          alpha={false}
+          label="Marker colour"
+          onPick={setMarker}
         />
-      </label>
-      <label>
-        Background colour{' '}
-        <input
-          value={background}
-          placeholder="#RRGGBB"
-          data-tt-role="field"
-          data-tt-id="timelineColours.background"
-          onChange={(e) => {
-            setBackground(e.target.value);
-          }}
+      </div>
+      <div className="colour-field-line">
+        <label>
+          Background colour{' '}
+          <input
+            value={background}
+            placeholder="#RRGGBB"
+            data-tt-role="field"
+            data-tt-id="timelineColours.background"
+            onChange={(e) => {
+              setBackground(e.target.value);
+            }}
+          />
+        </label>
+        <ColourChooserButton
+          id="timelineColours.background.chooser"
+          value={background.trim()}
+          alpha={false}
+          label="Background colour"
+          onPick={setBackground}
         />
-      </label>
+      </div>
       <Refusal id="timelineColours" text={typed.refusal} />
     </Dialog>
   );

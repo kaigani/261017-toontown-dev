@@ -4,7 +4,11 @@
 // commands that would discard the open project apply the unsaved-changes rule (01 §3.5); jobs show a progress window
 // with Cancel (`job.cancel`); a long action shows Cancel for its request (request cancellation, ADR-0020 decision 8),
 // which never cancels a job.
+import { colourFlow } from '../colour/colourFlows';
+import { effectFlow, effectMade, particlesTold } from '../effects/effectFlows';
+import { settleColourEditor } from '../colour/settleEditor';
 import type { Envelope } from '../ipc';
+import type { Beside } from '../ipc/engine';
 import type { ShellServices } from '../state/context';
 import type { AppState } from '../state/types';
 import { BUSY_AFTER_MS, DISCARDING, isQuery, type ActionsApi, type Busy } from './actionsApi';
@@ -79,10 +83,14 @@ export function makeActions(
     command: string,
     params: Record<string, unknown> = {},
     handled: readonly string[] | ((code: string) => boolean) = [],
+    beside: Beside = {},
   ): Promise<Envelope> => {
     const isHandled = typeof handled === 'function' ? handled : (code: string) => handled.includes(code);
     const query = isQuery(command);
-    const running = services.engine.run(command, params, { cancellable: !query });
+    const running = services.engine.run(command, params, {
+      cancellable: !query,
+      ...beside,
+    });
     const busy = { shown: false };
     const timer = query
       ? null
@@ -99,6 +107,8 @@ export function makeActions(
       lockFileInUse(env) !== null;
     if (env.status !== 'ok' && env.status !== 'needs_confirmation' && !answered)
       await messages.failure(env, command);
+    await effectMade(command, params, env, services.engine, messages);
+    particlesTold(env, messages);
     return env;
   };
 
@@ -109,8 +119,9 @@ export function makeActions(
   const sendTyped = async (
     command: string,
     params: Record<string, unknown>,
+    beside: Beside = {},
   ): Promise<{ env: Envelope; refusal: string | null }> => {
-    const env = await run(command, params, (code) => !ENGINE_FAILURES.has(code));
+    const env = await run(command, params, (code) => !ENGINE_FAILURES.has(code), beside);
     if (env.status !== 'error' || ENGINE_FAILURES.has(env.error?.code ?? '')) {
       return {
         env,
@@ -310,6 +321,9 @@ export function makeActions(
   const perform = async (command: string, params: Record<string, unknown> = {}): Promise<Envelope | null> => {
     const p: Record<string, unknown> = { ...params };
     if (DISCARDING.has(command) && p['onUnsaved'] === undefined) {
+      // An open colour editor commits what it shows first, and the state is read again: the question is asked of the
+      // document with that edit in it (M7 ruling G-25 item 11).
+      if (await settleColourEditor(services.engine, run)) await services.store.refresh(['appState']);
       const choice = await unsaved();
       if (choice === null) return null;
       if (choice === 'discard') p['onUnsaved'] = 'discard';
@@ -324,6 +338,12 @@ export function makeActions(
         command === 'view.transform.reset' ||
         command === 'view.rotation.set' ||
         command === 'view.pan.set');
+    // The colour commands that collect a value first (M7 design note 3 §3.4).
+    const colour = colourFlow(command, p, { services, dialogs, messages, run, sendTyped });
+    if (colour) return colour;
+    // A new effect's page, and the presets that collect a value first (M7 design note 5 §3, §5.3).
+    const effect = effectFlow(command, p, { services, dialogs, messages, run, sendTyped });
+    if (effect) return effect;
     if (generic && actedSurface() === 'functionEditor') return plotView(command, p);
     if (
       generic &&
@@ -757,14 +777,14 @@ export function makeActions(
       // forward (F-101 item 2).
       case 'anim.path.point.select': {
         const env = await run(command, p);
-        if (env.status === 'ok') showPropertiesPage('motionPoint');
+        if (env.status === 'ok') showPropertiesPage('motionPoint', services.engine);
         return env;
       }
       // Select Current Camera (F-102 item 6): the camera is selected in the views and the Timeline and made current; its
       // page (the Element page, the camera's fields) comes forward. One rule with F-101 item 2 (propertiesPage.ts).
       case 'anim.camera.select': {
         const env = await run(command, p);
-        if (env.status === 'ok') showPropertiesPage('element');
+        if (env.status === 'ok') showPropertiesPage('element', services.engine);
         return env;
       }
       default:
@@ -776,6 +796,6 @@ export function makeActions(
     perform,
     run,
     refused: (error, commandId) => messages.refused(error, commandId),
-    submitTyped: async (command, params) => (await sendTyped(command, params)).refusal,
+    submitTyped: async (command, params, beside) => (await sendTyped(command, params, beside)).refusal,
   };
 }

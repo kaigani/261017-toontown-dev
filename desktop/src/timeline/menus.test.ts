@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { paramProblems } from '../ipc';
+import { NO_CURVE } from '../effects/particleModel';
 import { cellMenu, rowMenu, rulerMenu, type TimelineMenu } from './menus';
 import type { TimelineRow } from './model';
 
@@ -24,10 +25,16 @@ function row(type: string, over: Partial<TimelineRow> = {}): TimelineRow {
   };
 }
 
-const TYPES = ['drawing', 'annotation', 'peg', 'camera', 'clipping', 'skeleton', 'sound'];
+const TYPES = ['drawing', 'annotation', 'peg', 'camera', 'clipping', 'skeleton', 'sound', 'blur'];
+const SNOW = row('particleNature', {
+  blocks: [
+    { blockId: 'b1', start: 1, end: 24, type: 'snow' },
+    { blockId: 'b2', start: 25, end: 48, type: 'rain' },
+  ],
+});
 
 function everyMenu(): [string, TimelineMenu][] {
-  const rows = TYPES.map((t) => row(t));
+  const rows = [...TYPES.map((t) => row(t)), SNOW];
   const out: [string, TimelineMenu][] = [];
   for (const r of rows) {
     out.push([`row ${r.type}`, rowMenu(r, rows, [])]);
@@ -143,6 +150,41 @@ describe('the Timeline context menus', () => {
       command: 'element.delete',
       params: { elementIds: ['rig', 'd'] },
     });
+  });
+
+  it("a particle effect's blocks: split and remove by the block at the frame, an append after the last (M7 C7.3b)", () => {
+    const item = (m: TimelineMenu, id: string) => m.groups.flatMap((g) => g.items).find((i) => i.id === id);
+    for (const [prefix, at] of [
+      ['timeline.cell', (f: number) => cellMenu(SNOW, f)],
+      ['timeline.row', (f: number) => rowMenu(SNOW, [SNOW], [], f)],
+    ] as const) {
+      const split = at(30);
+      expect(item(split, `${prefix}.splitBlock`)).toMatchObject({
+        label: 'Split Block Here',
+        command: 'fx.block.add',
+        params: { effectId: 'el_particleNature', frame: 30 },
+      });
+      expect(item(split, `${prefix}.removeBlock`)).toMatchObject({
+        label: 'Remove Block (25 to 48)',
+        command: 'fx.block.remove',
+        params: { effectId: 'el_particleNature', frame: 30 },
+      });
+      const after = at(49);
+      expect(item(after, `${prefix}.splitBlock`)).toMatchObject({ label: 'Add Block' });
+      expect(item(after, `${prefix}.removeBlock`)).toMatchObject({ label: 'Remove Block' });
+    }
+    const ids = cellMenu(row('blur'), 3).groups.flatMap((g) => g.items.map((i) => i.id));
+    expect(ids.filter((i) => i.includes('Block'))).toEqual([]);
+  });
+
+  it('the function editor opens on a curve, and says why a particle effect has none (SI-275)', () => {
+    const item = (r: TimelineRow) =>
+      rowMenu(r, [r], [])
+        .groups.flatMap((g) => g.items)
+        .find((i) => i.id === 'timeline.row.functionEditor');
+    expect(item(row('blur'))).toMatchObject({ params: { nodeId: 'el_blur', channel: 'radius' } });
+    expect(item(row('blur'))).not.toHaveProperty('unavailable');
+    expect(item(SNOW)).toMatchObject({ unavailable: NO_CURVE });
   });
 
   it('offer Attach to Next Object only when the next row can be a parent', () => {

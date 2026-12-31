@@ -9,7 +9,7 @@
 // - nothing is sent before the release; a cancel (Escape, a lost capture, the window closing) sends nothing.
 
 import type { Rgba } from './scene';
-import { ViewTris } from './geometry';
+import { apply, invert, mapTris, scaleOf, ViewTris, type Affine } from './geometry';
 
 export type PointerKind = 'mouse' | 'pen' | 'penEraser';
 export type Modifier = 'shift' | 'alt' | 'ctrl' | 'meta';
@@ -98,6 +98,11 @@ export class GestureCollector {
   private button: 'left' | 'right' | 'middle' = 'left';
   /** The view points of the gesture so far (the overlay draws them). */
   points: [number, number][] = [];
+  /** The pointer and the modifiers at the press (null: idle). */
+  get by(): HeldBy | null {
+    const first = this.events[0];
+    return first ? heldBy(this.kind, first.modifiers) : null;
+  }
 
   constructor(readonly view: string) {}
 
@@ -231,18 +236,73 @@ export class GestureCollector {
   }
 }
 
+/** What a press was made with: the kernel reads the pointer and the modifiers there, not later (02 §5.2, §13.3). */
+export interface HeldBy {
+  readonly kind: PointerKind;
+  readonly constrain: boolean;
+  readonly alternate: boolean;
+  readonly tempSelect: boolean;
+}
+
+export function heldBy(kind: unknown, modifiers: readonly unknown[]): HeldBy {
+  return {
+    kind: kind === 'pen' || kind === 'penEraser' ? kind : 'mouse',
+    constrain: modifiers.includes('shift'),
+    alternate: modifiers.includes('alt'),
+    tempSelect: modifiers.includes('ctrl') || modifiers.includes('meta'),
+  };
+}
+
+const TEMP_SELECT = new Set(
+  (
+    'zoom grabber polyline line rectangle ellipse brush pencil eraser stroke closeGap ' +
+    'paint paintUnpainted unpaint dropper editTexture'
+  ).split(' '),
+);
+
+/** The drawing tool a gesture runs after the temporary overrides of 02 §5.2, as the kernel's `effective_tool`. */
+export function heldTool(active: string, by: HeldBy): string {
+  if (by.kind === 'penEraser') return 'eraser';
+  if (by.tempSelect && TEMP_SELECT.has(active)) return 'select';
+  if (by.alternate && ['paint', 'brush', 'pencil'].includes(active)) return 'dropper';
+  return active;
+}
+
 /** What the overlay draws with (SI-138). */
 export interface OverlayStyle {
   tool: string;
   /** Ink colour (the current colour's value, else the accent). */
   ink: Rgba;
-  /** Ink width in view pixels (the pen's size at the current zoom). */
-  width: number;
+  /** The pen's size in the drawing's units; none: a line one view pixel wide. */
+  size: number | null;
+  /** The drawing → view mapping: a shape is upright in its drawing, so it is turned in a turned view, and the ink is as
+   *  wide as the mapping makes the pen (none: upright, a unit a pixel). The points and the width have this one map. */
+  map?: Affine;
+  constrain?: boolean;
+  alternate?: boolean;
 }
 
 /** The theme accent of selection and marquee (SI-138). */
 export const ACCENT: Rgba = [32, 128, 255, 255];
 const ERASER_INK: Rgba = [128, 128, 128, 140];
+
+/** The tools whose drag draws the ink its release will leave. */
+const INK_TOOLS = new Set(['brush', 'pencil', 'polyline', 'rectangle', 'ellipse', 'line', 'closeGap']);
+
+/** Whether a tool's overlay is ink: on a drawing that stands under effects it is drawn in the drawing's place, through
+ *  them (M7 design note 5 §7.5). */
+export const drawsInk = (tool: string): boolean => INK_TOOLS.has(tool);
+
+/** The way of a gesture as a thin line: the overlay of ink that an effect may hide. */
+export const gestureWay = (points: readonly [number, number][], style: OverlayStyle): ViewTris | null =>
+  gestureOverlay(points, { ...style, size: null, ink: ACCENT });
+
+/** Whether a mapping scales alike in every direction: what is round in the drawing is round in the view. */
+function keepsCircles(m: Affine): boolean {
+  const near = 1e-6 * (Math.abs(m[0]) + Math.abs(m[1]) + Math.abs(m[2]) + Math.abs(m[3]));
+  const alike = (a: number, b: number): boolean => Math.abs(a - b) <= near;
+  return (alike(m[0], m[3]) && alike(m[1], -m[2])) || (alike(m[0], -m[3]) && alike(m[1], m[2]));
+}
 
 /** The overlay of a gesture in progress, in view pixels (layer 9). Empty for tools that show nothing while dragging. */
 export function gestureOverlay(points: readonly [number, number][], style: OverlayStyle): ViewTris | null {
@@ -250,45 +310,106 @@ export function gestureOverlay(points: readonly [number, number][], style: Overl
   const last = points[points.length - 1];
   if (!first || !last) return null;
   const t = new ViewTris();
-  const rect = (dashed: boolean) => {
-    const r: [number, number][] = [first, [last[0], first[1]], last, [first[0], last[1]]];
-    if (dashed) t.dashed(r, 1, ACCENT, 6, true);
-    else t.polyline(r, Math.max(1, style.width), style.ink, true);
+  const map = style.map;
+  const back = map ? invert(map) : null;
+  const inDrawing = (p: [number, number]): [number, number] => (back ? apply(back, p[0], p[1]) : p);
+  const inView = (x: number, y: number): [number, number] => (map && back ? apply(map, x, y) : [x, y]);
+  // The kernel's box of a drag (`drag_box`): squared to its longer side, or about the press. One with no area, as at
+  // the press, makes no shape and shows none.
+  const box = (): [number, number, number, number] => {
+    const [x, y] = inDrawing(first);
+    const [x1, y1] = inDrawing(last);
+    let [dx, dy] = [x1 - x, y1 - y];
+    if (style.constrain) {
+      const side = Math.max(Math.abs(dx), Math.abs(dy));
+      [dx, dy] = [dx < 0 ? -side : side, dy < 0 ? -side : side];
+    }
+    return style.alternate ? [x - dx, y - dy, x + dx, y + dy] : [x, y, x + dx, y + dy];
+  };
+  // A line as the release draws it: round ends of the pen's size in the drawing, seen through the mapping. Under a
+  // mapping that stretches one way (a peg scaled unevenly) the line is wider across one direction than the other.
+  const line = (of: readonly [number, number][], ink: Rgba, closed = false, fine = false): void => {
+    const scale = map && back ? scaleOf(map) : 1;
+    const width = style.size === null ? 1 : Math.max(1, style.size * scale);
+    if (!map || !back || style.size === null || keepsCircles(map)) {
+      t.polyline(of, width, ink, closed, fine);
+      return;
+    }
+    // In the drawing's axes at the view's own size, so that a disc has the sides its size in the view needs.
+    const flat = new ViewTris();
+    const at = of.map((p): [number, number] => {
+      const [x, y] = inDrawing(p);
+      return [x * scale, y * scale];
+    });
+    flat.polyline(at, width, ink, closed, fine);
+    const [a, b, c, d, e, f] = map;
+    t.append(mapTris(flat, [a / scale, b / scale, c / scale, d / scale, e, f]));
+  };
+  const marquee = () => {
+    t.dashed([first, [last[0], first[1]], last, [first[0], last[1]]], 1, ACCENT, 6, true);
   };
   switch (style.tool) {
     case 'brush':
     case 'pencil':
     case 'polyline':
-      t.polyline(points, Math.max(1, style.width), style.ink);
+      line(points, style.ink);
       break;
     case 'eraser':
-      t.polyline(points, Math.max(1, style.width), ERASER_INK);
+      line(points, ERASER_INK);
       break;
-    case 'rectangle':
-      rect(false);
-      break;
-    case 'ellipse': {
-      const cx = (first[0] + last[0]) / 2;
-      const cy = (first[1] + last[1]) / 2;
-      const rx = Math.abs(last[0] - first[0]) / 2;
-      const ry = Math.abs(last[1] - first[1]) / 2;
-      const n = 64;
-      const ring: [number, number][] = [];
-      for (let i = 0; i < n; i++)
-        ring.push([cx + rx * Math.cos((i / n) * 2 * Math.PI), cy + ry * Math.sin((i / n) * 2 * Math.PI)]);
-      t.polyline(ring, Math.max(1, style.width), style.ink, true);
+    case 'rectangle': {
+      const [x0, y0, x1, y1] = box();
+      if (x0 === x1 || y0 === y1) return null;
+      const corners = [inView(x0, y0), inView(x1, y0), inView(x1, y1), inView(x0, y1)];
+      line(corners, style.ink, true, true);
       break;
     }
-    case 'line':
+    case 'ellipse': {
+      const [x0, y0, x1, y1] = box();
+      if (x0 === x1 || y0 === y1) return null;
+      const n = 96;
+      const ring: [number, number][] = [];
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 2 * Math.PI;
+        ring.push(
+          inView(
+            (x0 + x1) / 2 + ((x1 - x0) / 2) * Math.cos(a),
+            (y0 + y1) / 2 + ((y1 - y0) / 2) * Math.sin(a),
+          ),
+        );
+      }
+      line(ring, style.ink, true);
+      break;
+    }
+    case 'line': {
+      // With the alternate modifier the line goes on from the last one, whose end only the kernel knows.
+      if (style.alternate) return null;
+      const [x, y] = inDrawing(first);
+      let [x1, y1] = inDrawing(last);
+      if (x === x1 && y === y1) return null;
+      if (style.constrain) {
+        // The nearest eighth of a turn, the same length (`draw.line.add` `constrainAngle`).
+        const turn = Math.round(Math.atan2(y1 - y, x1 - x) / (Math.PI / 4)) * (Math.PI / 4);
+        const len = Math.hypot(x1 - x, y1 - y);
+        [x1, y1] = [x + len * Math.cos(turn), y + len * Math.sin(turn)];
+      }
+      line([first, inView(x1, y1)], style.ink, false, true);
+      break;
+    }
     case 'closeGap':
-      t.line(first[0], first[1], last[0], last[1], Math.max(1, style.width), style.ink);
+      if (first[0] === last[0] && first[1] === last[1]) return null;
+      line([first, last], style.ink, false, true);
       break;
     case 'select':
+      // The lasso with the alternate modifier (02 §7.1.1).
+      if (style.alternate) t.dashed(points, 1, ACCENT, 6, true);
+      else marquee();
+      break;
     case 'zoom':
     case 'contourEditor':
       // The Contour Editor's drag on nothing is a marquee of anchors (design note 3 §2); its other drags draw their
       // preview instead (`contour.ts`).
-      rect(true);
+      marquee();
       break;
     case 'cutter':
       t.dashed(points, 1, ACCENT, 6, true);

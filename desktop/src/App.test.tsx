@@ -556,7 +556,7 @@ describe('one source of availability (ruling O-10)', () => {
       });
       if (facts.label !== undefined) expect(b.getAttribute('data-tt-label')).toBe(facts.label);
     }
-    // The tool rail's palettes carry no command reference (their tools arrive with their owners).
+    // The tool rail's palettes carry no command reference: their buttons do.
     const rail = screen.queryByRole('navigation', { name: 'Tool palettes' });
     for (const item of rail ? Array.from(rail.querySelectorAll('[data-tt-role="toolPalette"]')) : []) {
       expect(item.getAttribute('data-tt-command')).toBeNull();

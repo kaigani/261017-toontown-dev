@@ -10,12 +10,16 @@ const appStateOf = (s: StoreState) => s.slices.appState as AppState | null | und
 export const projectOpen = (s: StoreState): boolean => Boolean(appStateOf(s)?.project);
 /** The current scene's name. */
 export const sceneName = (s: StoreState): string | null => appStateOf(s)?.scene?.name ?? null;
+/** The current scene's id. */
+export const sceneId = (s: StoreState): string | null => appStateOf(s)?.scene?.id ?? null;
 /** The kernel's focused panel (the Focus button, `window.panel.set {focus}`), or null. */
 export const focusedPanel = (s: StoreState): string | null => appStateOf(s)?.focusedPanel ?? null;
 /** The working mode (`drawing`, `staging`), or null without a project. */
 export const appMode = (s: StoreState): 'drawing' | 'staging' | null => appStateOf(s)?.mode ?? null;
 /** The current element's id. */
 export const currentElementId = (s: StoreState): string | null => appStateOf(s)?.element?.id ?? null;
+/** The current element's type (`drawing`, `blur`, …). */
+export const currentElementType = (s: StoreState): string | null => appStateOf(s)?.element?.type ?? null;
 /** The current frame (frame-showing components only). */
 export const currentFrame = (s: StoreState): number | null => appStateOf(s)?.frame ?? null;
 /** The main window is full screen. */

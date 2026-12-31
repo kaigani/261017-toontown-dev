@@ -108,13 +108,15 @@ export function cameraOverlay(
     );
     shown.otherCameras++;
   }
-  if (o.selectionDisplay.boxHighlighting) {
+  // A Drop Shadow's handles stand in the selection's place (docs/canvas-format.md §24.7; `drawShadowHandles`).
+  const shadow = scene.staging?.shadow ?? null;
+  if (o.selectionDisplay.boxHighlighting && !shadow) {
     for (const b of o.selectionBoxes) {
       sel.polyline(ring(b), 1, SELECTION_ACCENT, true);
       shown.boxes++;
     }
   }
-  for (const [x, y] of o.pivots) {
+  for (const [x, y] of shadow ? [] : o.pivots) {
     const [px, py] = apply(v, x, y);
     const r = PIVOT_CROSS / 2;
     sel.line(px - r, py, px + r, py, 1, SELECTION_ACCENT);
@@ -122,7 +124,7 @@ export function cameraOverlay(
     shown.pivots++;
   }
   const handles: Pt[] = [];
-  if (tool && FURNITURE_TOOLS.has(tool) && o.selectionUnion) {
+  if (tool && FURNITURE_TOOLS.has(tool) && o.selectionUnion && !shadow) {
     const c = ring(o.selectionUnion);
     const xs = c.map((p) => p[0]);
     const ys = c.map((p) => p[1]);

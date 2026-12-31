@@ -1,0 +1,24 @@
+{
+  "noAnswer": {
+    "image": "b",
+    "side": 4096,
+    "uploads": 100,
+    "requestsBefore": 2,
+    "requestsAfter": 2,
+    "askedStillPresent": true,
+    "heldImage": false,
+    "bytes": 134217728,
+    "changes": 1
+  },
+  "refused": {
+    "asked": null,
+    "failed": true,
+    "heldA": true
+  },
+  "retrySent": true,
+  "closed": {
+    "bytesBeforeLateAnswer": 0,
+    "bytesAfterLateAnswer": 0,
+    "held": 0
+  }
+}

@@ -102,6 +102,11 @@ fn initialize(srv: &HttpServer) -> String {
     let sid = r.header("mcp-session-id").expect("a session id on initialize").to_owned();
     let answer = r.messages().into_iter().find(|m| m["id"] == 1).unwrap();
     assert_eq!(answer["result"]["protocolVersion"], tt_mcp::DEFAULT_PROTOCOL, "{answer}");
+    // The answer is here before its worker has ended: a server with room for one connection would refuse the next.
+    let began = std::time::Instant::now();
+    while srv.stats().workers > 0 && began.elapsed() < std::time::Duration::from_secs(10) {
+        std::thread::yield_now();
+    }
     let n = post(srv, Some(&sid), &json!({"jsonrpc": "2.0", "method": "notifications/initialized"}));
     assert_eq!(n.status, 202);
     sid

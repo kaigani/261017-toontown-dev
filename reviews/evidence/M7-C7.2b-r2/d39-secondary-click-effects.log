@@ -1,0 +1,11 @@
+ok   the IPC recorder sees the page's commands
+ok   D-39 Camera view › a shadow's handle held, a secondary click: cancelled, nothing sent, no menu: the window sends exactly the command, changes the state and makes the spec's undo steps (06 line 349; ruling G-46 item 5)
+{
+ "kind": "toontown.c43b.d39-bindings",
+ "mode": "os",
+ "share": "effects",
+ "seconds": 11.4,
+ "rows": 1,
+ "failed": [],
+ "failures": []
+}

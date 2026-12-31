@@ -28,6 +28,7 @@ use super::common::{Job, NoParams, invalid};
 use super::render_list::{self, Overrides, RenderList, Request};
 use super::timing::err;
 use crate::cx::Cx;
+use crate::offload::Work;
 
 /// The longest side of a render (09 §11.4; `tt_render::MAX_SIDE`).
 pub(crate) const MAX_SIDE: u32 = tt_render::MAX_SIDE;
@@ -315,6 +316,64 @@ pub(crate) fn frame_param(cx: &Cx, given: Option<u32>) -> Result<u32, CommandErr
 /// # Errors
 /// `command.timeout` when the caller's budget passed; `limit.exceeded` past the time limit; `render.failed`.
 pub(crate) fn rasterise(scene: &Scene, cancelled: &dyn Fn() -> bool) -> Result<Vec<u8>, CommandError> {
+    timed(cancelled, &|_| None, &mut |go| tt_render::render(scene, go))
+}
+
+/// The most bytes of offscreen images one render holds: the product's bound, or the test hook's.
+fn offscreen_bound() -> u64 {
+    #[cfg(feature = "test-hooks")]
+    if let Some(b) = crate::hooks::offscreen_bound() {
+        return b;
+    }
+    tt_render::scope::MAX_OFFSCREEN_BYTES
+}
+
+/// Refuses a picture past the frame's work budget.
+fn within_budget(work: u64) -> Result<(), CommandError> {
+    if work > FRAME_WORK_BUDGET {
+        return Err(err(
+            "limit.exceeded",
+            "the frame is too large to render within the work limit",
+            json!({ "limit": FRAME_WORK_BUDGET }),
+        ));
+    }
+    Ok(())
+}
+
+/// Rasterises a picture with its effects' scopes, as [`rasterise`].
+///
+/// # Errors
+/// As [`rasterise`]; `limit.exceeded` past the frame's work budget, the effects' passes counted, and with the effect
+/// (`effectId`) whose scope would pass the offscreen bound, the deepest nesting or the widest blur, before any pixel is
+/// drawn: a picture is never answered without an effect.
+pub(crate) fn rasterise_picture(
+    mut picture: render_list::Picture,
+    (width, height): (u32, u32),
+    background: [u8; 4],
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Vec<u8>, CommandError> {
+    let side = |n: u32| i32::try_from(n).unwrap_or(i32::MAX);
+    tt_render::scope::fit(&mut picture.nodes, [0, 0, side(width), side(height)]);
+    // The effects' own work, at the picture's scale: refused, never drawn with a smaller effect (ruling G-29 item 1).
+    within_budget(picture.work.saturating_add(tt_render::scope::work(&picture.nodes) / 1024))?;
+    let options = tt_render::Options { max_offscreen: offscreen_bound(), smooth: picture.smooth };
+    let effect = |tag: usize| picture.effects.get(tag).map(|e| e.as_str().to_owned());
+    timed(cancelled, &effect, &mut |go| {
+        tt_render::render_nodes((width, height), background, &picture.nodes, options, go)
+    })
+}
+
+/// A renderer's check between two pieces of work: `Err` stops it.
+type KeepGoing<'a> = dyn FnMut(usize) -> Result<(), String> + 'a;
+
+/// Runs a render under the frame's time limit and the caller's cancellation, its errors typed; `effect` names the
+/// effect of a scope.
+fn timed(
+    cancelled: &dyn Fn() -> bool,
+    effect: &dyn Fn(usize) -> Option<String>,
+    render: &mut dyn FnMut(&mut KeepGoing<'_>) -> Result<Vec<u8>, tt_render::RenderError>,
+) -> Result<Vec<u8>, CommandError> {
+    use tt_render::scope::{MAX_KERNEL_RADIUS, MAX_NESTING, Refused};
     let started = std::time::Instant::now();
     let mut keep_going = |_: usize| {
         if tt_vector::work::cancel_requested() || cancelled() {
@@ -325,7 +384,7 @@ pub(crate) fn rasterise(scene: &Scene, cancelled: &dyn Fn() -> bool) -> Result<V
             Ok(())
         }
     };
-    tt_render::render(scene, &mut keep_going).map_err(|e| match e {
+    render(&mut keep_going).map_err(|e| match e {
         tt_render::RenderError::Stopped(m) if m == "cancelled" => CommandError::new(
             tt_registry::codes::COMMAND_TIMEOUT,
             "the render was cancelled: the call overran its watchdog budget or its job was cancelled",
@@ -335,11 +394,29 @@ pub(crate) fn rasterise(scene: &Scene, cancelled: &dyn Fn() -> bool) -> Result<V
             format!("the render took longer than {} s", FRAME_TIME_LIMIT.as_secs()),
             json!({ "limitSeconds": FRAME_TIME_LIMIT.as_secs() }),
         ),
+        tt_render::RenderError::Scopes(Refused::Nesting { tag, depth }) => err(
+            "limit.exceeded",
+            format!("effects that composite are nested {depth} deep; a picture holds {MAX_NESTING}"),
+            json!({ "limit": "effectNesting", "max": MAX_NESTING, "actual": depth, "effectId": effect(tag) }),
+        ),
+        tt_render::RenderError::Scopes(Refused::Offscreen { tag, held, next, max }) => err(
+            "limit.exceeded",
+            "the effects need more memory for their images than one picture may hold",
+            json!({ "limit": "offscreenBytes", "max": max, "held": held, "next": next, "effectId": effect(tag) }),
+        )
+        .hint("render at a smaller size, or nest fewer effects"),
+        tt_render::RenderError::Scopes(Refused::Radius { tag, pixels }) => err(
+            "limit.exceeded",
+            "a blur is wider at this picture's scale than one picture may draw",
+            json!({ "limit": "blurRadiusPixels", "max": MAX_KERNEL_RADIUS, "actual": pixels, "effectId": effect(tag) }),
+        )
+        .hint("render at a smaller size"),
         other => err("render.failed", other.to_string(), json!({})),
     })
 }
 
-/// Renders a frame of `doc`: the render list, its items, the pixels.
+/// Renders a frame of `doc`: the render list, its items, the pixels; images and textures filtered when `smooth`
+/// ([`super::fx_view::smooth_textures`]).
 ///
 /// # Errors
 /// As [`render_list::build`], [`render_list::items`] and [`rasterise`].
@@ -348,22 +425,17 @@ pub(crate) fn render_frame(
     blobs: Option<&tt_persist::container::Blobs>,
     cache: &crate::planar::SharedCache,
     req: &Request<'_>,
-    background: [u8; 4],
+    (background, smooth): ([u8; 4], bool),
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Rendered, CommandError> {
     let mut ev = evaluator(doc, "rendering a frame");
     let list = render_list::build(doc, req, &mut ev)?;
     let pixels_work = u64::from(req.width) * u64::from(req.height) / 1024;
-    let (items, warnings, used) = render_list::items(doc, blobs, cache, &list, pixels_work)?;
-    if used > FRAME_WORK_BUDGET {
-        return Err(err(
-            "limit.exceeded",
-            "the frame is too large to render within the work limit",
-            json!({ "limit": FRAME_WORK_BUDGET }),
-        ));
-    }
-    let scene = Scene { width: req.width, height: req.height, background, items };
-    let pixels = rasterise(&scene, cancelled)?;
+    let mut picture = render_list::picture(doc, blobs, cache, &list, pixels_work)?;
+    within_budget(picture.work)?;
+    let warnings = std::mem::take(&mut picture.warnings);
+    picture.smooth = smooth;
+    let pixels = rasterise_picture(picture, (req.width, req.height), background, cancelled)?;
     Ok(Rendered { pixels, list, warnings })
 }
 
@@ -494,14 +566,22 @@ pub(crate) fn inline_side(cx: &Cx, width: u32, height: u32) -> Result<(), Comman
     gui = "File > Export render actions (09); Export Snapshot (M10)",
 )]
 pub(crate) fn render_frame_run(cx: &mut Cx, p: FrameParams) -> Result<RenderResult, CommandError> {
+    let image = cx.picture(|cx| plan_frame(cx, &p))?;
+    deliver(cx, &p, image)
+}
+
+/// Checks a frame render's parameters and takes what its picture needs; the work makes the pixels and the encoded
+/// file.
+fn plan_frame(cx: &mut Cx, p: &FrameParams) -> Result<Work<Image>, CommandError> {
     let started = std::time::Instant::now();
+    let (format, quality) = (p.format, p.jpeg_quality);
     let active = cx.ui().active_view_type();
     if p.composition == Composition::ActiveView
         && matches!(active, crate::shell::ViewType::Top | crate::shell::ViewType::Side)
     {
         let doc = cx.document()?.clone();
-        let frame = frame_param(cx, p.frame)?;
-        return ortho_view(cx, &p, &doc, frame);
+        frame_param(cx, p.frame)?;
+        return ortho_view(cx, p, &doc);
     }
     let scene = scene_param(cx, p.scene_id.as_deref())?;
     let frame = frame_param(cx, p.frame)?;
@@ -516,35 +596,28 @@ pub(crate) fn render_frame_run(cx: &mut Cx, p: FrameParams) -> Result<RenderResu
             inline_side(cx, width, height)?;
         }
         let bg = background(&doc, &scene, &p.background)?;
-        let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
-        let (pixels, d2p, mut warnings) =
-            xsheet_pixels(&doc, blobs, &cx.planar_cache(), (&scene, frame), (width, height, bg))?;
-        if p.include.is_some() || p.exclude.is_some() {
-            warnings.push(json!({ "code": "render.optionNotApplied", "message": "include and exclude override the camera's visibility; the exposure-sheet composition follows the Exposure Sheet's (SI-107)" }));
-        }
-        let (bytes, mime) = encode(p.format, &pixels, width, height, p.jpeg_quality)?;
-        let image = Image {
-            bytes,
-            mime,
-            width,
-            height,
-            rev: doc.document_rev(),
-            frame,
-            image_to_camera: invert(d2p),
-            warnings,
-            started,
-        };
-        return deliver(cx, &p, image);
+        let (blobs, cache) = (cx.project().ok().map(|pr| pr.store.blobs.clone()), cx.planar_cache());
+        let overridden = p.include.is_some() || p.exclude.is_some();
+        return Ok(Box::new(move || {
+            let (pixels, d2p, mut warnings) =
+                xsheet_pixels(&doc, blobs.as_ref(), &cache, (&scene, frame), (width, height, bg))?;
+            if overridden {
+                warnings.push(json!({ "code": "render.optionNotApplied", "message": "include and exclude override the camera's visibility; the exposure-sheet composition follows the Exposure Sheet's (SI-107)" }));
+            }
+            let (bytes, mime) = encode(format, &pixels, width, height, quality)?;
+            let (rev, image_to_camera) = (doc.document_rev(), invert(d2p));
+            Ok(Image { bytes, mime, width, height, rev, frame, image_to_camera, warnings, started })
+        }));
     }
     // The Drawing view renders its current drawing (SI-107); the Camera view is the camera composition (C4.3a).
     if p.composition == Composition::ActiveView && active == crate::shell::ViewType::Drawing {
-        return active_view(cx, &p, &doc, frame);
+        return active_view(cx, p, &doc, frame);
     }
     if p.output == Output::File && p.path.is_none() {
         return Err(invalid("/path", "file output needs an absolute path"));
     }
     if p.composition == Composition::Element && p.drawing_id.is_some() {
-        return drawing_space(cx, &p, &doc, frame);
+        return drawing_space(cx, p, &doc, frame);
     }
     let only =
         (p.composition == Composition::Element).then(|| element_set(cx, p.element_ids.as_deref())).transpose()?;
@@ -559,38 +632,40 @@ pub(crate) fn render_frame_run(cx: &mut Cx, p: FrameParams) -> Result<RenderResu
     }
     let bg = background(&doc, &scene, &p.background)?;
     let overrides = overrides(cx, p.include.as_deref(), p.exclude.as_deref())?;
-    let req = Request {
-        scene: &scene,
-        frame,
-        camera: camera.as_ref(),
-        width,
-        height,
-        only: only.as_ref(),
-        overrides: &overrides,
-        never_wait: false,
-    };
-    let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
-    let rendered = render_frame(&doc, blobs, &cx.planar_cache(), &req, bg, &|| false)?;
-    let mut warnings = rendered.warnings;
-    if p.camera_frame {
-        warnings.push(json!({ "code": "render.cameraFrameNotApplicable", "message": "the composition is the camera frame itself" }));
-    }
-    if p.quality == Quality::Draft {
-        warnings.push(json!({ "code": "render.draftAsFinal", "message": "headless renders use the final software rasteriser; draft quality is the interactive canvas's" }));
-    }
-    let (bytes, mime) = encode(p.format, &rendered.pixels, width, height, p.jpeg_quality)?;
-    let image = Image {
-        bytes,
-        mime,
-        width,
-        height,
-        rev: doc.document_rev(),
-        frame,
-        image_to_camera: image_to_camera(&rendered.list),
-        warnings,
-        started,
-    };
-    deliver(cx, &p, image)
+    let effects = p.quality == Quality::Final || super::anim_display::effects_shown(cx);
+    let (blobs, cache) = (cx.project().ok().map(|pr| pr.store.blobs.clone()), cx.planar_cache());
+    let smooth = super::fx_view::smooth_textures(cx, p.quality);
+    let (camera_frame, draft) = (p.camera_frame, p.quality == Quality::Draft);
+    Ok(Box::new(move || {
+        let req = Request {
+            scene: &scene,
+            frame,
+            camera: camera.as_ref(),
+            width,
+            height,
+            only: only.as_ref(),
+            overrides: &overrides,
+            never_wait: false,
+            effects,
+            stand: None,
+        };
+        let rendered = render_frame(&doc, blobs.as_ref(), &cache, &req, (bg, smooth), &|| false)?;
+        let mut warnings = rendered.warnings;
+        if camera_frame {
+            warnings.push(json!({ "code": "render.cameraFrameNotApplicable", "message": "the composition is the camera frame itself" }));
+        }
+        if draft {
+            warnings.push(draft_as_final());
+        }
+        let (bytes, mime) = encode(format, &rendered.pixels, width, height, quality)?;
+        let (rev, image_to_camera) = (doc.document_rev(), image_to_camera(&rendered.list));
+        Ok(Image { bytes, mime, width, height, rev, frame, image_to_camera, warnings, started })
+    }))
+}
+
+/// The warning of a render asked for in draft quality.
+fn draft_as_final() -> Value {
+    json!({ "code": "render.draftAsFinal", "message": "headless renders use the final software rasteriser; draft quality is the interactive canvas's" })
 }
 
 /// An encoded render and its result fields.
@@ -692,7 +767,8 @@ fn deliver(cx: &mut Cx, p: &FrameParams, image: Image) -> Result<RenderResult, C
 /// `composition: "activeView"` with the Drawing view active (SI-107; M4 C4.2): the current drawing through the view
 /// window's mapping (design note 6), at the view's size times `scale` (or `width` / `height`), colours through the
 /// scene's active palette styles; display aids are drawn by the interactive renderer only (06 §6.10).
-fn active_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Result<RenderResult, CommandError> {
+fn active_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Result<Work<Image>, CommandError> {
+    let started = std::time::Instant::now();
     if !(p.scale.is_finite() && (0.05..=8.0).contains(&p.scale)) {
         return Err(invalid("/scale", "the scale must be 0.05-8"));
     }
@@ -715,7 +791,8 @@ fn active_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Resu
         err("drawing.noTarget", "the Drawing view has no current drawing", json!({}))
             .hint("make a drawing current (app.context.set)")
     })?;
-    let d = doc.drawing(&id).ok_or_else(|| err("drawing.noTarget", "the current drawing is gone", json!({})))?;
+    let gone = || err("drawing.noTarget", "the current drawing is gone", json!({}));
+    doc.drawing(&id).ok_or_else(gone)?;
     // Visibility overrides (M3 merge note §8 item 3): `exclude` naming the current element or an ancestor leaves the
     // drawing out (exclusion wins, SI-107); the Drawing view shows its current drawing whether or not the element or an
     // ancestor is hidden, so `include` changes nothing here.
@@ -729,46 +806,47 @@ fn active_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Resu
     let (sx, sy) = (w / vw, h / vh);
     let d2p = [m[0] * sx, m[1] * sy, m[2] * sx, m[3] * sy, m[4] * sx, m[5] * sy];
     let bg = background(doc, &scene, &p.background)?;
-    // One rasteriser and one mapping with the headless screenshot and `draw.drawing.render` (design note 5, S4).
-    let mut warnings = Vec::new();
-    let pixels = if excluded {
-        bg.repeat(wu as usize * hu as usize)
-    } else {
-        let raster = super::draw_render::Raster {
-            d2p: tt_vector::geom::Affine(d2p),
-            scale: (d2p[0] * d2p[3] - d2p[1] * d2p[2]).abs().sqrt(),
-            width: wu,
-            height: hu,
-            background: bg,
-            show_strokes: false,
-            show_selection: false,
-        };
-        let (px, w) = super::draw_render::rasterise(cx, doc, d, None, raster, std::time::Instant::now())?;
-        warnings = w;
-        px
-    };
-    if p.quality == Quality::Draft {
-        warnings.push(json!({ "code": "render.draftAsFinal", "message": "headless renders use the final software rasteriser; draft quality is the interactive canvas's" }));
-    }
-    let (bytes, mime) = encode(p.format, &pixels, wu, hu, p.jpeg_quality)?;
-    let image = Image {
-        bytes,
-        mime,
+    let raster = super::draw_render::Raster {
+        d2p: tt_vector::geom::Affine(d2p),
+        scale: (d2p[0] * d2p[3] - d2p[1] * d2p[2]).abs().sqrt(),
         width: wu,
         height: hu,
-        rev: doc.document_rev(),
-        frame,
-        image_to_camera: invert(d2p),
-        warnings,
-        started: std::time::Instant::now(),
+        background: bg,
+        show_strokes: false,
+        show_selection: false,
     };
-    deliver(cx, p, image)
+    let doc = doc.clone();
+    let (blobs, cache) = (cx.project().ok().map(|pr| pr.store.blobs.clone()), cx.planar_cache());
+    let (format, quality, draft) = (p.format, p.jpeg_quality, p.quality == Quality::Draft);
+    // One rasteriser and one mapping with the headless screenshot and `draw.drawing.render` (design note 5, S4).
+    Ok(Box::new(move || {
+        let mut warnings = Vec::new();
+        let pixels = if excluded {
+            bg.repeat(wu as usize * hu as usize)
+        } else {
+            let sources =
+                super::draw_render::Sources { cache: &cache, blobs: blobs.as_ref(), selection: None, stop: &|| false };
+            let d = doc.drawing(&id).ok_or_else(gone)?;
+            let styles = super::colour_model::styles_in(&doc, Some(&scene));
+            let (px, w) =
+                super::draw_render::rasterise_with(&sources, &doc, d, styles, raster, std::time::Instant::now())?;
+            warnings = w;
+            px
+        };
+        if draft {
+            warnings.push(draft_as_final());
+        }
+        let (bytes, mime) = encode(format, &pixels, wu, hu, quality)?;
+        let (rev, image_to_camera) = (doc.document_rev(), invert(d2p));
+        Ok(Image { bytes, mime, width: wu, height: hu, rev, frame, image_to_camera, warnings, started })
+    }))
 }
 
 /// `composition: "activeView"` with a Top or Side view active (M6 C6.1; design note 1 §3): the view's composition at
 /// its size times `scale` (or `width` / `height`) on the background, drawn by the final software rasteriser
 /// ([`crate::canvas::ortho_items`]); `imageToCamera` maps output pixels to the view's plane coordinates (fields).
-fn ortho_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Result<RenderResult, CommandError> {
+fn ortho_view(cx: &mut Cx, p: &FrameParams, doc: &Document) -> Result<Work<Image>, CommandError> {
+    let started = std::time::Instant::now();
     if !(p.scale.is_finite() && (0.05..=8.0).contains(&p.scale)) {
         return Err(invalid("/scale", "the scale must be 0.05-8"));
     }
@@ -793,27 +871,19 @@ fn ortho_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Resul
     let answer = crate::canvas::ortho_scene(cx, &id)?;
     let k = w / vw;
     let items = crate::canvas::ortho_items(&answer, k, (0.0, 0.0));
-    let pixels = rasterise(&tt_render::Scene { width: wu, height: hu, background: bg, items }, &|| false)?;
     let plane = answer.ortho.as_ref().map_or([1.0, 0.0, 0.0, 1.0, 0.0, 0.0], |o| o.plane_to_view);
     let p2i = [plane[0] * k, plane[1] * k, plane[2] * k, plane[3] * k, plane[4] * k, plane[5] * k];
     let mut warnings = Vec::new();
     if p.include.is_some() || p.exclude.is_some() {
         warnings.push(json!({ "code": "render.optionNotApplied", "message": "include and exclude override the camera's visibility; the Top and Side views show the scene's" }));
     }
-    let _ = frame;
-    let (bytes, mime) = encode(p.format, &pixels, wu, hu, p.jpeg_quality)?;
-    let image = Image {
-        bytes,
-        mime,
-        width: wu,
-        height: hu,
-        rev: doc.document_rev(),
-        frame: answer.frame.unwrap_or(1),
-        image_to_camera: invert(p2i),
-        warnings,
-        started: std::time::Instant::now(),
-    };
-    deliver(cx, p, image)
+    let (rev, frame, image_to_camera) = (doc.document_rev(), answer.frame.unwrap_or(1), invert(p2i));
+    let (format, quality) = (p.format, p.jpeg_quality);
+    Ok(Box::new(move || {
+        let pixels = rasterise(&tt_render::Scene { width: wu, height: hu, background: bg, items }, &|| false)?;
+        let (bytes, mime) = encode(format, &pixels, wu, hu, quality)?;
+        Ok(Image { bytes, mime, width: wu, height: hu, rev, frame, image_to_camera, warnings, started })
+    }))
 }
 
 /// Whether `id` or one of its ancestors in the scene tree is excluded.
@@ -841,7 +911,8 @@ fn excluded_in(nodes: &[tt_model::entities::scene::TreeNode], id: &Id, exclude: 
 /// `composition: "element"` with `drawingId`: the drawing in drawing space (09 §11.1 item 11: origin at the top-left of
 /// the drawing's bounds), at the camera's table-plane scale (1200 du across the camera width) times `scale`, or fitted to
 /// `width`; colours through the scene's active palette styles, as in the camera composition.
-fn drawing_space(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Result<RenderResult, CommandError> {
+fn drawing_space(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Result<Work<Image>, CommandError> {
+    let started = std::time::Instant::now();
     let r = p.drawing_id.as_deref().unwrap_or_default();
     let id = Id::parse(
         &cx.resolve_as(r, ObjectType::Drawing).map_err(|_| invalid("/drawingId", format!("no drawing `{r}`")))?,
@@ -872,31 +943,23 @@ fn drawing_space(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Re
     let d2p = [s, 0.0, 0.0, -s, -b.min_x * s, b.max_y * s];
     let scene = scene_param(cx, p.scene_id.as_deref())?;
     let bg = background(doc, &scene, &p.background)?;
-    let styles: Option<std::collections::BTreeMap<Id, Id>> =
-        doc.scene(&scene).map(|sc| sc.palette_styles().iter().map(|(a, b)| (a.clone(), b.clone())).collect());
-    let blobs = cx.project().ok().map(|pr| &pr.store.blobs);
-    let cache = cx.planar_cache();
-    let zones: std::collections::BTreeMap<String, crate::planar::LayerZones> =
-        crate::planar::drawing_zones(&cache, d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
-    let mut builder =
-        super::draw_render::Builder::in_drawing_units(doc, blobs, styles, u64::from(w) * u64::from(h) / 1024);
-    builder.nodes(d.nodes(), &zones)?;
-    let items = vec![tt_render::Item::Layer { transform: d2p, items: builder.take_items() }];
-    let warnings = std::mem::take(&mut builder.warnings);
-    let pixels = rasterise(&Scene { width: w, height: h, background: bg, items }, &|| false)?;
-    let (bytes, mime) = encode(p.format, &pixels, w, h, p.jpeg_quality)?;
-    let image = Image {
-        bytes,
-        mime,
-        width: w,
-        height: h,
-        rev: doc.document_rev(),
-        frame,
-        image_to_camera: invert(d2p),
-        warnings,
-        started: std::time::Instant::now(),
-    };
-    deliver(cx, p, image)
+    let (doc, d) = (doc.clone(), d.clone());
+    let (blobs, cache) = (cx.project().ok().map(|pr| pr.store.blobs.clone()), cx.planar_cache());
+    let (format, quality) = (p.format, p.jpeg_quality);
+    Ok(Box::new(move || {
+        let styles = super::colour_model::styles_in(&doc, Some(&scene));
+        let zones: std::collections::BTreeMap<String, crate::planar::LayerZones> =
+            crate::planar::drawing_zones(&cache, &d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
+        let work = u64::from(w) * u64::from(h) / 1024;
+        let mut builder = super::draw_render::Builder::in_drawing_units(&doc, blobs.as_ref(), styles, work);
+        builder.drawing(&d, &zones)?;
+        let items = vec![tt_render::Item::Layer { transform: d2p, items: builder.take_items() }];
+        let warnings = std::mem::take(&mut builder.warnings);
+        let pixels = rasterise(&Scene { width: w, height: h, background: bg, items }, &|| false)?;
+        let (bytes, mime) = encode(format, &pixels, w, h, quality)?;
+        let (rev, image_to_camera) = (doc.document_rev(), invert(d2p));
+        Ok(Image { bytes, mime, width: w, height: h, rev, frame, image_to_camera, warnings, started })
+    }))
 }
 
 /// A composited frame: its RGBA pixels, the drawing-to-pixel map and the render's warnings.
@@ -917,8 +980,7 @@ pub(crate) fn xsheet_pixels(
     let sc = doc.scene(scene).ok_or_else(|| invalid("/sceneId", "no such scene"))?;
     let s = f64::from(w) / 1200.0;
     let d2p = [s, 0.0, 0.0, -s, f64::from(w) / 2.0, f64::from(h) / 2.0];
-    let styles: Option<std::collections::BTreeMap<Id, Id>> =
-        Some(sc.palette_styles().iter().map(|(a, b)| (a.clone(), b.clone())).collect());
+    let styles = super::colour_model::styles_in(doc, Some(scene));
     let mut builder =
         super::draw_render::Builder::in_drawing_units(doc, blobs, styles, u64::from(w) * u64::from(h) / 1024);
     for col in sc.column_order() {
@@ -936,7 +998,7 @@ pub(crate) fn xsheet_pixels(
         observe_cancel()?;
         let zones: std::collections::BTreeMap<String, crate::planar::LayerZones> =
             crate::planar::drawing_zones(cache, d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
-        builder.nodes(d.nodes(), &zones)?;
+        builder.drawing(d, &zones)?;
     }
     let items = vec![tt_render::Item::Layer { transform: d2p, items: builder.take_items() }];
     let warnings = std::mem::take(&mut builder.warnings);
@@ -967,6 +1029,9 @@ pub(crate) struct Limits {
     max_width: u32,
     /// Largest height.
     max_height: u32,
+    /// Most particle steps (frames from the simulation's start × `maxParticles`, over the blocks asked for) that one
+    /// step of a batch makes; a command that needs more is asked outside the batch.
+    max_batch_particle_steps: u64,
     /// Supported formats.
     formats: Vec<String>,
 }
@@ -986,6 +1051,7 @@ pub(crate) fn render_limits_get(cx: &mut Cx, _p: NoParams) -> Result<Limits, Com
         max_inline_bytes: bytes,
         max_width: MAX_SIDE,
         max_height: MAX_SIDE,
+        max_batch_particle_steps: crate::particles::MAX_BATCH_STEPS,
         formats: ["png", "jpeg", "tga", "bmp"].iter().map(|s| (*s).to_owned()).collect(),
     })
 }
@@ -1240,6 +1306,10 @@ struct RangeJob {
     format: SequenceFormat,
     format_name: &'static str,
     quality: Quality,
+    /// Whether effects are drawn: always, but in a draft with the all-effects switch off (06 §2.9).
+    effects: bool,
+    /// Whether images and textures are sampled filtered (06 §6.9).
+    smooth: bool,
     range: Value,
     /// The staging token of this job: its staged files are `.<target>.tt-partial-<token>` (ADR-0020 decision 11).
     token: String,
@@ -1293,6 +1363,8 @@ impl RangeJob {
                 only: self.only.as_ref(),
                 overrides: &self.overrides,
                 never_wait: false,
+                effects: self.effects,
+                stand: None,
             };
             // A frame stopped by this job's cancellation is the job's cancellation, not a watchdog timeout (C33-R3-01).
             let (pixels, frame_warnings) = if self.xsheet {
@@ -1301,8 +1373,15 @@ impl RangeJob {
                     .map_err(|e| if progress.cancelled() { range_cancelled() } else { e })?;
                 (px, w)
             } else {
-                let r = render_frame(&self.doc, Some(&self.blobs), &self.cache, &req, self.background, &cancelled)
-                    .map_err(|e| if progress.cancelled() { range_cancelled() } else { e })?;
+                let r = render_frame(
+                    &self.doc,
+                    Some(&self.blobs),
+                    &self.cache,
+                    &req,
+                    (self.background, self.smooth),
+                    &cancelled,
+                )
+                .map_err(|e| if progress.cancelled() { range_cancelled() } else { e })?;
                 (r.pixels, r.warnings)
             };
             for w in frame_warnings {
@@ -1842,6 +1921,8 @@ pub(crate) fn render_range_run(cx: &mut Cx, p: RangeParams) -> Result<Job<Manife
         format: p.format,
         format_name,
         quality: p.quality,
+        effects: p.quality == Quality::Final || super::anim_display::effects_shown(cx),
+        smooth: super::fx_view::smooth_textures(cx, p.quality),
         range: json!({ "from": from, "to": to, "step": step }),
         pattern: display_pattern(&p.name_pattern, &name, ext),
     };

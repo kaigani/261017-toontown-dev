@@ -177,11 +177,13 @@ pub(crate) struct SkinPlacement {
     pub skeleton: Id,
     /// The skeleton's plane: its drawing units → output pixels.
     pub to_pixel: Affine,
+    /// The skeleton's world matrix, the Shakes above it included.
+    plane: Mat4,
     /// The element's fields → the skeleton's (W_skeleton^-1 · W_element).
     to_skeleton: Mat4,
     pose: Arc<SkinPose>,
-    /// The colours' key: the palette stamp and the scene's palette styles (the paints a render resolves, the gradient
-    /// stops a payload carries).
+    /// The colours' key: the palette stamp, the scene's styles in it (the paints a render resolves, the gradient stops a
+    /// payload carries).
     palette: u64,
 }
 
@@ -217,26 +219,35 @@ pub(crate) struct Skins<'a> {
     scene: &'a tt_model::entities::scene::Scene,
     /// The colours' key ([`SkinPlacement`]), computed with the first placement.
     palette: Option<u64>,
+    /// How far the Shakes above a skeleton move it at the frame (scene fields; M7 C7.2a); none for the others.
+    shifts: BTreeMap<Id, [f64; 3]>,
 }
 
 impl<'a> Skins<'a> {
     /// For scene `scene`.
     pub(crate) fn new(doc: &'a Document, scene: &'a tt_model::entities::scene::Scene) -> Self {
-        Self { doc, parents: tt_anim::hierarchy::parents(scene.tree()), poses: BTreeMap::new(), scene, palette: None }
+        Self {
+            doc,
+            parents: tt_anim::hierarchy::parents(scene.tree()),
+            poses: BTreeMap::new(),
+            scene,
+            palette: None,
+            shifts: BTreeMap::new(),
+        }
     }
 
-    /// The palette stamp and the scene's palette styles, hashed.
+    /// Skeleton `id` is moved by `d` (scene fields) at the frame: told before its skin's elements are placed.
+    pub(crate) fn shift(&mut self, id: &Id, d: [f64; 3]) {
+        if d != [0.0; 3] {
+            self.shifts.insert(id.clone(), d);
+        }
+    }
+
+    /// The palette stamp in the scene's styles.
     fn palette(&mut self) -> u64 {
-        use std::hash::{Hash, Hasher};
         let (doc, scene) = (self.doc, self.scene);
         *self.palette.get_or_insert_with(|| {
-            let mut h = std::collections::hash_map::DefaultHasher::new();
-            crate::canvas::palette_stamp(doc).hash(&mut h);
-            for (p, st) in scene.palette_styles() {
-                p.as_str().hash(&mut h);
-                st.as_str().hash(&mut h);
-            }
-            h.finish()
+            crate::canvas::palette_stamp(doc, &super::colour_model::styles_in(doc, Some(scene.id())))
         })
     }
 
@@ -262,6 +273,7 @@ impl<'a> Skins<'a> {
             return Ok(None);
         }
         let ws = ev.world(&skeleton, frame).map_err(eval_error)?;
+        let ws = super::render_list::moved_by(&ws, self.shifts.get(&skeleton).copied().unwrap_or_default());
         let (Some(inv), Some(to_pixel)) = (ws.inverse(), plane_to_pixel(view, &ws)) else { return Ok(None) };
         let pose = match poses.get(&skeleton) {
             Some(p) => p.clone(),
@@ -286,17 +298,36 @@ impl<'a> Skins<'a> {
             }
         };
         let palette = self.palette();
-        Ok(Some(SkinPlacement { skeleton, to_pixel, to_skeleton: inv.mul(world), pose, palette }))
+        Ok(Some(SkinPlacement { skeleton, to_pixel, plane: ws, to_skeleton: inv.mul(world), pose, palette }))
     }
 }
 
 impl SkinPlacement {
+    /// The same deformed element with the scene mapped by `map` (a Drop Shadow's copy, 06 §3.4); `None` at or behind
+    /// the near plane.
+    pub(crate) fn moved(&self, view: &tt_anim::camera::CameraView, map: &Mat4) -> Option<Self> {
+        let plane = map.mul(&self.plane);
+        Some(Self { to_pixel: plane_to_pixel(view, &plane)?, plane, ..self.clone() })
+    }
+
+    /// Where the plane it is drawn in has its origin, scene fields.
+    pub(crate) fn origin(&self) -> [f64; 3] {
+        self.plane.translation()
+    }
+
     /// A point of the element's drawing (drawing units) deformed, in the skeleton's drawing units.
     fn point(&self, p: P) -> P {
         let f = self.to_skeleton.apply([p.x / DU_PER_FIELD, p.y / DU_PER_FIELD, 0.0]);
         let w = cached_weights(&self.pose, [f[0], f[1]]);
         let q = skin::deform2_pairs([f[0], f[1]], w.iter().copied(), &self.pose.d);
         P::new(q[0] * DU_PER_FIELD, q[1] * DU_PER_FIELD)
+    }
+
+    /// The point of the element's drawing (drawing units) that output pixel `pixel` shows undeformed: where a paint that
+    /// does not follow the bones is read (03 §7.5).
+    pub(crate) fn fixed_of_pixel(&self, pixel: P) -> P {
+        let invert = crate::commands::render::invert;
+        Affine(invert(self.rest_affine().0)).apply(Affine(invert(self.to_pixel.0)).apply(pixel))
     }
 
     /// The point of the element's drawing (drawing units) whose deformed place is output pixel `pixel`, for a hit test
@@ -535,14 +566,15 @@ impl SkinPlacement {
     /// The skin's records (TTSK 1.0, `docs/canvas-format.md` §18.2) from its drawing's walk items (drawing units) and
     /// their colour slots: fills as their sampled rings cut by the skin's fill grid ([`Self::grid_cell`]), strokes as
     /// their outline pieces (the stroke flag), bitmaps as one grid mesh in their slot, all in the skeleton's rest space,
-    /// each item tessellated on its own (painter order kept).
-    pub(crate) fn records(&self, items: Vec<(Item, u16)>) -> Vec<tt_render::canvas::Record> {
+    /// each item tessellated on its own (painter order kept). With them, each record's object tag, from the items' `tags`.
+    pub(crate) fn records(&self, items: Vec<(Item, u16)>, tags: &[u16]) -> (Vec<tt_render::canvas::Record>, Vec<u16>) {
         let cell = self.grid_cell(items.iter().map(|(i, _)| i));
-        let mut out = Vec::new();
-        for (item, slot) in items {
+        let (mut out, mut own) = (Vec::new(), Vec::new());
+        for (i, (item, slot)) in items.into_iter().enumerate() {
             self.item_records(item, slot, &Affine::IDENTITY, cell, &mut out);
+            own.resize(out.len(), tags.get(i).copied().unwrap_or(0));
         }
-        out
+        (out, own)
     }
 
     /// The side of the skin's fill grid in its rest space (the skeleton's drawing units; ruling F-138 item 1, design

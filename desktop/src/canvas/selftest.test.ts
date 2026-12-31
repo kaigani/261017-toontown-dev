@@ -25,8 +25,19 @@ function fakeRenderer(
       held.delete(id);
     },
     setColours: () => undefined,
+    setGradientStops: () => undefined,
+    maxImageSide: 4096,
+    setImage: () => undefined,
+    setSmoothImages: () => undefined,
+    setHeldFill: () => undefined,
     setAntialias: () => undefined,
     setSmoothOverlays: () => undefined,
+    software: false,
+    scopesFit: () => 'none',
+    setEffectPicture: () => undefined,
+    setPlaces: () => undefined,
+    setSheet: () => true,
+    scopeBytes: () => 0,
     frame() {
       clock.t += typeof frameMs === 'function' ? frameMs() : frameMs;
     },

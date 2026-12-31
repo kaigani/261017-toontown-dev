@@ -100,6 +100,8 @@ fn execute_all() -> (Executed, Vec<String>) {
 
 #[test]
 fn every_implemented_example_has_a_retained_executed_result() {
+    // A computer of 16 GB, whichever one records or checks (`fx.renderer.capabilities.get`).
+    tt_executor::set_machine_memory_mb(16_384);
     let (first, failures) = execute_all();
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     if recorded::recording() {

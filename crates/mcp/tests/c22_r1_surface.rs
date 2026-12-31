@@ -28,7 +28,8 @@ fn record_checkpoint_command_contracts_and_deferred_owners() {
         .filter(|e| e.id().starts_with("colour.") || e.id() == "draw.hitTest.get")
         .map(|e| e.describe())
         .collect();
-    assert_eq!(entries.iter().filter(|e| e["status"] == "implemented").count(), 17);
+    // 17 at C2.2; 52 after M7 C7.1a implemented the 35 palette, style, swatch, tint, editor and file commands.
+    assert_eq!(entries.iter().filter(|e| e["status"] == "implemented").count(), 52);
     for e in entries.iter().filter(|e| e["status"] != "implemented") {
         assert!(e["milestone"].as_str().unwrap().starts_with('M'), "{e}");
     }

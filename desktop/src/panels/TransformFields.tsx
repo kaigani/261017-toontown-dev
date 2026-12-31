@@ -42,7 +42,13 @@ const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.
 const UNIT_PREFS = ['staging.units.coordinate', 'staging.units.showSuffix'];
 
 /** Events after which the node is read again. */
-const REREAD = new Set(['anim.changed', 'doc.changed', 'element.state.changed', 'project.opened']);
+const REREAD = new Set([
+  'anim.changed',
+  'doc.changed',
+  'element.state.changed',
+  'project.opened',
+  'project.closed',
+]);
 /** How long the current frame stays put before the hint is read again (a frame change during playback comes every
  *  frame's duration, about 42 ms at 24 fps). */
 const HINT_SETTLE_MS = 200;
@@ -228,7 +234,7 @@ export function TransformFields({
   const playingRef = useRef<boolean | null>(null);
   const nodeGate = useReadGate();
   const animatedGate = useReadGate();
-  const unitsGate = useReadGate();
+  const unitsGate = useReadGate('window');
   const playbackGate = useReadGate();
 
   // The fields show static values and options, which no frame changes: the node is read without one, so a frame change
@@ -306,6 +312,8 @@ export function TransformFields({
           readers.current.readNode();
           if (playingRef.current === false) readers.current.readAnimated();
         }
+        // A state asked for in the project before is dropped with it.
+        if (e.name === 'project.opened') readers.current.readPlayback();
         if (e.name === 'prefs.changed') {
           const keys = obj(e.payload)['keys'];
           if (Array.isArray(keys) && keys.some((k) => UNIT_PREFS.includes(String(k))))
@@ -404,9 +412,9 @@ export function TransformFields({
         ? `${f.label} (°)`
         : f.label;
     return (
-      <div key={f.id} className="field transform-field">
+      <div key={f.id} className={f.animatable ? 'field with-function' : 'field'}>
         <label>
-          {label}{' '}
+          <span className="field-label">{label}</span>{' '}
           <NumericField
             id={id}
             label={f.label}
@@ -440,7 +448,7 @@ export function TransformFields({
     const params = { nodeIds: [nodeId], [t.option]: !on };
     const facts = availability({ commandId: 'anim.node.options.set', params });
     return (
-      <label key={t.id} className="field">
+      <label key={t.id} className="field check-field">
         <input
           type="checkbox"
           checked={on}
@@ -476,11 +484,12 @@ export function TransformFields({
         {groups.pivots.map(field)}
         {peg && (
           <label className="field">
-            Apply pivot to{' '}
+            <span className="field-label">Apply pivot to</span>{' '}
             <select
               aria-label="Apply pivot to"
               value={applies}
               disabled={!enabledIn(appliesFacts)}
+              {...(appliesFacts?.reason ? { title: appliesFacts.reason } : {})}
               data-tt-role="field"
               data-tt-id={`${prefix}.pivotAppliesTo`}
               data-tt-command="anim.node.options.set"

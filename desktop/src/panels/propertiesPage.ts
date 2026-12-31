@@ -8,18 +8,23 @@
 //   its properties"; ruling F-138 item 2) makes the node current (the kernel's `scene_gesture::view_selection`) and asks
 //   for the Element page, as Select Current Camera does. A rubber band selects without making a node current and asks
 //   for nothing.
-// A visible Properties panel shows the page asked for. Any other selection, and every agent's selection (only the
+// - A person's creation of an effect, by any route (06 §2.5; ruling G-47 item 10), makes the effect current and asks for
+//   the Element page, its parameters' page. `makeActions` sends every command of a person, so the rule is there.
+// A visible Properties panel shows the page asked for, in whichever window it stands: a palette or a view may float. Any other selection, and every agent's selection (only the
 // kernel's events reach the window), asks for nothing: the panel keeps the page the person chose.
+
+import type { EngineApi } from '../ipc/engine';
 
 export const PROPERTIES_PAGE_EVENT = 'tt-properties-page';
 
 /** The pages a selection may ask for. */
 export type SelectionPage = 'motionPoint' | 'element';
 
-/** Asks a visible Properties panel to show `page`. */
-export function showPropertiesPage(page: SelectionPage): void {
+/** Asks a visible Properties panel to show `page`: this window's at once, another window's through the host. */
+export function showPropertiesPage(page: SelectionPage, engine?: Pick<EngineApi, 'propertiesPage'>): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent(PROPERTIES_PAGE_EVENT, { detail: page }));
+  engine?.propertiesPage?.(page).catch(() => undefined);
 }
 
 /** Whether a gesture commit's answer (`{commands: [{commandId}]}`) selected a motion point. */

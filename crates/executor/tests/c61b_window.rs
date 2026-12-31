@@ -153,15 +153,18 @@ fn the_depth_nudge_acts_on_the_staging_selection_not_the_selected_rows() {
 }
 
 #[test]
-fn effects_in_views_is_disabled_with_its_owner_and_marked_as_the_views_show() {
-    // Ruling F-47 item 1 (C61B-R1B-02; SI-226): the item is `fx.allEffects.set`, M7's; until then it is disabled, its
-    // reason names the owner, and its mark is the views' state (effects shown, `anim.display.get`'s `effects`).
+fn effects_in_views_is_enabled_and_marked_as_the_views_show() {
+    // Ruling F-47 item 1 (C61B-R1B-02; SI-226): the item is `fx.allEffects.set`, its mark the views' state (effects
+    // shown, `anim.display.get`'s `effects`). Disabled with its owner until M7 C7.2a, which implements it.
     let h = fixture();
-    let a = h.availability(vec![("fx.allEffects.set".into(), Map::new())]).unwrap().remove(0);
-    assert!(!a.enabled, "{a:?}");
-    assert!(a.reason.as_deref().is_some_and(|r| r.contains("M7 C7.2")), "{a:?}");
-    assert_eq!(a.checked, Some(true));
-    assert_eq!(ok(&h, "anim.display.get", json!({}))["effects"], json!(true));
+    let asked = || h.availability(vec![("fx.allEffects.set".into(), Map::new())]).unwrap().remove(0);
+    for shown in [true, false, true] {
+        ok(&h, "fx.allEffects.set", json!({ "enabled": shown }));
+        let a = asked();
+        assert!(a.enabled && a.reason.is_none(), "{a:?}");
+        assert_eq!(a.checked, Some(shown));
+        assert_eq!(ok(&h, "anim.display.get", json!({}))["effects"], json!(shown));
+    }
 }
 
 #[test]

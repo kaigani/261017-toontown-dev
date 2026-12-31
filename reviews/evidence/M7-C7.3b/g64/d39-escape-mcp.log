@@ -1,0 +1,15 @@
+ok   D-39 Effect page › Radius (slider, Escape): runs in the OS form only (the effect's page is the Properties panel's Element page, chosen by a tab, which only real input reaches; an agent sets the value with the command the row expects)
+ok   D-39 Particle page › Max objects (slider, Escape): runs in the OS form only (the effect's page is the Properties panel's Element page, chosen by a tab, which only real input reaches; an agent sets the value with the command the row expects)
+ok   D-39 Particle page › Intensity past the slider's end (slider, Escape): runs in the OS form only (the effect's page is the Properties panel's Element page, chosen by a tab, which only real input reaches; an agent sets the value with the command the row expects)
+ok   D-39 status bar › jobs: a running job shows and goes when it ends (01 §9.1)
+ok   D-39 File › Open Recent › an entry's full path: the window tree's Open Recent entry names its full path (01 §3.3 line 190 ("the full path is shown in the status bar or tooltip"))
+ok   D-39 View › a highlighted item's description: the window tree names the commands and the reason the descriptions show; the kernel's description is empty (01 §9.1 (the description segment); rulings F-55 to F-57)
+{
+ "kind": "toontown.c43b.d39-bindings",
+ "mode": "mcp",
+ "share": "all",
+ "seconds": 48.7,
+ "rows": 6,
+ "failed": [],
+ "failures": []
+}

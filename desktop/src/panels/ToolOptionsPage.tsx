@@ -199,6 +199,7 @@ export function ToolOptionsPage() {
             return (
               <label
                 key={t.id}
+                className="check-field"
                 title={blocked ? 'Draw Behind is on: it takes precedence (02 §8.10)' : t.label}
               >
                 <input
@@ -303,7 +304,7 @@ function PolylineSnap({ options }: { options: Json }) {
   const radius = typeof options['snapRadius'] === 'number' ? options['snapRadius'] : 8;
   return (
     <div className="tool-option">
-      <label>
+      <label className="check-field">
         <input
           type="checkbox"
           checked={snap}
@@ -417,7 +418,7 @@ function SelectedLine() {
             onCommit={() => undefined}
           />
         </label>
-        <label title={reason}>
+        <label className="check-field" title={reason}>
           <input
             type="checkbox"
             checked={false}
@@ -456,7 +457,7 @@ function SelectedLine() {
           }
         />
       </label>
-      <label>
+      <label className="check-field">
         <input
           type="checkbox"
           checked={invisible}

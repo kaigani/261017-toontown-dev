@@ -11,8 +11,8 @@ use tt_registry::{Kind, Scope, Status, declared_sample, declared_schema, owner_o
 #[test]
 fn declarations_follow_the_current_spec_columns() {
     // A floor against an empty table: the count falls as checkpoints implement declared commands (599 after M2 C2.4,
-    // 412 after M4, 383 after M5 C5.1a).
-    assert!(DECLARED.len() > 300, "{}", DECLARED.len());
+    // 412 after M4, 383 after M5 C5.1a, 280 after M7 C7.1a).
+    assert!(DECLARED.len() > 200, "{}", DECLARED.len());
     for (i, c) in DECLARED.iter().enumerate() {
         let spec =
             INVENTORY.iter().find(|e| e.id == c.decl.id).unwrap_or_else(|| panic!("{} not in spec A", c.decl.id));
@@ -83,8 +83,10 @@ fn declarations_carry_owner_scopes_project_rule_undo_and_gui() {
     assert!(get("print.run").scopes.contains(&Scope::Print));
     assert!(DECLARED.iter().all(|c| c.decl.id != "prefs.set"), "implemented in M4 C4.1");
     // `timeline.rows.list` was the sample until M5 C5.1a implemented it, `xsheet.display.set` until M5 C5.2a,
-    // `anim.flip.apply` until M6 C6.1a, `anim.channel.paste` until M6 C6.2a, `anim.bone.delete` until M6 C6.3a.
-    assert!(get("colour.palette.create").needs_project);
+    // `anim.flip.apply` until M6 C6.1a, `anim.channel.paste` until M6 C6.2a, `anim.bone.delete` until M6 C6.3a,
+    // `colour.palette.create` until M7 C7.1a.
+    assert!(get("sound.waveform.get").needs_project);
+    assert!(DECLARED.iter().all(|c| c.decl.id != "colour.palette.create"), "implemented in M7 C7.1a");
     assert!(DECLARED.iter().all(|c| c.decl.id != "anim.bone.delete"), "implemented in M6 C6.3a");
     assert!(DECLARED.iter().all(|c| c.decl.id != "anim.channel.paste"), "implemented in M6 C6.2a");
     assert!(DECLARED.iter().all(|c| c.decl.id != "anim.flip.apply"), "implemented in M6 C6.1a");
@@ -98,12 +100,12 @@ fn declarations_carry_owner_scopes_project_rule_undo_and_gui() {
 fn parameter_constraints_come_from_the_spec() {
     let at = |id: &str| declared_schema(DECLARED.iter().position(|c| c.decl.id == id).unwrap(), false);
     // `cell.select` was the example until M3 C3.1 implemented it, `timeline.currentFrame.move` until M5 C5.1a,
-    // `xsheet.lightTable.set` until M5 C5.2a, `anim.flip.apply` until M6 C6.1a, `anim.bone.delete` until M6 C6.3a.
-    let p = at("colour.palette.set");
-    assert_eq!(p["properties"]["mode"]["enum"], json!(["merge", "replace"]));
-    assert_eq!(p["properties"]["mode"]["default"], "merge");
-    let e = validate_params("colour.palette.set", &p, &json!({ "paletteId": "pl_1", "palette": {}, "mode": "x" }))
-        .unwrap_err();
+    // `xsheet.lightTable.set` until M5 C5.2a, `anim.flip.apply` until M6 C6.1a, `anim.bone.delete` until M6 C6.3a,
+    // `colour.palette.set` until M7 C7.1a.
+    let p = at("sound.waveform.get");
+    assert_eq!(p["properties"]["channels"]["enum"], json!(["mix", "separate"]));
+    assert_eq!(p["properties"]["channels"]["default"], "mix");
+    let e = validate_params("sound.waveform.get", &p, &json!({ "channels": "x" })).unwrap_err();
     assert_eq!(e.code, "arg.invalid");
     let p = at("lipsync.settings.set");
     assert_eq!(p["properties"]["minHoldFrames"]["minimum"], 0);
@@ -194,8 +196,9 @@ fn generated_schemas_reject_every_mutated_leaf_and_unknown_member() {
         }
     }
     println!("mutated leaves {}, unknown members {}, model-typed parts {}", checked.0, checked.1, checked.2);
-    // The floors fall as later checkpoints implement stubs (M6 C6.3a: 2722 leaves, 968 unknown members).
-    assert!(checked.0 > 2000 && checked.1 > 800, "{checked:?}");
+    // The floors fall as later checkpoints implement stubs (M6 C6.3a: 2722 leaves, 968 unknown members; M7
+    // C7.2a: 2214 and 741).
+    assert!(checked.0 > 1800 && checked.1 > 600, "{checked:?}");
 }
 
 /// Every placeholder (a position the owning section leaves undefined) is strict and belongs to a recorded spec issue.
@@ -245,7 +248,8 @@ fn owning_section_examples_validate() {
         }
     }
     println!("section examples validated: {checked}");
-    assert!(checked > 60, "{checked}");
+    // It falls as later checkpoints implement stubs (M7 C7.3a: 57).
+    assert!(checked > 40, "{checked}");
 }
 
 /// Every placeholder node names the spec issue that justifies it (C12-R3-01), and that issue is about its family.

@@ -137,6 +137,28 @@ fn the_timeline_gesture_table_is_the_interpreters_both_ways() {
         add("layers:drag", commands_of(&rig, "layers", json!([at(index(moving), 1, 0.5, &[]), at(to, 1, 0.5, &[])])));
     }
 
+    // M7 C7.2b (design note `M7-design-effects-window.md` §4): Background into a clipping's mask, then out of it onto a peg.
+    let fx = fixture();
+    let clip = ok(&fx, "fx.create", json!({"type": "clipping"}))["effectIds"][0].as_str().unwrap().to_owned();
+    let mask = ok(&fx, "fx.get", json!({"effectId": clip}))["slots"][0]["elementId"].as_str().unwrap().to_owned();
+    let find = |id: &str| visible(&fx).iter().position(|r| r["elementId"] == id).unwrap();
+    for onto in [&mask, "Bob-P"] {
+        let (from, to) = (row_of(&fx, "Background"), if onto == "Bob-P" { row_of(&fx, onto) } else { find(onto) });
+        let drag = json!([at(from, 1, 0.5, &[]), at(to, 1, 0.5, &[])]);
+        add("layers:drag", commands_of(&fx, "layers", drag.clone()));
+        // Carried out, so the next drag starts in the mask.
+        fx.timing_replay(Origin::User, layout("layers"), drag, true).unwrap();
+    }
+
+    // M7 C7.3b (design note `M7-design-particles-window.md` §7): the line between two blocks of a particle effect.
+    let snow = fixture();
+    let effect = ok(&snow, "fx.create", json!({"type": "natureParticles", "startFrame": 1, "duration": 24}));
+    let effect = effect["effectIds"][0].as_str().unwrap().to_owned();
+    ok(&snow, "fx.block.add", json!({"effectId": effect, "frame": 13}));
+    let there = visible(&snow).iter().position(|r| r["elementId"] == effect.as_str()).unwrap();
+    let line = json!({"x": 192.0, "y": (there as f64 + 0.5) * 22.0});
+    add("tracks:blockEdge", commands_of(&snow, "tracks", json!([line, at(there, 17, 0.5, &[])])));
+
     let seen: BTreeSet<&str> = produced.keys().copied().collect();
     let listed_rows: BTreeSet<&str> = rows.keys().map(String::as_str).collect();
     assert_eq!(seen, listed_rows, "the battery covers the table's rows");

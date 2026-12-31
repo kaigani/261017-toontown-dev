@@ -99,7 +99,7 @@
               {
                 "kind": "overwrite",
                 "path": "/tmp/Short.animpkg",
-                "bytes": 28449
+                "bytes": 28445
               }
             ],
             "category": "overwrite",
@@ -2959,6 +2959,42 @@
       "varies": []
     }
   ],
+  "colour.autoColourUpdate.set": [
+    {
+      "title": "Let pasted templates overwrite swatch values",
+      "result": {
+        "enabled": true
+      },
+      "varies": []
+    }
+  ],
+  "colour.current.get": [
+    {
+      "title": "The current palette, colour and style",
+      "result": {
+        "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+        "styleId": "sty_01K742SG047PMCPGTWHST62SWP",
+        "swatch": {
+          "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+          "type": "swatch",
+          "rev": 1,
+          "name": "Skin",
+          "kind": "solid",
+          "deformable": false,
+          "values": {
+            "sty_01K742SG037JJRBSXV1W92F1BN": {
+              "rgba": "#F2D3B4FF"
+            },
+            "sty_01K742SG047PMCPGTWHST62SWP": {
+              "rgba": "#8C7A8AFF"
+            }
+          }
+        }
+      },
+      "varies": []
+    }
+  ],
   "colour.current.set": [
     {
       "title": "Make the first palette's second swatch current",
@@ -2966,6 +3002,30 @@
         "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
         "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA"
       },
+      "varies": []
+    }
+  ],
+  "colour.editor.close": [
+    {
+      "title": "Close the editor, keeping the edit",
+      "result": {},
+      "varies": []
+    },
+    {
+      "title": "Close the editor, dropping the edit",
+      "result": {},
+      "varies": []
+    }
+  ],
+  "colour.editor.open": [
+    {
+      "title": "Open the editor on the current colour",
+      "result": {},
+      "varies": []
+    },
+    {
+      "title": "Open the editor on Skin",
+      "result": {},
       "varies": []
     }
   ],
@@ -3170,6 +3230,338 @@
       "varies": []
     }
   ],
+  "colour.palette.create": [
+    {
+      "title": "Add a blank palette",
+      "result": {
+        "paletteId": "pal_01K7JJN800RXHD55052GG3NDRM",
+        "styleIds": [
+          "sty_01K7JJN801N0AE1Z0RRCTVH07Z"
+        ],
+        "colourIds": [
+          "col_01K7JJN8023FJ8358KMGS10XYV"
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "Add a palette with two styles and two swatches",
+      "result": {
+        "paletteId": "pal_01K7JJN800RXHD55052GG3NDRM",
+        "styleIds": [
+          "sty_01K7JJN801N0AE1Z0RRCTVH07Z",
+          "sty_01K7JJN8023FJ8358KMGS10XYV"
+        ],
+        "colourIds": [
+          "col_01K7JJN803WXFN4379NATC3KT1",
+          "col_01K7JJN804FRNW3BHK5CAYE8V5"
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.delete": [
+    {
+      "title": "Delete the Effects palette",
+      "result": {
+        "deleted": true,
+        "orphanedReferences": 0
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.duplicate": [
+    {
+      "title": "Duplicate Main",
+      "result": {
+        "paletteId": "pal_01K7JJN800RXHD55052GG3NDRM",
+        "idMap": {
+          "pal_01K742SG02PPWW6K8BZY81A0M0": "pal_01K7JJN800RXHD55052GG3NDRM",
+          "sty_01K742SG037JJRBSXV1W92F1BN": "sty_01K7JJN801N0AE1Z0RRCTVH07Z",
+          "sty_01K742SG047PMCPGTWHST62SWP": "sty_01K7JJN8023FJ8358KMGS10XYV",
+          "col_01K742SG059XGSNZ6M9MACZ2ZY": "col_01K7JJN803WXFN4379NATC3KT1",
+          "col_01K742SG06BQ08FCT1TT8DF8MA": "col_01K7JJN804FRNW3BHK5CAYE8V5",
+          "col_01K742SG07AYM2NGPE2YJQJJHV": "col_01K7JJN805MQM5FRFJBVZJXSRD",
+          "col_01K742SG081DHX1EPGV9BJQAQH": "col_01K7JJN806RRWXPJBK1E91HMNC",
+          "col_01K742SG09H7QE4RRR6XSYYS88": "col_01K7JJN80765PGSX3B8WR1ZB1R"
+        }
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.export": [
+    {
+      "title": "Write Main to a palette file",
+      "result": {
+        "path": "/tmp/main.animpal",
+        "paletteCount": 1,
+        "textureCount": 0
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.get": [
+    {
+      "title": "The Main palette with usage counts",
+      "result": {
+        "id": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "type": "palette",
+        "rev": 1,
+        "name": "Main",
+        "styles": [
+          {
+            "id": "sty_01K742SG037JJRBSXV1W92F1BN",
+            "type": "paletteStyle",
+            "rev": 1,
+            "name": "Day"
+          },
+          {
+            "id": "sty_01K742SG047PMCPGTWHST62SWP",
+            "type": "paletteStyle",
+            "rev": 1,
+            "name": "Night"
+          }
+        ],
+        "swatches": [
+          {
+            "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+            "type": "swatch",
+            "rev": 1,
+            "name": "Skin",
+            "kind": "solid",
+            "deformable": false,
+            "values": {
+              "sty_01K742SG037JJRBSXV1W92F1BN": {
+                "rgba": "#F2D3B4FF"
+              },
+              "sty_01K742SG047PMCPGTWHST62SWP": {
+                "rgba": "#8C7A8AFF"
+              }
+            },
+            "usageCount": 1
+          },
+          {
+            "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA",
+            "type": "swatch",
+            "rev": 1,
+            "name": "Sky",
+            "kind": "linearGradient",
+            "deformable": false,
+            "values": {
+              "sty_01K742SG037JJRBSXV1W92F1BN": {
+                "stops": [
+                  {
+                    "position": 0.0,
+                    "rgba": "#70C8F0FF"
+                  },
+                  {
+                    "position": 1.0,
+                    "rgba": "#FFFFFFFF"
+                  }
+                ]
+              },
+              "sty_01K742SG047PMCPGTWHST62SWP": {
+                "stops": [
+                  {
+                    "position": 0.0,
+                    "rgba": "#10084AFF"
+                  },
+                  {
+                    "position": 1.0,
+                    "rgba": "#300448FF"
+                  }
+                ]
+              }
+            },
+            "usageCount": 0
+          },
+          {
+            "colourId": "col_01K742SG07AYM2NGPE2YJQJJHV",
+            "type": "swatch",
+            "rev": 1,
+            "name": "Glow",
+            "kind": "radialGradient",
+            "deformable": true,
+            "values": {
+              "sty_01K742SG037JJRBSXV1W92F1BN": {
+                "stops": [
+                  {
+                    "position": 0.0,
+                    "rgba": "#FFFFFFFF"
+                  },
+                  {
+                    "position": 0.5,
+                    "rgba": "#FFF0A0C0"
+                  },
+                  {
+                    "position": 1.0,
+                    "rgba": "#FFF0A000"
+                  }
+                ]
+              },
+              "sty_01K742SG047PMCPGTWHST62SWP": {
+                "stops": [
+                  {
+                    "position": 0.0,
+                    "rgba": "#A0A0FFFF"
+                  },
+                  {
+                    "position": 1.0,
+                    "rgba": "#2020A000"
+                  }
+                ]
+              }
+            },
+            "usageCount": 0
+          },
+          {
+            "colourId": "col_01K742SG081DHX1EPGV9BJQAQH",
+            "type": "swatch",
+            "rev": 1,
+            "name": "Fabric",
+            "kind": "texture",
+            "deformable": true,
+            "values": {
+              "sty_01K742SG037JJRBSXV1W92F1BN": {
+                "image": "textures/fabric-day.png",
+                "tile": true,
+                "width": 64,
+                "height": 64
+              },
+              "sty_01K742SG047PMCPGTWHST62SWP": {
+                "image": "textures/fabric-night.png",
+                "tile": false
+              }
+            },
+            "usageCount": 0
+          },
+          {
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+            "type": "swatch",
+            "rev": 1,
+            "name": "Ink",
+            "kind": "solid",
+            "deformable": false,
+            "values": {
+              "sty_01K742SG037JJRBSXV1W92F1BN": {
+                "rgba": "#000000FF"
+              },
+              "sty_01K742SG047PMCPGTWHST62SWP": {
+                "rgba": "#101010FF"
+              }
+            },
+            "usageCount": 2
+          }
+        ],
+        "hidden": false
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.import": [
+    {
+      "title": "Import a palette file as copies",
+      "result": {
+        "paletteIds": [
+          "pal_01K7JJN800RXHD55052GG3NDRM"
+        ],
+        "renamed": [
+          {
+            "from": "Main",
+            "to": "Main 2"
+          }
+        ],
+        "reIdentified": [
+          "pal_01K742SG02PPWW6K8BZY81A0M0",
+          "sty_01K742SG037JJRBSXV1W92F1BN",
+          "sty_01K742SG047PMCPGTWHST62SWP",
+          "col_01K742SG059XGSNZ6M9MACZ2ZY",
+          "col_01K742SG06BQ08FCT1TT8DF8MA",
+          "col_01K742SG07AYM2NGPE2YJQJJHV",
+          "col_01K742SG081DHX1EPGV9BJQAQH",
+          "col_01K742SG09H7QE4RRR6XSYYS88"
+        ],
+        "missingTextures": [
+          "textures/fabric-day.png",
+          "textures/fabric-night.png"
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.list": [
+    {
+      "title": "The project's palettes",
+      "result": {
+        "palettes": [
+          {
+            "id": "pal_01K742SG02PPWW6K8BZY81A0M0",
+            "name": "Main",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K742SG037JJRBSXV1W92F1BN",
+                "name": "Day"
+              },
+              {
+                "id": "sty_01K742SG047PMCPGTWHST62SWP",
+                "name": "Night"
+              }
+            ],
+            "swatchCount": 5
+          },
+          {
+            "id": "pal_01K742SG0AGX319NWQ7HE2MH4W",
+            "name": "Effects",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K742SG0BHZ6HZ10GCCZF61NC",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 1
+          }
+        ],
+        "currentPaletteId": "pal_01K742SG02PPWW6K8BZY81A0M0"
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.rename": [
+    {
+      "title": "Rename Effects to FX",
+      "result": {
+        "paletteId": "pal_01K742SG0AGX319NWQ7HE2MH4W",
+        "name": "FX"
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.select": [
+    {
+      "title": "Make Effects the current palette",
+      "result": {
+        "paletteId": "pal_01K742SG0AGX319NWQ7HE2MH4W",
+        "currentColourId": "col_01K742SG0CQ6FGRGT0FQ0QFDQQ"
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.set": [
+    {
+      "title": "Add a swatch to Effects by merging a palette object",
+      "result": {
+        "paletteId": "pal_01K742SG0AGX319NWQ7HE2MH4W",
+        "created": [
+          "col_01K7JJN800RXHD55052GG3NDRM"
+        ],
+        "updated": [],
+        "removed": []
+      },
+      "varies": []
+    }
+  ],
   "colour.pick": [
     {
       "title": "The colour under a point of a drawing",
@@ -3177,7 +3569,7 @@
         "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
         "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
         "swatchName": "Ink",
-        "rgba": "#000000FF",
+        "rgba": "#101010FF",
         "matrix": null,
         "object": {
           "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
@@ -3233,6 +3625,19 @@
       "varies": []
     }
   ],
+  "colour.sceneStyles.get": [
+    {
+      "title": "The current scene's style of every palette",
+      "result": {
+        "sceneId": "sc_01K742SG0YSRA1305J7887BDVZ",
+        "styles": {
+          "pal_01K742SG02PPWW6K8BZY81A0M0": "sty_01K742SG047PMCPGTWHST62SWP",
+          "pal_01K742SG0AGX319NWQ7HE2MH4W": "sty_01K742SG0BHZ6HZ10GCCZF61NC"
+        }
+      },
+      "varies": []
+    }
+  ],
   "colour.selection.apply": [
     {
       "title": "Recolour the pencil line and the caption with the current colour",
@@ -3254,6 +3659,691 @@
         ],
         "skipped": [],
         "rev": 5
+      },
+      "varies": []
+    }
+  ],
+  "colour.style.delete": [
+    {
+      "title": "Delete Main's Night style",
+      "result": {
+        "reassignedSceneIds": [
+          "sc_01K742SG0YSRA1305J7887BDVZ"
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "colour.style.duplicate": [
+    {
+      "title": "Copy Main's current style as Dusk",
+      "result": {
+        "styleId": "sty_01K7JJN800RXHD55052GG3NDRM",
+        "name": "Dusk"
+      },
+      "varies": []
+    }
+  ],
+  "colour.style.list": [
+    {
+      "title": "Main's styles and the scenes using each",
+      "result": {
+        "styles": [
+          {
+            "id": "sty_01K742SG037JJRBSXV1W92F1BN",
+            "name": "Day",
+            "index": 0,
+            "sceneIds": [
+              "sc_01K742SG2M2H2H02X6D97DG7DN"
+            ]
+          },
+          {
+            "id": "sty_01K742SG047PMCPGTWHST62SWP",
+            "name": "Night",
+            "index": 1,
+            "sceneIds": [
+              "sc_01K742SG0YSRA1305J7887BDVZ"
+            ]
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "colour.style.rename": [
+    {
+      "title": "Rename Main's Night style to Evening",
+      "result": {
+        "styleId": "sty_01K742SG047PMCPGTWHST62SWP",
+        "name": "Evening"
+      },
+      "varies": []
+    }
+  ],
+  "colour.style.select": [
+    {
+      "title": "Show the current scene in Main's Night style",
+      "result": {
+        "sceneId": "sc_01K742SG0YSRA1305J7887BDVZ",
+        "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "styleId": "sty_01K742SG047PMCPGTWHST62SWP"
+      },
+      "varies": []
+    }
+  ],
+  "colour.swatch.create": [
+    {
+      "title": "Add an orange swatch to the current palette",
+      "result": {
+        "colourId": "col_01K7JJN800RXHD55052GG3NDRM",
+        "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "index": 1
+      },
+      "varies": []
+    },
+    {
+      "title": "Add a two-stop linear gradient to Main",
+      "result": {
+        "colourId": "col_01K7JJN800RXHD55052GG3NDRM",
+        "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "index": 1
+      },
+      "varies": []
+    }
+  ],
+  "colour.swatch.delete": [
+    {
+      "title": "Delete the Glow swatch",
+      "result": {
+        "orphanedReferences": 0,
+        "replaced": 0
+      },
+      "varies": []
+    },
+    {
+      "title": "Delete Ink, recolouring its uses to Skin",
+      "result": {
+        "orphanedReferences": 0,
+        "replaced": 2
+      },
+      "varies": []
+    }
+  ],
+  "colour.swatch.get": [
+    {
+      "title": "The Sky swatch with a thumbnail",
+      "result": {
+        "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "index": 1,
+        "swatch": {
+          "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA",
+          "type": "swatch",
+          "rev": 1,
+          "name": "Sky",
+          "kind": "linearGradient",
+          "deformable": false,
+          "values": {
+            "sty_01K742SG037JJRBSXV1W92F1BN": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#70C8F0FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#FFFFFFFF"
+                }
+              ]
+            },
+            "sty_01K742SG047PMCPGTWHST62SWP": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#10084AFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#300448FF"
+                }
+              ]
+            }
+          }
+        },
+        "resolved": {
+          "stops": [
+            {
+              "position": 0.0,
+              "rgba": "#10084AFF"
+            },
+            {
+              "position": 1.0,
+              "rgba": "#300448FF"
+            }
+          ]
+        },
+        "thumbnail": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAARUlEQVR4nO3OsQnAMBADQCWkSJm5sv8+b3BhXLlx4eYeBA9CcM/3/nUlGanp76ms+2Rnf+fwAQAAAAAAAAAAAAAAAAAANEGMB72Z7qsmAAAAAElFTkSuQmCC"
+      },
+      "varies": []
+    }
+  ],
+  "colour.swatch.list": [
+    {
+      "title": "The current palette's swatches",
+      "result": {
+        "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "styleId": "sty_01K742SG047PMCPGTWHST62SWP",
+        "swatches": [
+          {
+            "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+            "name": "Skin",
+            "kind": "solid",
+            "index": 0,
+            "deformable": false,
+            "value": {
+              "rgba": "#8C7A8AFF"
+            }
+          },
+          {
+            "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA",
+            "name": "Sky",
+            "kind": "linearGradient",
+            "index": 1,
+            "deformable": false,
+            "value": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#10084AFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#300448FF"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K742SG07AYM2NGPE2YJQJJHV",
+            "name": "Glow",
+            "kind": "radialGradient",
+            "index": 2,
+            "deformable": true,
+            "value": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#A0A0FFFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#2020A000"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K742SG081DHX1EPGV9BJQAQH",
+            "name": "Fabric",
+            "kind": "texture",
+            "index": 3,
+            "deformable": true,
+            "value": {
+              "image": "textures/fabric-night.png",
+              "tile": false
+            }
+          },
+          {
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+            "name": "Ink",
+            "kind": "solid",
+            "index": 4,
+            "deformable": false,
+            "value": {
+              "rgba": "#101010FF"
+            }
+          }
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "The Main palette's linear gradients in its Night style",
+      "result": {
+        "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "styleId": "sty_01K742SG047PMCPGTWHST62SWP",
+        "swatches": [
+          {
+            "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA",
+            "name": "Sky",
+            "kind": "linearGradient",
+            "index": 1,
+            "deformable": false,
+            "value": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#10084AFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#300448FF"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "colour.swatch.move": [
+    {
+      "title": "Move Ink to the front of Main",
+      "result": {
+        "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+        "index": 0
+      },
+      "varies": []
+    }
+  ],
+  "colour.swatch.set": [
+    {
+      "title": "Make Skin lighter in the current style",
+      "result": {
+        "swatch": {
+          "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+          "type": "swatch",
+          "rev": 1,
+          "name": "Skin",
+          "kind": "solid",
+          "deformable": false,
+          "values": {
+            "sty_01K742SG037JJRBSXV1W92F1BN": {
+              "rgba": "#F2D3B4FF"
+            },
+            "sty_01K742SG047PMCPGTWHST62SWP": {
+              "rgba": "#FFE0C8FF"
+            }
+          }
+        }
+      },
+      "varies": []
+    },
+    {
+      "title": "Turn Ink into a radial gradient in every style",
+      "result": {
+        "swatch": {
+          "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+          "type": "swatch",
+          "rev": 1,
+          "name": "Ink",
+          "kind": "radialGradient",
+          "deformable": false,
+          "values": {
+            "sty_01K742SG037JJRBSXV1W92F1BN": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#000000FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#000000FF"
+                }
+              ]
+            },
+            "sty_01K742SG047PMCPGTWHST62SWP": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#101010FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#101010FF"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "varies": []
+    }
+  ],
+  "colour.swatchNames.set": [
+    {
+      "title": "Show swatch chips only",
+      "result": {
+        "visible": false
+      },
+      "varies": []
+    }
+  ],
+  "colour.tintBlend.apply": [
+    {
+      "title": "Blend a quarter of dark blue into Main's current style",
+      "result": {
+        "changed": [
+          {
+            "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+            "before": {
+              "rgba": "#8C7A8AFF"
+            },
+            "after": {
+              "rgba": "#6D6480FF"
+            }
+          },
+          {
+            "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA",
+            "before": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#10084AFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#300448FF"
+                }
+              ]
+            },
+            "after": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#100E50FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#280B4EFF"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K742SG07AYM2NGPE2YJQJJHV",
+            "before": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#A0A0FFFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#2020A000"
+                }
+              ]
+            },
+            "after": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#7C80D7FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#1C209040"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+            "before": {
+              "rgba": "#101010FF"
+            },
+            "after": {
+              "rgba": "#101424FF"
+            }
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "colour.tintDialog.open": [
+    {
+      "title": "Open Tint Offset on the current style",
+      "result": {},
+      "varies": []
+    }
+  ],
+  "colour.tintOffset.apply": [
+    {
+      "title": "Darken Main's current style",
+      "result": {
+        "changed": [
+          {
+            "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+            "before": {
+              "rgba": "#8C7A8AFF"
+            },
+            "after": {
+              "rgba": "#645262FF"
+            }
+          },
+          {
+            "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA",
+            "before": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#10084AFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#300448FF"
+                }
+              ]
+            },
+            "after": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#000022FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#080020FF"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K742SG07AYM2NGPE2YJQJJHV",
+            "before": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#A0A0FFFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#2020A000"
+                }
+              ]
+            },
+            "after": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#7878D7FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#00007800"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+            "before": {
+              "rgba": "#101010FF"
+            },
+            "after": {
+              "rgba": "#000000FF"
+            }
+          }
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "Preview a hue shift of Main's Night style",
+      "result": {
+        "changed": [
+          {
+            "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+            "before": {
+              "rgba": "#8C7A8AFF"
+            },
+            "after": {
+              "rgba": "#8C7A81FF"
+            }
+          },
+          {
+            "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA",
+            "before": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#10084AFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#300448FF"
+                }
+              ]
+            },
+            "after": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#31084AFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#48043EFF"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K742SG07AYM2NGPE2YJQJJHV",
+            "before": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#A0A0FFFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#2020A000"
+                }
+              ]
+            },
+            "after": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#D0A0FFFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#6020A000"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "colour.usage.list": [
+    {
+      "title": "Where the project uses every colour",
+      "result": {
+        "uses": [
+          {
+            "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+            "elementId": "el_01K742SG11W3SGB8Q1H50W74VB",
+            "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
+            "sceneIds": [
+              "sc_01K742SG0YSRA1305J7887BDVZ"
+            ],
+            "zones": 0,
+            "lines": 0,
+            "brushStrokes": 1,
+            "texts": 0
+          },
+          {
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+            "elementId": "el_01K742SG11W3SGB8Q1H50W74VB",
+            "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
+            "sceneIds": [
+              "sc_01K742SG0YSRA1305J7887BDVZ"
+            ],
+            "zones": 0,
+            "lines": 1,
+            "brushStrokes": 0,
+            "texts": 1
+          }
+        ],
+        "pens": [
+          {
+            "penId": "pen_01K742SG0ESMKZYV37X0CGJXWA",
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88"
+          }
+        ],
+        "total": 4
+      },
+      "varies": []
+    },
+    {
+      "title": "Where the current scene uses the Main palette",
+      "result": {
+        "uses": [
+          {
+            "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+            "elementId": "el_01K742SG11W3SGB8Q1H50W74VB",
+            "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
+            "sceneIds": [
+              "sc_01K742SG0YSRA1305J7887BDVZ"
+            ],
+            "zones": 0,
+            "lines": 0,
+            "brushStrokes": 1,
+            "texts": 0,
+            "objectIds": [
+              "st_01K742SG0QD1F2HFZSX8R4V7WP"
+            ]
+          },
+          {
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+            "elementId": "el_01K742SG11W3SGB8Q1H50W74VB",
+            "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
+            "sceneIds": [
+              "sc_01K742SG0YSRA1305J7887BDVZ"
+            ],
+            "zones": 0,
+            "lines": 1,
+            "brushStrokes": 0,
+            "texts": 1,
+            "objectIds": [
+              "st_01K742SG0R61SYK9GG0HGYVNBT",
+              "nd_01K742SG0WFAQJFKAZKV4CD56C"
+            ]
+          }
+        ],
+        "pens": [
+          {
+            "penId": "pen_01K742SG0ESMKZYV37X0CGJXWA",
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88"
+          }
+        ],
+        "total": 4
       },
       "varies": []
     }
@@ -4625,7 +5715,7 @@
                         "simulationStart": -19,
                         "firstFrame": 1,
                         "duration": 24,
-                        "maxParticles": 1500,
+                        "maxParticles": 0,
                         "lifetimeFrames": -1,
                         "fade": true,
                         "areaWidth": 1400.0,
@@ -4683,7 +5773,7 @@
                         "simulationStart": 5,
                         "firstFrame": 25,
                         "duration": 24,
-                        "maxParticles": 40,
+                        "maxParticles": 0,
                         "lifetimeFrames": -1,
                         "fade": true,
                         "areaWidth": 1400.0,
@@ -4787,7 +5877,7 @@
                         "simulationStart": -19,
                         "firstFrame": 1,
                         "duration": 48,
-                        "maxParticles": 3000,
+                        "maxParticles": 0,
                         "lifetimeFrames": -1,
                         "fade": true,
                         "areaWidth": 1400.0,
@@ -5386,7 +6476,7 @@
           ],
           "blobs": {}
         },
-        "bytes": 25890,
+        "bytes": 25883,
         "objectCount": 7
       },
       "varies": [
@@ -9476,6 +10566,1688 @@
       "varies": []
     }
   ],
+  "fx.allEffects.get": [
+    {
+      "title": "Whether the views draw effects",
+      "result": {
+        "enabled": true
+      },
+      "varies": []
+    }
+  ],
+  "fx.allEffects.set": [
+    {
+      "title": "Draw the scene without its effects",
+      "result": {
+        "enabled": false
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.add": [
+    {
+      "title": "Hail from frame 12 on in the Snow effect",
+      "result": {
+        "blockId": "blk_01K7JJN800RXHD55052GG3NDRM",
+        "startFrame": 12,
+        "duration": 13
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.defaults.apply": [
+    {
+      "title": "The Snow effect's first block as a new snow block is",
+      "result": {
+        "block": {
+          "id": "blk_01K742SG2GAF82J6A55D2DPMT0",
+          "index": 0,
+          "type": "snow",
+          "variant": null,
+          "presetId": null,
+          "seed": 184467,
+          "spriteSetId": null,
+          "static": {
+            "background": "transparent",
+            "simulationStart": -19,
+            "firstFrame": 1,
+            "duration": 24,
+            "maxParticles": 1500,
+            "lifetimeFrames": -1,
+            "fade": true,
+            "areaWidth": 1600.0,
+            "areaHeight": 1200.0,
+            "areaDepth": 600.0,
+            "floorLevel": 170.0
+          },
+          "dynamic": {
+            "bounciness": {
+              "value": 0.0
+            },
+            "directionEW": {
+              "value": 0.0
+            },
+            "directionFB": {
+              "value": 0.0
+            },
+            "directionNS": {
+              "value": -1000.0
+            },
+            "intensity": {
+              "value": 5.0
+            },
+            "scale": {
+              "value": 100.0
+            },
+            "speedMax": {
+              "value": 6.0
+            },
+            "speedMin": {
+              "value": 3.0
+            }
+          }
+        }
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.get": [
+    {
+      "title": "The block of the Snow effect at frame 6",
+      "result": {
+        "id": "blk_01K742SG2GAF82J6A55D2DPMT0",
+        "index": 0,
+        "type": "snow",
+        "variant": null,
+        "presetId": "builtin.snow.normal",
+        "seed": 184467,
+        "spriteSetId": null,
+        "static": {
+          "background": "transparent",
+          "simulationStart": -19,
+          "firstFrame": 1,
+          "duration": 24,
+          "maxParticles": 0,
+          "lifetimeFrames": -1,
+          "fade": true,
+          "areaWidth": 1400.0,
+          "areaHeight": 1000.0,
+          "areaDepth": 600.0,
+          "floorLevel": 0.0
+        },
+        "dynamic": {
+          "bounciness": {
+            "value": 0.0
+          },
+          "directionEW": {
+            "value": 150.0
+          },
+          "directionFB": {
+            "value": 0.0
+          },
+          "directionNS": {
+            "value": -1000.0
+          },
+          "intensity": {
+            "keyframes": [
+              {
+                "frame": 1,
+                "value": 20.0
+              },
+              {
+                "frame": 24,
+                "value": 60.0
+              }
+            ]
+          },
+          "scale": {
+            "value": 100.0
+          },
+          "speedMax": {
+            "value": 5.0
+          },
+          "speedMin": {
+            "value": 2.0
+          }
+        }
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.list": [
+    {
+      "title": "The blocks of the Snow effect",
+      "result": {
+        "blocks": [
+          {
+            "id": "blk_01K742SG2GAF82J6A55D2DPMT0",
+            "index": 0,
+            "type": "snow",
+            "variant": null,
+            "presetId": "builtin.snow.normal",
+            "seed": 184467,
+            "firstFrame": 1,
+            "duration": 24,
+            "animated": true
+          },
+          {
+            "id": "blk_01K742SG2HA6NWCNFE7TT60BEF",
+            "index": 1,
+            "type": "fog",
+            "variant": null,
+            "presetId": "builtin.fog.normal",
+            "seed": 7,
+            "firstFrame": 25,
+            "duration": 24,
+            "animated": true
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.remove": [
+    {
+      "title": "The block of the Snow effect at frame 30",
+      "result": {
+        "mergedIntoBlockId": "blk_01K742SG2GAF82J6A55D2DPMT0"
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.seed.set": [
+    {
+      "title": "Another snowfall of the same kind",
+      "result": {
+        "seed": 1173223628
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.set": [
+    {
+      "title": "The Snow effect's first block with a pre-roll of 40 frames",
+      "result": {
+        "block": {
+          "id": "blk_01K742SG2GAF82J6A55D2DPMT0",
+          "index": 0,
+          "type": "snow",
+          "variant": null,
+          "presetId": "builtin.snow.normal",
+          "seed": 184467,
+          "spriteSetId": null,
+          "static": {
+            "background": "transparent",
+            "simulationStart": -39,
+            "firstFrame": 1,
+            "duration": 24,
+            "maxParticles": 0,
+            "lifetimeFrames": -1,
+            "fade": true,
+            "areaWidth": 1400.0,
+            "areaHeight": 1000.0,
+            "areaDepth": 600.0,
+            "floorLevel": 0.0
+          },
+          "dynamic": {
+            "bounciness": {
+              "value": 0.0
+            },
+            "directionEW": {
+              "value": 150.0
+            },
+            "directionFB": {
+              "value": 0.0
+            },
+            "directionNS": {
+              "value": -1000.0
+            },
+            "intensity": {
+              "keyframes": [
+                {
+                  "frame": 1,
+                  "value": 20.0
+                },
+                {
+                  "frame": 24,
+                  "value": 60.0
+                }
+              ]
+            },
+            "scale": {
+              "value": 100.0
+            },
+            "speedMax": {
+              "value": 5.0
+            },
+            "speedMin": {
+              "value": 2.0
+            }
+          }
+        },
+        "clamped": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.block.type.set": [
+    {
+      "title": "The Snow effect's first block as rain",
+      "result": {
+        "block": {
+          "id": "blk_01K742SG2GAF82J6A55D2DPMT0",
+          "index": 0,
+          "type": "rain",
+          "variant": null,
+          "presetId": null,
+          "seed": 184467,
+          "spriteSetId": null,
+          "static": {
+            "background": "transparent",
+            "simulationStart": -19,
+            "firstFrame": 1,
+            "duration": 24,
+            "maxParticles": 1500,
+            "lifetimeFrames": -1,
+            "fade": false,
+            "areaWidth": 1600.0,
+            "areaHeight": 1200.0,
+            "areaDepth": 600.0,
+            "floorLevel": 0.0
+          },
+          "dynamic": {
+            "bounciness": {
+              "value": 0.0
+            },
+            "directionEW": {
+              "value": 0.0
+            },
+            "directionFB": {
+              "value": 0.0
+            },
+            "directionNS": {
+              "value": -1000.0
+            },
+            "intensity": {
+              "value": 30.0
+            },
+            "scale": {
+              "value": 100.0
+            },
+            "speedMax": {
+              "value": 36.0
+            },
+            "speedMin": {
+              "value": 28.0
+            }
+          }
+        }
+      },
+      "varies": []
+    }
+  ],
+  "fx.create": [
+    {
+      "title": "A Colour Transform over Bob that halves its opacity",
+      "result": {
+        "effectIds": [
+          "el_01K7JJN800RXHD55052GG3NDRM"
+        ],
+        "paramElementIds": {},
+        "warnings": []
+      },
+      "varies": []
+    },
+    {
+      "title": "A Shake from frame 5 with the medium preset",
+      "result": {
+        "effectIds": [
+          "el_01K7JJN800RXHD55052GG3NDRM"
+        ],
+        "paramElementIds": {},
+        "warnings": []
+      },
+      "varies": []
+    },
+    {
+      "title": "A Blur that clears over twelve frames",
+      "result": {
+        "effectIds": [
+          "el_01K7JJN800RXHD55052GG3NDRM"
+        ],
+        "paramElementIds": {},
+        "warnings": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.curve.get": [
+    {
+      "title": "The curves of the Fade effect",
+      "result": {
+        "curves": [
+          {
+            "param": "multRed",
+            "functionId": null
+          },
+          {
+            "param": "multGreen",
+            "functionId": null
+          },
+          {
+            "param": "multBlue",
+            "functionId": null
+          },
+          {
+            "param": "multAlpha",
+            "functionId": "ch_01K742SG2A902410YTC6YNB8CP"
+          },
+          {
+            "param": "addRed",
+            "functionId": null
+          },
+          {
+            "param": "addGreen",
+            "functionId": null
+          },
+          {
+            "param": "addBlue",
+            "functionId": null
+          },
+          {
+            "param": "addAlpha",
+            "functionId": null
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.dropShadow.transform.set": [
+    {
+      "title": "The shadow half a field right and down",
+      "result": {
+        "transform": {
+          "xAxis": {
+            "x": 1.0,
+            "y": 0.0
+          },
+          "yAxis": {
+            "x": 0.0,
+            "y": 1.0
+          },
+          "origin": {
+            "x": 0.5,
+            "y": -0.5
+          }
+        }
+      },
+      "varies": []
+    },
+    {
+      "title": "Back to the default place",
+      "result": {
+        "transform": {
+          "xAxis": {
+            "x": 1.0,
+            "y": 0.0
+          },
+          "yAxis": {
+            "x": 0.0,
+            "y": 1.0
+          },
+          "origin": {
+            "x": 0.2,
+            "y": -0.2
+          }
+        }
+      },
+      "varies": []
+    }
+  ],
+  "fx.get": [
+    {
+      "title": "Everything about the Fade effect",
+      "result": {
+        "id": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+        "name": "Fade",
+        "type": "colourTransform",
+        "sceneId": "sc_01K742SG0YSRA1305J7887BDVZ",
+        "parentId": null,
+        "startFrame": 1,
+        "duration": 48,
+        "loops": 1,
+        "visible": true,
+        "locked": false,
+        "collapsed": false,
+        "animated": true,
+        "compositing": true,
+        "static": {
+          "flatten": true
+        },
+        "dynamic": {
+          "addAlpha": {
+            "value": 0
+          },
+          "addBlue": {
+            "value": 0
+          },
+          "addGreen": {
+            "value": 0
+          },
+          "addRed": {
+            "value": 0
+          },
+          "multAlpha": {
+            "keyframes": [
+              {
+                "frame": 1,
+                "value": 0.0,
+                "interpolation": "curve"
+              },
+              {
+                "frame": 12,
+                "value": 1.0,
+                "interpolation": "curve"
+              }
+            ]
+          },
+          "multBlue": {
+            "value": 1
+          },
+          "multGreen": {
+            "value": 1
+          },
+          "multRed": {
+            "value": 1
+          }
+        },
+        "slots": [],
+        "blocks": null
+      },
+      "varies": []
+    }
+  ],
+  "fx.hitTest.run": [
+    {
+      "title": "What is under a point of the Camera view",
+      "result": {
+        "hits": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.keyframe.add": [
+    {
+      "title": "A keyframe of the Fade effect at frame 6",
+      "result": {
+        "frame": 6,
+        "created": true
+      },
+      "varies": []
+    }
+  ],
+  "fx.keyframe.list": [
+    {
+      "title": "The keyframes of the Fade effect",
+      "result": {
+        "keyframes": [
+          {
+            "frame": 1,
+            "values": {
+              "multRed": 1.0,
+              "multGreen": 1.0,
+              "multBlue": 1.0,
+              "multAlpha": 0.0,
+              "addRed": 0,
+              "addGreen": 0,
+              "addBlue": 0,
+              "addAlpha": 0
+            }
+          },
+          {
+            "frame": 12,
+            "values": {
+              "multRed": 1.0,
+              "multGreen": 1.0,
+              "multBlue": 1.0,
+              "multAlpha": 1.0,
+              "addRed": 0,
+              "addGreen": 0,
+              "addBlue": 0,
+              "addAlpha": 0
+            }
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.keyframe.remove": [
+    {
+      "title": "The Fade effect's keyframe at frame 1",
+      "result": {
+        "removed": true,
+        "nowStatic": false
+      },
+      "varies": []
+    }
+  ],
+  "fx.list": [
+    {
+      "title": "The effects of the Intro scene",
+      "result": {
+        "effects": [
+          {
+            "id": "el_01K742SG1AC44Z1PPR4WQ603NH",
+            "name": "Rig",
+            "type": "skeleton",
+            "parentId": null,
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": false,
+            "paramElementIds": [
+              "el_01K742SG1BRDWJ0WNJDQZ83WKE",
+              "el_01K742SG1C65EBSWTVDPTZ7EJ0"
+            ]
+          },
+          {
+            "id": "el_01K742SG1E231F7W54P5SD2AAB",
+            "name": "Clip",
+            "type": "clipping",
+            "parentId": null,
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": false,
+            "paramElementIds": [
+              "el_01K742SG1FGTQ1G2HBTRT3T0FR"
+            ]
+          },
+          {
+            "id": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+            "name": "Fade",
+            "type": "colourTransform",
+            "parentId": null,
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": true,
+            "paramElementIds": []
+          },
+          {
+            "id": "el_01K742SG1H4KS4Y1FG6WTW7EAH",
+            "name": "Shadow",
+            "type": "dropShadow",
+            "parentId": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": false,
+            "paramElementIds": []
+          },
+          {
+            "id": "el_01K742SG1J3M0SDFTX818N3V2K",
+            "name": "Soft",
+            "type": "blur",
+            "parentId": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": true,
+            "paramElementIds": []
+          },
+          {
+            "id": "el_01K742SG1KNSDQQH1EG9W2NJWJ",
+            "name": "Quake",
+            "type": "shake",
+            "parentId": "el_01K742SG1J3M0SDFTX818N3V2K",
+            "startFrame": 1,
+            "duration": 24,
+            "loops": 2,
+            "animated": false,
+            "paramElementIds": []
+          },
+          {
+            "id": "el_01K742SG1M9CJZV12YYC0CWB8B",
+            "name": "Snow",
+            "type": "natureParticles",
+            "parentId": null,
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": true,
+            "paramElementIds": [
+              "el_01K742SG1N7SQGF0AQF87N7SEP"
+            ]
+          },
+          {
+            "id": "el_01K742SG1PHXPEHSG259WYPMBV",
+            "name": "Boom",
+            "type": "actionParticles",
+            "parentId": null,
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": true,
+            "paramElementIds": []
+          }
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "Only its Colour Transforms",
+      "result": {
+        "effects": [
+          {
+            "id": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+            "name": "Fade",
+            "type": "colourTransform",
+            "parentId": null,
+            "startFrame": 1,
+            "duration": 48,
+            "loops": 1,
+            "animated": true,
+            "paramElementIds": []
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.paramElement.add": [
+    {
+      "title": "Bob into the skin of the Rig",
+      "result": {
+        "attachedIds": [
+          "el_01K742SG11W3SGB8Q1H50W74VB"
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.paramElement.list": [
+    {
+      "title": "The bones and skin of the Rig",
+      "result": {
+        "slots": [
+          {
+            "slot": "bones",
+            "elementId": "el_01K742SG1BRDWJ0WNJDQZ83WKE",
+            "attachedIds": [
+              "el_01K742SG1DA6M66PRBFSTF1J1Y"
+            ]
+          },
+          {
+            "slot": "skin",
+            "elementId": "el_01K742SG1C65EBSWTVDPTZ7EJ0",
+            "attachedIds": []
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.paramElement.remove": [
+    {
+      "title": "The Shape out of the mask of the Window effect",
+      "result": {
+        "detachedIds": [
+          "el_01K7JJN800NAF57VT4TKA5WVYF"
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.paramRows.get": [
+    {
+      "title": "The rows of the Intro scene's effects",
+      "result": {
+        "effects": [
+          {
+            "effectId": "el_01K742SG1AC44Z1PPR4WQ603NH",
+            "visible": true
+          },
+          {
+            "effectId": "el_01K742SG1E231F7W54P5SD2AAB",
+            "visible": true
+          },
+          {
+            "effectId": "el_01K742SG1M9CJZV12YYC0CWB8B",
+            "visible": true
+          },
+          {
+            "effectId": "el_01K742SG1PHXPEHSG259WYPMBV",
+            "visible": true
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.paramRows.set": [
+    {
+      "title": "Hide the Rig's bone and skin rows",
+      "result": {
+        "changedEffectIds": [
+          "el_01K742SG1AC44Z1PPR4WQ603NH"
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "Show every effect's rows",
+      "result": {
+        "changedEffectIds": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.params.get": [
+    {
+      "title": "The Fade effect at frame 6",
+      "result": {
+        "values": {
+          "multRed": 1.0,
+          "multGreen": 1.0,
+          "multBlue": 1.0,
+          "multAlpha": 0.428817920058698,
+          "addRed": 0,
+          "addGreen": 0,
+          "addBlue": 0,
+          "addAlpha": 0,
+          "flatten": true
+        },
+        "isKeyframe": false,
+        "derived": {
+          "active": true,
+          "mult": [
+            1.0,
+            1.0,
+            1.0,
+            0.428817920058698
+          ],
+          "add": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "varies": []
+    }
+  ],
+  "fx.params.set": [
+    {
+      "title": "Half the opacity under the Fade effect at frame 3",
+      "result": {
+        "values": {
+          "multRed": 1.0,
+          "multGreen": 1.0,
+          "multBlue": 1.0,
+          "multAlpha": 0.5,
+          "addRed": 0,
+          "addGreen": 0,
+          "addBlue": 0,
+          "addAlpha": 0,
+          "flatten": true
+        },
+        "keyframeCreated": true,
+        "clamped": []
+      },
+      "varies": []
+    },
+    {
+      "title": "Fade out over frames 1 to 12",
+      "result": {
+        "values": {
+          "multRed": 1.0,
+          "multGreen": 1.0,
+          "multBlue": 1.0,
+          "multAlpha": 1.0,
+          "addRed": 0,
+          "addGreen": 0,
+          "addBlue": 0,
+          "addAlpha": 0,
+          "flatten": true
+        },
+        "keyframeCreated": false,
+        "clamped": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.particles.get": [
+    {
+      "title": "The first two particles of the Snow effect at frame 6",
+      "result": {
+        "blockId": "blk_01K742SG2GAF82J6A55D2DPMT0",
+        "seed": 184467,
+        "frame": 6,
+        "count": 399,
+        "truncated": true,
+        "particles": [
+          {
+            "index": 0,
+            "pos": {
+              "x": 18.204253163551677,
+              "y": 891.6059615101913,
+              "z": -111.10644475135638
+            },
+            "vel": {
+              "x": -0.007799070520445123,
+              "y": -4.268086654503344,
+              "z": -0.32046448899750185
+            },
+            "size": 1.1349637308431104,
+            "rotation": 225.5630389350483,
+            "alpha": 1.0,
+            "age": 26,
+            "variant": 0
+          },
+          {
+            "index": 8,
+            "pos": {
+              "x": -347.36104981342305,
+              "y": 872.4239355966106,
+              "z": -78.7575197176316
+            },
+            "vel": {
+              "x": -0.17975113385560718,
+              "y": -4.915653936027551,
+              "z": -0.45447073258713694
+            },
+            "size": 0.915557724455405,
+            "rotation": 279.96729802392,
+            "alpha": 1.0,
+            "age": 26,
+            "variant": 0
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.apply": [
+    {
+      "title": "Fade out with the Fade effect",
+      "result": {
+        "effectId": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+        "values": {
+          "multRed": 1.0,
+          "multGreen": 1.0,
+          "multBlue": 1.0,
+          "multAlpha": 1.0,
+          "addRed": 0,
+          "addGreen": 0,
+          "addBlue": 0,
+          "addAlpha": 0,
+          "flatten": true
+        }
+      },
+      "varies": []
+    },
+    {
+      "title": "Heavy snow in the Snow effect's block at frame 6",
+      "result": {
+        "effectId": "el_01K742SG1M9CJZV12YYC0CWB8B",
+        "blockId": "blk_01K742SG2GAF82J6A55D2DPMT0",
+        "values": {
+          "background": "transparent",
+          "simulationStart": -240,
+          "firstFrame": 1,
+          "duration": 24,
+          "maxParticles": 3000,
+          "lifetimeFrames": -1,
+          "fade": true,
+          "areaWidth": 1600.0,
+          "areaHeight": 1200.0,
+          "areaDepth": 600.0,
+          "floorLevel": 170.0,
+          "intensity": 14.0,
+          "scale": 115.0,
+          "bounciness": 0.0,
+          "speedMin": 4.0,
+          "speedMax": 8.0,
+          "directionEW": 0.0,
+          "directionNS": -1000.0,
+          "directionFB": 0.0
+        }
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.create": [
+    {
+      "title": "Save the Fade effect as a preset",
+      "result": {
+        "presetId": "user.0"
+      },
+      "varies": []
+    },
+    {
+      "title": "A preset from values",
+      "result": {
+        "presetId": "user.0"
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.delete": [
+    {
+      "title": "Delete a preset",
+      "result": {
+        "deleted": true
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.export": [
+    {
+      "title": "Write two presets to a file",
+      "result": {
+        "path": "/tmp/shakes.json"
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.get": [
+    {
+      "title": "The values of the medium Shake",
+      "result": {
+        "id": "builtin.shake.medium",
+        "name": "Medium",
+        "source": "builtin",
+        "effectType": "shake",
+        "particleType": null,
+        "variant": null,
+        "tags": [
+          "medium"
+        ],
+        "static": {
+          "axis": "xy",
+          "waveTime": 4,
+          "decayHalfLifeFrames": 6.0
+        },
+        "dynamic": {
+          "amplitude": {
+            "value": 0.5
+          }
+        },
+        "spriteSetId": null,
+        "background": null,
+        "seed": null,
+        "version": 1
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.import": [
+    {
+      "title": "Add the presets of a file",
+      "result": {
+        "presetIds": [
+          "user.0"
+        ],
+        "skipped": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.list": [
+    {
+      "title": "The presets for a Shake",
+      "result": {
+        "presets": [
+          {
+            "id": "builtin.shake.small",
+            "name": "Small",
+            "source": "builtin",
+            "effectType": "shake",
+            "particleType": null,
+            "variant": null,
+            "tags": [
+              "light"
+            ]
+          },
+          {
+            "id": "builtin.shake.medium",
+            "name": "Medium",
+            "source": "builtin",
+            "effectType": "shake",
+            "particleType": null,
+            "variant": null,
+            "tags": [
+              "medium"
+            ]
+          },
+          {
+            "id": "builtin.shake.large",
+            "name": "Large",
+            "source": "builtin",
+            "effectType": "shake",
+            "particleType": null,
+            "variant": null,
+            "tags": [
+              "heavy"
+            ]
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.preset.rename": [
+    {
+      "title": "Rename a preset",
+      "result": {
+        "name": "Evening"
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.cache.delete": [
+    {
+      "title": "Let the rendered frames go",
+      "result": {
+        "freedMB": 0.0
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.close": [
+    {
+      "title": "Hide the effect preview",
+      "result": {},
+      "varies": []
+    }
+  ],
+  "fx.preview.frame.get": [
+    {
+      "title": "Frame 1 as it was rendered, if it was",
+      "result": {
+        "cached": false,
+        "width": 480,
+        "height": 270
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.open": [
+    {
+      "title": "Show the effect preview",
+      "result": {
+        "panelId": "effectPreview"
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.options.get": [
+    {
+      "title": "The effect preview's settings",
+      "result": {
+        "size": "quarter",
+        "followCurrentFrame": true,
+        "defaultRange": "single"
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.options.set": [
+    {
+      "title": "Half size, the playback range",
+      "result": {
+        "size": "half",
+        "followCurrentFrame": true,
+        "defaultRange": "playbackRange"
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.render": [
+    {
+      "title": "Frames 1 to 3 of the current scene, a quarter size",
+      "result": {
+        "jobId": "job-2"
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.status.get": [
+    {
+      "title": "What is rendered and how full the cache is",
+      "result": {
+        "rendering": false,
+        "stopping": false,
+        "cacheUsedMB": 0.0,
+        "cacheBudgetMB": 200,
+        "usedPercent": 0.0,
+        "cachedFrames": [],
+        "sizes": [
+          {
+            "size": "quarter",
+            "width": 480,
+            "height": 270
+          },
+          {
+            "size": "half",
+            "width": 960,
+            "height": 540
+          },
+          {
+            "size": "full",
+            "width": 1920,
+            "height": 1080
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.preview.stop": [
+    {
+      "title": "Stop the preview render, if there is one",
+      "result": {
+        "stopped": false
+      },
+      "varies": []
+    }
+  ],
+  "fx.renderList.get": [
+    {
+      "title": "What frame 1 of the Intro scene is made of",
+      "result": {
+        "items": [
+          {
+            "order": 0,
+            "elementId": "el_01K742SG11W3SGB8Q1H50W74VB",
+            "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
+            "kind": "vector",
+            "worldMatrix": [
+              1.0,
+              0.0,
+              0.0,
+              -4.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "colourTransform": {
+              "mult": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "add": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.renderer.capabilities.get": [
+    {
+      "title": "What this computer's renderer can do",
+      "result": {
+        "gpuAccelerated": false,
+        "maxTextureSize": 4096,
+        "interactiveAntialiasingSupported": false,
+        "systemMemoryMB": 16384,
+        "recommendedTextureCacheMB": 2048
+      },
+      "varies": []
+    }
+  ],
+  "fx.renderer.options.get": [
+    {
+      "title": "The renderer's options",
+      "result": {
+        "values": {
+          "interactiveAntialiasing": true,
+          "antialiasToolOverlays": true,
+          "smoothMotionPaths": true,
+          "filterTextures": true,
+          "fastCentrelineStrokes": false,
+          "displayBitmapMaxSize": 0,
+          "bitmapMemoryPercent": 30,
+          "overlayBuffering": true,
+          "finalHighQualityTextures": true,
+          "finalTextureCacheMB": 2048,
+          "previewCacheMB": 200
+        }
+      },
+      "varies": []
+    }
+  ],
+  "fx.renderer.options.set": [
+    {
+      "title": "Filtered textures in the views, unfiltered in final renders",
+      "result": {
+        "values": {
+          "interactiveAntialiasing": true,
+          "antialiasToolOverlays": true,
+          "smoothMotionPaths": true,
+          "filterTextures": true,
+          "fastCentrelineStrokes": false,
+          "displayBitmapMaxSize": 0,
+          "bitmapMemoryPercent": 30,
+          "overlayBuffering": true,
+          "finalHighQualityTextures": false,
+          "finalTextureCacheMB": 2048,
+          "previewCacheMB": 200
+        },
+        "restartRequired": false
+      },
+      "varies": []
+    }
+  ],
+  "fx.shake.displacement.get": [
+    {
+      "title": "The first twelve frames of the Quake effect",
+      "result": {
+        "samples": [
+          {
+            "frame": 1,
+            "dx": 0.0,
+            "dy": 0.5,
+            "dz": 0.0
+          },
+          {
+            "frame": 2,
+            "dx": 0.44544935907016964,
+            "dy": 0.0,
+            "dz": 0.0
+          },
+          {
+            "frame": 3,
+            "dx": 0.0,
+            "dy": -0.3968502629920499,
+            "dz": 0.0
+          },
+          {
+            "frame": 4,
+            "dx": -0.3535533905932738,
+            "dy": 0.0,
+            "dz": 0.0
+          },
+          {
+            "frame": 5,
+            "dx": 0.0,
+            "dy": 0.3149802624737183,
+            "dz": 0.0
+          },
+          {
+            "frame": 6,
+            "dx": 0.28061551207734325,
+            "dy": 0.0,
+            "dz": 0.0
+          },
+          {
+            "frame": 7,
+            "dx": 0.0,
+            "dy": -0.25,
+            "dz": 0.0
+          },
+          {
+            "frame": 8,
+            "dx": -0.22272467953508482,
+            "dy": 0.0,
+            "dz": 0.0
+          },
+          {
+            "frame": 9,
+            "dx": 0.0,
+            "dy": 0.19842513149602495,
+            "dz": 0.0
+          },
+          {
+            "frame": 10,
+            "dx": 0.1767766952966369,
+            "dy": 0.0,
+            "dz": 0.0
+          },
+          {
+            "frame": 11,
+            "dx": 0.0,
+            "dy": -0.15749013123685915,
+            "dz": 0.0
+          },
+          {
+            "frame": 12,
+            "dx": -0.14030775603867163,
+            "dy": 0.0,
+            "dz": 0.0
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.simulation.run": [
+    {
+      "title": "The Snow effect to its frame 12",
+      "result": {
+        "jobId": "job-2"
+      },
+      "varies": []
+    }
+  ],
+  "fx.spriteSet.get": [
+    {
+      "title": "The pictures of the snowflakes set",
+      "result": {
+        "id": "builtin.sprites.snow.flakes",
+        "name": "Snowflakes",
+        "variants": [
+          {
+            "index": 0
+          },
+          {
+            "index": 1
+          },
+          {
+            "index": 2
+          },
+          {
+            "index": 3
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.spriteSet.list": [
+    {
+      "title": "The sprite sets for snow",
+      "result": {
+        "spriteSets": [
+          {
+            "id": "builtin.sprites.snow.flakes",
+            "name": "Snowflakes",
+            "particleTypes": [
+              "snow"
+            ],
+            "variantCount": 4
+          },
+          {
+            "id": "builtin.sprites.snow.soft",
+            "name": "Soft Snow",
+            "particleTypes": [
+              "snow"
+            ],
+            "variantCount": 3
+          },
+          {
+            "id": "builtin.sprites.snow.driven",
+            "name": "Driven Snow",
+            "particleTypes": [
+              "snow"
+            ],
+            "variantCount": 4
+          },
+          {
+            "id": "builtin.sprites.snow.cartoon",
+            "name": "Cartoon Snow",
+            "particleTypes": [
+              "snow",
+              "hail"
+            ],
+            "variantCount": 3
+          },
+          {
+            "id": "builtin.sprites.falling.stars",
+            "name": "Falling Stars",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption",
+              "magic"
+            ],
+            "variantCount": 3
+          },
+          {
+            "id": "builtin.sprites.falling.petals",
+            "name": "Petals",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption"
+            ],
+            "variantCount": 3
+          },
+          {
+            "id": "builtin.sprites.falling.leaves",
+            "name": "Autumn Leaves",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption"
+            ],
+            "variantCount": 4
+          },
+          {
+            "id": "builtin.sprites.falling.sweets",
+            "name": "Sweets",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption"
+            ],
+            "variantCount": 3
+          },
+          {
+            "id": "builtin.sprites.falling.coins",
+            "name": "Coins",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption"
+            ],
+            "variantCount": 3
+          },
+          {
+            "id": "builtin.sprites.falling.confetti",
+            "name": "Confetti",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption",
+              "explosion"
+            ],
+            "variantCount": 4
+          },
+          {
+            "id": "builtin.sprites.falling.hearts",
+            "name": "Hearts",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption",
+              "magic"
+            ],
+            "variantCount": 3
+          },
+          {
+            "id": "builtin.sprites.falling.lights",
+            "name": "Light Glows",
+            "particleTypes": [
+              "rain",
+              "snow",
+              "hail",
+              "eruption",
+              "magic",
+              "celestial"
+            ],
+            "variantCount": 3
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "fx.timing.set": [
+    {
+      "title": "The Fade effect 24 frames long, its keyframes in proportion",
+      "result": {
+        "startFrame": 1,
+        "duration": 24,
+        "loops": 1,
+        "removedKeyframes": []
+      },
+      "varies": []
+    }
+  ],
+  "fx.types.get": [
+    {
+      "title": "The parameters of Shake",
+      "result": {
+        "type": "shake",
+        "displayName": "Shake",
+        "flags": {
+          "compositing": false,
+          "transform": true,
+          "loopable": true,
+          "sequenced": false,
+          "animatable": true
+        },
+        "slots": [],
+        "paramsSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "axis": {
+              "enum": [
+                "x",
+                "y",
+                "xy",
+                "z",
+                "xyz"
+              ],
+              "default": "xy",
+              "animatable": false,
+              "description": "The directions the elements move in."
+            },
+            "waveTime": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999,
+              "unit": "frames",
+              "default": 4,
+              "animatable": false,
+              "description": "Frames of one full swing."
+            },
+            "decayHalfLifeFrames": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 999.0,
+              "unit": "frames",
+              "default": 6.0,
+              "animatable": false,
+              "description": "Frames until the swing is half as wide."
+            },
+            "amplitude": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 100.0,
+              "unit": "fields",
+              "default": 0.5,
+              "animatable": true,
+              "description": "Widest displacement; each keyframe is a new jolt."
+            }
+          }
+        },
+        "particleTypes": null
+      },
+      "varies": []
+    }
+  ],
+  "fx.types.list": [
+    {
+      "title": "Every effect type with its parameters",
+      "resultDigest": {
+        "bytes": 51571,
+        "sha256": "c729d31d58c4e1c8e286b417580b9af3f4da9514a5b9ab712951c085493bcc91"
+      },
+      "varies": []
+    },
+    {
+      "title": "Only Blur",
+      "result": {
+        "types": [
+          {
+            "type": "blur",
+            "displayName": "Blur",
+            "flags": {
+              "compositing": true,
+              "transform": false,
+              "loopable": true,
+              "sequenced": false,
+              "animatable": true
+            },
+            "slots": [],
+            "paramsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "radial": {
+                  "type": "boolean",
+                  "default": true,
+                  "animatable": false,
+                  "description": "Blur alike in all directions (off: along the angle)."
+                },
+                "radius": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 100.0,
+                  "unit": "pixels",
+                  "default": 4.0,
+                  "animatable": true,
+                  "description": "Strength, in pixels of the full output size."
+                },
+                "angle": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 360.0,
+                  "unit": "degrees",
+                  "default": 0.0,
+                  "animatable": true,
+                  "description": "Direction when not radial: 0 east, counter-clockwise."
+                }
+              }
+            },
+            "particleTypes": null
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
   "inspect.contactSheet.render": [
     {
       "title": "Every fourth frame of 1–24",
@@ -11176,6 +13948,7 @@
         "maxInlineBytes": 8388608,
         "maxWidth": 8192,
         "maxHeight": 8192,
+        "maxBatchParticleSteps": 3000000,
         "formats": [
           "png",
           "jpeg",
@@ -11565,7 +14338,15 @@
               "loops": 1
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1FGTQ1G2HBTRT3T0FR",
@@ -11600,8 +14381,30 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
-            "childKeyframeFrames": []
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 12,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              }
+            ],
+            "childKeyframeFrames": [
+              1,
+              24
+            ],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1H4KS4Y1FG6WTW7EAH",
@@ -11619,7 +14422,15 @@
               "loops": 1
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1J3M0SDFTX818N3V2K",
@@ -11636,8 +14447,27 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
-            "childKeyframeFrames": []
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 24,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              }
+            ],
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1KNSDQQH1EG9W2NJWJ",
@@ -11655,7 +14485,15 @@
               "loops": 2
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1M9CJZV12YYC0CWB8B",
@@ -11672,8 +14510,51 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
-            "childKeyframeFrames": []
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 24,
+                "channels": [],
+                "segmentAfter": "constant"
+              },
+              {
+                "frame": 25,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 48,
+                "channels": [],
+                "segmentAfter": "constant"
+              }
+            ],
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            },
+            "blocks": [
+              {
+                "blockId": "blk_01K742SG2GAF82J6A55D2DPMT0",
+                "start": 1,
+                "end": 24,
+                "type": "snow"
+              },
+              {
+                "blockId": "blk_01K742SG2HA6NWCNFE7TT60BEF",
+                "start": 25,
+                "end": 48,
+                "type": "fog"
+              }
+            ]
           },
           {
             "elementId": "el_01K742SG1N7SQGF0AQF87N7SEP",
@@ -11708,8 +14589,35 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
-            "childKeyframeFrames": []
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 48,
+                "channels": [],
+                "segmentAfter": "constant"
+              }
+            ],
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            },
+            "blocks": [
+              {
+                "blockId": "blk_01K742SG2JC5D5MT11TFA41DD7",
+                "start": 1,
+                "end": 48,
+                "type": "explosion"
+              }
+            ]
           }
         ]
       },
@@ -11979,7 +14887,15 @@
               "loops": 1
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1FGTQ1G2HBTRT3T0FR",
@@ -12014,8 +14930,30 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
-            "childKeyframeFrames": []
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 12,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              }
+            ],
+            "childKeyframeFrames": [
+              1,
+              24
+            ],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1H4KS4Y1FG6WTW7EAH",
@@ -12033,7 +14971,15 @@
               "loops": 1
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1J3M0SDFTX818N3V2K",
@@ -12050,8 +14996,27 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
-            "childKeyframeFrames": []
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 24,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              }
+            ],
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1KNSDQQH1EG9W2NJWJ",
@@ -12069,7 +15034,15 @@
               "loops": 2
             },
             "keyframes": [],
-            "childKeyframeFrames": []
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            }
           },
           {
             "elementId": "el_01K742SG1M9CJZV12YYC0CWB8B",
@@ -12086,8 +15059,41 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
-            "childKeyframeFrames": []
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              },
+              {
+                "frame": 24,
+                "channels": [],
+                "segmentAfter": "constant"
+              }
+            ],
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            },
+            "blocks": [
+              {
+                "blockId": "blk_01K742SG2GAF82J6A55D2DPMT0",
+                "start": 1,
+                "end": 24,
+                "type": "snow"
+              },
+              {
+                "blockId": "blk_01K742SG2HA6NWCNFE7TT60BEF",
+                "start": 25,
+                "end": 48,
+                "type": "fog"
+              }
+            ]
           },
           {
             "elementId": "el_01K742SG1N7SQGF0AQF87N7SEP",
@@ -12122,8 +15128,30 @@
               "end": 48,
               "loops": 1
             },
-            "keyframes": [],
-            "childKeyframeFrames": []
+            "keyframes": [
+              {
+                "frame": 1,
+                "channels": [],
+                "segmentAfter": "interpolated"
+              }
+            ],
+            "childKeyframeFrames": [],
+            "effect": {
+              "active": true,
+              "frames": {
+                "start": 1,
+                "end": 48
+              },
+              "why": null
+            },
+            "blocks": [
+              {
+                "blockId": "blk_01K742SG2JC5D5MT11TFA41DD7",
+                "start": 1,
+                "end": 48,
+                "type": "explosion"
+              }
+            ]
           }
         ]
       },

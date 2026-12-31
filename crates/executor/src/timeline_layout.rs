@@ -56,6 +56,8 @@ pub struct Layout {
     pub end_handle_width: u32,
     /// Radius of a keyframe glyph's hit area.
     pub keyframe_radius: u32,
+    /// The width a particle effect's block needs for the line beside it to be taken by the pointer.
+    pub block_edge_least: u32,
     /// Pointer travel below which a press and release is a click.
     pub drag_threshold: u32,
     /// The share of a row's height, at its top and at its bottom, that drops between rows.
@@ -93,6 +95,7 @@ impl Default for Layout {
             start_handle_width: 5,
             end_handle_width: 6,
             keyframe_radius: 5,
+            block_edge_least: 8,
             drag_threshold: 4,
             drop_zone_between: 0.25,
             empty_frames_past_end: 100,

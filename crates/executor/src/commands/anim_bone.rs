@@ -856,7 +856,7 @@ pub(crate) fn anim_bone_pose_set(cx: &mut Cx, p: PoseSetParams) -> Result<PoseRe
         for (ch, v) in &keys {
             put_key(cx, &mut edit, &e, ch, local, *v)?;
         }
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         keyed.push(json!({ "boneId": bone.as_str(), "channels": keys.iter().map(|(c, _)| *c).collect::<Vec<_>>() }));
         edits.push((data, edit));
     }
@@ -1323,7 +1323,7 @@ pub(crate) fn anim_skeleton_rest_pose_apply(cx: &mut Cx, p: RestPoseParams) -> R
                 put_key(cx, &mut edit, &e, ch, local, *v)?;
             }
         }
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         edits.push((data, edit));
     }
     changes.stage(cx)?;
@@ -1387,6 +1387,18 @@ pub(crate) fn precheck_skin_add(cx: &Cx, v: &Value) -> Result<(), CommandError> 
 pub(crate) fn precheck_skin_remove(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     let Ok(p) = serde_json::from_value::<SkinParams>(v.clone()) else { return Ok(()) };
     plan_skin(cx, &p, false).map(|_| ())
+}
+
+/// Puts elements into a skeleton's skin group through `anim.skeleton.skin.add` (one rule for every way in).
+pub(crate) fn skin_add(cx: &mut Cx, skeleton: &Id, ids: &[Id]) -> Result<(), CommandError> {
+    let element_ids = ids.iter().map(|i| i.as_str().to_owned()).collect();
+    anim_skeleton_skin_add(cx, SkinParams { skeleton_id: skeleton.as_str().to_owned(), element_ids }).map(|_| ())
+}
+
+/// Takes elements out of a skeleton's skin group through `anim.skeleton.skin.remove`.
+pub(crate) fn skin_remove(cx: &mut Cx, skeleton: &Id, ids: &[Id]) -> Result<(), CommandError> {
+    let element_ids = ids.iter().map(|i| i.as_str().to_owned()).collect();
+    anim_skeleton_skin_remove(cx, SkinParams { skeleton_id: skeleton.as_str().to_owned(), element_ids }).map(|_| ())
 }
 
 #[command(
@@ -1602,6 +1614,19 @@ pub(crate) fn hand_up_chains(cx: &mut Cx, deleted: &[Id]) -> Result<(), CommandE
             up = parent_bone(&doc, &u);
         }
         reparent_bones(cx, &skeleton, &children, up.as_ref())?;
+    }
+    Ok(())
+}
+
+/// Makes bones of a skeleton root bones, where they are, as `anim.bone.parent.set` does for one.
+///
+/// # Errors
+/// As [`reparent_bones`].
+pub(crate) fn make_roots(cx: &mut Cx, skeleton: &Id, bones: &[Id]) -> Result<(), CommandError> {
+    reparent_bones(cx, skeleton, bones, None)?;
+    let ids: Vec<&str> = bones.iter().map(Id::as_str).collect();
+    if !ids.is_empty() {
+        cx.emit("anim.hierarchy.changed", json!({ "nodeIds": ids }));
     }
     Ok(())
 }
@@ -1991,7 +2016,7 @@ pub(crate) fn anim_bone_reach_apply(cx: &mut Cx, p: ReachParams) -> Result<Reach
         let e = element(&doc, b)?.clone();
         let mut edit = ChannelEdit::read(&doc, b)?;
         put_key(cx, &mut edit, &e, "rotation", local, *r)?;
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         keyed.push(json!({ "boneId": b.as_str(), "rotation": r }));
         edits.push((data, edit));
     }

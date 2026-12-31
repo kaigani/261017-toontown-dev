@@ -1,0 +1,61 @@
+ok   shadow inside (webgl2): the release made one step
+ok   shadow inside (webgl2): the final renderer's picture
+ok   shadow inside (webgl2): at rest under the button, the reason alone
+ok   shadow inside (webgl2): never 'not updated'
+ok   shadow inside (webgl2)
+ok   slider blur radius (webgl2): the release made one step
+ok   slider blur radius (webgl2): the final renderer's picture
+ok   slider blur radius (webgl2): at rest under the button, the reason alone
+ok   slider blur radius (webgl2): never 'not updated'
+ok   slider blur radius (webgl2)
+ok   slider flatten alpha (webgl2): the release made one step
+ok   slider flatten alpha (webgl2): the final renderer's picture
+ok   slider flatten alpha (webgl2): at rest under the button, the reason alone
+ok   slider flatten alpha (webgl2): never 'not updated'
+ok   slider flatten alpha (webgl2)
+ok   slider shadow offset (webgl2): the release made one step
+ok   slider shadow offset (webgl2): the final renderer's picture
+ok   slider shadow offset (webgl2): at rest under the button, the reason alone
+ok   slider shadow offset (webgl2): never 'not updated'
+ok   slider shadow offset (webgl2)
+ok   shadow inside (webgpu): the release made one step
+ok   shadow inside (webgpu): the final renderer's picture
+ok   shadow inside (webgpu): at rest under the button, the reason alone
+ok   shadow inside (webgpu): never 'not updated'
+ok   shadow inside (webgpu)
+ok   slider blur radius (webgpu): the release made one step
+ok   slider blur radius (webgpu): the final renderer's picture
+ok   slider blur radius (webgpu): at rest under the button, the reason alone
+ok   slider blur radius (webgpu): never 'not updated'
+ok   slider blur radius (webgpu)
+ok   slider flatten alpha (webgpu): the release made one step
+ok   slider flatten alpha (webgpu): the final renderer's picture
+ok   slider flatten alpha (webgpu): at rest under the button, the reason alone
+ok   slider flatten alpha (webgpu): never 'not updated'
+ok   slider flatten alpha (webgpu)
+ok   slider shadow offset (webgpu): the release made one step
+ok   slider shadow offset (webgpu): the final renderer's picture
+ok   slider shadow offset (webgpu): at rest under the button, the reason alone
+ok   slider shadow offset (webgpu): never 'not updated'
+ok   slider shadow offset (webgpu)
+ok   8 rows ran
+ok   shadow inside (webgl2): the label: worst 0 (0 px over 2; 0 anywhere), control 0 (0 px)
+ok   slider blur radius (webgl2): every pixel: worst 0 (0 px over 2; 0 anywhere), control 105 (27828 px)
+ok   slider flatten alpha (webgl2): every pixel: worst 0 (0 px over 2; 0 anywhere), control 137 (37609 px)
+ok   slider shadow offset (webgl2): every pixel: worst 0 (0 px over 2; 0 anywhere), control 166 (13674 px)
+ok   shadow inside (webgpu): the label: worst 0 (0 px over 2; 0 anywhere), control 0 (0 px)
+ok   slider blur radius (webgpu): every pixel: worst 0 (0 px over 2; 0 anywhere), control 105 (27828 px)
+ok   slider flatten alpha (webgpu): every pixel: worst 0 (0 px over 2; 0 anywhere), control 137 (37609 px)
+ok   slider shadow offset (webgpu): every pixel: worst 0 (0 px over 2; 0 anywhere), control 166 (13674 px)
+{
+ "kind": "toontown.c72b.held-views",
+ "platform": "win32",
+ "backends": [
+  "webgl2",
+  "webgpu"
+ ],
+ "fallback": true,
+ "bound": 2,
+ "seconds": 62.9,
+ "rows": 8
+} 0 failures

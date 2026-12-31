@@ -1,0 +1,349 @@
+ok   width of a first line alone, depth -6 (webgl2): the release made one step
+ok   width of a first line alone, depth -6 (webgl2): drawn by that back end, no error
+FAIL width of a first line alone, depth -6 (webgl2)
+ok   width of a later line alone, depth -6 (webgl2): the release made one step
+ok   width of a later line alone, depth -6 (webgl2): drawn by that back end, no error
+FAIL width of a later line alone, depth -6 (webgl2)
+ok   width of a first line alone, depth 0 (webgl2): the release made one step
+ok   width of a first line alone, depth 0 (webgl2): drawn by that back end, no error
+FAIL width of a first line alone, depth 0 (webgl2)
+ok   width of a later line alone, depth 0 (webgl2): the release made one step
+ok   width of a later line alone, depth 0 (webgl2): drawn by that back end, no error
+FAIL width of a later line alone, depth 0 (webgl2)
+ok   width of a first line alone, depth 3 (webgl2): the release made one step
+ok   width of a first line alone, depth 3 (webgl2): drawn by that back end, no error
+FAIL width of a first line alone, depth 3 (webgl2)
+ok   width of a later line alone, depth 3 (webgl2): the release made one step
+ok   width of a later line alone, depth 3 (webgl2): drawn by that back end, no error
+FAIL width of a later line alone, depth 3 (webgl2)
+ok   width of a first line under colour, depth -6 (webgl2): the release made one step
+ok   width of a first line under colour, depth -6 (webgl2): drawn by that back end, no error
+ok   width of a first line under colour, depth -6 (webgl2): the view draws the effects itself
+FAIL width of a first line under colour, depth -6 (webgl2)
+ok   width of a later line under colour, depth -6 (webgl2): the release made one step
+ok   width of a later line under colour, depth -6 (webgl2): drawn by that back end, no error
+ok   width of a later line under colour, depth -6 (webgl2): the view draws the effects itself
+FAIL width of a later line under colour, depth -6 (webgl2)
+ok   width of a first line under colour, depth 0 (webgl2): the release made one step
+ok   width of a first line under colour, depth 0 (webgl2): drawn by that back end, no error
+ok   width of a first line under colour, depth 0 (webgl2): the view draws the effects itself
+FAIL width of a first line under colour, depth 0 (webgl2)
+ok   width of a later line under colour, depth 0 (webgl2): the release made one step
+ok   width of a later line under colour, depth 0 (webgl2): drawn by that back end, no error
+ok   width of a later line under colour, depth 0 (webgl2): the view draws the effects itself
+FAIL width of a later line under colour, depth 0 (webgl2)
+ok   width of a first line under colour, depth 3 (webgl2): the release made one step
+ok   width of a first line under colour, depth 3 (webgl2): drawn by that back end, no error
+ok   width of a first line under colour, depth 3 (webgl2): the view draws the effects itself
+FAIL width of a first line under colour, depth 3 (webgl2)
+ok   width of a later line under colour, depth 3 (webgl2): the release made one step
+ok   width of a later line under colour, depth 3 (webgl2): drawn by that back end, no error
+ok   width of a later line under colour, depth 3 (webgl2): the view draws the effects itself
+FAIL width of a later line under colour, depth 3 (webgl2)
+ok   width of a first line under blur, depth -6 (webgl2): the release made one step
+ok   width of a first line under blur, depth -6 (webgl2): drawn by that back end, no error
+ok   width of a first line under blur, depth -6 (webgl2): the view draws the effects itself
+FAIL width of a first line under blur, depth -6 (webgl2)
+ok   width of a later line under blur, depth -6 (webgl2): the release made one step
+ok   width of a later line under blur, depth -6 (webgl2): drawn by that back end, no error
+ok   width of a later line under blur, depth -6 (webgl2): the view draws the effects itself
+FAIL width of a later line under blur, depth -6 (webgl2)
+ok   width of a first line under blur, depth 0 (webgl2): the release made one step
+ok   width of a first line under blur, depth 0 (webgl2): drawn by that back end, no error
+ok   width of a first line under blur, depth 0 (webgl2): the view draws the effects itself
+FAIL width of a first line under blur, depth 0 (webgl2)
+ok   width of a later line under blur, depth 0 (webgl2): the release made one step
+ok   width of a later line under blur, depth 0 (webgl2): drawn by that back end, no error
+ok   width of a later line under blur, depth 0 (webgl2): the view draws the effects itself
+FAIL width of a later line under blur, depth 0 (webgl2)
+ok   width of a first line under blur, depth 3 (webgl2): the release made one step
+ok   width of a first line under blur, depth 3 (webgl2): drawn by that back end, no error
+ok   width of a first line under blur, depth 3 (webgl2): the view draws the effects itself
+FAIL width of a first line under blur, depth 3 (webgl2)
+ok   width of a later line under blur, depth 3 (webgl2): the release made one step
+ok   width of a later line under blur, depth 3 (webgl2): drawn by that back end, no error
+ok   width of a later line under blur, depth 3 (webgl2): the view draws the effects itself
+FAIL width of a later line under blur, depth 3 (webgl2)
+ok   width of a first line under clip, depth -6 (webgl2): the release made one step
+ok   width of a first line under clip, depth -6 (webgl2): drawn by that back end, no error
+ok   width of a first line under clip, depth -6 (webgl2): the view draws the effects itself
+FAIL width of a first line under clip, depth -6 (webgl2)
+ok   width of a later line under clip, depth -6 (webgl2): the release made one step
+ok   width of a later line under clip, depth -6 (webgl2): drawn by that back end, no error
+ok   width of a later line under clip, depth -6 (webgl2): the view draws the effects itself
+FAIL width of a later line under clip, depth -6 (webgl2)
+ok   width of a first line under clip, depth 0 (webgl2): the release made one step
+ok   width of a first line under clip, depth 0 (webgl2): drawn by that back end, no error
+ok   width of a first line under clip, depth 0 (webgl2): the view draws the effects itself
+FAIL width of a first line under clip, depth 0 (webgl2)
+ok   width of a later line under clip, depth 0 (webgl2): the release made one step
+ok   width of a later line under clip, depth 0 (webgl2): drawn by that back end, no error
+ok   width of a later line under clip, depth 0 (webgl2): the view draws the effects itself
+FAIL width of a later line under clip, depth 0 (webgl2)
+ok   width of a first line under clip, depth 3 (webgl2): the release made one step
+ok   width of a first line under clip, depth 3 (webgl2): drawn by that back end, no error
+ok   width of a first line under clip, depth 3 (webgl2): the view draws the effects itself
+FAIL width of a first line under clip, depth 3 (webgl2)
+ok   width of a later line under clip, depth 3 (webgl2): the release made one step
+ok   width of a later line under clip, depth 3 (webgl2): drawn by that back end, no error
+ok   width of a later line under clip, depth 3 (webgl2): the view draws the effects itself
+FAIL width of a later line under clip, depth 3 (webgl2)
+ok   width of a first line under shadow, depth -6 (webgl2): the release made one step
+ok   width of a first line under shadow, depth -6 (webgl2): drawn by that back end, no error
+ok   width of a first line under shadow, depth -6 (webgl2): the view draws the effects itself
+FAIL width of a first line under shadow, depth -6 (webgl2)
+ok   width of a later line under shadow, depth -6 (webgl2): the release made one step
+ok   width of a later line under shadow, depth -6 (webgl2): drawn by that back end, no error
+ok   width of a later line under shadow, depth -6 (webgl2): the view draws the effects itself
+FAIL width of a later line under shadow, depth -6 (webgl2)
+ok   width of a first line under shadow, depth 0 (webgl2): the release made one step
+ok   width of a first line under shadow, depth 0 (webgl2): drawn by that back end, no error
+ok   width of a first line under shadow, depth 0 (webgl2): the view draws the effects itself
+FAIL width of a first line under shadow, depth 0 (webgl2)
+ok   width of a later line under shadow, depth 0 (webgl2): the release made one step
+ok   width of a later line under shadow, depth 0 (webgl2): drawn by that back end, no error
+ok   width of a later line under shadow, depth 0 (webgl2): the view draws the effects itself
+FAIL width of a later line under shadow, depth 0 (webgl2)
+ok   width of a first line under shadow, depth 3 (webgl2): the release made one step
+ok   width of a first line under shadow, depth 3 (webgl2): drawn by that back end, no error
+ok   width of a first line under shadow, depth 3 (webgl2): the view draws the effects itself
+FAIL width of a first line under shadow, depth 3 (webgl2)
+ok   width of a later line under shadow, depth 3 (webgl2): the release made one step
+ok   width of a later line under shadow, depth 3 (webgl2): drawn by that back end, no error
+ok   width of a later line under shadow, depth 3 (webgl2): the view draws the effects itself
+FAIL width of a later line under shadow, depth 3 (webgl2)
+ok   width of a first line under shake, depth -6 (webgl2): the release made one step
+ok   width of a first line under shake, depth -6 (webgl2): drawn by that back end, no error
+FAIL width of a first line under shake, depth -6 (webgl2)
+ok   width of a later line under shake, depth -6 (webgl2): the release made one step
+ok   width of a later line under shake, depth -6 (webgl2): drawn by that back end, no error
+FAIL width of a later line under shake, depth -6 (webgl2)
+ok   width of a first line under shake, depth 0 (webgl2): the release made one step
+ok   width of a first line under shake, depth 0 (webgl2): drawn by that back end, no error
+FAIL width of a first line under shake, depth 0 (webgl2)
+ok   width of a later line under shake, depth 0 (webgl2): the release made one step
+ok   width of a later line under shake, depth 0 (webgl2): drawn by that back end, no error
+FAIL width of a later line under shake, depth 0 (webgl2)
+ok   width of a first line under shake, depth 3 (webgl2): the release made one step
+ok   width of a first line under shake, depth 3 (webgl2): drawn by that back end, no error
+FAIL width of a first line under shake, depth 3 (webgl2)
+ok   width of a later line under shake, depth 3 (webgl2): the release made one step
+ok   width of a later line under shake, depth 3 (webgl2): drawn by that back end, no error
+FAIL width of a later line under shake, depth 3 (webgl2)
+ok   width of a first line alone, depth -6 (webgpu): the release made one step
+ok   width of a first line alone, depth -6 (webgpu): drawn by that back end, no error
+FAIL width of a first line alone, depth -6 (webgpu)
+ok   width of a later line alone, depth -6 (webgpu): the release made one step
+ok   width of a later line alone, depth -6 (webgpu): drawn by that back end, no error
+FAIL width of a later line alone, depth -6 (webgpu)
+ok   width of a first line alone, depth 0 (webgpu): the release made one step
+ok   width of a first line alone, depth 0 (webgpu): drawn by that back end, no error
+FAIL width of a first line alone, depth 0 (webgpu)
+ok   width of a later line alone, depth 0 (webgpu): the release made one step
+ok   width of a later line alone, depth 0 (webgpu): drawn by that back end, no error
+FAIL width of a later line alone, depth 0 (webgpu)
+ok   width of a first line alone, depth 3 (webgpu): the release made one step
+ok   width of a first line alone, depth 3 (webgpu): drawn by that back end, no error
+FAIL width of a first line alone, depth 3 (webgpu)
+ok   width of a later line alone, depth 3 (webgpu): the release made one step
+ok   width of a later line alone, depth 3 (webgpu): drawn by that back end, no error
+FAIL width of a later line alone, depth 3 (webgpu)
+ok   width of a first line under colour, depth -6 (webgpu): the release made one step
+ok   width of a first line under colour, depth -6 (webgpu): drawn by that back end, no error
+ok   width of a first line under colour, depth -6 (webgpu): the view draws the effects itself
+FAIL width of a first line under colour, depth -6 (webgpu)
+ok   width of a later line under colour, depth -6 (webgpu): the release made one step
+ok   width of a later line under colour, depth -6 (webgpu): drawn by that back end, no error
+ok   width of a later line under colour, depth -6 (webgpu): the view draws the effects itself
+FAIL width of a later line under colour, depth -6 (webgpu)
+ok   width of a first line under colour, depth 0 (webgpu): the release made one step
+ok   width of a first line under colour, depth 0 (webgpu): drawn by that back end, no error
+ok   width of a first line under colour, depth 0 (webgpu): the view draws the effects itself
+FAIL width of a first line under colour, depth 0 (webgpu)
+ok   width of a later line under colour, depth 0 (webgpu): the release made one step
+ok   width of a later line under colour, depth 0 (webgpu): drawn by that back end, no error
+ok   width of a later line under colour, depth 0 (webgpu): the view draws the effects itself
+FAIL width of a later line under colour, depth 0 (webgpu)
+ok   width of a first line under colour, depth 3 (webgpu): the release made one step
+ok   width of a first line under colour, depth 3 (webgpu): drawn by that back end, no error
+ok   width of a first line under colour, depth 3 (webgpu): the view draws the effects itself
+FAIL width of a first line under colour, depth 3 (webgpu)
+ok   width of a later line under colour, depth 3 (webgpu): the release made one step
+ok   width of a later line under colour, depth 3 (webgpu): drawn by that back end, no error
+ok   width of a later line under colour, depth 3 (webgpu): the view draws the effects itself
+FAIL width of a later line under colour, depth 3 (webgpu)
+ok   width of a first line under blur, depth -6 (webgpu): the release made one step
+ok   width of a first line under blur, depth -6 (webgpu): drawn by that back end, no error
+ok   width of a first line under blur, depth -6 (webgpu): the view draws the effects itself
+FAIL width of a first line under blur, depth -6 (webgpu)
+ok   width of a later line under blur, depth -6 (webgpu): the release made one step
+ok   width of a later line under blur, depth -6 (webgpu): drawn by that back end, no error
+ok   width of a later line under blur, depth -6 (webgpu): the view draws the effects itself
+FAIL width of a later line under blur, depth -6 (webgpu)
+ok   width of a first line under blur, depth 0 (webgpu): the release made one step
+ok   width of a first line under blur, depth 0 (webgpu): drawn by that back end, no error
+ok   width of a first line under blur, depth 0 (webgpu): the view draws the effects itself
+FAIL width of a first line under blur, depth 0 (webgpu)
+ok   width of a later line under blur, depth 0 (webgpu): the release made one step
+ok   width of a later line under blur, depth 0 (webgpu): drawn by that back end, no error
+ok   width of a later line under blur, depth 0 (webgpu): the view draws the effects itself
+FAIL width of a later line under blur, depth 0 (webgpu)
+ok   width of a first line under blur, depth 3 (webgpu): the release made one step
+ok   width of a first line under blur, depth 3 (webgpu): drawn by that back end, no error
+ok   width of a first line under blur, depth 3 (webgpu): the view draws the effects itself
+FAIL width of a first line under blur, depth 3 (webgpu)
+ok   width of a later line under blur, depth 3 (webgpu): the release made one step
+ok   width of a later line under blur, depth 3 (webgpu): drawn by that back end, no error
+ok   width of a later line under blur, depth 3 (webgpu): the view draws the effects itself
+FAIL width of a later line under blur, depth 3 (webgpu)
+ok   width of a first line under clip, depth -6 (webgpu): the release made one step
+ok   width of a first line under clip, depth -6 (webgpu): drawn by that back end, no error
+ok   width of a first line under clip, depth -6 (webgpu): the view draws the effects itself
+FAIL width of a first line under clip, depth -6 (webgpu)
+ok   width of a later line under clip, depth -6 (webgpu): the release made one step
+ok   width of a later line under clip, depth -6 (webgpu): drawn by that back end, no error
+ok   width of a later line under clip, depth -6 (webgpu): the view draws the effects itself
+FAIL width of a later line under clip, depth -6 (webgpu)
+ok   width of a first line under clip, depth 0 (webgpu): the release made one step
+ok   width of a first line under clip, depth 0 (webgpu): drawn by that back end, no error
+ok   width of a first line under clip, depth 0 (webgpu): the view draws the effects itself
+FAIL width of a first line under clip, depth 0 (webgpu)
+ok   width of a later line under clip, depth 0 (webgpu): the release made one step
+ok   width of a later line under clip, depth 0 (webgpu): drawn by that back end, no error
+ok   width of a later line under clip, depth 0 (webgpu): the view draws the effects itself
+FAIL width of a later line under clip, depth 0 (webgpu)
+ok   width of a first line under clip, depth 3 (webgpu): the release made one step
+ok   width of a first line under clip, depth 3 (webgpu): drawn by that back end, no error
+ok   width of a first line under clip, depth 3 (webgpu): the view draws the effects itself
+FAIL width of a first line under clip, depth 3 (webgpu)
+ok   width of a later line under clip, depth 3 (webgpu): the release made one step
+ok   width of a later line under clip, depth 3 (webgpu): drawn by that back end, no error
+ok   width of a later line under clip, depth 3 (webgpu): the view draws the effects itself
+FAIL width of a later line under clip, depth 3 (webgpu)
+ok   width of a first line under shadow, depth -6 (webgpu): the release made one step
+ok   width of a first line under shadow, depth -6 (webgpu): drawn by that back end, no error
+ok   width of a first line under shadow, depth -6 (webgpu): the view draws the effects itself
+FAIL width of a first line under shadow, depth -6 (webgpu)
+ok   width of a later line under shadow, depth -6 (webgpu): the release made one step
+ok   width of a later line under shadow, depth -6 (webgpu): drawn by that back end, no error
+ok   width of a later line under shadow, depth -6 (webgpu): the view draws the effects itself
+FAIL width of a later line under shadow, depth -6 (webgpu)
+ok   width of a first line under shadow, depth 0 (webgpu): the release made one step
+ok   width of a first line under shadow, depth 0 (webgpu): drawn by that back end, no error
+ok   width of a first line under shadow, depth 0 (webgpu): the view draws the effects itself
+FAIL width of a first line under shadow, depth 0 (webgpu)
+ok   width of a later line under shadow, depth 0 (webgpu): the release made one step
+ok   width of a later line under shadow, depth 0 (webgpu): drawn by that back end, no error
+ok   width of a later line under shadow, depth 0 (webgpu): the view draws the effects itself
+FAIL width of a later line under shadow, depth 0 (webgpu)
+ok   width of a first line under shadow, depth 3 (webgpu): the release made one step
+ok   width of a first line under shadow, depth 3 (webgpu): drawn by that back end, no error
+ok   width of a first line under shadow, depth 3 (webgpu): the view draws the effects itself
+FAIL width of a first line under shadow, depth 3 (webgpu)
+ok   width of a later line under shadow, depth 3 (webgpu): the release made one step
+ok   width of a later line under shadow, depth 3 (webgpu): drawn by that back end, no error
+ok   width of a later line under shadow, depth 3 (webgpu): the view draws the effects itself
+FAIL width of a later line under shadow, depth 3 (webgpu)
+ok   width of a first line under shake, depth -6 (webgpu): the release made one step
+ok   width of a first line under shake, depth -6 (webgpu): drawn by that back end, no error
+FAIL width of a first line under shake, depth -6 (webgpu)
+ok   width of a later line under shake, depth -6 (webgpu): the release made one step
+ok   width of a later line under shake, depth -6 (webgpu): drawn by that back end, no error
+FAIL width of a later line under shake, depth -6 (webgpu)
+ok   width of a first line under shake, depth 0 (webgpu): the release made one step
+ok   width of a first line under shake, depth 0 (webgpu): drawn by that back end, no error
+FAIL width of a first line under shake, depth 0 (webgpu)
+ok   width of a later line under shake, depth 0 (webgpu): the release made one step
+ok   width of a later line under shake, depth 0 (webgpu): drawn by that back end, no error
+FAIL width of a later line under shake, depth 0 (webgpu)
+ok   width of a first line under shake, depth 3 (webgpu): the release made one step
+ok   width of a first line under shake, depth 3 (webgpu): drawn by that back end, no error
+FAIL width of a first line under shake, depth 3 (webgpu)
+ok   width of a later line under shake, depth 3 (webgpu): the release made one step
+ok   width of a later line under shake, depth 3 (webgpu): drawn by that back end, no error
+FAIL width of a later line under shake, depth 3 (webgpu)
+ok   72 rows ran
+FAIL width of a first line alone, depth -6 (webgl2): every pixel, an edge to one pixel: worst 200 (3254 px over 2; 200 anywhere), control 200 (6492 px)
+FAIL width of a later line alone, depth -6 (webgl2): every pixel, an edge to one pixel: worst 200 (3195 px over 2; 200 anywhere), control 200 (6433 px)
+FAIL width of a first line alone, depth 0 (webgl2): every pixel, an edge to one pixel: worst 200 (5831 px over 2; 200 anywhere), control 200 (12124 px)
+FAIL width of a later line alone, depth 0 (webgl2): every pixel, an edge to one pixel: worst 200 (5711 px over 2; 200 anywhere), control 200 (12004 px)
+FAIL width of a first line alone, depth 3 (webgl2): every pixel, an edge to one pixel: worst 200 (8370 px over 2; 200 anywhere), control 200 (17510 px)
+FAIL width of a later line alone, depth 3 (webgl2): every pixel, an edge to one pixel: worst 200 (8177 px over 2; 200 anywhere), control 200 (17317 px)
+FAIL width of a first line under colour, depth -6 (webgl2): every pixel, an edge to one pixel: worst 100 (3254 px over 2; 100 anywhere), control 100 (6492 px)
+FAIL width of a later line under colour, depth -6 (webgl2): every pixel, an edge to one pixel: worst 100 (3252 px over 2; 100 anywhere), control 100 (6490 px)
+FAIL width of a first line under colour, depth 0 (webgl2): every pixel, an edge to one pixel: worst 100 (5831 px over 2; 100 anywhere), control 100 (12124 px)
+FAIL width of a later line under colour, depth 0 (webgl2): every pixel, an edge to one pixel: worst 100 (5828 px over 2; 100 anywhere), control 100 (12121 px)
+FAIL width of a first line under colour, depth 3 (webgl2): every pixel, an edge to one pixel: worst 100 (8370 px over 2; 100 anywhere), control 100 (17510 px)
+FAIL width of a later line under colour, depth 3 (webgl2): every pixel, an edge to one pixel: worst 100 (8368 px over 2; 100 anywhere), control 100 (17508 px)
+FAIL width of a first line under blur, depth -6 (webgl2): every pixel, an edge to one pixel: worst 118 (10186 px over 2; 137 anywhere), control 200 (10132 px)
+FAIL width of a later line under blur, depth -6 (webgl2): every pixel, an edge to one pixel: worst 118 (10034 px over 2; 137 anywhere), control 200 (9923 px)
+FAIL width of a first line under blur, depth 0 (webgl2): every pixel, an edge to one pixel: worst 153 (15296 px over 2; 167 anywhere), control 200 (17176 px)
+FAIL width of a later line under blur, depth 0 (webgl2): every pixel, an edge to one pixel: worst 153 (15026 px over 2; 167 anywhere), control 200 (16894 px)
+FAIL width of a first line under blur, depth 3 (webgl2): every pixel, an edge to one pixel: worst 173 (20514 px over 2; 184 anywhere), control 200 (23768 px)
+FAIL width of a later line under blur, depth 3 (webgl2): every pixel, an edge to one pixel: worst 173 (20174 px over 2; 184 anywhere), control 200 (23535 px)
+FAIL width of a first line under clip, depth -6 (webgl2): every pixel but the thin line's, an edge to one pixel: worst 200 (939 px over 2; 200 anywhere), control 200 (1806 px)
+FAIL width of a later line under clip, depth -6 (webgl2): every pixel but the thin line's, an edge to one pixel: worst 200 (880 px over 2; 200 anywhere), control 200 (1747 px)
+FAIL width of a first line under clip, depth 0 (webgl2): every pixel but the thin line's, an edge to one pixel: worst 200 (2019 px over 2; 200 anywhere), control 200 (3565 px)
+FAIL width of a later line under clip, depth 0 (webgl2): every pixel but the thin line's, an edge to one pixel: worst 200 (1899 px over 2; 200 anywhere), control 200 (3445 px)
+FAIL width of a first line under clip, depth 3 (webgl2): every pixel but the thin line's, an edge to one pixel: worst 200 (2651 px over 2; 200 anywhere), control 200 (5227 px)
+FAIL width of a later line under clip, depth 3 (webgl2): every pixel but the thin line's, an edge to one pixel: worst 200 (2458 px over 2; 200 anywhere), control 200 (5034 px)
+FAIL width of a first line under shadow, depth -6 (webgl2): every pixel, an edge to one pixel: worst 200 (4803 px over 2; 200 anywhere), control 200 (9691 px)
+FAIL width of a later line under shadow, depth -6 (webgl2): every pixel, an edge to one pixel: worst 200 (4659 px over 2; 200 anywhere), control 200 (9356 px)
+FAIL width of a first line under shadow, depth 0 (webgl2): every pixel, an edge to one pixel: worst 200 (8477 px over 2; 200 anywhere), control 200 (18042 px)
+FAIL width of a later line under shadow, depth 0 (webgl2): every pixel, an edge to one pixel: worst 200 (8118 px over 2; 200 anywhere), control 200 (17489 px)
+FAIL width of a first line under shadow, depth 3 (webgl2): every pixel, an edge to one pixel: worst 200 (12379 px over 2; 200 anywhere), control 200 (26991 px)
+FAIL width of a later line under shadow, depth 3 (webgl2): every pixel, an edge to one pixel: worst 200 (11832 px over 2; 200 anywhere), control 200 (26009 px)
+FAIL width of a first line under shake, depth -6 (webgl2): every pixel, an edge to one pixel: worst 200 (4298 px over 2; 200 anywhere), control 200 (6572 px)
+FAIL width of a later line under shake, depth -6 (webgl2): every pixel, an edge to one pixel: worst 200 (3234 px over 2; 200 anywhere), control 200 (6512 px)
+FAIL width of a first line under shake, depth 0 (webgl2): every pixel, an edge to one pixel: worst 200 (4222 px over 2; 200 anywhere), control 200 (12124 px)
+FAIL width of a later line under shake, depth 0 (webgl2): every pixel, an edge to one pixel: worst 200 (5712 px over 2; 200 anywhere), control 200 (12005 px)
+FAIL width of a first line under shake, depth 3 (webgl2): every pixel, an edge to one pixel: worst 200 (8574 px over 2; 200 anywhere), control 200 (17510 px)
+FAIL width of a later line under shake, depth 3 (webgl2): every pixel, an edge to one pixel: worst 200 (8177 px over 2; 200 anywhere), control 200 (17317 px)
+FAIL width of a first line alone, depth -6 (webgpu): every pixel, an edge to one pixel: worst 200 (3254 px over 2; 200 anywhere), control 200 (6492 px)
+FAIL width of a later line alone, depth -6 (webgpu): every pixel, an edge to one pixel: worst 200 (3194 px over 2; 200 anywhere), control 200 (6432 px)
+FAIL width of a first line alone, depth 0 (webgpu): every pixel, an edge to one pixel: worst 200 (5831 px over 2; 200 anywhere), control 200 (12124 px)
+FAIL width of a later line alone, depth 0 (webgpu): every pixel, an edge to one pixel: worst 200 (5711 px over 2; 200 anywhere), control 200 (12004 px)
+FAIL width of a first line alone, depth 3 (webgpu): every pixel, an edge to one pixel: worst 200 (8574 px over 2; 200 anywhere), control 200 (17510 px)
+FAIL width of a later line alone, depth 3 (webgpu): every pixel, an edge to one pixel: worst 200 (8177 px over 2; 200 anywhere), control 200 (17317 px)
+FAIL width of a first line under colour, depth -6 (webgpu): every pixel, an edge to one pixel: worst 100 (3254 px over 2; 100 anywhere), control 100 (6492 px)
+FAIL width of a later line under colour, depth -6 (webgpu): every pixel, an edge to one pixel: worst 100 (3251 px over 2; 100 anywhere), control 100 (6489 px)
+FAIL width of a first line under colour, depth 0 (webgpu): every pixel, an edge to one pixel: worst 100 (5831 px over 2; 100 anywhere), control 100 (12124 px)
+FAIL width of a later line under colour, depth 0 (webgpu): every pixel, an edge to one pixel: worst 100 (5829 px over 2; 100 anywhere), control 100 (12122 px)
+FAIL width of a first line under colour, depth 3 (webgpu): every pixel, an edge to one pixel: worst 100 (8370 px over 2; 100 anywhere), control 100 (17510 px)
+FAIL width of a later line under colour, depth 3 (webgpu): every pixel, an edge to one pixel: worst 100 (8368 px over 2; 100 anywhere), control 100 (17508 px)
+FAIL width of a first line under blur, depth -6 (webgpu): every pixel, an edge to one pixel: worst 118 (10186 px over 2; 137 anywhere), control 200 (10132 px)
+FAIL width of a later line under blur, depth -6 (webgpu): every pixel, an edge to one pixel: worst 118 (10035 px over 2; 137 anywhere), control 200 (9924 px)
+FAIL width of a first line under blur, depth 0 (webgpu): every pixel, an edge to one pixel: worst 153 (15296 px over 2; 167 anywhere), control 200 (17176 px)
+FAIL width of a later line under blur, depth 0 (webgpu): every pixel, an edge to one pixel: worst 153 (15023 px over 2; 167 anywhere), control 200 (16892 px)
+FAIL width of a first line under blur, depth 3 (webgpu): every pixel, an edge to one pixel: worst 173 (20514 px over 2; 184 anywhere), control 200 (23768 px)
+FAIL width of a later line under blur, depth 3 (webgpu): every pixel, an edge to one pixel: worst 173 (20176 px over 2; 184 anywhere), control 200 (23536 px)
+FAIL width of a first line under clip, depth -6 (webgpu): every pixel but the thin line's, an edge to one pixel: worst 200 (938 px over 2; 200 anywhere), control 200 (1806 px)
+FAIL width of a later line under clip, depth -6 (webgpu): every pixel but the thin line's, an edge to one pixel: worst 200 (878 px over 2; 200 anywhere), control 200 (1746 px)
+FAIL width of a first line under clip, depth 0 (webgpu): every pixel but the thin line's, an edge to one pixel: worst 200 (2015 px over 2; 200 anywhere), control 200 (3565 px)
+FAIL width of a later line under clip, depth 0 (webgpu): every pixel but the thin line's, an edge to one pixel: worst 200 (1895 px over 2; 200 anywhere), control 200 (3445 px)
+FAIL width of a first line under clip, depth 3 (webgpu): every pixel but the thin line's, an edge to one pixel: worst 200 (2652 px over 2; 200 anywhere), control 200 (5228 px)
+FAIL width of a later line under clip, depth 3 (webgpu): every pixel but the thin line's, an edge to one pixel: worst 200 (2459 px over 2; 200 anywhere), control 200 (5035 px)
+FAIL width of a first line under shadow, depth -6 (webgpu): every pixel, an edge to one pixel: worst 200 (4802 px over 2; 200 anywhere), control 200 (9689 px)
+FAIL width of a later line under shadow, depth -6 (webgpu): every pixel, an edge to one pixel: worst 200 (4656 px over 2; 200 anywhere), control 200 (9353 px)
+FAIL width of a first line under shadow, depth 0 (webgpu): every pixel, an edge to one pixel: worst 200 (8477 px over 2; 200 anywhere), control 200 (18043 px)
+FAIL width of a later line under shadow, depth 0 (webgpu): every pixel, an edge to one pixel: worst 200 (8119 px over 2; 200 anywhere), control 200 (17491 px)
+FAIL width of a first line under shadow, depth 3 (webgpu): every pixel, an edge to one pixel: worst 200 (12378 px over 2; 200 anywhere), control 200 (26990 px)
+FAIL width of a later line under shadow, depth 3 (webgpu): every pixel, an edge to one pixel: worst 200 (11832 px over 2; 200 anywhere), control 200 (26009 px)
+FAIL width of a first line under shake, depth -6 (webgpu): every pixel, an edge to one pixel: worst 200 (4298 px over 2; 200 anywhere), control 200 (6572 px)
+FAIL width of a later line under shake, depth -6 (webgpu): every pixel, an edge to one pixel: worst 200 (3234 px over 2; 200 anywhere), control 200 (6512 px)
+FAIL width of a first line under shake, depth 0 (webgpu): every pixel, an edge to one pixel: worst 200 (6124 px over 2; 200 anywhere), control 200 (12124 px)
+FAIL width of a later line under shake, depth 0 (webgpu): every pixel, an edge to one pixel: worst 200 (5711 px over 2; 200 anywhere), control 200 (12004 px)
+FAIL width of a first line under shake, depth 3 (webgpu): every pixel, an edge to one pixel: worst 200 (7658 px over 2; 200 anywhere), control 200 (17510 px)
+FAIL width of a later line under shake, depth 3 (webgpu): every pixel, an edge to one pixel: worst 200 (8178 px over 2; 200 anywhere), control 200 (17318 px)
+{
+ "kind": "toontown.c72b.held-views",
+ "platform": "win32",
+ "backends": [
+  "webgl2",
+  "webgpu"
+ ],
+ "fallback": false,
+ "bound": 2,
+ "seconds": 550.8,
+ "rows": 72
+} 72 failures

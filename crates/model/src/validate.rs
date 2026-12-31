@@ -650,6 +650,8 @@ impl Check for Channel {
 
 impl Check for ParticleBlock {
     fn check(&self, at: &str, out: &mut Issues) {
+        // A block of an unknown type is kept as the file has it (06 §3.8.5): only its frames are judged, by its effect.
+        let Some(ty) = self.particle_type.known() else { return };
         let s = &self.statics;
         let first = i64::from(s.first_frame);
         let start = i64::from(s.simulation_start);
@@ -660,11 +662,7 @@ impl Check for ParticleBlock {
                 "simulationStart is between firstFrame − 999 and firstFrame",
             );
         }
-        let cap = if matches!(self.particle_type, effect::ParticleType::Fog | effect::ParticleType::Cloud) {
-            50
-        } else {
-            3000
-        };
+        let cap = if matches!(ty, effect::ParticleType::Fog | effect::ParticleType::Cloud) { 50 } else { 3000 };
         if s.max_particles > cap {
             out.push(
                 &format!("{at}/static/maxParticles"),
@@ -985,7 +983,7 @@ impl Check for Element {
             for (i, b) in blocks.iter().enumerate() {
                 b.check(&format!("{bat}/{i}"), out);
                 let nature = t == ElementType::ParticleNature;
-                if b.particle_type.is_nature() != nature {
+                if b.particle_type.known().is_some_and(|t| t.is_nature() != nature) {
                     out.push(
                         &format!("{bat}/{i}/particleType"),
                         "particleType",

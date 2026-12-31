@@ -43,7 +43,8 @@ pub fn from_json<T: ModelObject + Check>(value: &Value) -> Result<T, Vec<ModelEr
     }
     let mut v = value.clone();
     normalize_input(T::TYPE, &mut v);
-    let violations = schema::validate(T::TYPE, &v, MAX_ERRORS).map_err(|e| vec![e])?;
+    let judged = crate::entities::effect::judged(&v);
+    let violations = schema::validate(T::TYPE, judged.as_ref().unwrap_or(&v), MAX_ERRORS).map_err(|e| vec![e])?;
     if !violations.is_empty() {
         return Err(violations.iter().map(schema::Violation::to_error).collect());
     }

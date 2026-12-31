@@ -1,0 +1,23 @@
+{
+  "productHead": "18f05442",
+  "reviewBase": "713fc899",
+  "releaseBuild": "passed, 7m32s, -j 4",
+  "frontend": "frozen lockfile install and diagnostics build passed",
+  "binarySha256": "2c1df43f86986814463e9fe8b0426a50334c36afc5902caa05d086ade493ddcb",
+  "display": {
+    "dpi": 96,
+    "devicePixelRatio": 1
+  },
+  "stepsDone": 27,
+  "relaunchPreferenceCheck": 303,
+  "findings": {
+    "P1": 0,
+    "P2": 4,
+    "P3": 1
+  },
+  "evidenceUnder300k": true,
+  "allFinalRunsWithoutHarnessErrors": true,
+  "reportLines": 129,
+  "allowedPathsOnly": true,
+  "freeDiskGB": 421
+}

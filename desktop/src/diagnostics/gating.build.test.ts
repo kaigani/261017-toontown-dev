@@ -70,7 +70,12 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'restart_engine',
       'canvas_scene',
       'canvas_load',
+      'canvas_image',
       'canvas_skin',
+      'canvas_picture',
+      'preview_picture',
+      'canvas_particles',
+      'canvas_sprites',
       'gesture_commit',
       'gesture_abort',
       // M5 ruling E-52: the window's answer to an agent's Shift+F10 (what it did with the routed request).
@@ -99,13 +104,27 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'scene_path_preview',
       // M6 C6.3 fix pass (ruling F-131 item 1): a bone drag's live preview.
       'scene_bone_preview',
+      // M7 C7.2b (design note 5 §2): the value an effect's slider or handle holds before its release.
+      'fx_preview',
       'record_dots',
       'motion_points',
+      // M7 C7.3b (design note 7 §6.1): the page of a particle effect.
+      'effect_page',
+      'colour_preview',
+      'properties_page',
+      'colour_editor_target',
+      'colour_editor_done',
+      'colour_editor_refused',
+      // M7 C7.1b (design note 3 §6): the Edit Texture tool's press and drag preview.
+      'fill_press',
+      'fill_preview',
     ]);
     expect(DIAGNOSTIC).toContain('bench_plan');
     expect(DIAGNOSTIC).toContain('spike_canvas_scene');
-    // 12 until M5 C5.1b, which added the Timeline three-way check's four (timing_check.rs).
-    expect(DIAGNOSTIC.length).toBe(16);
+    // 12 until M5 C5.1b, which added the Timeline three-way check's four (timing_check.rs);
+    // 16 until M7 C7.1b, which added the layout check's four (layout_check.rs, ruling G-28 item 4).
+    expect(DIAGNOSTIC.filter((name) => name.startsWith('layout_check'))).toHaveLength(4);
+    expect(DIAGNOSTIC.length).toBe(20);
   });
 
   it(

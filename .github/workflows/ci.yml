@@ -137,6 +137,11 @@ jobs:
         run: |
           cargo test --workspace --locked -- --skip ten_thousand_history_operations_match_independent_content_oracle_and_replay \
             --skip stroke_add_matches_the_oracle \
+            --skip c71a_ \
+            --skip c72a_ \
+            --skip c72b_ \
+            --skip c73a_ \
+            --skip c73b_ \
             --skip stroke_set_and_delete_match_the_oracle \
             --skip segment_cut_matches_the_oracle \
             --skip region_erase_matches_the_oracle \
@@ -281,6 +286,13 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then PY=python; fi
           $PY -I scripts/check-availability-inventory.py
 
+      # M7 C7.3a (design note 6 §7): the particles' sprite sets are what their script makes.
+      - name: Particle sprite sets
+        run: |
+          PY=python3
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=python; fi
+          $PY -I scripts/gen-sprites.py --check
+
       # M4 C4.3b round 1 (C43B-R1S-08): the Camera view measurement's assessment fails an incomplete measurement, on
       # fixtures.
       - name: Camera measurement assessment
@@ -340,7 +352,9 @@ jobs:
 
       - name: Seeded topology properties (256 cases each)
         run: |
-          cargo test --locked -p tt-executor --test c24_oracle_routes --test c24_route_domains --test c24_r1_topology --test c24_topology
+          # M7 (rulings G-8, G-26): `c24_route_domains` and `c24_r1_topology` run in `m3 properties release`, whole and in
+          # debug as here: this job passed its 55 minutes on a slow Windows runner (run 49688211350).
+          cargo test --locked -p tt-executor --test c24_oracle_routes --test c24_topology
           cargo test --locked -p tt-vector --test c24_r1_properties --test c24_properties
 
       # M3 C3.4 round 4 budget: builder debug binaries moved whole out of `check` (skipped there by exact name).
@@ -352,17 +366,23 @@ jobs:
       # that `check` still ran as well are skipped there by exact name (nothing dropped: this step runs them).
       # Ruling F-147 (Windows `check` at 54.3 minutes warm on a slow runner): `tt-executor`'s `c42`, `c42b_r1_review` and
       # `c12_r1_contracts` too, the longest binaries left in `check`, moved whole (the same names in other crates stay).
+      # M7 C7.1a, ruling G-8: the C7.1a builder binaries run here from the start (`check` skips their `c71a_` modules).
       - name: Builder binaries moved out of check (debug)
         # Ruling D-46 item 4 (D-45): their timing figures, uploaded below.
         env:
           TT_TIMING_DIR: ${{ github.workspace }}/target/evidence/timing
-        run: cargo test --locked -p tt-executor --test c32_round3 --test c12_kernel_state --test c63a_argument_sweep --test c63a_prechecks --test c63a_skin_jobs --test c63a_skin_render --test c63a_structure --test c63a_bones --test c63a_bone_tools --test c63a_kinematics --test c63a_fixes --test c63a_locks --test c63b_bone_click --test c63b_bone_preview --test c63b_influence_zone --test c63b_skeleton_delete --test c63b_skeleton_place --test c63b_skin_bound --test c63b_skin_fold --test c63b_skin_outline --test c63b_skin_prepare --test c63b_window_fixtures --test c63b_fill_grid --test c63b_r2_sparse --test c63b_r2_surfaces --test c63b_r2_structure --test c63b_r3_geometry --test c63b_r3_invariants --test c42 --test c42b_r1_review --test c12_r1_contracts
+        run: cargo test --locked -p tt-executor --test c32_round3 --test c12_kernel_state --test c63a_argument_sweep --test c63a_prechecks --test c63a_skin_jobs --test c63a_skin_render --test c63a_structure --test c63a_bones --test c63a_bone_tools --test c63a_kinematics --test c63a_fixes --test c63a_locks --test c63b_bone_click --test c63b_bone_preview --test c63b_influence_zone --test c63b_skeleton_delete --test c63b_skeleton_place --test c63b_skin_bound --test c63b_skin_fold --test c63b_skin_outline --test c63b_skin_prepare --test c63b_window_fixtures --test c63b_fill_grid --test c63b_r2_sparse --test c63b_r2_surfaces --test c63b_r2_structure --test c63b_r3_geometry --test c63b_r3_invariants --test c42 --test c42b_r1_review --test c12_r1_contracts --test c71_colour --test c71_argument_sweep --test c71_gesture --test c72_effects --test c72_argument_sweep --test c73_particles --test c73_goldens --test c73_argument_sweep
+
+      # M7 C7.2a, ruling G-8: the final renderer's scopes (`check` skips the `c72a_` modules).
+      - name: The final renderer's scopes (debug)
+        run: cargo test --locked -p tt-render --test c72_render
 
       # M5 C5.2a, ruling E-51: the undo history's memory bound through the commands, with the dev-only hook that sets a
       # small bound (the unit tests of the bound run in `check`); ruling E-56: the window's thumbnails off the document
-      # thread, with the hooks that delay the renderer and bound the cache.
+      # thread, with the hooks that delay the renderer and bound the cache. M7 C7.2b: `c72b_window`, whole, with the
+      # hook that holds a picture at a gate.
       - name: The undo history's memory bound and the thumbnails (test-hooks, debug)
-        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes --test c61p_commit_path --test c61p_r1_memory --test c62a_r1_memory
+        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes --test c61p_commit_path --test c61p_r1_memory --test c62a_r1_memory --test c71_palette_file --test c71a_r2_file --test c72_texture_account --test c72b_window --test c73_preview --test c73a_r1_preview --test c73b_window
 
       - uses: actions/upload-artifact@v7
         if: always()
@@ -641,7 +661,7 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -659,6 +679,11 @@ jobs:
 
       - name: Evaluator properties, 4096 cases
         run: TT_C32_CASES=4096 cargo test --release --locked -p tt-anim --test c32_maths --test c32_passage
+
+      # Moved whole out of `check properties` (M7, rulings G-8 and G-26): same profile, same cases, about 18 minutes of
+      # tests on a slow Windows runner and the cold build.
+      - name: Seeded topology properties, route domains and round 1 (debug, 256 cases each)
+        run: cargo test --locked -p tt-executor --test c24_route_domains --test c24_r1_topology
 
   # End-to-end scenario E2 (paint by id, 11 §14.8; M2 C2.4 readiness item 3) through the official Python SDK against the
   # release binary: vectorize, validate, paint by ID, recolour, render, undo/redo, save/open, `--run` replay from the
@@ -801,7 +826,7 @@ jobs:
           save-if: false
 
       - name: Golden images and PNG sequences (release)
-        run: cargo test --release --locked -p tt-executor --test c33_goldens --test c33_range --test c33_bitmap
+        run: cargo test --release --locked -p tt-executor --test c33_goldens --test c33_range --test c33_bitmap --test c72_effects --test c73_goldens --test c73_particles
 
       # C3.3 closure budget ruling: the reviewer's 4096-case anchor-group corpus and deep/broad scene, skipped in `check`.
       - name: Reviewer render corpora (release)
@@ -1318,6 +1343,53 @@ jobs:
           name: scene-gui-${{ runner.os }}
           path: scene-gui/
 
+  # M7 ruling G-4: the D-39 table's colour rows (the rows whose family is the colour surfaces': the Colour panel, its
+  # menu, the colour editor, texture properties) in a job of their own on both systems, on the product build the bundle
+  # job made; the same end-of-table check as the other shares. From C7.2b it also takes the effects share.
+  colour-gui:
+    name: colour gui (${{ matrix.os }})
+    needs: bundle
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: desktop-${{ runner.os }}
+          path: desktop-artifact
+      - name: Python with the official MCP SDK
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=python; else PY=python3; fi
+          $PY -m venv .venv-gui
+          if [ "$RUNNER_OS" = "Windows" ]; then .venv-gui/Scripts/python -m pip install --quiet "mcp==2.0.0"; else .venv-gui/bin/python -m pip install --quiet "mcp==2.0.0"; fi
+      - name: GUI bindings table, the colour rows (M7 ruling G-4, D-39, MCP form)
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            app=desktop-artifact/default-build/toontown.exe; VPY=.venv-gui/Scripts/python
+          else
+            tar -xzf desktop-artifact/default-build/Toontown-macos-arm64.app.tar.gz -C desktop-artifact
+            app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; VPY=.venv-gui/bin/python
+          fi
+          PYTHONIOENCODING=utf-8 $VPY scripts/c43-d39-bindings.py "$app" "colour-gui/c43-d39" --mode mcp --share colour
+      - name: GUI bindings table, the effects rows (M7 ruling G-4, D-39, MCP form)
+        if: always()
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            app=desktop-artifact/default-build/toontown.exe; VPY=.venv-gui/Scripts/python
+          else
+            app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; VPY=.venv-gui/bin/python
+          fi
+          PYTHONIOENCODING=utf-8 $VPY scripts/c43-d39-bindings.py "$app" "colour-gui/c43-d39-effects" --mode mcp --share effects
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: colour-gui-${{ runner.os }}
+          path: colour-gui/
+
   # M5 C5.1b (plan §9, ruling E-12): the Timeline's three-way rows in the running window, on the diagnostics build the
   # bundle job made: each gesture of the plan's §6.3 made through the window's event path on the kernel's sample
   # document; the window's commit, the interpreter's replay of the samples it sent and the plan's commands run directly
@@ -1347,6 +1419,17 @@ jobs:
             app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; PY=python3
           fi
           PYTHONIOENCODING=utf-8 $PY -I scripts/c51b-timing-three-way.py "$app" timing-gui/three-way
+      # M7 C7.1b (ruling G-28 item 4): every control of C7.1's windows, dialogs and choosers has a size, a visible name and
+      # a place wholly inside its window with nothing over it; a control case with the first build's defects must fail.
+      - name: The layout of the colour windows and dialogs (diagnostics build)
+        if: always()
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            app=desktop-artifact/toontown.exe; PY=python
+          else
+            app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; PY=python3
+          fi
+          PYTHONIOENCODING=utf-8 $PY -I scripts/c71b-layout-check.py "$app" timing-gui/layout
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -1508,6 +1591,8 @@ jobs:
           # Fixed scalar configurations against the committed hashes as a test (C03-R1-04; also run by cargo test in
           # the Windows and macOS check jobs).
           cargo test --release --locked -q -p tt-render --test c03_fixed_configurations || status=1
+          # M7 C7.2a (design note §10, G-10): every effect scope's bytes, against committed hashes.
+          cargo test --release --locked -q -p tt-render --test c72_render || status=1
           # Host-raster fallback timing of the canvas-spike scenes (timing only; not hash-checked).
           cargo run --release --locked -q -p tt-render --example c03_raster -- --repeat 1             --out c03-raster/bench --report c03-raster/canvas-bench.json --canvas-bench > /dev/null || status=1
           exit $status

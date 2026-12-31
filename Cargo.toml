@@ -44,6 +44,9 @@ unicode-normalization = "0.1"
 # through tao).
 unicode-segmentation = "1.13"
 getrandom = "0.4"
+# The computer's memory, for the recommended texture cache (06 §6.9; M7 C7.2; MIT). The desktop host alone: it links
+# shell32.dll, which scripts/check-headless-deps.py forbids in the headless build.
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 ryu = "1.0"
 proptest = "1.12"
 # Constrained Delaunay triangulation for the medial-axis centre line (M2 C2.4, C23-T1; robust predicates, no fast-math).
@@ -109,4 +112,8 @@ debug = false
 opt-level = 1
 
 [profile.dev.package.tt-model]
+opt-level = 1
+
+# The particle steps of the tests: a block's whole simulation many times over, and every rate over 10,000 steps (M7 C7.3a).
+[profile.dev.package.tt-fx]
 opt-level = 1

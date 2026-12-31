@@ -1,0 +1,291 @@
+{
+ "kind": "toontown.c73b.cold-playback",
+ "cores": "unpinned",
+ "cases": {
+  "fog": {
+   "third": "fog",
+   "backend": "webgl2",
+   "view": [
+    861,
+    460
+   ],
+   "cold": {
+    "lateness": {
+     "frames": 96,
+     "inTime": 0.75,
+     "latestFrames": 18,
+     "withoutOne": 0,
+     "notCompleteAlone": 18,
+     "which": [
+      1,
+      65,
+      66,
+      67,
+      68,
+      69,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83
+     ],
+     "afterDue": {
+      "n": 78,
+      "p50Ms": 28.767,
+      "p95Ms": 48.333,
+      "maxMs": 576.267
+     }
+    },
+    "late": [
+     {
+      "frame": 1,
+      "toldAfterDue": null,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 33,
+      "toldAfterDue": 13.5,
+      "wholeAfterDue": 48.3
+     },
+     {
+      "frame": 42,
+      "toldAfterDue": 14.7,
+      "wholeAfterDue": 55.5
+     },
+     {
+      "frame": 57,
+      "toldAfterDue": 16.3,
+      "wholeAfterDue": 45.7
+     },
+     {
+      "frame": 65,
+      "toldAfterDue": 12.9,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 66,
+      "toldAfterDue": 0.4,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 67,
+      "toldAfterDue": 7.9,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 68,
+      "toldAfterDue": 11.5,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 69,
+      "toldAfterDue": 1.1,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 70,
+      "toldAfterDue": 7.5,
+      "wholeAfterDue": 576.3
+     },
+     {
+      "frame": 71,
+      "toldAfterDue": 18.5,
+      "wholeAfterDue": 562.7
+     },
+     {
+      "frame": 72,
+      "toldAfterDue": 2.0,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 73,
+      "toldAfterDue": 294.0,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 74,
+      "toldAfterDue": 318.1,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 75,
+      "toldAfterDue": 279.5,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 76,
+      "toldAfterDue": 241.3,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 77,
+      "toldAfterDue": 201.5,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 78,
+      "toldAfterDue": 165.8,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 79,
+      "toldAfterDue": 126.5,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 80,
+      "toldAfterDue": 88.1,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 81,
+      "toldAfterDue": 49.9,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 82,
+      "toldAfterDue": 79.7,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 83,
+      "toldAfterDue": 41.3,
+      "wholeAfterDue": null
+     },
+     {
+      "frame": 89,
+      "toldAfterDue": 16.0,
+      "wholeAfterDue": 45.5
+     }
+    ],
+    "toldGaps": [
+     {
+      "after": 72,
+      "next": 73,
+      "ms": 333.6
+     },
+     {
+      "after": 95,
+      "next": 96,
+      "ms": 94.7
+     }
+    ],
+    "sprites": [
+     {
+      "kind": "sprites",
+      "atFrame": 33.7,
+      "ms": 6.3,
+      "bytes": 351008,
+      "sheet": {
+       "step": 4,
+       "soft": false,
+       "width": 192,
+       "height": 344
+      }
+     },
+     {
+      "kind": "sprites",
+      "atFrame": 42.9,
+      "ms": 12,
+      "bytes": 521688,
+      "sheet": {
+       "step": 5,
+       "soft": false,
+       "width": 208,
+       "height": 472
+      }
+     },
+     {
+      "kind": "sprites",
+      "atFrame": 65.7,
+      "ms": 53.3,
+      "bytes": 3928744,
+      "sheet": {
+       "step": -3,
+       "soft": true,
+       "width": 848,
+       "height": 872
+      }
+     },
+     {
+      "kind": "sprites",
+      "atFrame": 67.7,
+      "ms": 607.1,
+      "bytes": 53934924,
+      "sheet": {
+       "step": 1,
+       "soft": true,
+       "width": 2904,
+       "height": 3496
+      }
+     }
+    ],
+    "placesSlow": [],
+    "places": {
+     "n": 83,
+     "p50Ms": 7.1,
+     "p95Ms": 11.9,
+     "maxMs": 18.6
+    },
+    "longTasks": [
+     {
+      "atFrame": 80.1,
+      "ms": 62
+     },
+     {
+      "atFrame": 82.3,
+      "ms": 63
+     }
+    ]
+   },
+   "warm": {
+    "lateness": {
+     "frames": 96,
+     "inTime": 0.9896,
+     "latestFrames": 1,
+     "withoutOne": 0,
+     "notCompleteAlone": 1,
+     "which": [
+      1
+     ],
+     "afterDue": {
+      "n": 95,
+      "p50Ms": 32.1,
+      "p95Ms": 40.5,
+      "maxMs": 40.967
+     }
+    },
+    "late": [
+     {
+      "frame": 1,
+      "toldAfterDue": null,
+      "wholeAfterDue": null
+     }
+    ],
+    "toldGaps": [
+     {
+      "after": 95,
+      "next": 96,
+      "ms": 94.2
+     }
+    ],
+    "sprites": [],
+    "placesSlow": [],
+    "places": {
+     "n": 95,
+     "p50Ms": 8.6,
+     "p95Ms": 11.4,
+     "maxMs": 11.7
+    },
+    "longTasks": []
+   }
+  }
+ }
+}

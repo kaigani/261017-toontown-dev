@@ -1,6 +1,7 @@
 // The Timeline's tracks and ruler drawing (reviews/M5-design-timeline-view.md section 2): pure functions of a model and
 // a geometry, drawing only the rows and frames in view, so a Vitest recording context can count their operations (the
 // CI shape of the plan's section 6.2: the 1,000-row scene costs at most three times the 10-row scene).
+import { KEYED_EFFECTS } from '../effects/effectRow';
 import { LAYOUT, xOf, zoomOf, type ViewPosition } from './geometry';
 import {
   CELL_BASED,
@@ -52,6 +53,8 @@ export interface TracksModel {
   readonly currentElementId: string | null;
   readonly currentFrame: number;
   readonly background: string;
+  /** Strokes a particle type's icon in a square; none where the host has no paths (the test documents). */
+  readonly icon?: (type: string, x: number, y: number, size: number) => void;
 }
 
 /** Where the tracks are drawn. */
@@ -87,6 +90,13 @@ export function rowsInView(g: TracksGeometry, count: number): { first: number; l
   return { first, last };
 }
 
+/** An effect's keyframe, which holds its parameters together (06 line 222): a cross, told from a peg's by its shape. */
+function cross(ctx: Ctx2D, cx: number, cy: number, r: number): void {
+  const arm = Math.max(1, r * 0.4);
+  ctx.fillRect(cx - r, cy - arm, r * 2, arm * 2);
+  ctx.fillRect(cx - arm, cy - r, arm * 2, r * 2);
+}
+
 /** One keyframe glyph (04 line 627): position a circle, scale a square, rotation a triangle, skew a diamond; several
  *  channels at one frame split the glyph into quadrants (drawn here as the glyph of each channel, smaller). */
 function glyph(ctx: Ctx2D, kind: Glyph, cx: number, cy: number, r: number): void {
@@ -115,6 +125,39 @@ function glyph(ctx: Ctx2D, kind: Glyph, cx: number, cy: number, r: number): void
   }
   ctx.closePath();
   ctx.fill();
+}
+
+/** A particle block's icon, and the width a block needs for it (design note reviews/M7-design-particles-window.md §7). */
+const ICON = 12;
+const ICON_BLOCK = 24;
+
+/** The blocks of a particle effect on its bar (06 §3.8.2): a line where each but the first begins, and each one's icon
+ *  at its left, past a keyframe that stands there, where the block has the room. */
+function drawBlocks(
+  ctx: Ctx2D,
+  row: TimelineRow,
+  top: number,
+  cw: number,
+  r: number,
+  x: (f: number) => number,
+  span: (a: number, b: number) => [number, number] | null,
+  icon: TracksModel['icon'],
+): void {
+  for (const [i, b] of (row.blocks ?? []).entries()) {
+    const s = span(b.start, b.end);
+    if (!s) continue;
+    if (i > 0 && s[0] === x(b.start)) {
+      ctx.fillStyle = GREY.held;
+      ctx.fillRect(s[0], top + 3, 1, LAYOUT.rowHeight - 6);
+    }
+    if (!icon || s[1] - s[0] < ICON_BLOCK) continue;
+    let at = s[0] + 3;
+    for (const k of row.keyframes) {
+      const c = x(k.frame) + cw / 2;
+      if (c + r > at - 1 && c - r < at + ICON + 1) at = c + r + 2;
+    }
+    if (at + ICON + 2 <= s[1]) icon(b.type, at, top + (LAYOUT.rowHeight - ICON) / 2, ICON);
+  }
 }
 
 /** Draws the tracks: background, rows in view (bar, cells, keyframes, child markers, states), the cell selection and the
@@ -179,9 +222,10 @@ export function drawTracks(ctx: Ctx2D, m: TracksModel, g: TracksGeometry): void 
         }
       }
     }
+    const r = Math.min(LAYOUT.keyframeRadius, Math.max(2, cw / 2));
+    drawBlocks(ctx, row, top, cw, r, x, span, m.icon);
     // Keyframes: upper half of a cell-based row, centred on a bar row; a line to the next interpolated key.
     const cy = CELL_BASED.has(row.type) ? top + rh / 4 + 1 : top + rh / 2;
-    const r = Math.min(LAYOUT.keyframeRadius, Math.max(2, cw / 2));
     for (let k = 0; k < row.keyframes.length; k++) {
       const key = row.keyframes[k];
       if (!key || key.frame < win.first || key.frame > win.last) continue;
@@ -196,6 +240,10 @@ export function drawTracks(ctx: Ctx2D, m: TracksModel, g: TracksGeometry): void 
         ctx.stroke();
       }
       ctx.fillStyle = '#f0f0f0';
+      if (key.channels.length === 0 && KEYED_EFFECTS.has(row.type)) {
+        cross(ctx, cx, cy, r);
+        continue;
+      }
       const kinds = key.channels.length > 0 ? key.channels : (['position'] as const);
       const each = kinds.length > 1 ? r * 0.7 : r;
       for (const kind of kinds) glyph(ctx, kind, cx, cy, each);

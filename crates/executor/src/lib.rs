@@ -35,7 +35,11 @@ pub mod commands;
 mod contour_gesture;
 mod cx;
 mod drawing;
+mod effect_picture;
+mod effect_preview;
+pub mod effect_scene;
 mod envelope_gesture;
+pub mod fill_gesture;
 mod fonts_gate;
 pub mod gesture;
 mod heap;
@@ -47,25 +51,35 @@ pub mod keymap;
 mod load_repair;
 mod maintenance;
 mod memo;
+mod offload;
 mod ortho_view;
 #[cfg(test)]
 mod panic_tests;
+mod particle_view;
+mod particles;
 mod persistence;
 /// The interactive-target rule for a person's contextual edits from keys, panels and menus (ruling D-83 item 3).
 pub(crate) mod person;
 mod planar;
 mod prechecks;
 mod prefs;
+mod preview_cache;
 mod rules;
 mod run;
+mod runs;
 mod scene_gesture;
 mod scene_mapping;
 mod scene_overlay;
 mod scene_pick;
 mod session;
+mod shadow_gesture;
 pub mod shell;
 mod skin_jobs;
+mod sprite_view;
+mod sprites;
 mod store;
+mod swarm_ahead;
+mod swarm_jobs;
 pub mod text_edit;
 pub mod thumbnails;
 
@@ -90,17 +104,21 @@ use tt_registry::{AssemblyError, Kind, Registry, Status as DeclStatus, codes};
 pub use app::{AppState, Mode};
 pub use commands::agent::TOKEN_BYTES as AGENT_TOKEN_BYTES;
 pub use cx::Cx;
+pub use effect_picture::{KeptPicture, KeptRequest, PictureRequest, ViewPicture};
 pub use history::MAX_STEPS as MAX_UNDO_STEPS;
 pub use host::{AttachedIo, CapturedPng};
 pub use jobs::{JobNotifier, JobProgress, JobRecord, JobState, JobTable};
 pub use maintenance::Timings as MaintenanceTimings;
+pub use particle_view::{Places, PlacesRequest};
 pub use run::LoadGrant;
 pub use session::Event;
+pub use sprite_view::{SpriteSheet, SpritesRequest};
 pub use store::{Maintenance, PersistOptions};
 pub use tt_persist::fsx::{is_secret_token, random_token, secret_token};
+pub use tt_persist::host::set_memory_mb as set_machine_memory_mb;
 pub use tt_persist::settings::UserDirs;
 /// The registry types hosts need without depending on the registry crate (M4 C4.1).
-pub use tt_registry::{CommandError, Status as DeclarationStatus};
+pub use tt_registry::{CommandError, Scope, Status as DeclarationStatus};
 pub use types::{
     BatchRequest, BatchStep, ChangeRecord, Envelope, Invocation, InvokeOptions, OpenOptions, Origin, Status, UndoRef,
     UnsavedPolicy, Warning,
@@ -163,8 +181,21 @@ pub fn registry() -> Result<&'static Registry, AssemblyError> {
         .map_err(Clone::clone)
 }
 
+/// What a call's caller made before the call itself runs on the document thread.
+#[derive(Default)]
+struct Prepared {
+    /// The number of the palette file it read (rulings G-11, G-13 item 4).
+    import: Option<u64>,
+    /// The picture it made (ruling G-31, Q15).
+    picture: Option<offload::Finished>,
+}
+
 enum Request {
-    Invoke(Invocation, Sender<(Envelope, bool)>),
+    /// A call, with what its caller prepared. `None`: the picture its caller made is of a project closed meanwhile, and
+    /// the call has not run.
+    Invoke(Invocation, Prepared, Sender<Option<(Envelope, bool)>>),
+    /// The first part of a call whose picture is made off the document thread (ruling G-31, Q15).
+    Plan(Invocation, Sender<run::Plan>),
     Batch(BatchRequest, Origin, Sender<Envelope>),
     Open(Box<Document>, OpenOptions, Origin, Sender<Envelope>),
     WaitBegin(Invocation, Sender<run::WaitStart>),
@@ -293,6 +324,10 @@ pub struct ExecutorHandle {
     thumbs: Arc<thumbnails::Service>,
     /// Long skin weight computations (F-93), shared with the session's staging.
     skin_jobs: Arc<skin_jobs::SkinJobs>,
+    /// Palette files prepared on the caller's thread (ruling G-11), shared with the import's handler.
+    imports: Arc<commands::colour_file::PreparedImports>,
+    /// Pictures being made off the document thread (ruling G-31, Q15).
+    pictures: Arc<offload::Slots>,
     _guard: Arc<ShutdownGuard>,
 }
 
@@ -326,6 +361,124 @@ const STOPPED_HINT: &str = concat!(
 
 /// The `details.reason` of a call answered by an engine whose document thread has ended (ruling E-29).
 pub const ENGINE_STOPPED: &str = "engineStopped";
+
+#[cfg(feature = "test-hooks")]
+impl ExecutorHandle {
+    /// Every picture this engine makes off its document thread waits before its work, until `false` (ruling G-31, Q15:
+    /// other callers are answered meanwhile).
+    pub fn hold_pictures(&self, hold: bool) {
+        self.pictures.gate.hold(hold);
+    }
+
+    /// Lets one held picture go while the gate holds the others.
+    #[cfg(feature = "test-hooks")]
+    pub fn let_one_picture(&self) {
+        self.pictures.gate.let_one();
+    }
+
+    /// Waits until `n` pictures are held; false after `timeout`.
+    #[must_use]
+    pub fn wait_pictures_held(&self, n: usize, timeout: Duration) -> bool {
+        self.pictures.gate.wait_held(n, timeout)
+    }
+
+    /// The jobs that simulate particles for a view wait before each step, until `false`.
+    pub fn hold_particle_jobs(&self, hold: bool) {
+        let _ = Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            if let Some(s) = core.session_mut() {
+                s.swarm_jobs.held.store(hold, std::sync::atomic::Ordering::Release);
+            }
+        });
+    }
+
+    /// Whether the particles of an effect at a frame need no step any more.
+    #[must_use]
+    pub fn particles_stepped(&self, effect_id: &str, frame: u32) -> bool {
+        let id = effect_id.to_owned();
+        let found = Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let s = core.session()?;
+            let doc = &s.project.as_ref()?.doc;
+            let e = doc.elements().find(|e| e.id().as_str() == id)?;
+            let (_, input, _) = crate::particles::shown(doc, e, None, frame).ok()??;
+            let runs = Arc::clone(&crate::planar::lock(&s.planar).runs);
+            let ready = crate::runs::lock(&runs).ready(&input, i32::try_from(frame).ok()?);
+            Some(ready)
+        });
+        found.ok().flatten().unwrap_or(false)
+    }
+
+    /// The effect preview's job waits between what a frame is rendered from and its pixels, until `false`.
+    pub fn hold_preview(&self, hold: bool) {
+        let _ = Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            if let Some(s) = core.session_mut() {
+                crate::preview_cache::lock(&s.previews).held = hold;
+            }
+        });
+    }
+
+    /// Waits until the effect preview's job has begun a frame; false after `timeout`.
+    #[must_use]
+    pub fn wait_preview_begun(&self, timeout: Duration) -> bool {
+        let until = std::time::Instant::now() + timeout;
+        while std::time::Instant::now() < until {
+            let begun = Poster(self.tx.clone()).run(self.config.budget, |core| {
+                core.session_mut().is_some_and(|s| crate::preview_cache::lock(&s.previews).begun())
+            });
+            if begun.unwrap_or(false) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        false
+    }
+
+    /// The next picture made off the document thread panics in its work.
+    pub fn panic_next_picture(&self) {
+        self.pictures.gate.panic_next();
+    }
+
+    /// The bytes of the particle states that the views' needs hold past the bound of the states kept (ruling G-63 item
+    /// 1): none once no view needs them.
+    #[must_use]
+    pub fn particle_states_held(&self) -> usize {
+        let held = Poster(self.tx.clone())
+            .run(self.config.budget, |core| core.session_mut().map_or(0, |s| s.swarm_jobs.held_bytes()));
+        held.unwrap_or(0)
+    }
+
+    /// The palette files prepared and kept now (ruling G-13 item 4): none once every import has returned.
+    #[must_use]
+    pub fn prepared_imports_held(&self) -> usize {
+        self.imports.held()
+    }
+
+    /// The names of the open project's binary entries, sorted (ruling G-16 items 2 and 8: a refusal's snapshot sees
+    /// the store); empty without a project.
+    ///
+    /// # Errors
+    /// `command.timeout`, `internal`.
+    pub fn blob_names(&self) -> Result<Vec<String>, CommandError> {
+        self.call("blob_names", |r| {
+            Request::Run(Box::new(move |core| {
+                // The saved container's entries and the ones added since, once each.
+                let names: std::collections::BTreeSet<String> = core
+                    .session_mut()
+                    .and_then(|s| s.project.as_ref())
+                    .map(|p| {
+                        let b = &p.store.blobs;
+                        b.base()
+                            .map(tt_persist::container::Container::names)
+                            .unwrap_or_default()
+                            .into_iter()
+                            .chain(b.extra().keys().cloned())
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                let _ = r.send(names.into_iter().collect());
+            }))
+        })
+    }
+}
 
 impl ExecutorHandle {
     /// Starts the document thread.
@@ -383,12 +536,16 @@ impl ExecutorHandle {
         env.poster = Some(Poster(tx.clone()));
         let mut session = session::Session { jobs: jobs.clone(), env, ..session::Session::default() };
         let skin_jobs = session.skin_jobs.clone();
+        let imports = session.imports.clone();
         // The playback clock (09 §2.3; M5 C5.1a): its control channel lives in the session, its thread starts below.
         let (clock_tx, clock_rx) = mpsc::channel::<commands::playback::ClockControl>();
         session.timeline.playback.clock = Some(clock_tx);
         // The playback rate chosen at the last run (09 line 161; SI-209).
         session.timeline.playback.rate =
             commands::playback::rate_of(session.env.settings.last_used.get(commands::playback::RATE_SETTING));
+        // Swatch names shown or chips only, as at the last run (03 §5.6).
+        session.colour_ui.names_visible =
+            commands::colour_ui::names_of(session.env.settings.last_used.get(commands::colour_ui::NAMES_SETTING));
         // The saved agent policy defaults and limits (`agent.policy.defaults.set`; C14-R1-06).
         if let Some(saved) = session.env.pref("agent.policy.defaults")
             && let Ok(limits) = serde_json::from_value::<agents::Limits>(saved)
@@ -453,7 +610,21 @@ impl ExecutorHandle {
             })
             .map_err(|e| CommandError::internal(format!("cannot start the playback clock: {e}")))?;
         let guard = Arc::new(ShutdownGuard(tx.clone(), Mutex::new(Some(done_rx))));
-        Ok(Self { tx, registry, jobs, subscribers, shell, config, cancel, recovery, thumbs, skin_jobs, _guard: guard })
+        Ok(Self {
+            tx,
+            registry,
+            jobs,
+            subscribers,
+            shell,
+            config,
+            cancel,
+            recovery,
+            thumbs,
+            skin_jobs,
+            imports,
+            pictures: Arc::default(),
+            _guard: guard,
+        })
     }
 
     /// Handler panics contained so far (ruling E-29; reported on stderr and by the host-only `shell.handlerPanicked`
@@ -515,7 +686,7 @@ impl ExecutorHandle {
     }
 
     fn call<T>(&self, what: &str, make: impl FnOnce(Sender<T>) -> Request) -> Result<T, CommandError> {
-        self.call_with(what, make, &not_cancelled, Link::None)
+        self.call_with(what, make, &not_cancelled, Link::None, std::time::Instant::now())
     }
 
     /// [`ExecutorHandle::call`] for a caller that can cancel a request that may change something (an action, a job, a
@@ -537,17 +708,19 @@ impl ExecutorHandle {
         if cancelled() {
             return Err(request_cancelled_error(what));
         }
-        self.call_with(what, make, cancelled, Link::Direct)
+        self.call_with(what, make, cancelled, Link::Direct, std::time::Instant::now())
     }
 
     /// The caller's side of a call: enqueue with a token (and a link when `link` is direct), then wait for the reply,
-    /// answering the worker's questions, polling `cancelled` and enforcing the watchdog budget.
+    /// answering the worker's questions, polling `cancelled` and enforcing the watchdog budget, which runs from
+    /// `queued` (the call's start: its picture may have taken part of it already).
     fn call_with<T>(
         &self,
         what: &str,
         make: impl FnOnce(Sender<T>) -> Request,
         cancelled: Cancelled<'_>,
         link: Link,
+        queued: std::time::Instant,
     ) -> Result<T, CommandError> {
         let (reply, rx) = mpsc::channel();
         let (asks, questions) = mpsc::channel::<CallerMsg>();
@@ -555,7 +728,6 @@ impl ExecutorHandle {
         let link = linked.then_some(CallerLink { tx: asks, ask: matches!(link, Link::Direct) });
         // The token travels with the request: a timeout cancels exactly this request, queued or running (C23-R2-01).
         let token = self.cancel.token();
-        let queued = std::time::Instant::now();
         self.tx.send(Request::Tagged(token, link, queued, Box::new(make(reply)))).map_err(|_| stopped())?;
         let deadline = queued + self.config.budget;
         let mut marked = false;
@@ -711,15 +883,99 @@ impl ExecutorHandle {
         // Attached mode (M4 C4.2b; D-6): what the user sees, captured by the host on this thread (never the document
         // thread), in the headless answer's shape (S3).
         if let Some(io) = _slot.as_ref().and_then(|_| self.shell.attached_io()) {
-            return (attached_screenshot(io.as_ref(), &params, self.config.budget), false);
+            let mut env = attached_screenshot(io.as_ref(), &params, self.config.budget);
+            if env.is_ok() {
+                let target = params.get("target").and_then(Value::as_str).unwrap_or("window").to_owned();
+                let notices =
+                    Poster(self.tx.clone()).run(self.config.budget, move |core| particle_notices(core, &target));
+                env.warnings.extend(notices.into_iter().flatten());
+            }
+            return (env, false);
         }
-        let called = match probe {
-            None => self.call(&what, |r| Request::Invoke(inv, r)),
-            Some(_) if query => self.call_with(&what, |r| Request::Invoke(inv, r), cancelled, Link::Notify),
-            Some(c) => self.call_until(&what, |r| Request::Invoke(inv, r), c),
+        // Ruling G-11: a palette import's file is read, parsed, checked and its textures decoded here, on the caller's
+        // thread, so the document thread answers other calls meanwhile; its handler takes the result.
+        let import = self.prepare_import(&inv);
+        let from = std::time::Instant::now();
+        // Ruling G-31 (Q15): the pixels of a picture are made on this caller's side, the document thread serving others.
+        // Made again when another project was opened meanwhile (ruling G-46 item 4), until the call's budget is over.
+        let mut inv = inv;
+        let called = loop {
+            let picture = match self.make_picture(&inv, cancelled, probe.is_some(), from) {
+                Ok(p) => p,
+                Err(env) => return (*env, false),
+            };
+            let again = picture.is_some().then(|| inv.clone());
+            let prepared = Prepared { import, picture };
+            let called = match probe {
+                None => self.call_with(&what, |r| Request::Invoke(inv, prepared, r), &not_cancelled, Link::None, from),
+                Some(_) if query => {
+                    self.call_with(&what, |r| Request::Invoke(inv, prepared, r), cancelled, Link::Notify, from)
+                }
+                Some(c) => self.call_until(&what, |r| Request::Invoke(inv, prepared, r), c),
+            };
+            match called {
+                Ok(Some(answer)) => break Ok(answer),
+                Err(e) => break Err(e),
+                Ok(None) => match again {
+                    Some(call) => inv = call,
+                    None => break Err(CommandError::internal("a call without a picture was not answered")),
+                },
+            }
         };
+        if let Some(id) = import {
+            self.imports.discard(id);
+        }
         let (env, cached) = called.unwrap_or_else(|e| (Envelope::error(e, None), false));
         (self.waited(&params, env, cancelled, what == "inspect.screenshot"), cached)
+    }
+
+    /// Prepares the file of a `colour.palette.import` on this thread (ruling G-11) when its path is one the caller may
+    /// read (an agent's roots are checked on the document thread first, as the handler checks them). Answers the
+    /// prepared file's number, or `None` when the handler is to prepare it (not an import, a dry run, a path refused).
+    fn prepare_import(&self, inv: &Invocation) -> Option<u64> {
+        if inv.command != "colour.palette.import" || inv.options.dry_run {
+            return None;
+        }
+        let given = inv.params.get("path")?.as_str()?.to_owned();
+        let origin = inv.origin.clone();
+        let path = Poster(self.tx.clone())
+            .run(self.config.budget, move |core| {
+                let p = tt_persist::fsx::absolute(&given, "/path").ok()?;
+                persistence::check_roots(core.session()?, &origin, &p, "/path").ok()?;
+                Some(p)
+            })
+            .ok()??;
+        let prepared = commands::colour_file::prepare(&path, Some(commands::colour_file::PREPARED_BYTES));
+        Some(self.imports.put(path, prepared))
+    }
+
+    /// The picture of a command that makes one ([`offload`]): planned on the document thread, made while this caller
+    /// waits. `None`: the call makes no picture, or is refused before one, and runs whole on the document thread.
+    /// `Err`: the call has its answer (its budget passed, its caller cancelled it, its handler panicked).
+    fn make_picture(
+        &self,
+        inv: &Invocation,
+        cancelled: Cancelled<'_>,
+        probed: bool,
+        from: std::time::Instant,
+    ) -> Result<Option<offload::Finished>, Box<Envelope>> {
+        let Some(command) = offload::command(inv) else { return Ok(None) };
+        let link = if probed { Link::Notify } else { Link::None };
+        let plan = self
+            .call_with(command, |r| Request::Plan(inv.clone(), r), cancelled, link, from)
+            .map_err(|e| Box::new(Envelope::error(e, None)))?;
+        let (planned, rev) = match plan {
+            run::Plan::Work(p, rev) => (p, rev),
+            run::Plan::None => return Ok(None),
+            run::Plan::Answer(env) => return Err(env),
+        };
+        let budget = self.config.budget;
+        self.pictures.work(command, planned, from + budget, &|| cancelled()).map(Some).map_err(|stopped| {
+            Box::new(match stopped {
+                offload::Stopped::Timeout => Envelope::error(timeout(command, budget), None),
+                offload::Stopped::Cancelled => Envelope::error(picture_cancelled(command), rev),
+            })
+        })
     }
 
     /// Runs a batch (11 §7.3).
@@ -1052,6 +1308,26 @@ impl ExecutorHandle {
         canvas::payload(&src, generation, bucket, opts)
     }
 
+    /// A texture image's pixels for the interactive canvas (`docs/canvas-format.md` §23; M7 ruling G-28 item 3), reduced
+    /// to at most `max_side` pixels a side. The document thread only hands out the blob store; the image is read and
+    /// decoded on the calling thread.
+    ///
+    /// # Errors
+    /// `no.project`, `ref.notFound` for an image the project does not hold or that cannot be read, `command.timeout`.
+    pub fn canvas_image(&self, image: &str, max_side: u32) -> Result<Vec<u8>, CommandError> {
+        let blobs = self.call("canvas", |r| {
+            Request::Run(Box::new(move |core| {
+                let _ = r.send(
+                    core.session()
+                        .and_then(|s| s.project.as_ref())
+                        .map(|p| p.store.blobs.clone())
+                        .ok_or_else(cx::no_project),
+                );
+            }))
+        })??;
+        canvas::image_payload(&blobs, image, max_side)
+    }
+
     /// A skin element's deformed outline (`docs/canvas-format.md` §19.7; ruling F-126): the TTRD outline payload at
     /// `bucket` in the skeleton's drawing units, when the element's outline key is still `pose`, or `pose` is one a bone
     /// drag's preview kept for it at its current stamp (design note 13 §12; ruling F-145 item 1).
@@ -1235,10 +1511,12 @@ fn document_thread(
     let flush = |core: &mut run::Core| {
         if let Some(s) = core.session() {
             shell.publish_floats(s);
-            // The thumbnails follow the open project's generation (rulings E-70, E-71).
+            // The thumbnails and the preview's frames follow the open project's generation (rulings E-70, E-71, G-56).
+            let generation = s.project.as_ref().map_or(0, |p| p.generation);
             if let Some(t) = &s.thumbs {
-                t.follow(s.project.as_ref().map_or(0, |p| p.generation));
+                t.follow(generation);
             }
+            preview_cache::lock(&s.previews).follow(generation);
         }
         broadcast(subscribers, &core.take_events());
     };
@@ -1276,13 +1554,32 @@ fn document_thread(
         // raises the host-only notice once, stops serving (every later call answers `stopped()`, which names the way
         // out) and writes no snapshot of that session.
         let served = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| match req {
-            Request::Invoke(inv, reply) => {
+            Request::Invoke(_, Prepared { picture: Some(p), .. }, reply)
+                if !p.is_of(core.session().and_then(|s| s.project.as_ref()).map_or(0, |p| p.generation)) =>
+            {
+                let _ = reply.send(None);
+            }
+            Request::Invoke(inv, prepared, reply) => {
                 host::acting(subscribers, &inv.origin, &inv.command, true);
+                // Ruling G-13 item 4: the handler takes the file this call prepared, never another call's.
+                if let Some(s) = core.session() {
+                    s.imports.select(prepared.import);
+                    s.offload.finish(prepared.picture);
+                }
                 let env = core.invoke(&inv);
+                if let Some(s) = core.session() {
+                    s.imports.select(None);
+                    s.offload.finish(None);
+                }
                 let cached = core.take_served_from_cache();
                 flush(&mut core);
                 host::acting(subscribers, &inv.origin, &inv.command, false);
-                let _ = reply.send((env, cached));
+                let _ = reply.send(Some((env, cached)));
+            }
+            Request::Plan(inv, reply) => {
+                let plan = core.plan_picture(&inv);
+                flush(&mut core);
+                let _ = reply.send(plan);
             }
             Request::Batch(b, origin, reply) => {
                 host::acting_batch(subscribers, &origin, "batch", Some((&b.label, b.steps.len())), true);
@@ -1455,6 +1752,90 @@ pub mod hooks {
     /// pending while ordinary commands answer at their normal speed).
     pub fn set_thumbnail_delay_ms(ms: u64) {
         THUMBNAIL_DELAY_MS.store(ms, Ordering::Release);
+    }
+
+    /// Palette files whose preparation waits (by file name): entered, released.
+    static IMPORT_GATES: std::sync::Mutex<Vec<(String, bool, bool)>> = std::sync::Mutex::new(Vec::new());
+    static IMPORT_GATE_MOVED: std::sync::Condvar = std::sync::Condvar::new();
+
+    fn gates() -> std::sync::MutexGuard<'static, Vec<(String, bool, bool)>> {
+        IMPORT_GATES.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// The next preparation of a palette file named `name` waits until [`release_import`] (ruling G-11's test: a query
+    /// is answered while an import reads its file). Gated by name, so other tests' imports never wait.
+    pub fn gate_import(name: &str) {
+        gates().push((name.to_owned(), false, false));
+    }
+
+    /// Waits until a preparation of `name` has entered its gate; false after `timeout`.
+    #[must_use]
+    pub fn wait_import_entered(name: &str, timeout: std::time::Duration) -> bool {
+        let guard = gates();
+        let (held, waited) = IMPORT_GATE_MOVED
+            .wait_timeout_while(guard, timeout, |g| !g.iter().any(|(n, entered, _)| n == name && *entered))
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        drop(held);
+        !waited.timed_out()
+    }
+
+    /// Lets the gated preparation of `name` go on.
+    pub fn release_import(name: &str) {
+        for g in gates().iter_mut().filter(|(n, _, _)| n == name) {
+            g.2 = true;
+        }
+        IMPORT_GATE_MOVED.notify_all();
+    }
+
+    /// Called by the preparation: waits at a gate of the file's name (at most a minute), then removes it.
+    pub(crate) fn import_gate(path: &std::path::Path) {
+        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let mut guard = gates();
+        let Some(g) = guard.iter_mut().find(|(n, entered, _)| *n == name && !*entered) else { return };
+        g.1 = true;
+        IMPORT_GATE_MOVED.notify_all();
+        let (mut guard, _) = IMPORT_GATE_MOVED
+            .wait_timeout_while(guard, std::time::Duration::from_secs(60), |g| {
+                g.iter().any(|(n, _, released)| *n == name && !*released)
+            })
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        guard.retain(|(n, _, _)| *n != name);
+    }
+
+    static HELD_TEXTURES: AtomicU64 = AtomicU64::new(0);
+    static OFFSCREEN: AtomicU64 = AtomicU64::new(0);
+
+    /// The decoded-texture bytes one render may hold, from now on (0: the product's 1 GiB; M7 design note 1 §6.1):
+    /// the test of the bound renders full-size textures against a small bound.
+    pub fn set_held_texture_bound(bytes: u64) {
+        HELD_TEXTURES.store(bytes, Ordering::Release);
+    }
+
+    /// Sets the most bytes of offscreen images a render may hold, until it is set to 0 (the product's bound; M7 C7.2a).
+    pub fn set_offscreen_bound(bytes: u64) {
+        OFFSCREEN.store(bytes, Ordering::Release);
+    }
+
+    pub(crate) fn offscreen_bound() -> Option<u64> {
+        Some(OFFSCREEN.load(Ordering::Acquire)).filter(|b| *b > 0)
+    }
+
+    pub(crate) fn held_texture_bound() -> Option<usize> {
+        let b = HELD_TEXTURES.load(Ordering::Acquire);
+        (b > 0).then(|| usize::try_from(b).unwrap_or(usize::MAX))
+    }
+
+    static THUMBNAIL_PIXELS: AtomicU64 = AtomicU64::new(0);
+
+    /// The thumbnail pixels one `colour.palette.get` may render, from now on (0: the product's 65,536 x 32 x 32; ruling
+    /// G-17 item 8): the test of the bound reads a small palette against a small bound.
+    pub fn set_thumbnail_pixel_bound(pixels: u64) {
+        THUMBNAIL_PIXELS.store(pixels, Ordering::Release);
+    }
+
+    pub(crate) fn thumbnail_pixel_bound() -> Option<u64> {
+        let b = THUMBNAIL_PIXELS.load(Ordering::Acquire);
+        (b > 0).then_some(b)
     }
 
     static THUMBNAIL_BOUND: AtomicU64 = AtomicU64::new(0);
@@ -1956,6 +2337,16 @@ fn request_cancelled_error(what: &str) -> CommandError {
     )
 }
 
+/// A picture whose caller cancelled its request while it was made off the document thread.
+fn picture_cancelled(what: &str) -> CommandError {
+    CommandError::with_details(
+        tt_registry::codes::COMMAND_TIMEOUT,
+        format!("`{what}` was cancelled: its caller cancelled the request"),
+        serde_json::json!({ "commandId": what, "reason": "cancelled" }),
+    )
+    .hint(CANCELLED_HINT)
+}
+
 /// A wait its caller cancelled; the job continues (SI-111).
 fn wait_cancelled_error(job: &str) -> CommandError {
     CommandError::with_details(
@@ -1964,6 +2355,31 @@ fn wait_cancelled_error(job: &str) -> CommandError {
         serde_json::json!({ "jobId": job, "reason": "cancelled" }),
     )
     .hint("wait for it with job.wait, or cancel it with job.cancel")
+}
+
+/// What the captured views say of particles they do not show as they are at the frame (M7 design note 7 §11): an agent is
+/// told what a person reads beside the picture.
+fn particle_notices(core: &mut run::Core, target: &str) -> Vec<types::Warning> {
+    fn walk(node: &Value, target: &str, out: &mut Vec<types::Warning>) {
+        let text = |key: &str| node.get(key).and_then(Value::as_str);
+        if let Some((view, message)) = text("id").and_then(|id| id.strip_suffix(".particlesNotice")).zip(text("label"))
+            && (target == "window" || target == view)
+        {
+            out.push(types::Warning {
+                code: "view.particlesPending".to_owned(),
+                message: format!("{view}: {message}"),
+                object_ids: Vec::new(),
+            });
+        }
+        for child in node.get("children").and_then(Value::as_array).into_iter().flatten() {
+            walk(child, target, out);
+        }
+    }
+    let mut out = Vec::new();
+    if let Some(tree) = core.session().and_then(|s| s.ui.shell().sensors.ui_tree.as_ref()) {
+        walk(tree, target, &mut out);
+    }
+    out
 }
 
 /// `inspect.screenshot` in attached mode (M4 C4.2b; design note 5 §2, D-6): the host's capture of what the user sees,

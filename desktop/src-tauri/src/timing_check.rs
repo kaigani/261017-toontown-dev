@@ -43,7 +43,7 @@ pub struct TimingCheckPlan {
 #[tauri::command]
 #[must_use]
 pub fn timing_check_plan(diagnostics: State<'_, Diagnostics>) -> Option<TimingCheckPlan> {
-    diagnostics.timing_check.as_ref().map(|t| TimingCheckPlan {
+    diagnostics.timing_check.as_ref().filter(|t| !t.layout).map(|t| TimingCheckPlan {
         external: t.external,
         only: t.only.clone(),
         budgets: t.budgets,

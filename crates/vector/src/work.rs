@@ -125,6 +125,24 @@ thread_local! {
     static CANCEL: RefCell<Option<Arc<CancelState>>> = const { RefCell::new(None) };
 }
 
+thread_local! {
+    static STOP: RefCell<Option<Box<dyn Fn() -> bool>>> = const { RefCell::new(None) };
+}
+
+/// Runs `f` with a job's own reason to stop: while `stop` says so, whatever `f` runs on this thread is cancelled as a
+/// request is whose caller cancelled it.
+pub fn with_stop<T>(stop: impl Fn() -> bool + 'static, f: impl FnOnce() -> T) -> T {
+    /// Puts the reason before this one back, whichever way `f` ends.
+    struct Back(Option<Box<dyn Fn() -> bool>>);
+    impl Drop for Back {
+        fn drop(&mut self) {
+            STOP.with(|s| *s.borrow_mut() = self.0.take());
+        }
+    }
+    let _back = Back(STOP.with(|s| s.borrow_mut().replace(Box::new(stop))));
+    f()
+}
+
 /// Installs the cancellation state of the calling (worker) thread.
 pub fn set_cancel_state(state: Option<Arc<CancelState>>) {
     CANCEL.with(|c| *c.borrow_mut() = state);
@@ -139,7 +157,9 @@ pub fn cancel_requested() -> bool {
 /// Why the request the calling thread runs was cancelled, if it was (C34-R3-02).
 #[must_use]
 pub fn cancel_cause() -> Option<Cause> {
-    CANCEL.with(|c| c.borrow().as_ref().and_then(|s| s.cause(s.current.load(Ordering::Acquire))))
+    CANCEL
+        .with(|c| c.borrow().as_ref().and_then(|s| s.cause(s.current.load(Ordering::Acquire))))
+        .or_else(|| STOP.with(|s| s.borrow().as_ref().is_some_and(|stop| stop())).then_some(Cause::Cancelled))
 }
 
 /// The `details.reason` of a refusal for the calling thread's cancellation: `"cancelled"` when its caller cancelled

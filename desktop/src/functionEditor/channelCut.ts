@@ -1,6 +1,8 @@
 // Cut Special on pegs or elements (05 §15: "chooses which channels to cut from the selected pegs or elements (the keys
 // of those channels are copied, then removed)"; design note 10 §7). The dialog's model. Pure.
 
+import { effectChannelLabel } from '../effects/effectModel';
+
 /** The channel order of the dialog: the transform channels in the kernel's order (`TRANSFORM_CHANNELS`), then a
  *  camera's and the rest by name. */
 const ORDER = ['position', 'velocity', 'pivot.x', 'pivot.y', 'rotation', 'scale.x', 'scale.y', 'skew', 'fov'];
@@ -17,9 +19,9 @@ const LABELS: Record<string, string> = {
   fov: 'Field of view',
 };
 
-/** A channel's label in the dialog (its name when 05 gives none, as an effect's parameter). */
+/** A channel's label in the dialog: an effect's parameter by its page's words, the name when there are none. */
 export function channelLabel(channel: string): string {
-  return LABELS[channel] ?? channel;
+  return LABELS[channel] ?? effectChannelLabel(channel) ?? channel;
 }
 
 /** The channels keyed on the selected nodes, from each node's `anim.key.list` answer, in the dialog's order. */

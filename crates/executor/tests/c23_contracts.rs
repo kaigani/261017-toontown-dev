@@ -176,6 +176,32 @@ const BEFORE_C23: &[&str] = &[
     "draw.textFormat.set",
 ];
 
+/// M7 C7.1's palette mutations change palettes, styles, scene style maps and a project flag: their common contract is
+/// `c71_colour`'s `c71a_contract` (dry run, stale revision, rollback, one revision, undo and redo, save and reopen),
+/// whose list this equals. `colour.swatch.delete` with `replaceWith` also recolours drawings through Replace Colour's
+/// handler, whose case is here; its locked-drawing skip is `c71a_swatches`'.
+const PALETTE_MUTATIONS: &[&str] = &[
+    "colour.autoColourUpdate.set",
+    "colour.palette.create",
+    "colour.palette.delete",
+    "colour.palette.duplicate",
+    "colour.palette.export",
+    "colour.palette.import",
+    "colour.palette.rename",
+    "colour.palette.set",
+    "colour.style.delete",
+    "colour.style.duplicate",
+    "colour.style.rename",
+    "colour.style.select",
+    "colour.swatch.create",
+    "colour.swatch.delete",
+    "colour.swatch.move",
+    "colour.swatch.set",
+    "colour.swatchNames.set",
+    "colour.tintBlend.apply",
+    "colour.tintOffset.apply",
+];
+
 /// Every object ID of the drawing: nodes, strokes and zones.
 fn object_ids(h: &ExecutorHandle) -> std::collections::BTreeSet<String> {
     let flat = ok(h, "draw.drawing.get", json!({ "drawingId": D1, "flatten": true }));
@@ -203,7 +229,7 @@ fn the_contract_covers_every_new_mutation() {
         .filter(|e| e.status() == tt_registry::Status::Implemented)
         .filter(|e| matches!(e.spec.kind, tt_registry::Kind::Action | tt_registry::Kind::Toggle))
         .map(|e| e.id())
-        .filter(|id| !BEFORE_C23.contains(id) && !covered.contains(id))
+        .filter(|id| !BEFORE_C23.contains(id) && !PALETTE_MUTATIONS.contains(id) && !covered.contains(id))
         .collect();
     assert!(missing.is_empty(), "mutations without a contract case: {missing:?}");
 }

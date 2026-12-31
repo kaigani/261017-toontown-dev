@@ -645,3 +645,54 @@ fn folder_entries_may_not_be_symbolic_links() {
     assert_eq!(reason(&folder), "unsafeEntry");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// Pads the central directory of a small archive (no comment, no ZIP64) with `extra` zero bytes and raises the size
+/// its end record declares by as much, so the declared directory is that large and lies inside the file.
+fn pad_directory(bytes: &[u8], extra: usize) -> Vec<u8> {
+    let eocd = bytes.len() - 22;
+    assert_eq!(bytes[eocd..eocd + 4], 0x0605_4b50u32.to_le_bytes(), "an end record without a comment");
+    let size = u32::from_le_bytes(bytes[eocd + 12..eocd + 16].try_into().unwrap());
+    let mut out = bytes[..eocd].to_vec();
+    out.resize(eocd + extra, 0);
+    out.extend_from_slice(&bytes[eocd..]);
+    let at = eocd + extra + 12;
+    out[at..at + 4].copy_from_slice(&(size + extra as u32).to_le_bytes());
+    out
+}
+
+/// Finding C71A-R1SB-01 (ruling G-16 item 1): the directory's storage is bounded before it is allocated, by its
+/// records' largest size (46 + 3 x 65,535 bytes each) and by a stated ceiling, at the bound and one past.
+#[test]
+fn the_central_directory_is_bounded_before_it_is_read() {
+    use tt_persist::zip::{Limits, MAX_DIRECTORY_BYTES, MAX_RECORD_BYTES, ZipArchive};
+    let dir = tmp();
+    let bytes = raw_zip(&[raw("mimetype", MIME), raw("project.json", b"{}")]);
+    let eocd = bytes.len() - 22;
+    let size = u64::from(u32::from_le_bytes(bytes[eocd + 12..eocd + 16].try_into().unwrap()));
+    let open = |extra: u64, limits: Limits| {
+        let p = dir.join(format!("pad-{extra}-{}.zip", limits.max_directory));
+        std::fs::write(&p, pad_directory(&bytes, extra as usize)).unwrap();
+        ZipArchive::open(&p, None, limits)
+            .map(|_| ())
+            .map_err(|e| (e.details()["reason"].clone(), e.message().to_owned()))
+    };
+    // Two records: the directory may declare up to twice the largest record, not a byte more.
+    let at = 2 * MAX_RECORD_BYTES - size;
+    assert_eq!(open(at, Limits::default()), Ok(()), "at the records' bound");
+    let (why, message) = open(at + 1, Limits::default()).unwrap_err();
+    assert_eq!(why, "corrupt", "{message}");
+    assert!(message.contains("central directory declares"), "{message}");
+    // The ceiling: a directory of exactly the ceiling opens; one byte past is refused before it is read.
+    let ceiling = Limits { max_directory: size + 100, ..Limits::default() };
+    assert_eq!(open(100, ceiling), Ok(()), "at the ceiling");
+    let (why, message) = open(101, ceiling).unwrap_err();
+    assert_eq!(why, "sizeLimit", "{message}");
+    assert_eq!(MAX_DIRECTORY_BYTES, 256 << 20, "the stated default ceiling");
+    // A project package whose directory lies about its size is refused by the loader with the same reason.
+    let good = dir.join("good.animpkg");
+    std::fs::write(&good, raw_zip(&[raw("mimetype", MIME), raw("project.json", b"{}")])).unwrap();
+    let lying = dir.join("lying.animpkg");
+    std::fs::write(&lying, pad_directory(&std::fs::read(&good).unwrap(), (at + 1) as usize)).unwrap();
+    assert_eq!(reason(&lying), "corrupt");
+    let _ = std::fs::remove_dir_all(&dir);
+}

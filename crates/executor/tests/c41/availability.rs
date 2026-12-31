@@ -281,6 +281,16 @@ const CEILING: std::time::Duration = std::time::Duration::from_millis(100);
 /// figure; every other figure keeps `RATIO`, and all keep `CEILING`.
 const SELECTION_FIRST_PASS_RATIO: u32 = 40;
 
+/// Ruling G-70 item 2 (D-45): with 10,101 elements selected or on the clipboard every pass completes M6's nudge and
+/// hierarchy references with every selected node and asks their prechecks of each (rulings F-45 item 2, F-120): about
+/// 13 ms for each of the three depth nudges, 2.5 ms for each hierarchy reference. Those two steady passes are linear in
+/// the selection, about 4.4 times the small project's (workstation, debug, quiet: 44 ms on the performance cores, 71 ms
+/// on three efficiency cores, against 10 and 19; 102 to 142 ms on three efficiency cores beside a build), the same at
+/// the M6 merge, `e4219674` and this head. The macOS runner of run 52875910717 had 50.4 ms for the selection and 111.5
+/// ms for the clipboard, the same work (a stall). The 100 ms ceiling had under four times the runner's figure; these two
+/// figures have four times 50.4 ms. Every other figure, and their ratio, keep theirs.
+const SELECTION_STEADY_CEILING: std::time::Duration = std::time::Duration::from_millis(200);
+
 fn within(large: std::time::Duration, small: std::time::Duration) -> bool {
     within_ratio(large, small, RATIO)
 }
@@ -336,7 +346,12 @@ fn passes_stay_constant_on_a_large_project() {
         );
         let ratio = if cl.what == "selected elements" { SELECTION_FIRST_PASS_RATIO } else { RATIO };
         assert!(within_ratio(hl, hs, ratio), "{}: the first pass's longest request {hl:?} vs small {hs:?}", cl.what);
-        assert!(within(cl.steady, cs.steady), "{}: steady pass {:?} vs small {:?}", cl.what, cl.steady, cs.steady);
+        let steady_ok = if matches!(cl.what, "selected elements" | "copied elements") {
+            cl.steady <= cs.steady.max(FLOOR) * RATIO && cl.steady <= SELECTION_STEADY_CEILING
+        } else {
+            within(cl.steady, cs.steady)
+        };
+        assert!(steady_ok, "{}: steady pass {:?} vs small {:?}", cl.what, cl.steady, cs.steady);
     }
     let (wl, ws) = (worst_chunk(&large), worst_chunk(&small));
     eprintln!("longest chunk on the document thread: {wl:?} vs small {ws:?}");
@@ -544,6 +559,18 @@ fn apply_state(h: &ExecutorHandle, part: &str, vars: &mut BTreeMap<&'static str,
         "drawing" | "element" | "clipboard-empty" => {}
         "frame-3" => ok(h, "app.context.set", json!({ "elementId": BOB, "frame": 3 })),
         "frame-60" => ok(h, "app.context.set", json!({ "elementId": BOB, "frame": 60 })),
+        "blur-current" => {
+            ok(h, "app.context.set", json!({ "elementId": "scene:\"Intro\"/element:\"Soft\"", "frame": 1 }))
+        }
+        "snow-current" | "snow-two-blocks" | "snow-outside" => {
+            let snow = "scene:\"Intro\"/element:\"Snow\"";
+            // The sample's has two, snow and fog.
+            if part == "snow-current" {
+                ok(h, "fx.block.remove", json!({ "effectId": snow, "frame": 30 }));
+            }
+            let frame = if part == "snow-outside" { 60 } else { 1 };
+            ok(h, "app.context.set", json!({ "elementId": snow, "frame": frame }));
+        }
         "locked-drawing" => ok(h, "element.drawingLock.set", json!({ "locked": true })),
         "drawing-selected" => {
             let s = stroke(h, json!({}));

@@ -112,6 +112,35 @@ describe('the Cells panel', () => {
     });
   });
 
+  it("reads the picture again after a change, and shows none of the earlier project's in another (G-47 item 1)", async () => {
+    const h = await mounted();
+    await waitFor(() => {
+      expect(el('cells.preview', HTMLImageElement).src).toContain('png-dr_1');
+    });
+    const answers = (png: string) => () => ({
+      ready: [{ drawingId: 'dr_1', size: 96, rev: 1, png }],
+      pending: [],
+      missing: [],
+      failed: [],
+    });
+    h.handlers['thumbnails_read'] = answers('changed');
+    h.event('doc.changed', { rev: 9 });
+    await waitFor(() => {
+      expect(el('cells.preview', HTMLImageElement).src).toContain('changed');
+    });
+    // The other project: the same drawing id at the same revision. Its picture is not ready yet.
+    h.handlers['thumbnails_read'] = () => ({
+      ready: [],
+      pending: [{ drawingId: 'dr_1', rev: 1, size: 96 }],
+      missing: [],
+      failed: [],
+    });
+    h.event('project.opened', {});
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="cells.preview"]')).toBeNull();
+    });
+  });
+
   it('a name typed and Enter substitutes it in the selected cells; an unknown name keeps the text with the refusal', async () => {
     const h = await mounted('drawing', true);
     await waitFor(() => {

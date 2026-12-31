@@ -1,0 +1,137 @@
+{
+  "steps": {
+    "1": {
+      "status": "DONE",
+      "note": "Real Night and Day selections redraw both views. Forty interior samples (solids, two per gradient and all texture quarters in each view/style) match independent values within 6/255. WebGL2 backend."
+    },
+    "2": {
+      "status": "DONE",
+      "note": "Night values survive hide/show, frame navigation, an agent edit of Green, save, close and reopen. Render and Camera comparisons recorded."
+    },
+    "3": {
+      "status": "NOT DONE",
+      "note": "Two-scene exercise blocked: storyline.scene.create returns command.notImplemented, assigned to M9 C9.2. No second scene can be constructed through that registered command, so the scene-switch/undo scenario is not completed."
+    },
+    "4": {
+      "status": "DONE",
+      "note": "Previous and next onion drawings and real Dropper selection checked under Night."
+    },
+    "5": {
+      "status": "DONE",
+      "note": "Pending Red commits when Green is clicked. Editor follows Green and Down to Glass; panel retains keyboard focus and one Edit Colour step is recorded."
+    },
+    "6": {
+      "status": "DONE",
+      "note": "Retarget paths exercised: Dropper, Add Colour, palette list, agent current.set and empty palette. Old swatch commits and the editor follows or closes."
+    },
+    "7": {
+      "status": "DONE",
+      "note": "Name, Deformable and value edited together with OK and Cancel. Histories and full swatches recorded; real Ctrl+Z checks restoration."
+    },
+    "8": {
+      "status": "DONE",
+      "note": "Kind/stop sequence, OK and one undo restore both styles; Cancel restores both styles and the 14 applied history entries. Its immediate kind changes truncate the prior redo entry (position/total 14/15 to 14/14); note 3 section 4.2 does not decide redo preservation, so this is an observation. Interleaved Green edit produces three steps, undone through linear/edited Green, linear/original Green, then solid/original Green."
+    },
+    "9": {
+      "status": "DONE",
+      "note": "Empty-name blur shows a reason; OK keeps the editor open and focuses Name, retaining Red. The inline error pushes OK below the initial viewport; real Tab scrolls it into view. Duplicate name Green is accepted without a refusal message."
+    },
+    "10": {
+      "status": "DONE",
+      "note": "External deletion and set clear the pending preview and remain responsive. External set shows its dropped-edit notice. The deletion notice is present in the editor before closure, verified by animation-frame text and native captures in step310.json; the initially suspected missing-notice finding is withdrawn."
+    },
+    "11": {
+      "status": "DONE",
+      "note": "Captured Red, Fade and Tex, then physically resized to the minimum. Enabled controls were reached by real Tab and their visible positions recorded; layout judged from this run's captures."
+    },
+    "12": {
+      "status": "DONE",
+      "note": "Four corner presses compared against pre-press picture pixels, marker centres checked, and Previous clicked to restore the original target value."
+    },
+    "13": {
+      "status": "DONE",
+      "note": "Choosers opened in Preferences, Element Colours, marker dialog and Properties at 100 and 150 percent diagnostic zoom. Pointer OK/Cancel, Escape ownership and retained staged text checked."
+    },
+    "14": {
+      "status": "DONE",
+      "note": "Both tint dialogs captured, labels and blend chip inspected, live preview and Cancel restoration checked. The diagnostic scaling helper changes only the main window; no editor 150 percent capture is claimed."
+    },
+    "15": {
+      "status": "DONE",
+      "note": "Texture quarters sampled in both views at fit, 400 and 25 percent. Small tiled and untiled mappings and the final rendered frame captured."
+    },
+    "16": {
+      "status": "DONE",
+      "note": "WebGL2 and WebGPU: all five held drags (linear end, radial radius, texture corner, side and outside-corner rotation zone) retain the committed mapping until release, then change it. All held/released whole-view captures differ by at most 2/255. Additional evidence: step316.json."
+    },
+    "17": {
+      "status": "DONE",
+      "note": "Escape restores the pre-press picture (within 2/255) and mapping with no step. A paint request on Green sent while Fade is held waits until release, then applies after the user's Edit Fill Mapping step; the drag is accepted and both results draw in their own places."
+    },
+    "18": {
+      "status": "DONE",
+      "note": "WebGL2 and WebGPU: five Camera handle/rotation-zone drags under a peg rotated 23 degrees, plus a linear drag on a bent skin. All mapping changes commit only at release; held/released captures differ by at most 1/255. Additional evidence: step318.json."
+    },
+    "19": {
+      "status": "DONE",
+      "note": "All 40 images load and both views process a real Select input. Each view requests 15 images at 2048, 3 each at 1024/512/256/128/64, 2 at 32, and 8 at 1 pixel; all 320 sampled quarters are present at that detail. Main RSS: 84.4/113.5/106.1 MiB (start/loaded/20 s after close); process-tree RSS: 583.4/957.8/846.5 MiB. Memory has not returned near its start within 20 s; figures only, as directed."
+    },
+    "20": {
+      "status": "DONE",
+      "note": "Two moves in one atomic batch, then 20 seeded random moves including batches. Panel order compared with colour.swatch.list after every operation."
+    },
+    "21": {
+      "status": "DONE",
+      "note": "Held swatch drag with another swatch deleted above it, outside release, and focused-list Delete exercised. Order, mark, history and drawing object survival recorded."
+    },
+    "22": {
+      "status": "DONE",
+      "note": "Two New Palette suggestions, three rename prompts' selection/replacement, and Alpha sliders in editor, chooser and Tint Blend exercised."
+    },
+    "23": {
+      "status": "DONE",
+      "note": "Pending chip follows in both named-list and compact-grid modes. Ten native compositor captures after OK retain RGB (167,58,58), and every observed requestAnimationFrame chip style stays at the pending value. Commit adds one Edit Colour step; frame timestamps are retained."
+    },
+    "24": {
+      "status": "DONE",
+      "note": "Window Close, New and Open commit Red to #FF2800FF/#FF4600FF/#FF6400FF before their unsaved questions; Cancel preserves the project and edit. After moving/resizing and normal Quit, two launches restore position and width exactly; bottom edge is stably 1 px above the immediate post-drag reading (step324.json)."
+    },
+    "25": {
+      "status": "DONE",
+      "note": "Every disabled panel/menu control was focused into view and hovered, with a reason in both states. The editor is absent in both states. Empty-palette Delete Colour wrongly remains enabled and opens a missing-colourId error (C71B-R2L-01)."
+    },
+    "26": {
+      "status": "DONE",
+      "note": "Ten physical brush strokes and a fully covering 40-du Eraser pass undo to the initial history position; partial brush cuts retain the accepted SI-071 limit. Playback stops at frame 48 with moving gradient/texture fills. Two workspaces and three dialogs work; chooser Previous restores its field. Shortcut Import shows its question on all five consecutive attempts, and Preferences closes normally."
+    }
+  },
+  "findings": [
+    {
+      "severity": "P2",
+      "title": "Delete Colour remains enabled without a selected swatch",
+      "body": "Requirement: spec 03_colour.md line 229 lists Edit Colour and Delete Colour as enabled when \"A swatch is selected\".\n\nReproduce: select Rev Colours, delete its six swatches through the agent interface, and read colour.current.get / colour.swatch.list: colourId is null and the list is empty. Delete Colour remains enabled, with title \"Delete Colour\"; a real click opens \"invalid parameters for colour.swatch.delete: /colourId: required\" and makes no history step. Expected a disabled Delete Colour control with its reason. Evidence: reviews/evidence/M7-C7.1b-r2-live/step25.json (emptyState and emptyDeleteMessage), step25-empty-palette.png and step25-empty-delete-result.png."
+    }
+  ],
+  "closure": {
+    "R1S-01": "closed (step 20)",
+    "R1S-02": "closed (step 13)",
+    "R1S-03": "closed (step 21)",
+    "R1S-04": "closed (step 21)",
+    "R1S-05": "closed (step 21)",
+    "R1S-06": "closed (step 12)",
+    "R1S-07": "closed (step 22)",
+    "R1S-08": "closed (step 22)",
+    "R1S-09": "closed (step 22)",
+    "R1S-10": "closed (step 23)",
+    "R1A-01": "closed (step 21)",
+    "R1A-02": "closed (step 21)",
+    "R1A-03": "closed (step 1)",
+    "R1A-04": "closed (step 22)",
+    "R1A-05": "closed (step 25)",
+    "R1B-01": "closed (step 13)",
+    "R1B-02": "closed (step 6)",
+    "R1B-03": "closed (step 8)",
+    "R1B-04": "closed (step 16)"
+  },
+  "notCovered": "Two-scene style switching is blocked by the registered M9 C9.2 scene-create command (step 3). The separate editor at actual 150 percent display scaling, other operating systems, multiple monitors, memory decay beyond 20 seconds, deferred/open spec issues, and CI/kernel-suite certification are not covered. Main-window chooser and tint captures use the diagnostics 150 percent zoom helper without changing display settings."
+}

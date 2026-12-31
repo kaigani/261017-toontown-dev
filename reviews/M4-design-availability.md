@@ -30,8 +30,10 @@ thread, during which a user command waited 3.03 s. That breaks the never-block r
   precheck's whenever the precheck refuses, and availability evaluates the same function.
 - **Availability evaluates the static checks and the precheck only**: registered, not an event, a project when the
   declaration needs one, the declared enablement rule, implemented, then the precheck. Nothing else of the pipeline
-  runs. References whose required parameters are missing are completed by a dialog (01 §0) and get the static checks
-  only (their refusals depend on what the user enters).
+  runs. References whose required parameters are missing are completed by a dialog (01 §0): of their precheck's refusals
+  only one that names (`pointer`) a parameter the reference already gives counts, because nothing the user enters changes
+  it; every other refusal depends on what the user enters. (Amended by ruling G-47 item 8: until M7 C7.2b such a
+  reference got the static checks only, so Rename of a built-in preset opened its dialog to be refused.)
 - **No clone.** Availability lends the session to one read-only context for the length of a chunk of references and
   takes it back (`Cx` owns no copy of anything; prechecks and enablement rules only read). Nothing is staged, emitted
   or written.

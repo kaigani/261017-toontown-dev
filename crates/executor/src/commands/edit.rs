@@ -64,6 +64,10 @@ fn replay(cx: &mut Cx, steps: u32, undo: bool) -> Result<(Vec<String>, usize), C
         labels.push(step.label);
         position = if undo { index } else { index + 1 };
     }
+    // A drag's held value ends with an undo or a redo, whatever the step changed (M7 design note 5 §2).
+    if !cx.dry_run() {
+        cx.session_mut().fx_hold = None;
+    }
     Ok((labels, position))
 }
 
@@ -705,7 +709,8 @@ fn fields_in(item: &serde_json::Map<String, Value>, allowed: &[&str], at: &str) 
 
 fn object_of(ty: ObjectType, v: Option<&Value>, at: String) -> Result<(), CommandError> {
     let Some(v) = v else { return Err(clipboard_invalid(at, format!("missing {ty}"))) };
-    match tt_model::schema::validate(ty, v, 1)?.into_iter().next() {
+    let judged = tt_model::entities::effect::judged(v);
+    match tt_model::schema::validate(ty, judged.as_ref().unwrap_or(v), 1)?.into_iter().next() {
         Some(violation) => Err(clipboard_invalid(
             format!("{at}{}", violation.pointer),
             format!("not a valid {ty}: {}", violation.message),
@@ -971,6 +976,16 @@ pub(crate) fn store_clipboard(cx: &mut Cx, clip: &Clipboard) -> Result<Clipboard
     agent_only = "agents place prepared content on the clipboard; the GUI fills it by cutting and copying",
 )]
 pub(crate) fn edit_clipboard_set(cx: &mut Cx, p: ClipboardSetParams) -> Result<ClipboardSummary, CommandError> {
+    // Only a file brings a particle type this version does not know, and only a copy passes it on (06 §3.8.5).
+    for (i, item) in p.content.items.iter().flatten().enumerate() {
+        let blocks = item.get("blocks").and_then(Value::as_array).into_iter().flatten();
+        if let Some(k) = blocks.into_iter().position(tt_model::entities::effect::is_unknown_block) {
+            return Err(clipboard_invalid(
+                format!("/content/items/{i}/blocks/{k}/particleType"),
+                "a block is given one of the particle types fx.types.list names",
+            ));
+        }
+    }
     store_clipboard(cx, &p.content)
 }
 

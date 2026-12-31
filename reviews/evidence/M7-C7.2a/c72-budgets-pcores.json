@@ -1,0 +1,182 @@
+{
+  "kind": "toontown.c72.budgets",
+  "cores": "pcores",
+  "rows": [
+    {
+      "case": "plain",
+      "size": [
+        1920,
+        1080
+      ],
+      "samples": 15,
+      "p50Ms": 40.9399,
+      "p95Ms": 41.9205,
+      "addsMs": 0.0
+    },
+    {
+      "case": "clip",
+      "size": [
+        1920,
+        1080
+      ],
+      "samples": 15,
+      "p50Ms": 53.3341,
+      "p95Ms": 56.7743,
+      "addsMs": 12.394199999999998
+    },
+    {
+      "case": "colour, no flatten",
+      "size": [
+        1920,
+        1080
+      ],
+      "samples": 15,
+      "p50Ms": 40.6792,
+      "p95Ms": 41.784,
+      "addsMs": -0.26069999999999993
+    },
+    {
+      "case": "flatten",
+      "size": [
+        1920,
+        1080
+      ],
+      "samples": 15,
+      "p50Ms": 61.1543,
+      "p95Ms": 63.573299999999996,
+      "addsMs": 20.214399999999998
+    },
+    {
+      "case": "drop shadow",
+      "size": [
+        1920,
+        1080
+      ],
+      "samples": 15,
+      "p50Ms": 51.742999999999995,
+      "p95Ms": 52.91,
+      "addsMs": 10.803099999999993
+    },
+    {
+      "case": "blur, all directions, radius 100",
+      "size": [
+        1920,
+        1080
+      ],
+      "samples": 15,
+      "p50Ms": 124.24889999999999,
+      "p95Ms": 126.33910000000002,
+      "addsMs": 83.309
+    },
+    {
+      "case": "blur along 30 degrees, radius 100",
+      "size": [
+        1920,
+        1080
+      ],
+      "samples": 15,
+      "p50Ms": 361.74060000000003,
+      "p95Ms": 369.7395,
+      "addsMs": 320.8007
+    },
+    {
+      "case": "every effect nested",
+      "size": [
+        1920,
+        1080
+      ],
+      "samples": 15,
+      "p50Ms": 269.8047,
+      "p95Ms": 278.2428,
+      "addsMs": 228.86480000000003
+    },
+    {
+      "case": "plain",
+      "size": [
+        3840,
+        2160
+      ],
+      "samples": 15,
+      "p50Ms": 152.3835,
+      "p95Ms": 157.0402,
+      "addsMs": 0.0
+    },
+    {
+      "case": "clip",
+      "size": [
+        3840,
+        2160
+      ],
+      "samples": 15,
+      "p50Ms": 207.58489999999998,
+      "p95Ms": 216.41060000000002,
+      "addsMs": 55.20139999999998
+    },
+    {
+      "case": "colour, no flatten",
+      "size": [
+        3840,
+        2160
+      ],
+      "samples": 15,
+      "p50Ms": 149.4723,
+      "p95Ms": 152.4537,
+      "addsMs": -2.911200000000008
+    },
+    {
+      "case": "flatten",
+      "size": [
+        3840,
+        2160
+      ],
+      "samples": 15,
+      "p50Ms": 229.3364,
+      "p95Ms": 237.03109999999998,
+      "addsMs": 76.9529
+    },
+    {
+      "case": "drop shadow",
+      "size": [
+        3840,
+        2160
+      ],
+      "samples": 15,
+      "p50Ms": 186.4975,
+      "p95Ms": 196.4337,
+      "addsMs": 34.114000000000004
+    },
+    {
+      "case": "blur, all directions, radius 100",
+      "size": [
+        3840,
+        2160
+      ],
+      "samples": 15,
+      "p50Ms": 490.6742,
+      "p95Ms": 496.4596,
+      "addsMs": 338.2907
+    },
+    {
+      "case": "blur along 30 degrees, radius 100",
+      "size": [
+        3840,
+        2160
+      ],
+      "samples": 15,
+      "p50Ms": 2703.5304,
+      "p95Ms": 2730.1638000000003,
+      "addsMs": 2551.1469
+    },
+    {
+      "case": "every effect nested",
+      "size": [
+        3840,
+        2160
+      ],
+      "samples": 15,
+      "p50Ms": 1042.8892,
+      "p95Ms": 1084.0555000000002,
+      "addsMs": 890.5057
+    }
+  ]
+}

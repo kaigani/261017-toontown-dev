@@ -1,0 +1,2674 @@
+{
+  "step": 8,
+  "checks": [],
+  "assertions": [
+    {
+      "check": "Redfirst ok visible",
+      "pass": true,
+      "detail": {
+        "x": 314.65625,
+        "y": 567,
+        "width": 35.34375,
+        "height": 23,
+        "top": 567,
+        "right": 350,
+        "bottom": 590,
+        "left": 314.65625
+      }
+    },
+    {
+      "check": "Redfirst cancel visible",
+      "pass": true,
+      "detail": {
+        "x": 250.671875,
+        "y": 567,
+        "width": 55.984375,
+        "height": 23,
+        "top": 567,
+        "right": 306.65625,
+        "bottom": 590,
+        "left": 250.671875
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.name",
+      "pass": true,
+      "detail": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 284.65625,
+        "height": 23,
+        "top": 10,
+        "right": 335,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.kind",
+      "pass": true,
+      "detail": {
+        "x": 39.265625,
+        "y": 92,
+        "width": 88,
+        "height": 25,
+        "top": 92,
+        "right": 127.265625,
+        "bottom": 117,
+        "left": 39.265625
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.slider",
+      "pass": true,
+      "detail": {
+        "x": 27,
+        "y": 362,
+        "width": 308,
+        "height": 22,
+        "top": 362,
+        "right": 335,
+        "bottom": 384,
+        "left": 27
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.axis.h",
+      "pass": true,
+      "detail": {
+        "x": 15,
+        "y": 418.5,
+        "width": 13,
+        "height": 13,
+        "top": 418.5,
+        "right": 28,
+        "bottom": 431.5,
+        "left": 15
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.field.h",
+      "pass": true,
+      "detail": {
+        "x": 52,
+        "y": 412,
+        "width": 88,
+        "height": 23,
+        "top": 412,
+        "right": 140,
+        "bottom": 435,
+        "left": 52
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.field.s",
+      "pass": true,
+      "detail": {
+        "x": 52,
+        "y": 439,
+        "width": 88,
+        "height": 23,
+        "top": 439,
+        "right": 140,
+        "bottom": 462,
+        "left": 52
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.field.v",
+      "pass": true,
+      "detail": {
+        "x": 52,
+        "y": 466,
+        "width": 88,
+        "height": 23,
+        "top": 466,
+        "right": 140,
+        "bottom": 489,
+        "left": 52
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.field.r",
+      "pass": true,
+      "detail": {
+        "x": 219.5,
+        "y": 412,
+        "width": 88,
+        "height": 23,
+        "top": 412,
+        "right": 307.5,
+        "bottom": 435,
+        "left": 219.5
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.field.g",
+      "pass": true,
+      "detail": {
+        "x": 219.5,
+        "y": 439,
+        "width": 88,
+        "height": 23,
+        "top": 439,
+        "right": 307.5,
+        "bottom": 462,
+        "left": 219.5
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.field.b",
+      "pass": true,
+      "detail": {
+        "x": 219.5,
+        "y": 466,
+        "width": 88,
+        "height": 23,
+        "top": 466,
+        "right": 307.5,
+        "bottom": 489,
+        "left": 219.5
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.alphaSlider",
+      "pass": true,
+      "detail": {
+        "x": 47.15625,
+        "y": 493.5,
+        "width": 195.84375,
+        "height": 22,
+        "top": 493.5,
+        "right": 243,
+        "bottom": 515.5,
+        "left": 47.15625
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.field.a",
+      "pass": true,
+      "detail": {
+        "x": 247,
+        "y": 493,
+        "width": 88,
+        "height": 23,
+        "top": 493,
+        "right": 335,
+        "bottom": 516,
+        "left": 247
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.previousChip",
+      "pass": true,
+      "detail": {
+        "x": 76,
+        "y": 524,
+        "width": 64,
+        "height": 26,
+        "top": 524,
+        "right": 140,
+        "bottom": 550,
+        "left": 76
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.deformable",
+      "pass": true,
+      "detail": {
+        "x": 14,
+        "y": 543,
+        "width": 13,
+        "height": 13,
+        "top": 543,
+        "right": 27,
+        "bottom": 556,
+        "left": 14
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.cancel",
+      "pass": true,
+      "detail": {
+        "x": 250.671875,
+        "y": 567,
+        "width": 55.984375,
+        "height": 23,
+        "top": 567,
+        "right": 306.65625,
+        "bottom": 590,
+        "left": 250.671875
+      }
+    },
+    {
+      "check": "Redfirst reachable colourEditor.ok",
+      "pass": true,
+      "detail": {
+        "x": 314.65625,
+        "y": 567,
+        "width": 35.34375,
+        "height": 23,
+        "top": 567,
+        "right": 350,
+        "bottom": 590,
+        "left": 314.65625
+      }
+    },
+    {
+      "check": "Redleast ok visible",
+      "pass": true,
+      "detail": {
+        "x": 254.65625,
+        "y": 407,
+        "width": 35.34375,
+        "height": 23,
+        "top": 407,
+        "right": 290,
+        "bottom": 430,
+        "left": 254.65625
+      }
+    },
+    {
+      "check": "Redleast cancel visible",
+      "pass": true,
+      "detail": {
+        "x": 190.671875,
+        "y": 407,
+        "width": 55.984375,
+        "height": 23,
+        "top": 407,
+        "right": 246.65625,
+        "bottom": 430,
+        "left": 190.671875
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.name",
+      "pass": true,
+      "detail": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 224.65625,
+        "height": 23,
+        "top": 10,
+        "right": 275,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.kind",
+      "pass": true,
+      "detail": {
+        "x": 39.265625,
+        "y": 92,
+        "width": 88,
+        "height": 25,
+        "top": 92,
+        "right": 127.265625,
+        "bottom": 117,
+        "left": 39.265625
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.slider",
+      "pass": true,
+      "detail": {
+        "x": 27,
+        "y": 362,
+        "width": 248,
+        "height": 22,
+        "top": 362,
+        "right": 275,
+        "bottom": 384,
+        "left": 27
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.axis.h",
+      "pass": true,
+      "detail": {
+        "x": 15,
+        "y": 225.5,
+        "width": 13,
+        "height": 13,
+        "top": 225.5,
+        "right": 28,
+        "bottom": 238.5,
+        "left": 15
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.field.h",
+      "pass": true,
+      "detail": {
+        "x": 52,
+        "y": 219,
+        "width": 85.5,
+        "height": 23,
+        "top": 219,
+        "right": 137.5,
+        "bottom": 242,
+        "left": 52
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.field.s",
+      "pass": true,
+      "detail": {
+        "x": 52,
+        "y": 246,
+        "width": 85.5,
+        "height": 23,
+        "top": 246,
+        "right": 137.5,
+        "bottom": 269,
+        "left": 52
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.field.v",
+      "pass": true,
+      "detail": {
+        "x": 52,
+        "y": 273,
+        "width": 85.5,
+        "height": 23,
+        "top": 273,
+        "right": 137.5,
+        "bottom": 296,
+        "left": 52
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.field.r",
+      "pass": true,
+      "detail": {
+        "x": 189.5,
+        "y": 219,
+        "width": 85.5,
+        "height": 23,
+        "top": 219,
+        "right": 275,
+        "bottom": 242,
+        "left": 189.5
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.field.g",
+      "pass": true,
+      "detail": {
+        "x": 189.5,
+        "y": 246,
+        "width": 85.5,
+        "height": 23,
+        "top": 246,
+        "right": 275,
+        "bottom": 269,
+        "left": 189.5
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.field.b",
+      "pass": true,
+      "detail": {
+        "x": 189.5,
+        "y": 273,
+        "width": 85.5,
+        "height": 23,
+        "top": 273,
+        "right": 275,
+        "bottom": 296,
+        "left": 189.5
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.alphaSlider",
+      "pass": true,
+      "detail": {
+        "x": 47.15625,
+        "y": 300.5,
+        "width": 143.234375,
+        "height": 22,
+        "top": 300.5,
+        "right": 190.390625,
+        "bottom": 322.5,
+        "left": 47.15625
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.field.a",
+      "pass": true,
+      "detail": {
+        "x": 194.390625,
+        "y": 300,
+        "width": 80.609375,
+        "height": 23,
+        "top": 300,
+        "right": 275,
+        "bottom": 323,
+        "left": 194.390625
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.previousChip",
+      "pass": true,
+      "detail": {
+        "x": 76,
+        "y": 331,
+        "width": 64,
+        "height": 26,
+        "top": 331,
+        "right": 140,
+        "bottom": 357,
+        "left": 76
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.deformable",
+      "pass": true,
+      "detail": {
+        "x": 14,
+        "y": 383,
+        "width": 13,
+        "height": 13,
+        "top": 383,
+        "right": 27,
+        "bottom": 396,
+        "left": 14
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.cancel",
+      "pass": true,
+      "detail": {
+        "x": 190.671875,
+        "y": 407,
+        "width": 55.984375,
+        "height": 23,
+        "top": 407,
+        "right": 246.65625,
+        "bottom": 430,
+        "left": 190.671875
+      }
+    },
+    {
+      "check": "Redleast reachable colourEditor.ok",
+      "pass": true,
+      "detail": {
+        "x": 254.65625,
+        "y": 407,
+        "width": 35.34375,
+        "height": 23,
+        "top": 407,
+        "right": 290,
+        "bottom": 430,
+        "left": 254.65625
+      }
+    },
+    {
+      "check": "Texfirst ok visible",
+      "pass": true,
+      "detail": {
+        "x": 314.65625,
+        "y": 352,
+        "width": 35.34375,
+        "height": 23,
+        "top": 352,
+        "right": 350,
+        "bottom": 375,
+        "left": 314.65625
+      }
+    },
+    {
+      "check": "Texfirst cancel visible",
+      "pass": true,
+      "detail": {
+        "x": 250.671875,
+        "y": 352,
+        "width": 55.984375,
+        "height": 23,
+        "top": 352,
+        "right": 306.65625,
+        "bottom": 375,
+        "left": 250.671875
+      }
+    },
+    {
+      "check": "Texfirst reachable textureProperties.name",
+      "pass": true,
+      "detail": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 299.65625,
+        "height": 23,
+        "top": 10,
+        "right": 350,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "check": "Texfirst reachable textureProperties.tile",
+      "pass": true,
+      "detail": {
+        "x": 14,
+        "y": 95,
+        "width": 13,
+        "height": 13,
+        "top": 95,
+        "right": 27,
+        "bottom": 108,
+        "left": 14
+      }
+    },
+    {
+      "check": "Texfirst reachable textureProperties.deformable",
+      "pass": true,
+      "detail": {
+        "x": 14,
+        "y": 139,
+        "width": 13,
+        "height": 13,
+        "top": 139,
+        "right": 27,
+        "bottom": 152,
+        "left": 14
+      }
+    },
+    {
+      "check": "Texfirst reachable textureProperties.replace",
+      "pass": true,
+      "detail": {
+        "x": 191.734375,
+        "y": 270,
+        "width": 110.90625,
+        "height": 23,
+        "top": 270,
+        "right": 302.640625,
+        "bottom": 293,
+        "left": 191.734375
+      }
+    },
+    {
+      "check": "Texfirst reachable textureProperties.cancel",
+      "pass": true,
+      "detail": {
+        "x": 250.671875,
+        "y": 352,
+        "width": 55.984375,
+        "height": 23,
+        "top": 352,
+        "right": 306.65625,
+        "bottom": 375,
+        "left": 250.671875
+      }
+    },
+    {
+      "check": "Texfirst reachable textureProperties.ok",
+      "pass": true,
+      "detail": {
+        "x": 314.65625,
+        "y": 352,
+        "width": 35.34375,
+        "height": 23,
+        "top": 352,
+        "right": 350,
+        "bottom": 375,
+        "left": 314.65625
+      }
+    },
+    {
+      "check": "Texleast ok visible",
+      "pass": true,
+      "detail": {
+        "x": 254.65625,
+        "y": 383,
+        "width": 35.34375,
+        "height": 23,
+        "top": 383,
+        "right": 290,
+        "bottom": 406,
+        "left": 254.65625
+      }
+    },
+    {
+      "check": "Texleast cancel visible",
+      "pass": true,
+      "detail": {
+        "x": 190.671875,
+        "y": 383,
+        "width": 55.984375,
+        "height": 23,
+        "top": 383,
+        "right": 246.65625,
+        "bottom": 406,
+        "left": 190.671875
+      }
+    },
+    {
+      "check": "Texleast reachable textureProperties.name",
+      "pass": true,
+      "detail": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 239.65625,
+        "height": 23,
+        "top": 10,
+        "right": 290,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "check": "Texleast reachable textureProperties.tile",
+      "pass": true,
+      "detail": {
+        "x": 14,
+        "y": 95,
+        "width": 13,
+        "height": 13,
+        "top": 95,
+        "right": 27,
+        "bottom": 108,
+        "left": 14
+      }
+    },
+    {
+      "check": "Texleast reachable textureProperties.deformable",
+      "pass": true,
+      "detail": {
+        "x": 14,
+        "y": 139,
+        "width": 13,
+        "height": 13,
+        "top": 139,
+        "right": 27,
+        "bottom": 152,
+        "left": 14
+      }
+    },
+    {
+      "check": "Texleast reachable textureProperties.replace",
+      "pass": true,
+      "detail": {
+        "x": 10,
+        "y": 301,
+        "width": 110.90625,
+        "height": 23,
+        "top": 301,
+        "right": 120.90625,
+        "bottom": 324,
+        "left": 10
+      }
+    },
+    {
+      "check": "Texleast reachable textureProperties.cancel",
+      "pass": true,
+      "detail": {
+        "x": 190.671875,
+        "y": 383,
+        "width": 55.984375,
+        "height": 23,
+        "top": 383,
+        "right": 246.65625,
+        "bottom": 406,
+        "left": 190.671875
+      }
+    },
+    {
+      "check": "Texleast reachable textureProperties.ok",
+      "pass": true,
+      "detail": {
+        "x": 254.65625,
+        "y": 383,
+        "width": 35.34375,
+        "height": 23,
+        "top": 383,
+        "right": 290,
+        "bottom": 406,
+        "left": 254.65625
+      }
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN8002NMB7P8JE3TZ7JVF",
+    "day": "sty_01K7JJN8019NPRWE7PRZ78QX4G",
+    "night": "sty_01K7JJN8020DVFPZYY3MGSMJ4F",
+    "Red": "col_01K7JJN803XDA95VYQ0908B5CS",
+    "Green": "col_01K7JJN804A3QQ58VYR0Q9XNSS",
+    "Glass": "col_01K7JJN805MP9F3FZ7A4YYYRX7",
+    "Fade": "col_01K7JJN806DT8HRG60097EMJR6",
+    "Glow": "col_01K7JJN8079BSCYXMK4EQX746T",
+    "Tex": "col_01K7JJN808WX3G35S4WF5NXC4Y",
+    "el": "el_01K7JJN800FYJNPESME17YA9R3",
+    "drawing": "dr_01K7JJN800DYR7NRK2KFJ7YP9D",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_GS70FBBF9RXF8QFCN2RJRXZTAH",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_X4F2FXKPH9X64PQ5NYZCXR733P",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_BY3TT0R9E0MNFJWG6KPJ4KDKZT",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_ZT02MAAHN165PYP1K9XQF7RR54",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_6AXEM5EP4SHMXADZ2XRREDFDTD"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "RedfirstBody": "Name\n\nthe name is empty\n\nKind \nSolid\nGradient\nShape \nLinear\nRadial\nGradient\nH\nHSV\nH\nS\nV\nRGB\nR\nG\nB\nAlpha\nNew\nPrevious\n Deformable by bones\nCancel\nOK",
+  "RedfirstControls": [
+    {
+      "id": "colourEditorWindow",
+      "text": "Name the name is emptyKind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 600,
+        "top": 0,
+        "right": 360,
+        "bottom": 600,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor",
+      "text": "Name the name is emptyKind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 600,
+        "top": 0,
+        "right": 360,
+        "bottom": 600,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.name",
+      "text": "",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 284.65625,
+        "height": 23,
+        "top": 10,
+        "right": 335,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "colourEditor.name.refusal",
+      "text": "the name is empty",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 54,
+        "width": 325,
+        "height": 17,
+        "top": 54,
+        "right": 335,
+        "bottom": 71,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.kind",
+      "text": "SolidGradient",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 39.265625,
+        "y": 92,
+        "width": 88,
+        "height": 25,
+        "top": 92,
+        "right": 127.265625,
+        "bottom": 117,
+        "left": 39.265625
+      }
+    },
+    {
+      "id": "colourEditor.kind.solid",
+      "text": "Solid",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.kind.gradient",
+      "text": "Gradient",
+      "value": "gradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape",
+      "text": "LinearRadial",
+      "value": "linearGradient",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 180.15625,
+        "y": 92,
+        "width": 73,
+        "height": 25,
+        "top": 92,
+        "right": 253.15625,
+        "bottom": 117,
+        "left": 180.15625
+      }
+    },
+    {
+      "id": "colourEditor.shape.linearGradient",
+      "text": "Linear",
+      "value": "linearGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape.radialGradient",
+      "text": "Radial",
+      "value": "radialGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar",
+      "text": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 144,
+        "width": 309,
+        "height": 38,
+        "top": 144,
+        "right": 327,
+        "bottom": 182,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.strip",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 144,
+        "width": 309,
+        "height": 22,
+        "top": 144,
+        "right": 327,
+        "bottom": 166,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.add",
+      "text": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 166,
+        "width": 309,
+        "height": 16,
+        "top": 166,
+        "right": 327,
+        "bottom": 182,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.stop.0",
+      "text": "",
+      "value": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 13,
+        "y": 168,
+        "width": 10,
+        "height": 12,
+        "top": 168,
+        "right": 23,
+        "bottom": 180,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourEditor.stop.1",
+      "text": "",
+      "value": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 322,
+        "y": 168,
+        "width": 10,
+        "height": 12,
+        "top": 168,
+        "right": 332,
+        "bottom": 180,
+        "left": 322
+      }
+    },
+    {
+      "id": "colourEditor.area",
+      "text": "",
+      "title": "",
+      "ariaDisabled": "false",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 196,
+        "width": 325,
+        "height": 162,
+        "top": 196,
+        "right": 335,
+        "bottom": 358,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.slider",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 27,
+        "y": 362,
+        "width": 308,
+        "height": 22,
+        "top": 362,
+        "right": 335,
+        "bottom": 384,
+        "left": 27
+      }
+    },
+    {
+      "id": "colourEditor.model",
+      "text": "HSVHSVRGBRGBAlpha",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 392,
+        "width": 325,
+        "height": 124,
+        "top": 392,
+        "right": 335,
+        "bottom": 516,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.axis.h",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 418.5,
+        "width": 13,
+        "height": 13,
+        "top": 418.5,
+        "right": 28,
+        "bottom": 431.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.h",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 412,
+        "width": 88,
+        "height": 23,
+        "top": 412,
+        "right": 140,
+        "bottom": 435,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.s",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 445.5,
+        "width": 13,
+        "height": 13,
+        "top": 445.5,
+        "right": 28,
+        "bottom": 458.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.s",
+      "text": "",
+      "value": "100",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 439,
+        "width": 88,
+        "height": 23,
+        "top": 439,
+        "right": 140,
+        "bottom": 462,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.v",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 472.5,
+        "width": 13,
+        "height": 13,
+        "top": 472.5,
+        "right": 28,
+        "bottom": 485.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.v",
+      "text": "",
+      "value": "100",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 466,
+        "width": 88,
+        "height": 23,
+        "top": 466,
+        "right": 140,
+        "bottom": 489,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.r",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 182.5,
+        "y": 418.5,
+        "width": 13,
+        "height": 13,
+        "top": 418.5,
+        "right": 195.5,
+        "bottom": 431.5,
+        "left": 182.5
+      }
+    },
+    {
+      "id": "colourEditor.field.r",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 219.5,
+        "y": 412,
+        "width": 88,
+        "height": 23,
+        "top": 412,
+        "right": 307.5,
+        "bottom": 435,
+        "left": 219.5
+      }
+    },
+    {
+      "id": "colourEditor.axis.g",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 182.5,
+        "y": 445.5,
+        "width": 13,
+        "height": 13,
+        "top": 445.5,
+        "right": 195.5,
+        "bottom": 458.5,
+        "left": 182.5
+      }
+    },
+    {
+      "id": "colourEditor.field.g",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 219.5,
+        "y": 439,
+        "width": 88,
+        "height": 23,
+        "top": 439,
+        "right": 307.5,
+        "bottom": 462,
+        "left": 219.5
+      }
+    },
+    {
+      "id": "colourEditor.axis.b",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 182.5,
+        "y": 472.5,
+        "width": 13,
+        "height": 13,
+        "top": 472.5,
+        "right": 195.5,
+        "bottom": 485.5,
+        "left": 182.5
+      }
+    },
+    {
+      "id": "colourEditor.field.b",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 219.5,
+        "y": 466,
+        "width": 88,
+        "height": 23,
+        "top": 466,
+        "right": 307.5,
+        "bottom": 489,
+        "left": 219.5
+      }
+    },
+    {
+      "id": "colourEditor.alphaSlider",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 47.15625,
+        "y": 493.5,
+        "width": 195.84375,
+        "height": 22,
+        "top": 493.5,
+        "right": 243,
+        "bottom": 515.5,
+        "left": 47.15625
+      }
+    },
+    {
+      "id": "colourEditor.field.a",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 247,
+        "y": 493,
+        "width": 88,
+        "height": 23,
+        "top": 493,
+        "right": 335,
+        "bottom": 516,
+        "left": 247
+      }
+    },
+    {
+      "id": "colourEditor.newChip",
+      "text": "",
+      "title": "New",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 524,
+        "width": 64,
+        "height": 26,
+        "top": 524,
+        "right": 74,
+        "bottom": 550,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.previousChip",
+      "text": "",
+      "value": "",
+      "title": "Previous: go back to the colour the editor opened with",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 76,
+        "y": 524,
+        "width": 64,
+        "height": 26,
+        "top": 524,
+        "right": 140,
+        "bottom": 550,
+        "left": 76
+      }
+    },
+    {
+      "id": "colourEditor.deformable",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 576,
+        "width": 13,
+        "height": 13,
+        "top": 576,
+        "right": 27,
+        "bottom": 589,
+        "left": 14
+      }
+    },
+    {
+      "id": "colourEditor.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 250.671875,
+        "y": 567,
+        "width": 55.984375,
+        "height": 23,
+        "top": 567,
+        "right": 306.65625,
+        "bottom": 590,
+        "left": 250.671875
+      }
+    },
+    {
+      "id": "colourEditor.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 314.65625,
+        "y": 567,
+        "width": 35.34375,
+        "height": 23,
+        "top": 567,
+        "right": 350,
+        "bottom": 590,
+        "left": 314.65625
+      }
+    }
+  ],
+  "captures": [
+    "step08-Red-first.png",
+    "step08-Red-least.png",
+    "step08-Tex-first.png",
+    "step08-Tex-least.png"
+  ],
+  "pixelSamples": {
+    "Red-first": {
+      "chips": {},
+      "size": [
+        360,
+        600
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 600
+      }
+    },
+    "Red-least": {
+      "chips": {},
+      "size": [
+        300,
+        440
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 440
+      }
+    },
+    "Tex-first": {
+      "chips": {},
+      "size": [
+        360,
+        600
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 600
+      }
+    },
+    "Tex-least": {
+      "chips": {},
+      "size": [
+        300,
+        440
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 440
+      }
+    }
+  },
+  "RedleastBody": "Name\n\nthe name is empty\n\nKind \nSolid\nGradient\nShape \nLinear\nRadial\nGradient\nH\nHSV\nH\nS\nV\nRGB\nR\nG\nB\nAlpha\nNew\nPrevious\n Deformable by bones\nCancel\nOK",
+  "RedleastControls": [
+    {
+      "id": "colourEditorWindow",
+      "text": "Name the name is emptyKind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 440,
+        "top": 0,
+        "right": 300,
+        "bottom": 440,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor",
+      "text": "Name the name is emptyKind SolidGradientShape LinearRadialGradientHHSVHSVRGBRGBAlphaNewPrevious Deformable by bonesCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 440,
+        "top": 0,
+        "right": 300,
+        "bottom": 440,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.name",
+      "text": "",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 224.65625,
+        "height": 23,
+        "top": 10,
+        "right": 275,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "colourEditor.name.refusal",
+      "text": "the name is empty",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 54,
+        "width": 265,
+        "height": 17,
+        "top": 54,
+        "right": 275,
+        "bottom": 71,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.kind",
+      "text": "SolidGradient",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 39.265625,
+        "y": 92,
+        "width": 88,
+        "height": 25,
+        "top": 92,
+        "right": 127.265625,
+        "bottom": 117,
+        "left": 39.265625
+      }
+    },
+    {
+      "id": "colourEditor.kind.solid",
+      "text": "Solid",
+      "value": "solid",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.kind.gradient",
+      "text": "Gradient",
+      "value": "gradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape",
+      "text": "LinearRadial",
+      "value": "linearGradient",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 180.15625,
+        "y": 92,
+        "width": 73,
+        "height": 25,
+        "top": 92,
+        "right": 253.15625,
+        "bottom": 117,
+        "left": 180.15625
+      }
+    },
+    {
+      "id": "colourEditor.shape.linearGradient",
+      "text": "Linear",
+      "value": "linearGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.shape.radialGradient",
+      "text": "Radial",
+      "value": "radialGradient",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar",
+      "text": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 144,
+        "width": 249,
+        "height": 38,
+        "top": 144,
+        "right": 267,
+        "bottom": 182,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.strip",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 144,
+        "width": 249,
+        "height": 22,
+        "top": 144,
+        "right": 267,
+        "bottom": 166,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.gradientBar.add",
+      "text": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "ariaDisabled": "true",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 18,
+        "y": 166,
+        "width": 249,
+        "height": 16,
+        "top": 166,
+        "right": 267,
+        "bottom": 182,
+        "left": 18
+      }
+    },
+    {
+      "id": "colourEditor.stop.0",
+      "text": "",
+      "value": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 13,
+        "y": 168,
+        "width": 10,
+        "height": 12,
+        "top": 168,
+        "right": 23,
+        "bottom": 180,
+        "left": 13
+      }
+    },
+    {
+      "id": "colourEditor.stop.1",
+      "text": "",
+      "value": "",
+      "title": "A solid colour has no shape and no stops. Choose Gradient in Kind.",
+      "disabled": true,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": "false",
+      "rect": {
+        "x": 262,
+        "y": 168,
+        "width": 10,
+        "height": 12,
+        "top": 168,
+        "right": 272,
+        "bottom": 180,
+        "left": 262
+      }
+    },
+    {
+      "id": "colourEditor.area",
+      "text": "",
+      "title": "",
+      "ariaDisabled": "false",
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 196,
+        "width": 265,
+        "height": 162,
+        "top": 196,
+        "right": 275,
+        "bottom": 358,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.slider",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 27,
+        "y": 362,
+        "width": 248,
+        "height": 22,
+        "top": 362,
+        "right": 275,
+        "bottom": 384,
+        "left": 27
+      }
+    },
+    {
+      "id": "colourEditor.model",
+      "text": "HSVHSVRGBRGBAlpha",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 392,
+        "width": 265,
+        "height": 124,
+        "top": 392,
+        "right": 275,
+        "bottom": 516,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.axis.h",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 418.5,
+        "width": 13,
+        "height": 13,
+        "top": 418.5,
+        "right": 28,
+        "bottom": 431.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.h",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 412,
+        "width": 85.5,
+        "height": 23,
+        "top": 412,
+        "right": 137.5,
+        "bottom": 435,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.s",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 445.5,
+        "width": 13,
+        "height": 13,
+        "top": 445.5,
+        "right": 28,
+        "bottom": 458.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.s",
+      "text": "",
+      "value": "100",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 439,
+        "width": 85.5,
+        "height": 23,
+        "top": 439,
+        "right": 137.5,
+        "bottom": 462,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.v",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 15,
+        "y": 472.5,
+        "width": 13,
+        "height": 13,
+        "top": 472.5,
+        "right": 28,
+        "bottom": 485.5,
+        "left": 15
+      }
+    },
+    {
+      "id": "colourEditor.field.v",
+      "text": "",
+      "value": "100",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 52,
+        "y": 466,
+        "width": 85.5,
+        "height": 23,
+        "top": 466,
+        "right": 137.5,
+        "bottom": 489,
+        "left": 52
+      }
+    },
+    {
+      "id": "colourEditor.axis.r",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 152.5,
+        "y": 418.5,
+        "width": 13,
+        "height": 13,
+        "top": 418.5,
+        "right": 165.5,
+        "bottom": 431.5,
+        "left": 152.5
+      }
+    },
+    {
+      "id": "colourEditor.field.r",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 189.5,
+        "y": 412,
+        "width": 85.5,
+        "height": 23,
+        "top": 412,
+        "right": 275,
+        "bottom": 435,
+        "left": 189.5
+      }
+    },
+    {
+      "id": "colourEditor.axis.g",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 152.5,
+        "y": 445.5,
+        "width": 13,
+        "height": 13,
+        "top": 445.5,
+        "right": 165.5,
+        "bottom": 458.5,
+        "left": 152.5
+      }
+    },
+    {
+      "id": "colourEditor.field.g",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 189.5,
+        "y": 439,
+        "width": 85.5,
+        "height": 23,
+        "top": 439,
+        "right": 275,
+        "bottom": 462,
+        "left": 189.5
+      }
+    },
+    {
+      "id": "colourEditor.axis.b",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 152.5,
+        "y": 472.5,
+        "width": 13,
+        "height": 13,
+        "top": 472.5,
+        "right": 165.5,
+        "bottom": 485.5,
+        "left": 152.5
+      }
+    },
+    {
+      "id": "colourEditor.field.b",
+      "text": "",
+      "value": "0",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 189.5,
+        "y": 466,
+        "width": 85.5,
+        "height": 23,
+        "top": 466,
+        "right": 275,
+        "bottom": 489,
+        "left": 189.5
+      }
+    },
+    {
+      "id": "colourEditor.alphaSlider",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 47.15625,
+        "y": 493.5,
+        "width": 143.234375,
+        "height": 22,
+        "top": 493.5,
+        "right": 190.390625,
+        "bottom": 515.5,
+        "left": 47.15625
+      }
+    },
+    {
+      "id": "colourEditor.field.a",
+      "text": "",
+      "value": "255",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 194.390625,
+        "y": 493,
+        "width": 80.609375,
+        "height": 23,
+        "top": 493,
+        "right": 275,
+        "bottom": 516,
+        "left": 194.390625
+      }
+    },
+    {
+      "id": "colourEditor.newChip",
+      "text": "",
+      "title": "New",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 524,
+        "width": 64,
+        "height": 26,
+        "top": 524,
+        "right": 74,
+        "bottom": 550,
+        "left": 10
+      }
+    },
+    {
+      "id": "colourEditor.previousChip",
+      "text": "",
+      "value": "",
+      "title": "Previous: go back to the colour the editor opened with",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 76,
+        "y": 524,
+        "width": 64,
+        "height": 26,
+        "top": 524,
+        "right": 140,
+        "bottom": 550,
+        "left": 76
+      }
+    },
+    {
+      "id": "colourEditor.deformable",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 576,
+        "width": 13,
+        "height": 13,
+        "top": 576,
+        "right": 27,
+        "bottom": 589,
+        "left": 14
+      }
+    },
+    {
+      "id": "colourEditor.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190.671875,
+        "y": 407,
+        "width": 55.984375,
+        "height": 23,
+        "top": 407,
+        "right": 246.65625,
+        "bottom": 430,
+        "left": 190.671875
+      }
+    },
+    {
+      "id": "colourEditor.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 254.65625,
+        "y": 407,
+        "width": 35.34375,
+        "height": 23,
+        "top": 407,
+        "right": 290,
+        "bottom": 430,
+        "left": 254.65625
+      }
+    }
+  ],
+  "TexfirstBody": "Name\n\nWidth and height: 64 \u00d7 32 pixels\n\n Tile (zones painted afterwards repeat the image; off stretches it)\n Deformable by bones\nImage\nReplace image\u2026\n\nthe name is empty\n\nCancel\nOK",
+  "TexfirstControls": [
+    {
+      "id": "textureProperties",
+      "text": "Name Width and height: 64 \u00d7 32 pixels Tile (zones painted afterwards repeat the image; off stretches it) Deformable by bonesImageReplace image\u2026the name is emptyCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 600,
+        "top": 0,
+        "right": 360,
+        "bottom": 600,
+        "left": 0
+      }
+    },
+    {
+      "id": "textureProperties.name",
+      "text": "",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 299.65625,
+        "height": 23,
+        "top": 10,
+        "right": 350,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "textureProperties.size",
+      "text": "Width and height: 64 \u00d7 32 pixels",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 54,
+        "width": 340,
+        "height": 17,
+        "top": 54,
+        "right": 350,
+        "bottom": 71,
+        "left": 10
+      }
+    },
+    {
+      "id": "textureProperties.tile",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 95,
+        "width": 13,
+        "height": 13,
+        "top": 95,
+        "right": 27,
+        "bottom": 108,
+        "left": 14
+      }
+    },
+    {
+      "id": "textureProperties.deformable",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 139,
+        "width": 13,
+        "height": 13,
+        "top": 139,
+        "right": 27,
+        "bottom": 152,
+        "left": 14
+      }
+    },
+    {
+      "id": "textureProperties.preview",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 53.734375,
+        "y": 163,
+        "width": 130,
+        "height": 130,
+        "top": 163,
+        "right": 183.734375,
+        "bottom": 293,
+        "left": 53.734375
+      }
+    },
+    {
+      "id": "textureProperties.replace",
+      "text": "Replace image\u2026",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 191.734375,
+        "y": 270,
+        "width": 110.90625,
+        "height": 23,
+        "top": 270,
+        "right": 302.640625,
+        "bottom": 293,
+        "left": 191.734375
+      }
+    },
+    {
+      "id": "textureProperties.refusal",
+      "text": "the name is empty",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 314,
+        "width": 340,
+        "height": 17,
+        "top": 314,
+        "right": 350,
+        "bottom": 331,
+        "left": 10
+      }
+    },
+    {
+      "id": "textureProperties.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 250.671875,
+        "y": 352,
+        "width": 55.984375,
+        "height": 23,
+        "top": 352,
+        "right": 306.65625,
+        "bottom": 375,
+        "left": 250.671875
+      }
+    },
+    {
+      "id": "textureProperties.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 314.65625,
+        "y": 352,
+        "width": 35.34375,
+        "height": 23,
+        "top": 352,
+        "right": 350,
+        "bottom": 375,
+        "left": 314.65625
+      }
+    }
+  ],
+  "TexleastBody": "Name\n\nWidth and height: 64 \u00d7 32 pixels\n\n Tile (zones painted afterwards repeat the image; off stretches it)\n Deformable by bones\nImage\nReplace image\u2026\n\nthe name is empty\n\nCancel\nOK",
+  "TexleastControls": [
+    {
+      "id": "textureProperties",
+      "text": "Name Width and height: 64 \u00d7 32 pixels Tile (zones painted afterwards repeat the image; off stretches it) Deformable by bonesImageReplace image\u2026the name is emptyCancelOK",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 440,
+        "top": 0,
+        "right": 300,
+        "bottom": 440,
+        "left": 0
+      }
+    },
+    {
+      "id": "textureProperties.name",
+      "text": "",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 50.34375,
+        "y": 10,
+        "width": 239.65625,
+        "height": 23,
+        "top": 10,
+        "right": 290,
+        "bottom": 33,
+        "left": 50.34375
+      }
+    },
+    {
+      "id": "textureProperties.size",
+      "text": "Width and height: 64 \u00d7 32 pixels",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 54,
+        "width": 280,
+        "height": 17,
+        "top": 54,
+        "right": 290,
+        "bottom": 71,
+        "left": 10
+      }
+    },
+    {
+      "id": "textureProperties.tile",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 95,
+        "width": 13,
+        "height": 13,
+        "top": 95,
+        "right": 27,
+        "bottom": 108,
+        "left": 14
+      }
+    },
+    {
+      "id": "textureProperties.deformable",
+      "text": "",
+      "value": "on",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 14,
+        "y": 139,
+        "width": 13,
+        "height": 13,
+        "top": 139,
+        "right": 27,
+        "bottom": 152,
+        "left": 14
+      }
+    },
+    {
+      "id": "textureProperties.preview",
+      "text": "",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 53.734375,
+        "y": 163,
+        "width": 130,
+        "height": 130,
+        "top": 163,
+        "right": 183.734375,
+        "bottom": 293,
+        "left": 53.734375
+      }
+    },
+    {
+      "id": "textureProperties.replace",
+      "text": "Replace image\u2026",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 301,
+        "width": 110.90625,
+        "height": 23,
+        "top": 301,
+        "right": 120.90625,
+        "bottom": 324,
+        "left": 10
+      }
+    },
+    {
+      "id": "textureProperties.refusal",
+      "text": "the name is empty",
+      "title": "",
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 10,
+        "y": 345,
+        "width": 280,
+        "height": 17,
+        "top": 345,
+        "right": 290,
+        "bottom": 362,
+        "left": 10
+      }
+    },
+    {
+      "id": "textureProperties.cancel",
+      "text": "Cancel",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 190.671875,
+        "y": 383,
+        "width": 55.984375,
+        "height": 23,
+        "top": 383,
+        "right": 246.65625,
+        "bottom": 406,
+        "left": 190.671875
+      }
+    },
+    {
+      "id": "textureProperties.ok",
+      "text": "OK",
+      "value": "",
+      "title": "",
+      "disabled": false,
+      "ariaDisabled": null,
+      "selected": null,
+      "pressed": null,
+      "rect": {
+        "x": 254.65625,
+        "y": 383,
+        "width": 35.34375,
+        "height": 23,
+        "top": 383,
+        "right": 290,
+        "bottom": 406,
+        "left": 254.65625
+      }
+    }
+  ]
+}

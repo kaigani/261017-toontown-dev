@@ -1,0 +1,93 @@
+{
+  "tool": "c71_budgets",
+  "profile": "release",
+  "cores": "ecores",
+  "tint": {
+    "swatches": 1000,
+    "styles": 1,
+    "results": {
+      "tintOffset": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 43.7454,
+          "p95Ms": 47.8546,
+          "maxMs": 49.6183,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "preview": {
+          "samples": 30,
+          "p50Ms": 3.0168,
+          "p95Ms": 3.3804999999999996,
+          "maxMs": 3.6516,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      },
+      "tintBlend": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 41.1464,
+          "p95Ms": 47.3053,
+          "maxMs": 49.812799999999996,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "preview": {
+          "samples": 30,
+          "p50Ms": 2.7985,
+          "p95Ms": 3.0663,
+          "maxMs": 3.089,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      }
+    }
+  },
+  "usage": {
+    "scene": {
+      "elements": 1000,
+      "paintedZones": 10000,
+      "colours": 20,
+      "buildSeconds": 353.8756507,
+      "results": {
+        "uses": 10500,
+        "wholeScene": {
+          "samples": 30,
+          "p50Ms": 258.5806,
+          "p95Ms": 274.508,
+          "maxMs": 280.6898,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        },
+        "oneColour": {
+          "samples": 30,
+          "p50Ms": 242.1282,
+          "p95Ms": 255.3431,
+          "maxMs": 255.7006,
+          "boundP95Ms": 100.0,
+          "withinBound": false
+        }
+      }
+    },
+    "sampleFixture": {
+      "uses": 2,
+      "wholeScene": {
+        "samples": 30,
+        "p50Ms": 0.5729,
+        "p95Ms": 0.7142999999999999,
+        "maxMs": 0.8296,
+        "boundP95Ms": 100.0,
+        "withinBound": true
+      },
+      "oneColour": {
+        "samples": 30,
+        "p50Ms": 0.5686000000000001,
+        "p95Ms": 0.8455999999999999,
+        "maxMs": 1.2022000000000002,
+        "boundP95Ms": 100.0,
+        "withinBound": true
+      }
+    }
+  }
+}

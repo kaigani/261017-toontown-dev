@@ -1,8 +1,7 @@
 //! Ruling E-29 (`reviews/M5-design-handler-panics.md`): a handler that panics is contained at the invocation boundary;
 //! a panic outside an invocation degrades the engine; a stopped engine's answer names the way out.
 //!
-//! A dev-only registry replaces one not-implemented spec A action (`colour.palette.create`, owned by a later milestone)
-//! with a handler that panics at a point the call names, beside every real command (the device of `c12_never_block`).
+//! A dev-only registry replaces one spec A action (`colour.palette.create`; a declared stub until M7 C7.1a) with a handler that panics at a point the call names, beside every real command (the device of `c12_never_block`).
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -20,6 +19,58 @@ type Outcome = Result<(), String>;
 
 fn why<E: std::fmt::Debug>(e: E) -> String {
     format!("{e:?}")
+}
+
+/// Ruling G-41 item 2: an image the canvas asked for is answered whatever becomes of the engine meanwhile. Eight
+/// requests stand in the queue behind a busy document thread, which then panics, ends, or closes the project; each has
+/// its answer, and so has one made afterwards.
+#[test]
+fn an_image_request_is_answered_when_the_engine_or_the_project_goes() -> Outcome {
+    for end in ["panic", "shutdown", "close"] {
+        let h = crate::ExecutorHandle::spawn(Default::default()).map_err(why)?;
+        assert!(h.open_document(tt_model::fixture::sample_document(1).map_err(why)?, None, false).is_ok());
+        let (go, wait) = std::sync::mpsc::channel::<()>();
+        let _ = h.tx.send(crate::Request::Run(Box::new(move |core| {
+            let _ = wait.recv_timeout(Duration::from_secs(30));
+            match end {
+                "panic" => std::panic::panic_any("test: the engine dies with requests out".to_owned()),
+                "close" => {
+                    let closed = core.invoke(&Invocation::user("project.close", json!({ "onUnsaved": "discard" })));
+                    assert!(closed.is_ok(), "{closed:?}");
+                }
+                _ => {}
+            }
+        })));
+        if end == "shutdown" {
+            let _ = h.tx.send(crate::Request::Shutdown);
+        }
+        let asks: Vec<_> = (0..8)
+            .map(|_| {
+                let h = h.clone();
+                std::thread::spawn(move || h.canvas_image("textures/none.png", 64))
+            })
+            .collect();
+        std::thread::sleep(Duration::from_millis(100));
+        go.send(()).map_err(why)?;
+        let mut answers = Vec::new();
+        for a in asks {
+            answers.push(a.join().map_err(|_| "a caller panicked")?);
+        }
+        answers.push(h.canvas_image("textures/none.png", 64));
+        for a in answers {
+            let e = a.err().ok_or(format!("{end}: an image came"))?;
+            if end == "close" {
+                assert_eq!(e.code, "project.none", "{end}: {e:?}");
+            } else {
+                assert_eq!(
+                    (e.code.as_str(), &e.details["reason"]),
+                    ("internal", &json!(crate::ENGINE_STOPPED)),
+                    "{end}"
+                );
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The test handler's parameters: where it panics.
@@ -102,9 +153,10 @@ fn panics(cx: &mut Cx, p: PanicParams) -> Result<Value, CommandError> {
     std::panic::panic_any(format!("test: the handler panics after `{}`", p.at));
 }
 
-/// The real registry with the test handler in place of `colour.palette.create`'s stub.
+/// The real registry with the test handler in place of `colour.palette.create`.
 fn registry() -> Result<&'static Registry, String> {
-    let mut all: Vec<&'static tt_registry::Command> = crate::commands::ALL.to_vec();
+    let mut all: Vec<&'static tt_registry::Command> =
+        crate::commands::ALL.iter().copied().filter(|c| c.decl.id != "colour.palette.create").collect();
     all.extend(tt_registry::declared::DECLARED.iter().filter(|c| c.decl.id != "colour.palette.create"));
     all.push(&PANICS);
     Ok(Box::leak(Box::new(Registry::assemble(&all).map_err(why)?)))
@@ -136,6 +188,7 @@ fn state(core: &Core) -> Result<Vec<(&'static str, String)>, String> {
         ("editOptions", format!("{:?}", s.edit_options)),
         ("agents", format!("{:?}", (&s.agents.sessions, &s.agents.limits, s.agents.server_enabled, s.agents.ttl))),
         ("timeline", format!("{:?}", s.timeline)),
+        ("colourUi", format!("{:?}", s.colour_ui)),
         ("events", format!("{:?}", s.events)),
     ])
 }
@@ -153,6 +206,7 @@ fn every_session_field_is_classified_against_the_rollback() {
         edit_options: _,
         agents: _, // sessions, limits, policy restored; confirmation requests and the activity log kept on purpose
         timeline: _,
+        colour_ui: _,
         events: _, // truncated to its length before the call
         // The open project: the staged document is never committed by a failed call (it lives in the call's `Cx`
         // until `accept`); its checkpoints are restored; history, log and store change only in `accept`.
@@ -162,6 +216,14 @@ fn every_session_field_is_classified_against_the_rollback() {
         // Shared with the executor handle, which alone starts skin payload jobs (`canvas_skin`, never inside a call):
         // a call only reads it (its staging's `anim.busyDeforming` check), so a failed call leaves it as it was.
         skin_jobs: _,
+        // As the skins': the views' requests start these jobs, outside any call, and no call reads them.
+        swarm_jobs: _,
+        // Shared with the executor handle, which puts a palette file it prepared before the call (ruling G-11): a call
+        // only takes the entry of its own file, and a failed call's taken entry is not put back, so the next import of
+        // the file prepares it again (the file as it is then).
+        imports: _,
+        // Set by the document thread before a call and cleared after it, whatever the call answered.
+        offload: _,
         // Settings and the persistence environment: a call changes them only through deferred effects, which a failed
         // call never applies.
         env: _,
@@ -171,9 +233,19 @@ fn every_session_field_is_classified_against_the_rollback() {
         // never committed, so no committed revision reads it.
         thumbs: _,
         selection_checked: _,
+        // What the window reported it draws with: no command writes it (06 §6.9).
+        display_device: _,
         // Written only by `scene_bone_preview` after its dry run, outside any call; keyed by element and pose, and read
         // only while the element's stamp is the kept one, so a kept entry is never read for another skin or pose.
         outline_previews: _,
+        // Written only by the window's `fx_preview`, outside any call; a call drops it at most, and a failed one that
+        // did leaves the view on the document, which is what the call left.
+        fx_hold: _,
+        // Rendered frames of committed documents: a commit drops those it reaches, which a failed call never comes to.
+        // One that failed after it cleared them or lowered their budget leaves fewer, and each is rendered again.
+        previews: _,
+        // Written only by the window's `fx_preview` and ended by the release that names it, both outside a call's stage.
+        fx_press: _,
     } = Session::default();
 }
 
@@ -201,6 +273,8 @@ fn every_project_and_agent_hub_field_is_classified_against_the_rollback() -> Out
         store: _,
         // Set when the project is opened; never changed by a call.
         generation: _,
+        // Written only beside a view's scene answer, outside any call; each entry holds the documents it is of.
+        particle_views: _,
     } = OpenProject::new(doc, None, false);
     let crate::agents::AgentHub {
         // Restored by the `Rollback`.

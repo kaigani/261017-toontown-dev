@@ -1,0 +1,13 @@
+{
+ "kind": "toontown.c72b.held-views",
+ "platform": "win32",
+ "backends": [
+  "webgl2",
+  "webgpu"
+ ],
+ "fallback": false,
+ "bound": 2,
+ "seconds": 79.7,
+ "rows": 10,
+ "failures": []
+}

@@ -329,6 +329,9 @@ fn seeded_script_profile_receipt() {
     }
     let bytes = canonical(&h);
     let hash: String = Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect();
+    // Receipts recorded again under ruling G-70 item 1: `3ac983b0` (M7 C7.3a, ruling G-48 item 1) gave the sample
+    // document's three particle blocks `maxParticles` 0, the only change (document 96d1e8f5... to 345eef2d...; the
+    // events and their hash unchanged; `release-project` saved again by a release run).
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../reviews/evidence/M4-C4.2b-r2");
     std::fs::create_dir_all(&root).unwrap();
     let profile = if cfg!(debug_assertions) { "debug" } else { "release" };

@@ -11,7 +11,9 @@
 import type { MenuGroup } from '../shell/contextMenuModel';
 import { cellDialogCommand, type CellDialog, type CellDialogItem } from '../xsheet/cellDialogs';
 import { pasteAsNewDrawings } from '../xsheet/menus';
-import { CELL_BASED, loopable, PARENTABLE, TRANSFORMABLE, type TimelineRow } from './model';
+import { isEffect, KEYED_EFFECTS } from '../effects/effectRow';
+import { NO_CURVE } from '../effects/particleModel';
+import { blockAt, CELL_BASED, loopable, PARENTABLE, TRANSFORMABLE, type TimelineRow } from './model';
 
 /** The dialogs a menu item opens (view note section 7). */
 export type TimelineDialog =
@@ -64,15 +66,67 @@ export const ADD_TYPES: readonly { readonly type: string; readonly label: string
   { type: 'particleImpact', label: 'Particle Impact' },
 ];
 
-const EFFECT_TYPES = new Set([
-  'colourTransform',
-  'clipping',
-  'dropShadow',
-  'blur',
-  'shake',
-  'particleNature',
-  'particleImpact',
-]);
+/** A particle effect's blocks at a frame (06 §3.8.2; design note reviews/M7-design-particles-window.md §7), by the names
+ *  its page gives them: the block there split, or one added after the last; and the block there removed. */
+function blockGroup(prefix: string, row: TimelineRow, frame: number): MenuGroup {
+  const last = row.blocks?.at(-1);
+  const at = blockAt(row, frame);
+  const params = { effectId: row.elementId, frame };
+  return {
+    label: 'Blocks',
+    items: last
+      ? [
+          {
+            id: `${prefix}.splitBlock`,
+            label: frame === last.end + 1 ? 'Add Block' : 'Split Block Here',
+            command: 'fx.block.add',
+            params,
+          },
+          {
+            id: `${prefix}.removeBlock`,
+            label: at ? `Remove Block (${String(at.start)} to ${String(at.end)})` : 'Remove Block',
+            command: 'fx.block.remove',
+            params,
+          },
+        ]
+      : [],
+  };
+}
+
+/** The function editor on an effect's first curve; a block's values have none, and the item says so. */
+const functionEditorItem = (row: TimelineRow) => {
+  const channel = KEYED_EFFECTS.get(row.type);
+  const params = { nodeId: row.elementId };
+  return {
+    id: 'timeline.row.functionEditor',
+    label: 'Function Editor',
+    command: 'anim.functionEditor.open',
+    ...(typeof channel === 'string' ? { params: { ...params, channel } } : { params, unavailable: NO_CURVE }),
+  };
+};
+
+const addItems = (id: string, effects: boolean) =>
+  ADD_TYPES.filter((t) => isEffect(t.type) === effects).map((t) => ({
+    id: `${id}.${t.type}`,
+    label: t.label,
+    command: 'element.create',
+    params: { type: t.type },
+  }));
+
+/** The toolbar's Add (04 line 226: "an add control listing every element type", effects included: 06 line 137). */
+export const addMenu = (): TimelineMenu => ({
+  groups: [
+    { label: 'Elements', items: addItems('timeline.addMenu', false) },
+    { label: 'Effects', items: addItems('timeline.addMenu', true) },
+  ],
+  dialogs: [],
+});
+
+/** The toolbar's quick-add for an effect (04 line 226): which one is the only question. */
+export const addEffectMenu = (): TimelineMenu => ({
+  groups: [{ items: addItems('timeline.addEffectMenu', true) }],
+  dialogs: [],
+});
 
 /** The row context (04 line 704): the clicked row `row`, the rows the Timeline shows `rows`, the selected rows. */
 /**
@@ -293,10 +347,30 @@ export function rowMenu(
         },
       ],
     },
+    blockGroup('timeline.row', row, currentFrame),
     {
       label: 'Effect parameters',
       items: [
-        ...(EFFECT_TYPES.has(row.type)
+        // An effect with parameters that can be animated (06 §4.1, M7 design note 5 §4): its keyframe at the current
+        // frame, and its first one in the function editor, whose list has the others.
+        ...(KEYED_EFFECTS.has(row.type)
+          ? [
+              {
+                id: 'timeline.row.addEffectKey',
+                label: 'Add Keyframe',
+                command: 'fx.keyframe.add',
+                params: { effectId: id, frame: currentFrame },
+              },
+              {
+                id: 'timeline.row.removeEffectKey',
+                label: 'Remove Keyframe',
+                command: 'fx.keyframe.remove',
+                params: { effectId: id, frame: currentFrame },
+              },
+              functionEditorItem(row),
+            ]
+          : []),
+        ...(isEffect(row.type)
           ? [
               {
                 // A toggle: the kernel completes `visible` to the next state and reports the current one.
@@ -617,14 +691,17 @@ export function cellMenu(
         {
           id: 'timeline.cell.addKey',
           label: 'Add Keyframe',
-          command: 'anim.key.add',
-          params: { nodeIds: [id], frame },
+          // An effect's keyframe holds its parameters together (06 §4.1; M7 design note 5 §4).
+          ...(KEYED_EFFECTS.has(row.type)
+            ? { command: 'fx.keyframe.add', params: { effectId: id, frame } }
+            : { command: 'anim.key.add', params: { nodeIds: [id], frame } }),
         },
         {
           id: 'timeline.cell.removeKey',
           label: 'Remove Keyframe',
-          command: 'anim.key.remove',
-          params: { nodeIds: [id], frame },
+          ...(KEYED_EFFECTS.has(row.type)
+            ? { command: 'fx.keyframe.remove', params: { effectId: id, frame } }
+            : { command: 'anim.key.remove', params: { nodeIds: [id], frame } }),
         },
         {
           id: 'timeline.cell.constant',
@@ -660,6 +737,7 @@ export function cellMenu(
         ...keyItems,
       ],
     },
+    blockGroup('timeline.cell', row, frame),
     {
       // 07 §6: the sound items, owned by M8 (Fit Sound has no command yet).
       label: 'Sound',
@@ -692,7 +770,7 @@ export function cellMenu(
           },
         ]
       : [];
-  return { groups, dialogs, cellDialogs };
+  return { groups: groups.filter((g) => g.items.length > 0), dialogs, cellDialogs };
 }
 
 /** The ruler context (04 line 706, 09 line 85). */

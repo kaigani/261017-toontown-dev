@@ -885,3 +885,202 @@ describe('a row drag where its drop does nothing (F-130 item 7)', () => {
     });
   });
 });
+
+describe('another project (ruling G-47 item 1)', () => {
+  it('a preview held for a revision of the project before goes with it', async () => {
+    const h = await timeline({});
+    h.handlers['timing_gesture'] = (p) =>
+      p['phase'] === 'press'
+        ? { grabId: 1, target: { kind: 'bar', row: 0, element: 'el_bob' } }
+        : {
+            plan: { commands: [['element.bar.move', {}]] },
+            envelopes: [{ status: 'ok', result: {}, documentRev: 90 }],
+          };
+    const tracks = el('timeline.tracks');
+    await act(async () => {
+      fireEvent.pointerDown(tracks, { button: 0, buttons: 1, pointerId: 1, clientX: 10, clientY: 5 });
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    act(() => {
+      fireEvent.pointerMove(tracks, { buttons: 1, pointerId: 1, clientX: 90, clientY: 5 });
+    });
+    await waitFor(() => {
+      expect(tracks.dataset['ttPreview']).toBe('bar');
+    });
+    await act(async () => {
+      fireEvent.pointerUp(tracks, { button: 0, pointerId: 1, clientX: 90, clientY: 5 });
+      await new Promise((r) => setTimeout(r, 30));
+    });
+    expect(tracks.dataset['ttPreview']).toBe('bar'); // no read is at revision 90 yet
+    h.event('project.opened', {});
+    await waitFor(() => {
+      expect(tracks.dataset['ttPreview']).toBe('');
+    });
+  });
+});
+
+describe("a particle effect's blocks on the tracks (06 §3.8.2; M7 C7.3b)", () => {
+  const SNOW = {
+    ...BOB,
+    elementId: 'el_snow',
+    name: 'Snowfall',
+    type: 'particleNature',
+    bar: { start: 1, end: 24, loops: 1 },
+    blocks: [
+      { blockId: 'b1', start: 1, end: 8, type: 'snow' },
+      { blockId: 'b2', start: 9, end: 24, type: 'rain' },
+    ],
+  };
+  const over = (x: number, y = 8) => {
+    const tracks = el('timeline.tracks');
+    fireEvent.pointerMove(tracks, { pointerId: 1, clientX: x, clientY: y });
+    return [tracks.title, tracks.style.cursor];
+  };
+
+  it('the pointer names the block and its frames, and shows what a drag would size', async () => {
+    await timeline({}, () => [SNOW, BOB]);
+    await waitFor(() => {
+      // 16 px a frame: the line is at 128, frame 5 in the middle of the first block.
+      expect(over(72)).toEqual(['Snow, frames 1 to 8', '']);
+    });
+    expect(over(126)).toEqual(['Snow, frames 1 to 8', 'ew-resize']);
+    expect(over(200)).toEqual(['Rain, frames 9 to 24', '']);
+    expect(over(1), 'the start of the bar').toEqual(['Snow, frames 1 to 8', 'ew-resize']);
+    expect(over(200, 30), 'another row').toEqual(['', '']);
+  });
+
+  it('a dragged line holds its preview, and what it did to keyframes is on the status line', async () => {
+    const h = await timeline({}, () => [SNOW, BOB]);
+    const said: unknown[] = [];
+    const heard = (e: Event) => said.push((e as CustomEvent).detail);
+    window.addEventListener('tt-status-line', heard);
+    h.handlers['timing_gesture'] = (p) =>
+      p['phase'] === 'press'
+        ? { grabId: 1, target: { kind: 'blockEdge', row: 0, element: 'el_snow', block: 'b2', frame: 9 } }
+        : {
+            plan: { commands: [['fx.block.set', { blockId: 'b2', values: { firstFrame: 5 } }]] },
+            envelopes: [
+              {
+                status: 'ok',
+                result: {},
+                documentRev: 2,
+                warnings: [{ code: 'fx.keyframesDropped', message: 'keyframe 7 is gone' }],
+              },
+            ],
+          };
+    try {
+      const tracks = el('timeline.tracks');
+      await act(async () => {
+        fireEvent.pointerDown(tracks, { button: 0, buttons: 1, pointerId: 1, clientX: 126, clientY: 8 });
+        await new Promise((r) => setTimeout(r, 0));
+      });
+      act(() => {
+        fireEvent.pointerMove(tracks, { buttons: 1, pointerId: 1, clientX: 62, clientY: 8 });
+      });
+      await waitFor(() => {
+        expect(tracks.dataset['ttPreview']).toBe('blockEdge');
+      });
+      await act(async () => {
+        fireEvent.pointerUp(tracks, { button: 0, pointerId: 1, clientX: 62, clientY: 8 });
+        await new Promise((r) => setTimeout(r, 30));
+      });
+      expect(JSON.stringify(said)).toContain('Keyframe 7 is gone.');
+    } finally {
+      window.removeEventListener('tt-status-line', heard);
+    }
+  });
+});
+
+describe('the toolbar adds elements (04 line 226; ruling G-47 item 5)', () => {
+  const open = async (button: string, menu: string) => {
+    const h = await timeline({});
+    await waitFor(() => {
+      expect((el(button) as HTMLButtonElement).disabled).toBe(false);
+    });
+    fireEvent.click(el(button));
+    await waitFor(() => el(menu));
+    return h;
+  };
+  const items = (menu: string) =>
+    [...el(menu).querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].map((x) => x.dataset['ttLabel']);
+  const created = (h: ScriptedHost) =>
+    h.sent.filter((x) => x.command === 'element.create' && !x.dryRun).map((x) => x.params);
+  const EFFECTS = [
+    'Colour Transform',
+    'Clipping',
+    'Drop Shadow',
+    'Blur',
+    'Shake',
+    'Particle Nature',
+    'Particle Impact',
+  ];
+
+  it('Add lists every element type, effects too', async () => {
+    const h = await open('timeline.add', 'timeline.addMenu');
+    expect(items('timeline.addMenu')).toEqual([
+      'Drawing',
+      'Annotation',
+      'Image',
+      'Sound',
+      'Media',
+      'Peg',
+      'Camera',
+      'Skeleton',
+      ...EFFECTS,
+    ]);
+    const snow = el('timeline.addMenu.timeline.addMenu.particleNature');
+    await waitFor(() => {
+      expect(snow.getAttribute('aria-disabled')).not.toBe('true');
+    });
+    fireEvent.click(snow);
+    await waitFor(() => {
+      expect(created(h)).toEqual([{ type: 'particleNature' }]);
+    });
+  });
+
+  it('quick-adds stand beside it: a drawing, a peg, a parent peg, an effect', async () => {
+    const h = await open('timeline.addEffect', 'timeline.addEffectMenu');
+    expect(items('timeline.addEffectMenu')).toEqual(EFFECTS);
+    fireEvent.click(el('timeline.add.drawing'));
+    fireEvent.click(el('timeline.add.peg'));
+    await waitFor(() => {
+      expect(created(h)).toEqual([{ type: 'drawing' }, { type: 'peg' }]);
+    });
+    expect(el('timeline.addParentPeg')).toBeTruthy();
+  });
+
+  it('an effect made here brings its page forward and says where it shows; a drawing does neither', async () => {
+    const h = await open('timeline.add', 'timeline.addMenu');
+    const pages: unknown[] = [];
+    const heard = (e: Event) => pages.push((e as CustomEvent).detail);
+    window.addEventListener('tt-properties-page', heard);
+    try {
+      h.handlers['element.create'] = (p) => ({
+        ...(ok({ elementIds: ['el_new'] }) as object),
+        warnings: p['type'] === 'blur' ? [{ code: 'fx.notVisibleInDrawingMode', message: 'm' }] : [],
+      });
+      fireEvent.click(el('timeline.add.drawing'));
+      await waitFor(() => {
+        expect(created(h)).toHaveLength(1);
+      });
+      await quiet(h);
+      expect(pages).toEqual([]);
+      if (!document.querySelector('[data-tt-id="timeline.addMenu"]')) fireEvent.click(el('timeline.add'));
+      const blur = await waitFor(() => {
+        const b = el('timeline.addMenu.timeline.addMenu.blur');
+        expect(b.getAttribute('aria-disabled')).not.toBe('true');
+        return b;
+      });
+      fireEvent.click(blur);
+      await waitFor(() => {
+        expect(pages).toEqual(['element']);
+      });
+      // A panel in another window is asked through the host.
+      expect(h.sent.filter((x) => x.command === 'properties_page').map((x) => x.params)).toEqual([
+        { page: 'element' },
+      ]);
+    } finally {
+      window.removeEventListener('tt-properties-page', heard);
+    }
+  });
+});

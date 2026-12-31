@@ -277,12 +277,13 @@ async def last_activity(session: ClientSession, tool: str) -> dict:
     return max(mine, key=lambda e: e.get("seq", 0)) if mine else {}
 
 
-def launch(app: str, user: Path, discovery: Path) -> subprocess.Popen:
+def launch(app: str, user: Path, discovery: Path, extra: list[str] | None = None) -> subprocess.Popen:
+    """`extra`: more arguments of the application's own (a canvas back end, M7 ruling G-67 item 2)."""
     if discovery.exists():
         discovery.unlink()
     log = open(discovery.with_suffix(".log"), "ab")
     proc = subprocess.Popen(
-        [app, "--user-dir", str(user), "--mcp-http", "127.0.0.1:0", "--mcp-discovery", str(discovery)],
+        [app, "--user-dir", str(user), "--mcp-http", "127.0.0.1:0", "--mcp-discovery", str(discovery), *(extra or [])],
         stdout=log,
         stderr=subprocess.STDOUT,
     )

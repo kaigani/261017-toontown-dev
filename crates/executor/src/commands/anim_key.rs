@@ -14,8 +14,8 @@ use tt_model::entities::element::{Element, ElementType, FovMode};
 use tt_registry::{CommandError, command};
 
 use super::anim_common::{
-    ChannelEdit, channel_names, check_channel, check_value, data_of, default_shape, emit_changed, frame_invalid,
-    frame_of, key_frame, new_key, node, node_id, nodes, scene_frame, transformable, unsupported,
+    ChannelEdit, also_changed, channel_names, check_channel, check_value, data_of, default_shape, emit_changed,
+    frame_invalid, frame_of, key_frame, new_key, node, node_id, nodes, scene_frame, transformable, unsupported,
 };
 use super::anim_function::{edit_path, motion_frames, pose_value, put_key};
 use super::anim_path::{key_exists, put_motion_key, remove_point, retime_velocity};
@@ -213,7 +213,7 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
                             let v = if *e.element_type() == ElementType::Bone {
                                 bone_value(&mut ev, id, channel, scene)?
                             } else {
-                                pose_value(&data, channel, f)
+                                pose_value(e, &data, channel, f)
                             };
                             // A key holds a value of the channel's domain (SI-101), as every other key writer checks: a
                             // frame where the curve passes outside it (a scale through 0) takes no key.
@@ -228,7 +228,7 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
                 out.push(AddedKeys { node_id: id.as_str().to_owned(), frame: tidy(scene), channels: keyed });
             }
         }
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         edits.push((data, edit));
     }
     changes.stage(cx)?;
@@ -240,7 +240,8 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
 
 // ----- anim.key.remove ----------------------------------------------------------------------------------------------
 
-/// `anim.key.remove` parameters.
+/// `anim.key.remove` parameters. On an effect the keyframe goes: the keys of every animatable
+/// parameter at the frame are removed (06 §2.10); `alsoChanged` names those not given.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct KeyRemoveParams {
@@ -260,9 +261,13 @@ pub(crate) struct KeyRemoveParams {
 
 /// `{removed}`.
 #[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct KeyRemoveResult {
     /// Keys removed.
     removed: u32,
+    /// The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    also_changed: Option<Vec<String>>,
 }
 
 #[command(
@@ -322,7 +327,7 @@ pub(crate) fn anim_key_remove(cx: &mut Cx, p: KeyRemoveParams) -> Result<KeyRemo
                 }
             }
         }
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         edits.push((data, edit, id.clone()));
     }
     changes.stage(cx)?;
@@ -332,7 +337,7 @@ pub(crate) fn anim_key_remove(cx: &mut Cx, p: KeyRemoveParams) -> Result<KeyRemo
             cx.warn("anim.pathEndConverted", w.clone(), vec![id.as_str().to_owned()]);
         }
     }
-    Ok(KeyRemoveResult { removed: as_u32(removed) })
+    Ok(KeyRemoveResult { removed: as_u32(removed), also_changed: also_changed(edits.iter().map(|(_, e, _)| e)) })
 }
 
 // ----- anim.key.list ------------------------------------------------------------------------------------------------
@@ -447,7 +452,8 @@ pub(crate) fn anim_key_list(cx: &mut Cx, p: KeyListParams) -> Result<KeyListResu
 
 // ----- anim.key.move ------------------------------------------------------------------------------------------------
 
-/// `anim.key.move` parameters.
+/// `anim.key.move` parameters. On an effect the keyframe moves: the keys of every animatable parameter
+/// at the frame go along (06 §2.10); `alsoChanged` names those not given.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct KeyMoveParams {
@@ -468,6 +474,9 @@ pub(crate) struct KeyMoveParams {
 pub(crate) struct KeyMoveResult {
     node_id: String,
     to_frame: i64,
+    /// The effect's other functions that changed with it: its keyframes hold every parameter together (06 §2.10).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    also_changed: Option<Vec<String>>,
 }
 
 #[command(
@@ -484,6 +493,14 @@ pub(crate) fn anim_key_move(cx: &mut Cx, p: KeyMoveParams) -> Result<KeyMoveResu
     let doc = cx.document()?.clone();
     let id = node_id(cx, &p.node_id)?;
     let e = node(&doc, &id)?;
+    // A particle effect's keyframes are its blocks' (06 §3.8.4): no channels, and all values of one together.
+    if e.blocks().is_some() {
+        if let Some(c) = p.channels.iter().flatten().next() {
+            return Err(unsupported(c, e, "a block's keyframe holds all its values together"));
+        }
+        super::fx_block_values::move_key(cx, id.as_str(), p.from_frame, p.to_frame)?;
+        return Ok(KeyMoveResult { node_id: id.as_str().to_owned(), to_frame: p.to_frame, also_changed: None });
+    }
     let mut budget = Budget::new("moving keyframes");
     let data = data_of(&doc, &id, &mut budget)?;
     let from = key_frame(&data, p.from_frame as f64)?;
@@ -577,10 +594,10 @@ pub(crate) fn anim_key_move(cx: &mut Cx, p: KeyMoveParams) -> Result<KeyMoveResu
         edit.touch(to);
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
-    Ok(KeyMoveResult { node_id: id.as_str().to_owned(), to_frame: p.to_frame })
+    Ok(KeyMoveResult { node_id: id.as_str().to_owned(), to_frame: p.to_frame, also_changed: also_changed([&edit]) })
 }
 
 // ----- anim.segment.set ---------------------------------------------------------------------------------------------
@@ -672,7 +689,7 @@ pub(crate) fn anim_segment_set(cx: &mut Cx, p: SegmentSetParams) -> Result<Segme
                 touched.push(c.clone());
             }
         }
-        edit.stage(&mut changes)?;
+        edit.stage(cx, &mut changes)?;
         edits.push((data, edit));
     }
     changes.stage(cx)?;
@@ -823,7 +840,7 @@ pub(crate) fn anim_segment_uniform_apply(cx: &mut Cx, p: UniformParams) -> Resul
         done.push(c.clone());
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes)?;
+    edit.stage(cx, &mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(UniformResult { node_id: id.as_str().to_owned(), channels: done })

@@ -1,0 +1,224 @@
+[
+ {
+  "name": "particles under a peg (webgl2)",
+  "file": "webgl2-particles-under-a-peg",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 20
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 203,
+  "controlOver": 86781,
+  "ok": true
+ },
+ {
+  "name": "particles under a mirrored peg (webgl2)",
+  "file": "webgl2-particles-under-a-mirrored-peg",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 36
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 1,
+  "over": 0,
+  "worstAnywhere": 1,
+  "controlWorst": 200,
+  "controlOver": 85683,
+  "ok": true
+ },
+ {
+  "name": "particles, slider flatten alpha (webgl2)",
+  "file": "webgl2-particles,-slider-flatten-alpha",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 61
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 134,
+  "controlOver": 36030,
+  "ok": true
+ },
+ {
+  "name": "particles, slider colour multiply (webgl2)",
+  "file": "webgl2-particles,-slider-colour-multiply",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 87
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 192,
+  "controlOver": 36343,
+  "ok": true
+ },
+ {
+  "name": "particles, shadow inside (webgl2)",
+  "file": "webgl2-particles,-shadow-inside",
+  "kind": "shadow",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 104
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "shade": null,
+  "ground": [
+   240,
+   232,
+   208
+  ],
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 1,
+  "over": 0,
+  "worstAnywhere": 1,
+  "controlWorst": 223,
+  "controlOver": 75569,
+  "ok": true
+ },
+ {
+  "name": "particles under a peg (webgpu)",
+  "file": "webgpu-particles-under-a-peg",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 17
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 1,
+  "over": 0,
+  "worstAnywhere": 1,
+  "controlWorst": 203,
+  "controlOver": 86781,
+  "ok": true
+ },
+ {
+  "name": "particles under a mirrored peg (webgpu)",
+  "file": "webgpu-particles-under-a-mirrored-peg",
+  "kind": "move",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 34
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 1,
+  "over": 0,
+  "worstAnywhere": 1,
+  "controlWorst": 200,
+  "controlOver": 85683,
+  "ok": true
+ },
+ {
+  "name": "particles, slider flatten alpha (webgpu)",
+  "file": "webgpu-particles,-slider-flatten-alpha",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 62
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 134,
+  "controlOver": 36032,
+  "ok": true
+ },
+ {
+  "name": "particles, slider colour multiply (webgpu)",
+  "file": "webgpu-particles,-slider-colour-multiply",
+  "kind": "slider",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 89
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 192,
+  "controlOver": 36344,
+  "ok": true
+ },
+ {
+  "name": "particles, shadow inside (webgpu)",
+  "file": "webgpu-particles,-shadow-inside",
+  "kind": "shadow",
+  "effects": {
+   "shows": "tree",
+   "label": null,
+   "drawn": 108
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "shade": null,
+  "ground": [
+   240,
+   232,
+   208
+  ],
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 1,
+  "over": 0,
+  "worstAnywhere": 1,
+  "controlWorst": 223,
+  "controlOver": 75568,
+  "ok": true
+ }
+]

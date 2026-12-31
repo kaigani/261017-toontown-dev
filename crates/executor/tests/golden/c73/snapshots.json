@@ -1,0 +1,752 @@
+{
+  "builtin.celestial.fireBurst.heavy": [
+    "88b6c1d15f365ebe",
+    "0674fd59368f13f3",
+    "fe9418ad28479f50"
+  ],
+  "builtin.celestial.fireBurst.light": [
+    "65d2e2356a706088",
+    "a88aa041f807c96a",
+    "9f1ecd8d5afe8729"
+  ],
+  "builtin.celestial.fireBurst.normal": [
+    "5d4145f0cc75135e",
+    "2ab44e6f97ae335b",
+    "2d17bbff16d09be4"
+  ],
+  "builtin.celestial.lightBurst.heavy": [
+    "d524a0834038300e",
+    "c9f2fc00b51f63a2",
+    "9474a0491b14fbbf"
+  ],
+  "builtin.celestial.lightBurst.light": [
+    "54a22b4693fc8dc4",
+    "49e8b321c0898447",
+    "00c4abfe50f2cb04"
+  ],
+  "builtin.celestial.lightBurst.normal": [
+    "3b451a25034902ad",
+    "7f2977986974cf00",
+    "29ccc2268359fc6a"
+  ],
+  "builtin.celestial.meteorRain.heavy": [
+    "f97cabe938b8596c",
+    "c744a29dabef33ab",
+    "bd6c6a1b8b357f01"
+  ],
+  "builtin.celestial.meteorRain.light": [
+    "fb66b0fc6dccbeef",
+    "7605a4e28cf56e99",
+    "308101b664c17af5"
+  ],
+  "builtin.celestial.meteorRain.normal": [
+    "9685b0495a8616b7",
+    "214d6ab6d8a7ce32",
+    "a6b48b35cff91f70"
+  ],
+  "builtin.cloud.bushes": [
+    "729981e2e8166d63",
+    "78043c020326904e",
+    "28580fe25738b40b"
+  ],
+  "builtin.cloud.fogBank": [
+    "8c2565aae48148d4",
+    "9d01a91f9e02c239",
+    "a95e903ca503b43d"
+  ],
+  "builtin.cloud.forest": [
+    "7a2019b71c945dca",
+    "88ccd5ea54d9c896",
+    "ef2ec992986f0cea"
+  ],
+  "builtin.cloud.glows": [
+    "7f5191c5eb9f4b73",
+    "a4d0ffe82a9c2f9e",
+    "56b225163157733b"
+  ],
+  "builtin.cloud.heavy": [
+    "ceafe81fc9b87b26",
+    "4b309d2ce8a4c408",
+    "f7ded4136fec08f9"
+  ],
+  "builtin.cloud.light": [
+    "8fa94e77975d9f09",
+    "181ac797b50993de",
+    "4e54ca3afad6d8bc"
+  ],
+  "builtin.cloud.night": [
+    "83cccd72f0a2f378",
+    "2577bcc92c145a70",
+    "13eaa2c4b0c34109"
+  ],
+  "builtin.cloud.normal": [
+    "83cccd72f0a2f378",
+    "2577bcc92c145a70",
+    "13eaa2c4b0c34109"
+  ],
+  "builtin.cloud.overcast": [
+    "880e35658e8c6046",
+    "f4e495aa57d1cef4",
+    "afd55ac2f792048f"
+  ],
+  "builtin.cloud.racing": [
+    "870c7d14ee91bd8e",
+    "3d5b71b4ad9f3fbd",
+    "ae442e536da0ef28"
+  ],
+  "builtin.cloud.rays": [
+    "fd758e21af32479d",
+    "36d06fd287f8f69c",
+    "f71d2266515800d3"
+  ],
+  "builtin.cloud.smoke": [
+    "a6f0726ca28f771e",
+    "869173f2a4dce08a",
+    "3b611862837faa34"
+  ],
+  "builtin.cloud.steam": [
+    "d1b0a9fc1c9eba99",
+    "19a2ba0ff55de546",
+    "097bce208dd510e0"
+  ],
+  "builtin.cloud.storm": [
+    "79dff8997ecfcde8",
+    "4c88481ea1ae3599",
+    "9cd2228e96f645f0"
+  ],
+  "builtin.cloud.wisps": [
+    "8d68f8ad37136631",
+    "84a36d2ab932f7f3",
+    "663ebbbaceb6f359"
+  ],
+  "builtin.eruption.coins": [
+    "1b5db07d2ef9e231",
+    "75b364510896e32f",
+    "bd064190b1e8c00e"
+  ],
+  "builtin.eruption.confetti": [
+    "03289e3573b484b7",
+    "51153c82cd91aca6",
+    "593735d6b5bf6369"
+  ],
+  "builtin.eruption.geyser": [
+    "a4d6695f5892fafe",
+    "cdb6fded74aa4781",
+    "aa7994a2b0c87105"
+  ],
+  "builtin.eruption.hearts": [
+    "a40f90edf1def474",
+    "534fb7a99be8be3e",
+    "38b18a4ec1e0129c"
+  ],
+  "builtin.eruption.heavy": [
+    "3205c76c9e273fd8",
+    "ddd330626a513818",
+    "792c756072a5e981"
+  ],
+  "builtin.eruption.leaves": [
+    "3fcdb0f45835df5d",
+    "5d0e8505776a5d6c",
+    "f79ad667a23f584c"
+  ],
+  "builtin.eruption.light": [
+    "453f97f2ba2367e6",
+    "63b337a7fa34b3fa",
+    "d69da67fd123abe9"
+  ],
+  "builtin.eruption.lights": [
+    "1b5db07d2ef9e231",
+    "75b364510896e32f",
+    "f36c442e48722e5a"
+  ],
+  "builtin.eruption.normal": [
+    "f65eb722e645c39d",
+    "7b00b79f99bd30bd",
+    "6fab1c4aceae55be"
+  ],
+  "builtin.eruption.petals": [
+    "fdaa7884c0a77199",
+    "bf120dcdea638f60",
+    "312cf517adf48f7d"
+  ],
+  "builtin.eruption.rocks": [
+    "3726cfce9d16568d",
+    "f5be72035c4fe4ab",
+    "00ea004f518b1997"
+  ],
+  "builtin.eruption.smoke": [
+    "1d8b8cfef52e7e1d",
+    "4143da6609555fd3",
+    "73f623255ae6887b"
+  ],
+  "builtin.eruption.sparks": [
+    "7d0e535b7d6b5d11",
+    "5ae256919cfb4735",
+    "d4546c7587ec398f"
+  ],
+  "builtin.eruption.stars": [
+    "a40f90edf1def474",
+    "534fb7a99be8be3e",
+    "38b18a4ec1e0129c"
+  ],
+  "builtin.eruption.sweets": [
+    "a40f90edf1def474",
+    "534fb7a99be8be3e",
+    "22853f80b76031fd"
+  ],
+  "builtin.explosion.blast.heavy": [
+    "76350bc8714612ea",
+    "124715694b52710f",
+    "84bf15b33e58024c"
+  ],
+  "builtin.explosion.blast.light": [
+    "134d706c1e7d7895",
+    "6dc65cdf7a44b2c8",
+    "8109b1b3d976a300"
+  ],
+  "builtin.explosion.blast.normal": [
+    "1ed1a44fbcc75690",
+    "69db9f6370562db4",
+    "81f691d7e07c78c5"
+  ],
+  "builtin.explosion.electricSparks.heavy": [
+    "9b5a979122e4c47c",
+    "a7b595fa5e024a10",
+    "1b8ae7120b9d11f0"
+  ],
+  "builtin.explosion.electricSparks.light": [
+    "f02239b6a3f98492",
+    "1abfb159f4e8eabe",
+    "d94559773c10fbf3"
+  ],
+  "builtin.explosion.electricSparks.normal": [
+    "301be6da31971b48",
+    "0e32b1da65b4a14c",
+    "f8882105b11b25f8"
+  ],
+  "builtin.explosion.fireworks.heavy": [
+    "74aa8e8e3d0f1d34",
+    "2cc0a33e5b738f87",
+    "3b800d5640c0f48c"
+  ],
+  "builtin.explosion.fireworks.light": [
+    "3b11d2e2cd18e391",
+    "a72fc6822573a6f4",
+    "a9a70ee5285ecf42"
+  ],
+  "builtin.explosion.fireworks.normal": [
+    "f9ce4836c0100db8",
+    "8a713b4f52f8c924",
+    "21a0171fdba1f6cb"
+  ],
+  "builtin.fire.flame.heavy": [
+    "2a9fccdccd522701",
+    "4e2af7a4ad344274",
+    "a6d6d61da191c93d"
+  ],
+  "builtin.fire.flame.light": [
+    "3945333a95e61416",
+    "eebe2f97902f250b",
+    "b178968d89b090dd"
+  ],
+  "builtin.fire.flame.normal": [
+    "d055b5761ff7eb30",
+    "a0b9c72475e69309",
+    "9de0d3df6124743e"
+  ],
+  "builtin.fire.smoke.heavy": [
+    "f5d1cfbb7e7076ea",
+    "a880d2382ca232ac",
+    "9bae627f62c34383"
+  ],
+  "builtin.fire.smoke.light": [
+    "39646349290dfcf1",
+    "e697d15456fdfdef",
+    "f16cceced059a371"
+  ],
+  "builtin.fire.smoke.normal": [
+    "8c86c30b74d7750a",
+    "2455d8d4c579f9de",
+    "93dc5cd75e0bac44"
+  ],
+  "builtin.fire.sparks.heavy": [
+    "62c46133c47d577d",
+    "71c1de7e16d564a3",
+    "644463ae07f8fbb7"
+  ],
+  "builtin.fire.sparks.light": [
+    "0b664fe167e470a7",
+    "a4fe4ebd54b702c1",
+    "06a791b49ad77587"
+  ],
+  "builtin.fire.sparks.normal": [
+    "0d8c06b84e896943",
+    "f9b29401c05a09e7",
+    "79f3e39207b0a2a0"
+  ],
+  "builtin.fog.bushes": [
+    "9661bc4c1b3d31e8",
+    "a2bbae165cd171f8",
+    "d3a6e1e98f133373"
+  ],
+  "builtin.fog.deepForest": [
+    "1a187d31547113e0",
+    "ab5d0218146772f1",
+    "f2d0a6b8340e581f"
+  ],
+  "builtin.fog.forest": [
+    "0a1798c2f18fa3d0",
+    "61b492b5337d6757",
+    "664d18101be6315a"
+  ],
+  "builtin.fog.glows": [
+    "875e9c318f461a8d",
+    "e96efa07661fbb15",
+    "38d1c9f4d1c28d24"
+  ],
+  "builtin.fog.ground": [
+    "1ff79a1c048f490a",
+    "d64193ed4b242652",
+    "15395b96229a4a54"
+  ],
+  "builtin.fog.heavy": [
+    "aa376595323a5492",
+    "d69e6f6b47c5c247",
+    "d6f90fc38bae1d69"
+  ],
+  "builtin.fog.hedge": [
+    "1450d3645e4b2b3a",
+    "82844de9570a7661",
+    "9a1763fa778c73ed"
+  ],
+  "builtin.fog.light": [
+    "6750b1c793034c6c",
+    "34dbba535ed7de04",
+    "000ee58047329cc8"
+  ],
+  "builtin.fog.mist": [
+    "55432205325da966",
+    "54a447ac052625a3",
+    "e316426b0cf16d32"
+  ],
+  "builtin.fog.normal": [
+    "f1749511b6262529",
+    "f7211deee39f84f2",
+    "8b66678dbc8ee32b"
+  ],
+  "builtin.fog.rays": [
+    "d6ff5b40823d90f2",
+    "874ea4def26b728e",
+    "a28049e9164b7650"
+  ],
+  "builtin.fog.smoke": [
+    "b26fec01d1204412",
+    "7ec5d1ee4776a7e3",
+    "aded2226b632f229"
+  ],
+  "builtin.fog.steam": [
+    "90b9b70b2170d783",
+    "211f5dfd3af40430",
+    "84cf12b6586fe9bb"
+  ],
+  "builtin.fog.thickSmoke": [
+    "bd0554cd507a203f",
+    "83bc32962090f92e",
+    "a758eb53aaccbc5a"
+  ],
+  "builtin.fog.wisps": [
+    "d2d7ab334da02c2e",
+    "657e36864630da9b",
+    "7eec6da85a73fb47"
+  ],
+  "builtin.hail.cartoon": [
+    "06d278b03ba64210",
+    "af73b3ea629d3eac",
+    "20955e7e398135fa"
+  ],
+  "builtin.hail.coins": [
+    "72c976feab52f2d2",
+    "663fe975e041e76e",
+    "b06c61ec86bc8306"
+  ],
+  "builtin.hail.confetti": [
+    "3ec61802518caedd",
+    "8410e08a24b82ca8",
+    "f25bd9d91f1a1629"
+  ],
+  "builtin.hail.hearts": [
+    "747cb4ce57500f12",
+    "92e82e022d98a999",
+    "ed5020ad7adbcb0e"
+  ],
+  "builtin.hail.heavy": [
+    "807752ef4f598fb8",
+    "13b5c68d48f890e5",
+    "527ccef724701399"
+  ],
+  "builtin.hail.ice": [
+    "867513acfa83c8b9",
+    "05b6341389ed4924",
+    "b6f8383c978f30fb"
+  ],
+  "builtin.hail.leaves": [
+    "3f312121844b4d04",
+    "174ad3720e349ad8",
+    "4d64c8cb22c5b9c4"
+  ],
+  "builtin.hail.light": [
+    "fda667b9329c7457",
+    "67fabc3ac1ff4cb9",
+    "304b83afa3cfec33"
+  ],
+  "builtin.hail.lights": [
+    "7ee8d7d79ca75ea4",
+    "a3631ab3438c341d",
+    "ece529452e590cb2"
+  ],
+  "builtin.hail.normal": [
+    "13c81edeb567f5f2",
+    "6c46bd48f96312fd",
+    "8c5d6b0482747147"
+  ],
+  "builtin.hail.pebbles": [
+    "e0455d1ffac31611",
+    "4171cfde56f0335a",
+    "e76741742b1b7ffc"
+  ],
+  "builtin.hail.petals": [
+    "bd245560a2f1237d",
+    "e6bff0d215ff2daf",
+    "7c78edbe24e52c5d"
+  ],
+  "builtin.hail.stars": [
+    "511cffab4e898fa4",
+    "6a99f25bb213d3dd",
+    "2fb9952f90ec1857"
+  ],
+  "builtin.hail.storm": [
+    "e0343a8b3af97237",
+    "71a854484cec3f8f",
+    "5cd9b1bb81c3862e"
+  ],
+  "builtin.hail.sweets": [
+    "1991c9011e5b4f09",
+    "4b504d07786e0b20",
+    "549a046e58db86e1"
+  ],
+  "builtin.magic.bubbles.heavy": [
+    "8a9732e37332b520",
+    "e1a639a558106fe1",
+    "1d2b622a6a395fe9"
+  ],
+  "builtin.magic.bubbles.light": [
+    "0352ff7ad10a694e",
+    "8f780435af856d3d",
+    "38f90ceeb32e44e2"
+  ],
+  "builtin.magic.bubbles.normal": [
+    "30e23b9379d47f2f",
+    "2cba7b7b6f2a901c",
+    "a6fb78176c8476f9"
+  ],
+  "builtin.magic.circlingStars.heavy": [
+    "c564945ec7bfae1a",
+    "05c83698cfa2ee00",
+    "620ca6b2e6dcd4b4"
+  ],
+  "builtin.magic.circlingStars.light": [
+    "660d5d1b7246204c",
+    "178de726ce04a277",
+    "df6fd2cff9cfb1ac"
+  ],
+  "builtin.magic.circlingStars.normal": [
+    "d3bc00568c4add86",
+    "6f40642626be23ab",
+    "3959e6f0a61a4c77"
+  ],
+  "builtin.magic.glitter.heavy": [
+    "5f102c7afaaf1df0",
+    "ca3fe0fafd3f9ac1",
+    "fd3705ef433369e7"
+  ],
+  "builtin.magic.glitter.light": [
+    "697b54beb46d9994",
+    "e803e7376d24c502",
+    "88047e95dd2b2004"
+  ],
+  "builtin.magic.glitter.normal": [
+    "2dad6adab7d12838",
+    "3807a65fc58e2ee6",
+    "c3ea7d9c93bd8018"
+  ],
+  "builtin.magic.radiatingStars.heavy": [
+    "1b2a49a1bfadf079",
+    "7818bc50cb1951ef",
+    "7c03f3158c164598"
+  ],
+  "builtin.magic.radiatingStars.light": [
+    "78afdcc31dda9a00",
+    "8e38c7fbfd227896",
+    "0b9b7b5e3b00de4c"
+  ],
+  "builtin.magic.radiatingStars.normal": [
+    "a99d533561fbde28",
+    "8310e5c95f6673e3",
+    "0f95b8b768e91fd2"
+  ],
+  "builtin.magic.spinningStars.heavy": [
+    "479e8f5a28a46dde",
+    "16928bfef9e3bae5",
+    "93f95804de898a45"
+  ],
+  "builtin.magic.spinningStars.light": [
+    "a1f676aa13f5edea",
+    "ff7d292e2160a5dd",
+    "7c1e8ba4f1bfd503"
+  ],
+  "builtin.magic.spinningStars.normal": [
+    "796ff5ac992bc214",
+    "95726c6780ca2746",
+    "2358ff26f5b29be6"
+  ],
+  "builtin.rain.cartoon": [
+    "a38fe13a568a7ebd",
+    "fb523923331829c2",
+    "98ba84c943dd82db"
+  ],
+  "builtin.rain.coins": [
+    "64cc418d73d65cf1",
+    "e339948e46f770d3",
+    "9401035e81373950"
+  ],
+  "builtin.rain.hearts": [
+    "64cc418d73d65cf1",
+    "e339948e46f770d3",
+    "9401035e81373950"
+  ],
+  "builtin.rain.heavy": [
+    "68a4efc0637ba0e5",
+    "5895b8e1b5728a6b",
+    "ce3a950c25e4c859"
+  ],
+  "builtin.rain.ink": [
+    "e96cb376fa8c447f",
+    "419eb90766bdb43c",
+    "f8f66f14c0872525"
+  ],
+  "builtin.rain.leaves": [
+    "b13363d6bcec59e5",
+    "9324117750d0c2cd",
+    "d7c9ef373718e7ed"
+  ],
+  "builtin.rain.light": [
+    "ac6f8fbd12eba78b",
+    "07010153b694cd67",
+    "ed586a74a279aded"
+  ],
+  "builtin.rain.lights": [
+    "0a5200c15aa2d945",
+    "c4166dea8ac939df",
+    "6991018e1325ba83"
+  ],
+  "builtin.rain.neon": [
+    "7758f0e2ba3a021f",
+    "f4a1eb6cee528e48",
+    "2e7fcbe82ed84494"
+  ],
+  "builtin.rain.normal": [
+    "8a9bb85ecccda6df",
+    "5dd2c918c8b34449",
+    "b030a72f817021f7"
+  ],
+  "builtin.rain.petals": [
+    "bc3472d64024a5d2",
+    "da85d21d8f39ae8a",
+    "d30bd3ce0656df66"
+  ],
+  "builtin.rain.splashing": [
+    "0bb4c306aaaa26e1",
+    "a01e283d7485b196",
+    "ffa027459326b672"
+  ],
+  "builtin.rain.stars": [
+    "64cc418d73d65cf1",
+    "e339948e46f770d3",
+    "9401035e81373950"
+  ],
+  "builtin.rain.storm": [
+    "1bad4c4bd7f947a2",
+    "de345d4d396056c6",
+    "73c1303d2c2b2c03"
+  ],
+  "builtin.rain.sweets": [
+    "46ea88bd750fd67b",
+    "e78f9dba2ed410c5",
+    "96a0e5e6176eafa1"
+  ],
+  "builtin.shatter.ceramic.large": [
+    "ed88f9f75e06cdec",
+    "ed47002b671e0466",
+    "ed08ff35c8f26e49"
+  ],
+  "builtin.shatter.ceramic.medium": [
+    "34d42cbb4cd7cd7c",
+    "6fa13979bad69831",
+    "41cedf623a3e081f"
+  ],
+  "builtin.shatter.ceramic.small": [
+    "bf3271f152db4158",
+    "7371f33c0b39a1bf",
+    "34c6d82cd401d4f2"
+  ],
+  "builtin.shatter.glass.large": [
+    "53ac69538652c1c2",
+    "baf7073c80c84666",
+    "a6d206d6989ca876"
+  ],
+  "builtin.shatter.glass.medium": [
+    "918698a576430865",
+    "f10c6d190337fa4a",
+    "5e7fb6b62344019d"
+  ],
+  "builtin.shatter.glass.small": [
+    "6e7487ca97df2930",
+    "c933f57bf431971b",
+    "a0d8e808fb609f87"
+  ],
+  "builtin.shatter.masonry.large": [
+    "ff39eab6920c4f03",
+    "23ee74b302295b1a",
+    "891f6d605604f82e"
+  ],
+  "builtin.shatter.masonry.medium": [
+    "4d5bceb78e7ca9aa",
+    "4d1ec76b7fb1a0a6",
+    "de3b591fe519276e"
+  ],
+  "builtin.shatter.masonry.small": [
+    "b46c168bc0d3ad53",
+    "c3f7ec36528f0c8d",
+    "2dcebed030f5e6b5"
+  ],
+  "builtin.snow.blizzard": [
+    "e80c7f58750c201c",
+    "6148de34d37aafc9",
+    "2a76931d505e8c2e"
+  ],
+  "builtin.snow.cartoon": [
+    "c4c05415b8d3f1d7",
+    "5bb6c588fda9ffc4",
+    "61cf142f27928f8f"
+  ],
+  "builtin.snow.coins": [
+    "96840eef488cad63",
+    "fa164741a100606b",
+    "338b7fd0e8321a6a"
+  ],
+  "builtin.snow.confetti": [
+    "e377a6274638ad25",
+    "1eadc3ce8e905f79",
+    "fa7a93e766c6d632"
+  ],
+  "builtin.snow.drift": [
+    "d9f169ea9b4821ae",
+    "492c317f0e55651e",
+    "70e433740bc6aa8d"
+  ],
+  "builtin.snow.hearts": [
+    "59fc050f48eada97",
+    "54445ac3205e0318",
+    "ccc72237d1be9216"
+  ],
+  "builtin.snow.heavy": [
+    "ad75253a85de5177",
+    "ecc6d9ada5e98446",
+    "141a42826b53eb91"
+  ],
+  "builtin.snow.leaves": [
+    "a08f9615f848ddf9",
+    "4410f1dd7368d197",
+    "5c1ebad1e8d11e57"
+  ],
+  "builtin.snow.light": [
+    "cb65b6a756090a8e",
+    "922ea8d904f3cb47",
+    "e91679963b723952"
+  ],
+  "builtin.snow.lights": [
+    "9b3f3548ab86c8c5",
+    "56936639f73ea4a4",
+    "3dcedba8534c181d"
+  ],
+  "builtin.snow.normal": [
+    "c4f62eedd645f484",
+    "bb78ecb219839393",
+    "191d5a211bd4ffb1"
+  ],
+  "builtin.snow.petals": [
+    "585b3d513c78f3a2",
+    "1f7c94d5f2b9c194",
+    "6a4341eb8a2b842a"
+  ],
+  "builtin.snow.soft": [
+    "79af5a947892ab84",
+    "9ba93d8381b04993",
+    "8493bb2faa720e29"
+  ],
+  "builtin.snow.stars": [
+    "9b3f3548ab86c8c5",
+    "56936639f73ea4a4",
+    "3dcedba8534c181d"
+  ],
+  "builtin.snow.sweets": [
+    "96840eef488cad63",
+    "fa164741a100606b",
+    "338b7fd0e8321a6a"
+  ],
+  "builtin.splash.mud.large": [
+    "74a4a2bc2ba56655",
+    "e12995fe11c8d634",
+    "2b8aa3e3e9a625fe"
+  ],
+  "builtin.splash.mud.medium": [
+    "57a6cc278d619eb1",
+    "1c469f17fb58dacd",
+    "969c74889bb4c6d9"
+  ],
+  "builtin.splash.mud.small": [
+    "d7d569e87ac75cd5",
+    "da63ea223dfa4386",
+    "89e8cd2065e42e45"
+  ],
+  "builtin.splash.slime.large": [
+    "928ae28a1279a696",
+    "ab876b653af61624",
+    "dcd6dc41111d9b9d"
+  ],
+  "builtin.splash.slime.medium": [
+    "a3e1cb639d501b7b",
+    "b09125e9d6d768ce",
+    "8d6c5a1e5d824755"
+  ],
+  "builtin.splash.slime.small": [
+    "ad8f1b3f3c213f02",
+    "c77b2895eb1db38f",
+    "97b1475b91e3ea29"
+  ],
+  "builtin.splash.water.large": [
+    "038a4326f49c75dc",
+    "52becd1272ff0f9c",
+    "37d0e62a2cce892a"
+  ],
+  "builtin.splash.water.medium": [
+    "24f24f1b367b4f8a",
+    "0627efbd983e2c9d",
+    "64d6233ff40a9d9e"
+  ],
+  "builtin.splash.water.small": [
+    "d7d569e87ac75cd5",
+    "da63ea223dfa4386",
+    "89e8cd2065e42e45"
+  ]
+}

@@ -100,7 +100,16 @@ fn t4_a_drawing_built_by_gestures_encodes_to_the_committed_corpus_bytes() {
         "the pencil line is stroke geometry"
     );
     corpus("drawing.ttrd", &p.bytes);
-    let mut text = serde_json::to_string_pretty(&to_json(&d)).unwrap();
+    let mut v = to_json(&d);
+    // The objects' tags (§4.5), on the records that carry one.
+    let (_, paints) = tt_render::canvas::decode_painted(&p.bytes).unwrap();
+    assert!(paints.textures.is_empty(), "no texture in the fixture");
+    for (r, flag) in v["records"].as_array_mut().unwrap().iter_mut().zip(&paints.flags) {
+        if flag >> 1 != 0 {
+            r["tag"] = json!(flag >> 1);
+        }
+    }
+    let mut text = serde_json::to_string_pretty(&v).unwrap();
     text.push('\n');
     corpus("drawing.json", text.as_bytes());
 }

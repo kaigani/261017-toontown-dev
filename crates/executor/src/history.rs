@@ -133,12 +133,22 @@ pub(crate) struct History {
     over_bound_said: bool,
 }
 
-/// An open typing run: the step it extends, the text object and the origin typing into it.
+/// The start of a colour editor session's run key: `colourEditor/<colour>/<session>` (design note 3 §4.2).
+pub(crate) const EDITOR_RUN: &str = "colourEditor/";
+
+/// The swatch a colour editor session's run edits; `None` for a typing run.
+pub(crate) fn editor_run_colour(key: &str) -> Option<&str> {
+    key.strip_prefix(EDITOR_RUN)?.rsplit_once('/').map(|(c, _)| c)
+}
+
+/// An open run: the step it extends, the text object typed into (or the colour editor's session) and the origin.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct TypingRun {
     pub step_id: String,
     pub text_id: String,
     pub origin: String,
+    /// What a colour editor's session edits, as it was before the run's first step.
+    pub start: Option<serde_json::Value>,
 }
 
 impl History {
@@ -304,12 +314,44 @@ impl History {
     }
 
     /// Opens a run on the top step.
-    pub fn open_run(&mut self, text_id: &str, origin: &str) {
+    pub fn open_run(&mut self, text_id: &str, origin: &str, start: Option<serde_json::Value>) {
         self.run = self.top().map(|t| TypingRun {
             step_id: t.id.clone(),
             text_id: text_id.to_owned(),
             origin: origin.to_owned(),
+            start,
         });
+    }
+
+    /// What the open run's object was before it ([`TypingRun::start`]).
+    pub fn run_start(&self) -> Option<&serde_json::Value> {
+        self.run.as_ref().and_then(|r| r.start.as_ref())
+    }
+
+    /// Whether a run is open.
+    pub fn run_is_open(&self) -> bool {
+        self.run.is_some()
+    }
+
+    /// The top step of a colour editor's session takes the label of its widest edit: "Change Deformable Attribute"
+    /// names a step of that flag alone (03 §15.2).
+    pub fn widen_top_label(&mut self, label: &str) {
+        if label == "Change Deformable Attribute" {
+            return;
+        }
+        if let Some(top) = self.position.checked_sub(1).and_then(|i| self.steps.get_mut(i)) {
+            label.clone_into(&mut top.label);
+        }
+    }
+
+    /// Forgets the open run's step, which changed nothing in the end. The run was the top of the history with nothing
+    /// undone and not the saved position ([`Self::extends_run`]), so no other step and no saved state is affected.
+    pub fn drop_top(&mut self) {
+        if self.position == self.steps.len() && self.steps.pop().is_some() {
+            self.position -= 1;
+            self.bytes = self.bytes.saturating_sub(self.sizes.pop().unwrap_or(0));
+        }
+        self.run = None;
     }
 
     /// Ends the open run (a caret move, a highlight, a format change, leaving the session: design note 5 §3).

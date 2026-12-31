@@ -1,0 +1,108 @@
+{
+  "step": 3,
+  "checks": [],
+  "assertions": [
+    {
+      "check": "title main reason names Tex",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "title Tex unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "retarget main reason names Tex",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "retarget Tex unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "OK refusal stays open",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "ok Tex unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "check": "refused name valid value kept",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "ids": {
+    "pal": "pal_01K7JJN800H117R13RBCE5NNDF",
+    "day": "sty_01K7JJN801CQDTG5B29F8JC237",
+    "night": "sty_01K7JJN802KJXY4KXQDXNEE8CD",
+    "Red": "col_01K7JJN803JZRAVV5KK7KJ5Y8H",
+    "Green": "col_01K7JJN804R0VNVCVBA6RDKP16",
+    "Glass": "col_01K7JJN8057AJP5HSYV4GQ2QW2",
+    "Fade": "col_01K7JJN806E94J70ZD7AR6WH77",
+    "Glow": "col_01K7JJN807S91YKQWY087KTA64",
+    "Tex": "col_01K7JJN8086WCM6TZ69Y06ZK87",
+    "el": "el_01K7JJN8005PRRC585ZFHBSS2J",
+    "drawing": "dr_01K7JJN800KFGCQY1Q9W4Y2PGT",
+    "RedPoint": [
+      -250,
+      0
+    ],
+    "RedZone": "zn_GK8F805QZJ99JRYZW3K1HEGN7G",
+    "GreenPoint": [
+      -130,
+      0
+    ],
+    "GreenZone": "zn_V4G18HQY3P27G6T74WQ4NABFZ4",
+    "FadePoint": [
+      -10,
+      0
+    ],
+    "FadeZone": "zn_EGWRQT8MSY7GQT33Q9VZBK7S4G",
+    "GlowPoint": [
+      110,
+      0
+    ],
+    "GlowZone": "zn_9HBW459C1DN911Q8HGN319X911",
+    "TexPoint": [
+      230,
+      0
+    ],
+    "TexZone": "zn_PRMHZA4B1M5GGJY8DHG9T2MV9X"
+  },
+  "dpr": 1,
+  "dpi": 96,
+  "titleBody": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nRed\nGreen\nGlass\nFade\nGlow\nTex\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\ncolour.editRefused The edit of the colour \"Tex\" was not kept: the texture image `C:\\Users\\kaiga\\work\\review\\m7-c71b-r1\\source\\review-c71b-r3\\runtime\\assets\\gone.png` cannot be read: The system cannot find the file specified. (os error 2)",
+  "retargetBody": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nRed\nGreen\nGlass\nFade\nGlow\nTex\n\nRed: 6 uses in 1 drawing\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\ncolour.editRefused The edit of the colour \"Tex\" was not kept: the texture image `C:\\Users\\kaiga\\work\\review\\m7-c71b-r1\\source\\review-c71b-r3\\runtime\\assets\\gone.png` cannot be read: The system cannot find the file specified. (os error 2)",
+  "okBody": "Name\n\nWidth and height: 64 \u00d7 32 pixels\n\n Tile (zones painted afterwards repeat the image; off stretches it)\n Deformable by bones\nImage\nReplace image\u2026\n\nNew image: gone.png (applied at OK)\n\nthe texture image `C:\\Users\\kaiga\\work\\review\\m7-c71b-r1\\source\\review-c71b-r3\\runtime\\assets\\gone.png` cannot be read: The system cannot find the file specified. (os error 2)\n\nCancel\nOK",
+  "nameCloseBody": "D\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nColour\n\u00d7\nDefault\nRev Colours\nDay\nNight\n\u22ef\nAdd Colour\nAdd Texture\u2026\nEdit Colour\u2026\nDelete Colour\nHide Names\nRed\nGreen\nGlass\nFade\nGlow\nTex\n\nColour opened\nScene-1 \u00b7 frame 1\nAgent: mcp\ncolour.editRefused The new name of the colour \"Red\" was not kept: the name is empty",
+  "nameCloseRed": {
+    "paletteId": "pal_01K7JJN800H117R13RBCE5NNDF",
+    "index": 0,
+    "swatch": {
+      "colourId": "col_01K7JJN803JZRAVV5KK7KJ5Y8H",
+      "type": "swatch",
+      "rev": 16,
+      "name": "Red",
+      "kind": "solid",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN801CQDTG5B29F8JC237": {
+          "rgba": "#FF5200FF"
+        },
+        "sty_01K7JJN802KJXY4KXQDXNEE8CD": {
+          "rgba": "#800000FF"
+        }
+      }
+    },
+    "resolved": {
+      "rgba": "#FF5200FF"
+    }
+  }
+}

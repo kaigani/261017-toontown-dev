@@ -409,6 +409,11 @@ fn toggle_fill(
         // The Play menu's toggles (09 §2.2; M5 C5.1b).
         "playback.loop.set" => ("enabled", !s.timeline.playback.loop_on),
         "playback.forceRate.set" => ("enabled", !s.timeline.playback.force_rate),
+        // The Colour view's Show / Hide Names (03 §2.2; M7 design note 3 §2, SI-254): shown when hidden, hidden when
+        // shown; the check mark is the names' state, which an attached agent reads in the same availability answer.
+        "colour.swatchNames.set" => ("visible", !s.colour_ui.names_visible),
+        // The Colour view menu's Auto Colour Update (03 §11.3): the project's flag, on when off.
+        "colour.autoColourUpdate.set" => ("enabled", !*s.project.as_ref()?.doc.project().auto_colour_update()),
         // The Timeline toolbar's solo mode, a toggle (04 line 604; M5 C5.1b): on when off, off when on.
         "element.solo.set" => ("enabled", s.timeline.solo.is_none()),
         // The Timeline contexts' toggles (04 line 708; M5 ruling E-49): one effect's parameter rows, the sound
@@ -421,6 +426,8 @@ fn toggle_fill(
         "timeline.soundWaveforms.set" => ("enabled", s.timeline.waveforms_off),
         // The scene views' display options, peg-only mode and snap last keyframe (05 §4, §6.1, §6.5; M6 C6.1).
         "anim.display.allPegs.set" => ("enabled", !ui.drawing().staging.all_pegs),
+        // Effects in Views (05 line 376; 06 §2.9): one state with `anim.display.get`'s `effects` (SI-226, F-44).
+        "fx.allEffects.set" => ("enabled", !ui.drawing().staging.effects),
         "anim.display.pivotPath.set" => ("enabled", !ui.drawing().staging.pivot_path),
         "anim.display.pegGhosts.set" => ("enabled", !ui.drawing().staging.peg_ghosts),
         "anim.display.arms.set" => ("enabled", !ui.drawing().staging.arms),
@@ -568,11 +575,16 @@ pub struct Availability {
 /// implemented), then, for a complete reference, the common addressing check of the point-taking commands
 /// (`crate::addressing::check`, the conversion the pipeline makes first) and the command's declared precheck, the same
 /// function the pipeline runs before the handler. Nothing else of the pipeline runs; a panicking precheck is contained.
+///
+/// An incomplete reference (`dialog`: a person enters the rest, 01 §0) is asked of its precheck too, and only a refusal of
+/// a parameter it already gives counts (its `pointer`): nothing a person enters changes that one, so the item is
+/// disabled before the dialog opens (Rename of a built-in preset; ruling G-47 item 8).
 fn unavailable(
     registry: &tt_registry::Registry,
     cx: &crate::cx::Cx,
     command_id: &str,
-    params: Option<&Value>,
+    params: &Value,
+    dialog: bool,
 ) -> Option<String> {
     let Some(entry) = registry.get(command_id) else { return Some(format!("`{command_id}` is not registered")) };
     if entry.spec.kind == Kind::Event {
@@ -592,18 +604,25 @@ fn unavailable(
         return Some(format!("arrives with {owner}"));
     }
     // The common addressing check of the point-taking commands (C43A-R1-03): the conversion the call makes first.
-    if let Some(params) = params
-        && let Err(e) = crate::addressing::check(cx, command_id, params)
-    {
+    if !dialog && let Err(e) = crate::addressing::check(cx, command_id, params) {
         return Some(e.message);
     }
-    let (Some(pre), Some(params)) = (entry.command.and_then(|c| c.decl.precheck), params) else { return None };
+    let pre = entry.command.and_then(|c| c.decl.precheck)?;
     let any: &dyn std::any::Any = cx;
     match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| pre(any, params))) {
         Ok(Ok(())) => None,
+        Ok(Err(e)) if dialog && !names_a_given_parameter(&e, params) => None,
         Ok(Err(e)) => Some(e.message),
+        Err(_) if dialog => None,
         Err(_) => Some(format!("internal: the precheck of `{command_id}` failed unexpectedly")),
     }
+}
+
+/// Whether a refusal's `pointer` is of a parameter `params` holds.
+fn names_a_given_parameter(e: &CommandError, params: &Value) -> bool {
+    let pointer = e.details.get("pointer").and_then(Value::as_str);
+    let first = pointer.and_then(|p| p.strip_prefix('/')).and_then(|p| p.split('/').next());
+    first.is_some_and(|name| params.get(name).is_some())
 }
 
 /// References one availability request evaluates at most (ruling O-23).
@@ -649,11 +668,6 @@ fn checked_of(s: &crate::session::Session, command_id: &str, params: &Map<String
         let name = serde_json::to_value(mode).ok()?;
         return Some(name.as_str() == Some(want));
     }
-    // Effects in Views (05 line 376): `fx.allEffects.set` is M7's; until then the views show effects (`anim.display.get`'s
-    // `effects`, SI-226), and the disabled item shows that state (ruling F-47 item 1; one state, F-44).
-    if command_id == "fx.allEffects.set" {
-        return Some(true);
-    }
     toggle_fill(s, command_id, params).map(|(_, next)| !next)
 }
 
@@ -684,11 +698,10 @@ pub(crate) fn availability_in(
         _ => None,
     };
     let (params, _, dialog) = complete(registry, s, command_id, params);
-    // The static checks first; a complete reference that passes them is then asked of its handler (C41-R3-03). A
-    // reference with required parameters missing is completed by a dialog (01 §0): its refusals depend on what the
-    // user enters, so only the static checks apply to it.
-    let reason =
-        nudge_refused.or_else(|| unavailable(registry, cx, command_id, if dialog { None } else { Some(&params) }));
+    // The static checks first; a reference that passes them is then asked of its precheck (C41-R3-03). A reference with
+    // required parameters missing is completed by a dialog (01 §0): most of its refusals depend on what the user enters,
+    // so of those only a refusal of a parameter it already gives counts (ruling G-47 item 8).
+    let reason = nudge_refused.or_else(|| unavailable(registry, cx, command_id, &params, dialog));
     let label = match command_id {
         "edit.undo" => history_label(s, true),
         "edit.redo" => history_label(s, false),
@@ -917,6 +930,9 @@ fn accept_tree(stored: Option<&Rendered>, seq: Option<u64>, broadcast: u64) -> b
 /// The most samples a Record tool dots read takes: `anim.record.run`'s own ceiling (its schema; ruling F-99 item 8).
 const RECORD_SAMPLES_MAX: usize = 100_000;
 
+/// The remembered setting that holds the colour editor window's place.
+const COLOUR_EDITOR_PLACE: &str = "colourEditor.window";
+
 impl ExecutorHandle {
     /// Applies a sensor report from the desktop host (ADR-0021). Never blocks: the modal flag is shared at once, the
     /// rest is posted to the document thread and applied between requests.
@@ -1110,6 +1126,28 @@ impl ExecutorHandle {
         #[cfg(feature = "test-hooks")]
         crate::hooks::pause("thumbnails.afterSnapshot");
         Ok(self.thumbs.read(&items, &snapshot))
+    }
+
+    /// Where the colour editor's window was when it last closed, in this run or an earlier one (logical `x, y, width,
+    /// height`), as a floating panel's place is remembered (M7 ruling G-25 item 12). The editor is not a panel, so no
+    /// command sets its place: a host read of a value the host keeps with the remembered settings, never an agent's.
+    #[must_use]
+    pub fn colour_editor_place(&self) -> Option<[i64; 4]> {
+        let stored = crate::Poster(self.tx.clone())
+            .run(self.config.budget, |core| {
+                core.session().and_then(|s| s.env.settings.last_used.get(COLOUR_EDITOR_PLACE).cloned())
+            })
+            .ok()??;
+        serde_json::from_value::<[i64; 4]>(stored).ok().filter(|p| p[2] > 0 && p[3] > 0)
+    }
+
+    /// Keeps the colour editor's place for the next open and the next run ([`Self::colour_editor_place`]).
+    pub fn remember_colour_editor_place(&self, place: [i64; 4]) {
+        let _ = crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            if let Some(s) = core.session_mut() {
+                s.env.apply(crate::cx::SettingsChange::LastUsed(COLOUR_EDITOR_PLACE.to_owned(), json!(place)));
+            }
+        });
     }
 
     /// The Exposure Sheet's view state for the window (M5 C5.2b): the display options, the panels' shown state and the
@@ -1310,6 +1348,117 @@ impl ExecutorHandle {
         })?
     }
 
+    /// A press of the Edit Texture tool in a Drawing or Camera view (design note M7-design-edit-texture §3): `{view, x,
+    /// y, modifiers?}` in view pixels. The kernel records the manipulated object, its colour, kind and matrix, the
+    /// handle under the press and what a click there selects, and answers `{grabId, handle, objectId}` (`handle` and
+    /// `objectId` `null` off the manipulator); the window sends the gesture at its release with the grab id
+    /// (`pointer_in_window_grab`). `scene_abort` drops it. Never blocks past the budget.
+    ///
+    /// # Errors
+    /// `arg.invalid` for a malformed request; `project.none`; the view's refusals; `command.timeout`.
+    pub fn fill_press(&self, request: Value) -> Result<Value, CommandError> {
+        let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
+        let view =
+            request.get("view").and_then(Value::as_str).ok_or_else(|| bad("`view` is required".into()))?.to_owned();
+        let x = request.get("x").and_then(Value::as_f64).ok_or_else(|| bad("`x` is required".into()))?;
+        let y = request.get("y").and_then(Value::as_f64).ok_or_else(|| bad("`y` is required".into()))?;
+        if !(x.is_finite()
+            && y.is_finite()
+            && x.abs() <= crate::gesture::MAX_COORD
+            && y.abs() <= crate::gesture::MAX_COORD)
+        {
+            return Err(bad("the press must be within ±10,000,000 view pixels".into()));
+        }
+        let mods: Vec<crate::gesture::Modifier> = match request.get("modifiers") {
+            None | Some(Value::Null) => Vec::new(),
+            Some(m) => serde_json::from_value(m.clone()).map_err(|e| {
+                CommandError::with_details(
+                    tt_registry::codes::ARG_INVALID,
+                    format!("`modifiers`: {e}"),
+                    json!({ "pointer": "/modifiers" }),
+                )
+            })?,
+        };
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let mods = crate::gesture::Mods::of(&mods);
+            let at = crate::shell::Point { x, y };
+            let rec = core
+                .with_lent_session(|cx| crate::fill_gesture::press_in_view(cx, &view, at, mods))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let handle = rec.handle.map_or(Value::Null, crate::fill_gesture::FillHandle::to_json);
+            let object = rec.shown.as_ref().filter(|_| rec.handle.is_some()).map(|s| s.object.clone());
+            let s = core.session_mut().ok_or_else(crate::cx::no_project)?;
+            let t = &mut s.timeline;
+            t.scene_grab_seq = t.scene_grab_seq.wrapping_add(1);
+            let id = t.scene_grab_seq;
+            t.fill_grabs.insert(id, rec);
+            while t.fill_grabs.len() > crate::fill_gesture::MAX_GRABS {
+                let Some(oldest) = t.fill_grabs.keys().next().copied() else { break };
+                t.fill_grabs.remove(&oldest);
+            }
+            Ok(json!({ "grabId": id, "handle": handle, "objectId": object }))
+        })?
+    }
+
+    /// The Edit Texture tool's drag preview (design note M7-design-edit-texture §2; rulings F-62, F-131): `{view, grabId,
+    /// x, y, samples?}` answers `{commandId, matrix}`: the command a release at `{x, y}` would send (`null` for none)
+    /// and the manipulated object's matrix after it. The release's own command runs as a dry run and the matrix is read
+    /// from its staged document, so the committed matrix equals the last preview; nothing is committed. `samples` are
+    /// the stroke's view points since the press, for the click rule (ruling F-137 item 4). An unknown grab or a changed
+    /// target refuses `gesture.targetChanged`, as a release would.
+    ///
+    /// # Errors
+    /// `arg.invalid`, `gesture.targetChanged`, the command's own refusals, `command.timeout`.
+    pub fn fill_preview(&self, request: Value) -> Result<Value, CommandError> {
+        let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
+        let grab = request.get("grabId").and_then(Value::as_u64).ok_or_else(|| bad("`grabId` is required".into()))?;
+        let x = request.get("x").and_then(Value::as_f64).ok_or_else(|| bad("`x` is required".into()))?;
+        let y = request.get("y").and_then(Value::as_f64).ok_or_else(|| bad("`y` is required".into()))?;
+        if !(x.is_finite()
+            && y.is_finite()
+            && x.abs() <= crate::gesture::MAX_COORD
+            && y.abs() <= crate::gesture::MAX_COORD)
+        {
+            return Err(bad("the point must be within ±10,000,000 view pixels".into()));
+        }
+        let samples = preview_samples(request.get("samples"))?;
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let to = crate::shell::Point { x, y };
+            let press = core
+                .with_lent_session(|cx| crate::fill_gesture::grab(cx, grab))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let click = crate::gesture::is_click_path(
+                std::iter::once(press.at).chain(samples.iter().copied()).chain(std::iter::once(to)),
+            );
+            let built = core
+                .with_lent_session(|cx| crate::fill_gesture::release(cx, &press, to, click))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let shown = press.shown.clone();
+            let held = shown.as_ref().map_or(Value::Null, |s| json!(s.matrix));
+            let Some((command, params)) = built.filter(|(c, _)| c == "colour.fillMapping.set") else {
+                return Ok(json!({ "commandId": Value::Null, "matrix": held }));
+            };
+            let entry = core
+                .registry()
+                .get(&command)
+                .copied()
+                .ok_or_else(|| CommandError::internal(format!("unregistered command `{command}`")))?;
+            let env = core.run_staged(&crate::types::Origin::User, &command, entry.id(), "preview", true, |cx| {
+                crate::run::run_step(cx, &entry, params, &crate::types::InvokeOptions::default())?;
+                let m = shown.as_ref().and_then(|s| {
+                    let doc = cx.document().ok()?;
+                    let d = doc.drawing(&s.drawing)?;
+                    crate::commands::colour_edit::mapped_object(cx, d, &s.object).map(|o| o.3)
+                });
+                Ok(json!({ "commandId": command, "matrix": m }))
+            });
+            match env.error {
+                Some(e) => Err(e),
+                None => Ok(env.result.unwrap_or(Value::Null)),
+            }
+        })?
+    }
+
     /// The Motion tool's drag preview (ruling F-62; design note 6 §2): `{view, grabId, x, y}` answers `{path}`, the
     /// dragged motion point's node's path as the scene answer would draw it after a release at `{x, y}`. The release's
     /// own command runs as a dry run and the path is drawn from its staged document, so the committed path equals the
@@ -1370,6 +1519,98 @@ impl ExecutorHandle {
                 None => Ok(env.result.unwrap_or(Value::Null)),
             }
         })?
+    }
+
+    /// The value a drag on an effect's control holds before its release (M7 C7.2b; design note 5 §2): `{effectId, frame,
+    /// values}` for a parameter, `{effectId, frame, transform}` (the parameters of `fx.dropShadow.transform.set` but for
+    /// the effect) or `{effectId, frame, matrix}` for a shadow's place, or `null` to drop it. The Camera view's
+    /// scene answer shows the document as the release would leave it until the release, a change of the effect by
+    /// anyone, an undo or a redo, or another frame, scene or project; no other read sees it, and nothing is committed.
+    /// Answers `{held}`.
+    ///
+    /// `{effectId, frame, press: true}` is the drag's press (ruling G-46 item 1): it keeps the effect as it is and
+    /// answers `{held: false, press}`, the number the release names beside its call
+    /// ([`crate::InvokeOptions::effect_press`]). No value sent later moves what it is compared with.
+    ///
+    /// # Errors
+    /// `arg.invalid`; `gesture.targetChanged` (`reason: "frame"`) when the current frame is another; the command's own
+    /// refusals, after which nothing is held; `command.timeout`.
+    pub fn fx_preview(&self, request: Value) -> Result<Value, CommandError> {
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| core.hold_effect(&request))?
+    }
+
+    /// The final renderer's picture of a Camera view, for a canvas that cannot draw the effects itself (M7 design note 5
+    /// §7.4; `docs/canvas-format.md` §24.6). The list is taken on the document thread, the held value of
+    /// [`Self::fx_preview`] in it; the pixels are made while this caller waits. A newer request of the same view ends
+    /// this one.
+    ///
+    /// # Errors
+    /// `arg.invalid`, `view.notFound`; `canvas.stale` when the view has asked again; the renderer's `limit.exceeded`;
+    /// `command.timeout`.
+    pub fn canvas_picture(&self, request: crate::PictureRequest) -> Result<crate::ViewPicture, CommandError> {
+        let turn = self.pictures.newest(&request.view_id);
+        self.drawn_for_a_view("canvas_picture", &turn, move |core| core.plan_view_picture(&request))
+    }
+
+    /// The effect preview's kept picture of a frame of the current scene (M7 design note 7 §8; `docs/canvas-format.md`
+    /// §25.9): what `fx.preview.frame.get` gives an agent, not encoded. Nothing is rendered for it.
+    ///
+    /// # Errors
+    /// `project.none`; `fx.valueAboveMaximum`, `fx.valueBelowMinimum` for the frame; `fx.previewSizeUnavailable`;
+    /// `command.timeout`.
+    pub fn preview_picture(&self, request: crate::KeptRequest) -> Result<crate::KeptPicture, CommandError> {
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            core.with_lent_session(|cx| crate::commands::fx_preview::kept_picture(cx, &request))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))
+        })?
+    }
+
+    /// The places of the particles a Camera view shows (M7 design note 7 §3.2; `docs/canvas-format.md` §25.2): those of
+    /// its last scene answer's blocks, or of the one before it, by their stamps. The blocks are stepped while this
+    /// caller waits, off the document thread. A newer request of the same view ends this one.
+    ///
+    /// # Errors
+    /// `arg.invalid`; `canvas.stale` when the view shows other particles or has asked again; `limit.exceeded` past
+    /// [`crate::particle_view::MAX_PLACES`]; `command.timeout`.
+    pub fn canvas_particles(
+        &self,
+        request: crate::particle_view::PlacesRequest,
+    ) -> Result<crate::particle_view::Places, CommandError> {
+        let turn = self.pictures.newest(&format!("particles of {}", request.view_id));
+        self.drawn_for_a_view("canvas_particles", &turn, move |core| core.plan_places(&request))
+    }
+
+    /// The pictures of a particle block's sprites for a Camera view (M7 design note 7 §4.2; `docs/canvas-format.md`
+    /// §25.6): the artwork of a block of its last scene answer, or of the one before it, drawn by the final renderer
+    /// while this caller waits. A newer request of the view for the same artwork ends this one.
+    ///
+    /// # Errors
+    /// `arg.invalid`; `canvas.stale` when the view shows other particles or has asked again; `limit.exceeded` when the
+    /// sprites need more than the bytes asked for at any scale, and the renderer's; `command.timeout`.
+    pub fn canvas_sprites(
+        &self,
+        request: crate::sprite_view::SpritesRequest,
+    ) -> Result<crate::sprite_view::SpriteSheet, CommandError> {
+        let turn = self.pictures.newest(&format!("sprites {} of {}", request.sprites, request.view_id));
+        self.drawn_for_a_view("canvas_sprites", &turn, move |core| core.plan_sprites(&request))
+    }
+
+    /// Work planned on the document thread and done while this caller waits, until a newer request of the view.
+    fn drawn_for_a_view<T: 'static>(
+        &self,
+        what: &'static str,
+        turn: &crate::offload::Turn<'_>,
+        plan: impl FnOnce(&mut crate::run::Core) -> Result<crate::offload::Planned, CommandError> + Send + 'static,
+    ) -> Result<T, CommandError> {
+        let deadline = Instant::now() + self.config.budget;
+        let planned = crate::Poster(self.tx.clone()).run(self.config.budget, plan)??;
+        match self.pictures.work(what, planned, deadline, &|| turn.is_over()) {
+            Ok(made) => made.take(),
+            Err(crate::offload::Stopped::Timeout) => Err(crate::timeout(what, self.config.budget)),
+            Err(crate::offload::Stopped::Cancelled) => {
+                Err(CommandError::with_details("canvas.stale", "the view has asked for a newer picture", json!({})))
+            }
+        }
     }
 
     /// A bone tool's drag preview (design note 13 §11; ruling F-131 item 1): `{view, grabId, x, y, modifiers?,
@@ -1495,6 +1736,33 @@ impl ExecutorHandle {
         };
         crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
             core.with_lent_session(|cx| crate::commands::anim_path::motion_points_page(cx, ids))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))
+        })?
+    }
+
+    /// The page of a particle effect (design note reviews/M7-design-particles-window.md §6.1): `{effectId, frame?}`
+    /// answers the block at the frame or the nearest, its values there and what stands beside it. Nothing is changed and
+    /// no block is stepped.
+    ///
+    /// # Errors
+    /// `arg.invalid`; `fx.notFound`, `fx.wrongType`; `command.timeout`.
+    pub fn effect_page(&self, request: Value) -> Result<Value, CommandError> {
+        #[derive(serde::Deserialize)]
+        #[serde(deny_unknown_fields, rename_all = "camelCase")]
+        struct Ask {
+            effect_id: String,
+            #[serde(default)]
+            frame: Option<i64>,
+        }
+        let ask: Ask = serde_json::from_value(request).map_err(|e| {
+            CommandError::with_details(
+                tt_registry::codes::ARG_INVALID,
+                format!("an effect's page: {e}"),
+                json!({ "pointer": "" }),
+            )
+        })?;
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            core.with_lent_session(|cx| crate::commands::fx_block_page::page(cx, &ask.effect_id, ask.frame))
                 .unwrap_or_else(|| Err(crate::cx::no_project()))
         })?
     }
@@ -1645,6 +1913,7 @@ impl ExecutorHandle {
         crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
             if let Some(s) = core.session_mut() {
                 s.timeline.scene_grabs.remove(&grab);
+                s.timeline.fill_grabs.remove(&grab);
             }
         })
     }
@@ -1656,6 +1925,9 @@ impl ExecutorHandle {
     /// `gesture.targetChanged` when a target changed since the press; `command.timeout`.
     pub fn scene_abort_checked(&self, grab: u64) -> Result<(), CommandError> {
         crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            if let Some(fill) = core.session_mut().and_then(|s| s.timeline.fill_grabs.remove(&grab)) {
+                return core.with_lent_session(|cx| crate::fill_gesture::still_current(cx, &fill)).unwrap_or(Ok(()));
+            }
             let Some(press) = core.session_mut().and_then(|s| s.timeline.scene_grabs.remove(&grab)) else {
                 return Ok(());
             };

@@ -19,3 +19,5 @@ src/timeline/timeline-rows-cases.json
 # Byte copies of the kernel's Exposure Sheet layout and geometry cases (crates/executor/src), kept equal by src/xsheet/geometry.test.ts.
 src/xsheet/xsheet-layout.json
 src/xsheet/xsheet-geometry-cases.json
+# The kernel's facts of each effect type, written by a Rust test (crates/executor/tests/c72/commands.rs).
+src/test-support/effect-types.json

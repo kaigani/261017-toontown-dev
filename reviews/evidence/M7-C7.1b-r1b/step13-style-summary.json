@@ -1,0 +1,162 @@
+{
+  "drawingAndCameraSamples": {
+    "selector-at-once": {
+      "pixel": [
+        86,
+        344
+      ],
+      "rgb": [
+        255,
+        40,
+        80
+      ]
+    },
+    "hide-show": {
+      "pixel": [
+        145,
+        153
+      ],
+      "rgb": [
+        255,
+        40,
+        80
+      ]
+    },
+    "frame-back": {
+      "pixel": [
+        145,
+        153
+      ],
+      "rgb": [
+        255,
+        40,
+        80
+      ]
+    },
+    "Night-swatch-edit": {
+      "pixel": [
+        145,
+        153
+      ],
+      "rgb": [
+        255,
+        40,
+        80
+      ]
+    },
+    "camera-Night": {
+      "pixel": [
+        155,
+        153
+      ],
+      "rgb": [
+        112,
+        0,
+        0
+      ]
+    },
+    "agent-Day": {
+      "pixel": [
+        145,
+        153
+      ],
+      "rgb": [
+        255,
+        40,
+        80
+      ]
+    },
+    "agent-Night": {
+      "pixel": [
+        145,
+        153
+      ],
+      "rgb": [
+        255,
+        40,
+        80
+      ]
+    },
+    "restarted-Night": {
+      "pixel": [
+        40,
+        80
+      ],
+      "rgb": [
+        255,
+        40,
+        80
+      ]
+    },
+    "restarted-camera": {
+      "pixel": [
+        175,
+        222
+      ],
+      "rgb": [
+        112,
+        0,
+        0
+      ]
+    }
+  },
+  "scope": {
+    "paletteId": "pal_01K7JJN800VH7HD6S274VYYY97",
+    "index": 0,
+    "swatch": {
+      "colourId": "col_01K7JJN803Q79474J9P9EWAWPX",
+      "type": "swatch",
+      "rev": 18,
+      "name": "Red",
+      "kind": "solid",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN801MK3GWYS826PFP796": {
+          "rgba": "#FF2850FF"
+        },
+        "sty_01K7JJN802STA7W1WQHZJA1FNC": {
+          "rgba": "#800000FF"
+        }
+      }
+    },
+    "resolved": {
+      "rgba": "#800000FF"
+    }
+  },
+  "restartSwatch": {
+    "paletteId": "pal_01K7JJN800VH7HD6S274VYYY97",
+    "index": 0,
+    "swatch": {
+      "colourId": "col_01K7JJN803Q79474J9P9EWAWPX",
+      "type": "swatch",
+      "rev": 19,
+      "name": "Red",
+      "kind": "solid",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN801MK3GWYS826PFP796": {
+          "rgba": "#FF2850FF"
+        },
+        "sty_01K7JJN802STA7W1WQHZJA1FNC": {
+          "rgba": "#700000FF"
+        }
+      }
+    },
+    "resolved": {
+      "rgba": "#700000FF"
+    }
+  },
+  "exportExactColourCounts": {
+    "(255, 40, 80)": 0,
+    "(128, 0, 0)": 0,
+    "(112, 0, 0)": 12832
+  },
+  "exportImageToCamera": [
+    0.012499999999999999,
+    0.0,
+    0.0,
+    -0.012499999999999999,
+    -5.999999999999999,
+    3.3749999999999996
+  ]
+}

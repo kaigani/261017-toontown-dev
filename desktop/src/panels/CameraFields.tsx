@@ -22,7 +22,13 @@ type Obj = Record<string, unknown>;
 const COMMAND = 'anim.camera.set';
 const PREFIX = 'properties.camera';
 /** Events after which the camera is read again. */
-const REREAD = new Set(['anim.changed', 'doc.changed', 'element.state.changed', 'project.opened']);
+const REREAD = new Set([
+  'anim.changed',
+  'doc.changed',
+  'element.state.changed',
+  'project.opened',
+  'project.closed',
+]);
 const FOV_MODES: readonly (readonly ['static' | 'dynamic', string])[] = [
   ['static', 'Static'],
   ['dynamic', 'Dynamic (the fov channel)'],
@@ -84,7 +90,8 @@ export function CameraFields({ cameraId, frame }: { cameraId: string; frame: num
   const availability = useAvailability(refs);
 
   if (!camera) return null;
-  const enabled = enabledIn(availability({ commandId: COMMAND, params: set({ roll: camera.roll }) }));
+  const facts = availability({ commandId: COMMAND, params: set({ roll: camera.roll }) });
+  const enabled = enabledIn(facts);
   const field = (
     id: string,
     label: string,
@@ -97,7 +104,7 @@ export function CameraFields({ cameraId, frame }: { cameraId: string; frame: num
     return (
       <div key={id} className="field">
         <label>
-          {d ? `${label} (${d.unit})` : label}{' '}
+          <span className="field-label">{d ? `${label} (${d.unit})` : label}</span>{' '}
           <NumericField
             id={`${PREFIX}.${id}`}
             label={label}
@@ -117,7 +124,7 @@ export function CameraFields({ cameraId, frame }: { cameraId: string; frame: num
   return (
     <>
       <div className="field">
-        Resolution{' '}
+        <span className="field-label">Resolution</span>{' '}
         <span data-tt-role="text" data-tt-id={`${PREFIX}.resolution`}>
           {camera.resolution ? `${String(camera.resolution.w)} × ${String(camera.resolution.h)}` : '—'}
         </span>
@@ -130,11 +137,12 @@ export function CameraFields({ cameraId, frame }: { cameraId: string; frame: num
       </fieldset>
       {field('roll', 'Roll (°)', camera.roll, (v) => ({ roll: v }))}
       <label className="field">
-        FOV mode{' '}
+        <span className="field-label">FOV mode</span>{' '}
         <select
           aria-label="FOV mode"
           value={camera.fovMode}
           disabled={!enabled}
+          {...(facts?.reason ? { title: facts.reason } : {})}
           data-tt-role="field"
           data-tt-id={`${PREFIX}.fovMode`}
           data-tt-command={COMMAND}

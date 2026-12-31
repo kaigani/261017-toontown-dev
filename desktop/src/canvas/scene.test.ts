@@ -129,6 +129,65 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R28-outline-pose.json': 'entries/3/skinOutline/pose: not 16 lower-case hexadecimal digits',
     'R28-outline-skeleton.json': 'entries/3/skinOutline/skeletonId: not in skeletons',
     'R28-outline-not-outline.json': 'entries/3/skinOutline: only on an outline entry',
+    // Form 1.11 (§24; M7 C7.2b): the picture with its effects.
+    'R30-draws-form.json': 'effectOnly: only true, in a Camera view answer of form 1.11',
+    'R30-limit-beside-draws.json': 'drawsLimit: beside draws',
+    'R30-limit-unknown.json': 'drawsLimit: unknown',
+    'R30-effect-only-false.json': 'entries/0/effectOnly: only true',
+    'R31-entry-index.json': 'draws/1/entry: not an entry',
+    'R31-current-false.json': '/current: not true',
+    'R31-current-entry.json': '/current: beside an entry',
+    'R31-current-twice.json': '/current: the current drawing is an entry',
+    'R31-copy-missing.json': 'copy: not the shadows around it',
+    'R31-copy-order.json': 'copy: not the shadows around it',
+    'R31-copy-plane.json': 'copy/0/plane: a singular matrix',
+    'R31-colour-mult.json': 'draws/1/colour/mult/3: outside 0 to 1',
+    'R31-colour-add.json': 'draws/1/colour/add/2: outside -255 to 255',
+    'R32-scope.json': 'draws/0/scope: unknown',
+    'R32-effect-id.json': 'draws/0/effectId: not an id',
+    'R32-inverted.json': '/inverted: not a boolean',
+    'R32-radius.json': '/radius: outside 0 to 100',
+    'R32-angle.json': '/angle: not a finite number',
+    'R32-rgb.json': '/rgb: not an RGB8 triple',
+    'R32-opacity.json': '/opacity: outside 0 to 1',
+    'R32-matrix.json': '/matrix: a singular matrix',
+    'R32-nesting.json': 'nested deeper than 32',
+    'R33-twice.json': 'entries/2: drawn 2 times in draws, not once',
+    'R33-never.json': 'entries/2: drawn 0 times in draws, not once',
+    'R33-effect-only-in-place.json': 'draws/2/entry: effectOnly, drawn in place',
+    // Form 1.11 (§24.7): a Drop Shadow's handles.
+    'R34-form.json': 'staging/shadow: only in a Camera view answer of form 1.11 or later',
+    'R34-furniture.json': 'staging/shadow: beside furniture',
+    'R34-effect-id.json': 'staging/shadow/effectId: not an id',
+    'R34-matrix.json': 'staging/shadow/matrix: a singular matrix',
+    'R34-plane.json': 'staging/shadow/plane: a singular matrix',
+    'R34-bounds.json': 'staging/shadow/bounds: least above greatest',
+    'R34-corners.json': 'staging/shadow/corners: not four points',
+    'R34-handles.json': 'staging/shadow/handles: not a list of at most ten',
+    'R34-handle-kind.json': 'staging/shadow/handles/0/kind: unknown',
+    'R34-handle-index.json': "staging/shadow/handles/8/index: not a handle's",
+    // §24.8 (ruling G-47 item 1): the project's opening.
+    // Form 1.12 (§25.4; M7 C7.3b): a particle block's draw.
+    'R36-form.json': 'draws/0/draws/0/particles: only in an answer of form 1.12 or later',
+    'R36-not-object.json': 'draws/1/particles: not an object',
+    'R36-entry.json': 'draws/1/particles: beside an entry',
+    'R36-effect-id.json': 'draws/1/particles/effectId: not an id',
+    'R36-block-id.json': 'draws/1/particles/blockId: not an id',
+    'R36-stamp.json': 'draws/1/particles/stamp: not 16 lower-case hexadecimal digits',
+    'R36-sprites.json': 'draws/1/particles/sprites: not 16 lower-case hexadecimal digits',
+    'R36-opacity.json': 'draws/1/particles/opacity: outside 0 to 1',
+    'R36-background.json': 'draws/1/particles/background: not two colours',
+    'R36-background-colour.json': 'draws/1/particles/background/1: not an RGBA8',
+    'R36-copy.json': 'draws/0/draws/0/copy: not the shadows around it',
+    'R35-opening.json': 'opening: ',
+    // Form 1.12 (§25.8): what the selection carries.
+    'R37-form.json': 'staging/carried: only in a Camera view answer of form 1.12 or later',
+    'R37-not-array.json': 'staging/carried: not an array',
+    'R37-node-id.json': 'staging/carried/0/nodeId: empty',
+    'R37-pivot.json': 'staging/carried/0/pivot: not a point',
+    'R37-elements.json': 'staging/carried/0/elements: not an array',
+    'R37-element-id.json': 'staging/carried/0/elements/1/elementId: ',
+    'R37-nearer.json': 'staging/carried/0/elements/0/nearer: not positive',
   };
   const corrupt = readdirSync(dir('corrupt')).filter((n) => n.endsWith('.json'));
   it('has a corrupt answer for each rule R1-R7, each with the field it is refused for', () => {
@@ -278,6 +337,89 @@ describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), 
       e['matrix'] = [1, 0, 0, 1, 0, 0];
     });
     expect(() => parseSceneAnswer(older)).toThrow('kind: unknown boneRoot');
+  });
+
+  it("form 1.10 names the Edit Texture tool's manipulated object (§20.3, R29), one corpus answer per kind", () => {
+    const kinds = { linear: 'linearGradient', radial: 'radialGradient', texture: 'texture' } as const;
+    for (const [file, kind] of Object.entries(kinds)) {
+      const s = parseSceneAnswer(load('valid', `drawing-1.10-${file}.json`)).scene;
+      expect(s.sceneForm).toBe('1.10');
+      expect(s.fillMapping?.kind).toBe(kind);
+      expect(s.fillMapping?.locked).toBe(false);
+      expect(s.fillMapping?.drawingId).toMatch(/^dr_/);
+      expect(s.fillMapping?.objectId).toMatch(/^zn_/);
+    }
+    expect(parseSceneAnswer(load('valid', 'drawing-1.10-texture.json')).scene.fillMapping?.matrix).toEqual([
+      100, 0, 0, -60, 700, 360,
+    ]);
+    // Absent or null: no manipulator.
+    expect(parseSceneAnswer(load('valid', 'drawing-1.1.json')).scene.fillMapping).toBeNull();
+  });
+
+  it('R29 refuses a manipulator in an older form, in a Top view, and each member it cannot draw', () => {
+    const raw = load('valid', 'drawing-1.10-texture.json') as { scene: Record<string, unknown> };
+    const variant = (edit: (s: Record<string, unknown>, fm: Record<string, unknown>) => void) => {
+      const v = JSON.parse(JSON.stringify(raw)) as { scene: Record<string, unknown> };
+      edit(v.scene, v.scene['fillMapping'] as Record<string, unknown>);
+      return v;
+    };
+    const cases: [ReturnType<typeof variant>, string][] = [
+      [
+        variant((s) => {
+          s['sceneForm'] = '1.9';
+        }),
+        'fillMapping: only in a Drawing or Camera view answer of form 1.10 or later',
+      ],
+      [
+        variant((s) => {
+          s['fillMapping'] = [];
+        }),
+        'fillMapping: not an object',
+      ],
+      [
+        variant((_, fm) => {
+          fm['objectId'] = '';
+        }),
+        'fillMapping: an empty id',
+      ],
+      [
+        variant((_, fm) => {
+          delete fm['drawingId'];
+        }),
+        'fillMapping.drawingId: not a string',
+      ],
+      [
+        variant((_, fm) => {
+          fm['kind'] = 'solid';
+        }),
+        'fillMapping.kind: unknown solid',
+      ],
+      [
+        variant((_, fm) => {
+          fm['matrix'] = [1, 2, 2, 4, 0, 0];
+        }),
+        'fillMapping.matrix: a singular matrix',
+      ],
+      [
+        variant((_, fm) => {
+          fm['matrix'] = [1, 0, 0, 1, 0];
+        }),
+        'fillMapping.matrix: not a matrix',
+      ],
+      [
+        variant((_, fm) => {
+          fm['locked'] = 'no';
+        }),
+        'fillMapping.locked: not a boolean',
+      ],
+    ];
+    for (const [v, message] of cases) expect(() => parseSceneAnswer(v), message).toThrow(message);
+    const top = JSON.parse(JSON.stringify(load('valid', 'top-1.7.json'))) as {
+      scene: Record<string, unknown>;
+    };
+    top.scene['sceneForm'] = '1.10';
+    top.scene['fillMapping'] = raw.scene['fillMapping'];
+    expect(() => parseSceneAnswer(top)).toThrow('fillMapping: only in a Drawing or Camera view answer');
   });
 
   it('form 1.7 carries the build sequence (§16); an older form has none; 1.7 requires it', () => {

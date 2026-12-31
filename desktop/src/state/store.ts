@@ -6,7 +6,7 @@
 import type { EngineApi, EngineEvent, Envelope } from '../ipc';
 import { refKey, type Availability, type CommandRef } from '../shell/availability';
 import { noteToolFamily, resetToolFamily } from '../canvas/toolFamily';
-import { readQueue } from './readGate';
+import { readGate, readQueue, type ReadGate } from './readGate';
 
 /** A slice name and the query that fills it. */
 export const SLICES = {
@@ -43,9 +43,19 @@ export const AVAILABILITY_EVENTS: ReadonlySet<string> = new Set([
   // The scene views' display options and the per-node motion-path switches (05 §4; M6 C6.1b): their check marks and
   // the toggles' completed states (the Timeline row's path switch, View › Staging Display, the scene context menu).
   'anim.display.changed',
+  // The Play menu's check marks (ruling G-47 item 9): the range's mode, and Loop, Force Frame Rate and the rate.
+  'timeline.playbackRange.changed',
+  'shell.playbackOptions',
   // The system font list read or still being read (ruling E-43): a precheck that answered `fontsLoading` is asked again
   // (C5.1b round 1 observation; a control disabled while the fonts loaded stayed disabled until another refresh).
   'shell.fontsLoading',
+  // The Colour view's Show / Hide Names and Auto Colour Update (M7 design note 3 §2): their check marks and completed
+  // states; the current colour, which the colour controls' prechecks read.
+  'shell.colourNames',
+  'colour.current.changed',
+  'colour.swatch.changed',
+  'colour.palette.changed',
+  'colour.style.changed',
 ]);
 
 /** Which slices an engine event makes stale (01 §12.3 events). */
@@ -178,12 +188,16 @@ export function createStore(engine: EngineApi): Store {
     const asked = watched;
     try {
       const list = await engine.availability(asked);
+      const before = state.slices.availability as Record<string, Availability> | undefined;
       const map: Record<string, Availability> = {};
       list.forEach((a, i) => {
         const ref = asked[i];
-        if (ref) map[refKey(ref)] = a;
+        if (!ref) return;
+        const key = refKey(ref);
+        const old = before?.[key];
+        // An answer that says the same keeps its reference: only the surfaces it changes for render.
+        map[key] = old ? kept(old, a) : a;
       });
-      const before = state.slices.availability as Record<string, Availability> | undefined;
       const next = before === undefined ? map : kept(before, map);
       if (next !== before) set({ ...state, slices: { ...state.slices, availability: next } });
     } catch {
@@ -193,18 +207,27 @@ export function createStore(engine: EngineApi): Store {
 
   // A played frame's status-bar refresh: one in flight, the newest after it (ruling F-82 item 3).
   const frameRefresh = readQueue();
+  // Each slice's newest read is the one that counts: one begun before a notice does not undo what was read after it.
+  const sliceGates = new Map<SliceName, ReadGate>();
+  const sliceRead = (name: SliceName): (() => boolean) => {
+    const gate = sliceGates.get(name) ?? readGate('window');
+    sliceGates.set(name, gate);
+    return gate();
+  };
   const refresh = async (names: readonly SliceName[], availability = true) => {
     const unique = [...new Set(names)];
     const results = await Promise.all(
-      unique.map(async (name): Promise<[SliceName, Envelope]> => {
+      unique.map(async (name): Promise<[SliceName, Envelope, () => boolean]> => {
         const [command, params] = SLICES[name as keyof typeof SLICES];
-        return [name, await engine.run(command, params).done];
+        const live = sliceRead(name);
+        return [name, await engine.run(command, params).done, live];
       }),
     );
     const slices = { ...state.slices };
     const failed: Partial<Record<SliceName, string>> = {};
     const fresh = new Set<SliceName>();
-    for (const [name, env] of results) {
+    for (const [name, env, live] of results) {
+      if (!live()) continue;
       fresh.add(name);
       if (env.status === 'ok') {
         slices[name] = kept(state.slices[name], env.result);

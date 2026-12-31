@@ -235,6 +235,11 @@ fn stage_also(cx: &mut Cx, values: Map<String, Value>, also: Vec<String>) -> Res
     // 05 line 1317: a staging preference or display option changed (M6 C6.1; one event for every path that sets one).
     let staged: Vec<(&'static str, Value)> =
         values.iter().filter_map(|(k, v)| super::anim_display::option_of_key(k).map(|o| (o, v.clone()))).collect();
+    // 06 §8.3: seven of the renderer's options are these keys (SI-265).
+    let options: Vec<(&'static str, bool, Value)> = values
+        .iter()
+        .filter_map(|(k, v)| super::fx_view::option_of_key(k).map(|(name, restart)| (name, restart, v.clone())))
+        .collect();
     let selection_changed = values.keys().any(|k| super::anim_display::SELECTION_KEYS.iter().any(|(_, key)| key == k));
     if !values.is_empty() {
         cx.defer(Effect::Prefs(values));
@@ -242,6 +247,11 @@ fn stage_also(cx: &mut Cx, values: Map<String, Value>, also: Vec<String>) -> Res
     cx.emit("prefs.changed", json!({ "keys": keys, "source": src }));
     for (option, value) in staged {
         cx.emit("anim.display.changed", json!({ "option": option, "value": value }));
+    }
+    if !options.is_empty() {
+        let restart = options.iter().any(|(_, restart, _)| *restart);
+        let values = options.into_iter().map(|(name, _, v)| (name.to_owned(), v)).collect();
+        super::fx_view::announce(cx, &values, restart);
     }
     // Ruling F-15: the selection display is these keys; its aid event follows every path that changes one.
     if selection_changed {

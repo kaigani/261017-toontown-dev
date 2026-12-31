@@ -42,7 +42,11 @@ export function MotionRecordingPanel() {
     void engine
       .onEvent((e) => {
         const option = (e.payload as { option?: unknown } | null)?.option;
-        if ((e.name === 'anim.display.changed' && option === 'recording') || e.name === 'project.opened') {
+        if (
+          (e.name === 'anim.display.changed' && option === 'recording') ||
+          e.name === 'project.opened' ||
+          e.name === 'project.closed'
+        ) {
           reader.current();
         }
       })

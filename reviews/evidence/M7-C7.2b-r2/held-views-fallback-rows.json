@@ -1,0 +1,290 @@
+[
+ {
+  "name": "shadow inside (webgl2)",
+  "file": "webgl2-shadow-inside",
+  "kind": "shadow",
+  "effects": {
+   "shows": "picture",
+   "label": "Effects shown from the final render, not updated while you drag: they need more memory than this view may use.",
+   "drawn": 12
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "shade": [
+   32,
+   48,
+   80
+  ],
+  "ground": [
+   240,
+   232,
+   208
+  ],
+  "labels": [
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, not updated while you drag: they need more memory than this view may use."
+  ],
+  "judged": "the label",
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 0,
+  "controlOver": 0,
+  "ok": true
+ },
+ {
+  "name": "slider blur radius (webgl2)",
+  "file": "webgl2-slider-blur-radius",
+  "kind": "slider",
+  "effects": {
+   "shows": "picture",
+   "label": "Effects shown from the final render: they need more memory than this view may use.",
+   "drawn": 26
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "labels": [
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use."
+  ],
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 105,
+  "controlOver": 27828,
+  "ok": true
+ },
+ {
+  "name": "slider flatten alpha (webgl2)",
+  "file": "webgl2-slider-flatten-alpha",
+  "kind": "slider",
+  "effects": {
+   "shows": "picture",
+   "label": "Effects shown from the final render: they need more memory than this view may use.",
+   "drawn": 40
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "labels": [
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use."
+  ],
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 137,
+  "controlOver": 37609,
+  "ok": true
+ },
+ {
+  "name": "slider shadow offset (webgl2)",
+  "file": "webgl2-slider-shadow-offset",
+  "kind": "slider",
+  "effects": {
+   "shows": "picture",
+   "label": "Effects shown from the final render: they need more memory than this view may use.",
+   "drawn": 47
+  },
+  "steps": 1,
+  "backend": "webgl2",
+  "lastError": null,
+  "labels": [
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use."
+  ],
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 166,
+  "controlOver": 13674,
+  "ok": true
+ },
+ {
+  "name": "shadow inside (webgpu)",
+  "file": "webgpu-shadow-inside",
+  "kind": "shadow",
+  "effects": {
+   "shows": "picture",
+   "label": "Effects shown from the final render, not updated while you drag: they need more memory than this view may use.",
+   "drawn": 12
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "shade": [
+   32,
+   48,
+   80
+  ],
+  "ground": [
+   240,
+   232,
+   208
+  ],
+  "labels": [
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, not updated while you drag: they need more memory than this view may use."
+  ],
+  "judged": "the label",
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 0,
+  "controlOver": 0,
+  "ok": true
+ },
+ {
+  "name": "slider blur radius (webgpu)",
+  "file": "webgpu-slider-blur-radius",
+  "kind": "slider",
+  "effects": {
+   "shows": "picture",
+   "label": "Effects shown from the final render: they need more memory than this view may use.",
+   "drawn": 26
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "labels": [
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use."
+  ],
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 105,
+  "controlOver": 27828,
+  "ok": true
+ },
+ {
+  "name": "slider flatten alpha (webgpu)",
+  "file": "webgpu-slider-flatten-alpha",
+  "kind": "slider",
+  "effects": {
+   "shows": "picture",
+   "label": "Effects shown from the final render: they need more memory than this view may use.",
+   "drawn": 40
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "labels": [
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use."
+  ],
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 137,
+  "controlOver": 37609,
+  "ok": true
+ },
+ {
+  "name": "slider shadow offset (webgpu)",
+  "file": "webgpu-slider-shadow-offset",
+  "kind": "slider",
+  "effects": {
+   "shows": "picture",
+   "label": "Effects shown from the final render: they need more memory than this view may use.",
+   "drawn": 47
+  },
+  "steps": 1,
+  "backend": "webgpu",
+  "lastError": null,
+  "labels": [
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use.",
+   "Effects shown from the final render, updating: they need more memory than this view may use.",
+   "Effects shown from the final render: they need more memory than this view may use."
+  ],
+  "judged": "every pixel",
+  "pixels": 367690,
+  "worst": 0,
+  "over": 0,
+  "worstAnywhere": 0,
+  "controlWorst": 166,
+  "controlOver": 13674,
+  "ok": true
+ }
+]

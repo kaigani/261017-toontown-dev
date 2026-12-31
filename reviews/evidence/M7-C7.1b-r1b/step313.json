@@ -1,0 +1,241 @@
+{
+  "step": 313,
+  "checks": [],
+  "assertions": [],
+  "restarted-Night": {
+    "view": "drawingView",
+    "mapping": [
+      0.5,
+      0.0,
+      0.0,
+      -0.5,
+      165.0,
+      80.5
+    ],
+    "samples": {
+      "Red": {
+        "pixel": [
+          40,
+          80
+        ],
+        "rgb": [
+          255,
+          40,
+          80
+        ]
+      },
+      "Green": {
+        "pixel": [
+          100,
+          80
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade": {
+        "pixel": [
+          160,
+          80
+        ],
+        "rgb": [
+          32,
+          128,
+          255
+        ]
+      },
+      "Glow": {
+        "pixel": [
+          220,
+          80
+        ],
+        "rgb": [
+          251,
+          251,
+          251
+        ]
+      },
+      "Tex": {
+        "pixel": [
+          280,
+          80
+        ],
+        "rgb": [
+          128,
+          128,
+          64
+        ]
+      }
+    },
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800E12PN8D8WDPMW8R2",
+          "rev": 22,
+          "bucket": -1
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": true
+      },
+      "viewType": "drawing",
+      "overlay": false,
+      "coloursDrawn": 1,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 4910660,
+      "lastError": null
+    },
+    "capture": "step313-restarted-Night.png"
+  },
+  "restarted-camera": {
+    "view": "cameraView",
+    "mapping": [
+      0.96,
+      0.0,
+      0.0,
+      -0.96,
+      415.0000000000001,
+      221.50000000000006
+    ],
+    "samples": {
+      "Red": {
+        "pixel": [
+          175,
+          222
+        ],
+        "rgb": [
+          112,
+          0,
+          0
+        ]
+      },
+      "Green": {
+        "pixel": [
+          290,
+          222
+        ],
+        "rgb": [
+          0,
+          255,
+          0
+        ]
+      },
+      "Fade": {
+        "pixel": [
+          405,
+          222
+        ],
+        "rgb": [
+          127,
+          0,
+          128
+        ]
+      },
+      "Glow": {
+        "pixel": [
+          521,
+          222
+        ],
+        "rgb": [
+          249,
+          249,
+          249
+        ]
+      },
+      "Tex": {
+        "pixel": [
+          636,
+          222
+        ],
+        "rgb": [
+          128,
+          128,
+          64
+        ]
+      }
+    },
+    "summary": {
+      "backend": "webgl2",
+      "generation": 0,
+      "drawings": [
+        {
+          "id": "dr_01K7JJN800E12PN8D8WDPMW8R2",
+          "rev": 22,
+          "bucket": 0
+        }
+      ],
+      "failures": [],
+      "gesture": null,
+      "selection": {
+        "objects": 0,
+        "handles": 0,
+        "points": 0,
+        "pivot": false
+      },
+      "viewType": "camera",
+      "overlay": false,
+      "camera": {
+        "frame": true,
+        "pivots": 0,
+        "boxes": 0,
+        "otherCameras": 0,
+        "handles": 0
+      },
+      "cameraFrame": [
+        [
+          -160.9999999999999,
+          -102.49999999999994
+        ],
+        [
+          991.0000000000001,
+          545.5
+        ]
+      ],
+      "coloursDrawn": 2,
+      "drawn": 1,
+      "residentDrawings": 1,
+      "residentBytes": 33867220,
+      "lastError": null
+    },
+    "capture": "step313-restarted-camera.png"
+  },
+  "restartedSwatch": {
+    "paletteId": "pal_01K7JJN800VH7HD6S274VYYY97",
+    "index": 0,
+    "swatch": {
+      "colourId": "col_01K7JJN803Q79474J9P9EWAWPX",
+      "type": "swatch",
+      "rev": 19,
+      "name": "Red",
+      "kind": "solid",
+      "deformable": false,
+      "values": {
+        "sty_01K7JJN801MK3GWYS826PFP796": {
+          "rgba": "#FF2850FF"
+        },
+        "sty_01K7JJN802STA7W1WQHZJA1FNC": {
+          "rgba": "#700000FF"
+        }
+      }
+    },
+    "resolved": {
+      "rgba": "#700000FF"
+    }
+  },
+  "afterHistory": {
+    "entries": [],
+    "position": 0,
+    "cleanPosition": 0,
+    "total": 0
+  }
+}

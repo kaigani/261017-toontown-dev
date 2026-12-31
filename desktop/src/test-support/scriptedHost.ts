@@ -9,6 +9,9 @@ export interface Sent {
   readonly params: Record<string, unknown>;
   readonly dryRun: boolean;
   readonly token: string | null;
+  /** The colour editor's session a `run_command` named (ruling G-34 item 1). */
+  readonly editorSession?: number;
+  readonly effectPress?: number;
 }
 
 export type Handler = (params: Record<string, unknown>, sent: Sent) => unknown;
@@ -100,6 +103,13 @@ export interface ScriptedHost extends HostTransport {
   };
   /** Answers to `pick_path` (null: cancelled). */
   picked: string | null;
+  /** The colour editor's target the host answers (`colour_editor_target`), and how many times the window said done. */
+  editorTarget: unknown;
+  /** The presses of effects' sliders so far: the last one's number. */
+  presses: number;
+  editorDone: number;
+  /** What the editor told the main window was refused (`colour_editor_refused`). */
+  editorRefused: Record<string, unknown>[];
   /** `canvas_scene` answers by view id (a missing view refuses, as a host without that canvas would). */
   scenes: Record<string, unknown>;
   /** `agent_acting`'s answer (D-86 item 2): the agents' running requests and the notice number they reflect. */
@@ -153,6 +163,10 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
         ? { enabled: false, reason: 'there is nothing to undo' }
         : { enabled: true },
     picked: null,
+    editorTarget: null,
+    presses: 0,
+    editorDone: 0,
+    editorRefused: [],
     scenes: {},
     acting: { seq: 0, acting: [] },
     token: '0123456789abcdef0123456789abcdef0123456789abcdef',
@@ -245,6 +259,8 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
             params: (json['params'] ?? {}) as Record<string, unknown>,
             dryRun: (json['options'] as { dryRun?: boolean } | undefined)?.dryRun === true,
             token: typeof json['requestToken'] === 'string' ? json['requestToken'] : null,
+            ...(typeof json['editorSession'] === 'number' ? { editorSession: json['editorSession'] } : {}),
+            ...(typeof json['effectPress'] === 'number' ? { effectPress: json['effectPress'] } : {}),
           };
           host.sent.push(sent);
           const h = host.handlers[sent.command];
@@ -373,7 +389,10 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
         case 'function_plot':
         case 'scene_path_preview':
         case 'record_dots':
-        case 'motion_points': {
+        case 'motion_points':
+        case 'effect_page':
+        case 'fill_press':
+        case 'fill_preview': {
           // The animation window's host reads (design note 10 §2): recorded in `sent`, answered by a test's handler
           // (else refused, as a read the test did not script).
           const sent: Sent = { command, params: json, dryRun: false, token: null };
@@ -381,6 +400,37 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
           const h = host.handlers[command];
           return h ? Promise.resolve(h(json, sent)) : Promise.reject(new Error(`no handler for ${command}`));
         }
+        case 'fx_preview': {
+          // An effect's held value (M7 design note 5 §2): recorded in `sent`, answered by a test's handler (a kernel
+          // that takes it, when there is none).
+          const sent: Sent = { command, params: json, dryRun: false, token: null };
+          host.sent.push(sent);
+          const h = host.handlers[command];
+          const press = (json['value'] as { press?: unknown } | null)?.press === true;
+          if (press) host.presses += 1;
+          return Promise.resolve(h ? h(json, sent) : press ? { held: false, press: host.presses } : {});
+        }
+        case 'colour_preview': {
+          // The colour preview relay (M7 design note 3 §2): recorded in `sent`, then sent on to every listener, as the
+          // host emits it to every window.
+          host.sent.push({ command, params: json, dryRun: false, token: null });
+          for (const h of listeners.get('colour-preview') ?? []) h(JSON.stringify(json));
+          return Promise.resolve({});
+        }
+        case 'properties_page': {
+          // The Properties page relay (ruling G-47 item 10): recorded, then sent on to every listener as the host does.
+          host.sent.push({ command, params: json, dryRun: false, token: null });
+          for (const h of listeners.get('properties-page') ?? []) h(JSON.stringify(json));
+          return Promise.resolve({});
+        }
+        case 'colour_editor_target':
+          return Promise.resolve(host.editorTarget);
+        case 'colour_editor_refused':
+          host.editorRefused.push(json);
+          return Promise.resolve({});
+        case 'colour_editor_done':
+          host.editorDone += 1;
+          return Promise.resolve({});
         case 'restart_engine':
           host.restarts += 1;
           host.generation += 1;

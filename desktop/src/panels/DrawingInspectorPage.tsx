@@ -51,6 +51,7 @@ export function DrawingInspectorPage() {
   const current =
     drawings.find((d) => frame !== null && d.exposures.some((w) => w.from <= frame && frame <= w.to)) ?? null;
   const gate = useReadGate();
+  const thumbGate = useReadGate();
   const refresh = useCallback(() => {
     const live = gate();
     void engine
@@ -78,6 +79,8 @@ export function DrawingInspectorPage() {
     let stopped = false;
     void engine
       .onEvent((e) => {
+        // The picture is of the old project's drawing.
+        if (e.name === 'project.opened' || e.name === 'project.closed') setThumb(null);
         if (
           e.name === 'draw.drawing.changed' ||
           e.name === 'doc.changed' ||
@@ -102,7 +105,8 @@ export function DrawingInspectorPage() {
   const shown = browse !== null ? (drawings[browse] ?? null) : current;
   useEffect(() => {
     if (!preview || !shown) return;
-    let live = true;
+    const live = thumbGate();
+    let wanted = true;
     void engine
       .run('draw.drawing.render', {
         drawingId: shown.id,
@@ -112,13 +116,13 @@ export function DrawingInspectorPage() {
       })
       .done.then((env) => {
         const png = obj(env.result)['png'];
-        if (live) setThumb(env.status === 'ok' && typeof png === 'string' ? png : null);
+        if (wanted && live()) setThumb(env.status === 'ok' && typeof png === 'string' ? png : null);
       })
       .catch(() => undefined);
     return () => {
-      live = false;
+      wanted = false;
     };
-  }, [engine, preview, shown]);
+  }, [engine, thumbGate, preview, shown]);
   const previewRef = { commandId: 'draw.inspectorPreview.set', params: { visible: !preview } };
   const availability = useAvailability([previewRef]);
 
@@ -139,7 +143,7 @@ export function DrawingInspectorPage() {
         {element.name} · frames {exposure.join(', ')}
       </p>
       <NameField key={current.id} drawing={current} />
-      <label>
+      <label className="check-field">
         <input
           type="checkbox"
           checked={preview}
@@ -164,8 +168,11 @@ export function DrawingInspectorPage() {
         />
       )}
       {drawings.length > 0 && (
-        <label title={drawings.length > 1 ? undefined : 'The element has one drawing: nothing to browse.'}>
-          Browse
+        <label
+          className="field"
+          title={drawings.length > 1 ? undefined : 'The element has one drawing: nothing to browse.'}
+        >
+          <span className="field-label">Browse</span>{' '}
           <input
             type="range"
             min={0}
@@ -217,8 +224,8 @@ function NameField({ drawing }: { drawing: Drawing }) {
       });
   };
   return (
-    <label>
-      Name
+    <label className="field">
+      <span className="field-label">Name</span>{' '}
       <input
         value={draft}
         data-tt-role="textField"

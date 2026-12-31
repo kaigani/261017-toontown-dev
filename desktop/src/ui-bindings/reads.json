@@ -19,7 +19,13 @@
           "desktop/src/timeline/TimelinePanel.tsx",
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
+        "colour.current.get": ["desktop/src/colour/useColourPanel.ts"],
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
+        "colour.palette.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.palette.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.sceneStyles.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.style.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.swatch.list": ["desktop/src/colour/useColourPanel.ts"],
         "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
@@ -28,6 +34,13 @@
           "desktop/src/timeline/TimelinePanel.tsx",
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
+        "fx.preview.options.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "fx.preview.status.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "fx.renderer.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/prefs/PreferencesDialog.tsx"
+        ],
+        "fx.types.list": ["desktop/src/effects/EffectToolButtons.tsx"],
         "job.list": ["desktop/src/shell/StatusBar.tsx"],
         "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "playback.state.get": ["desktop/src/shell/Toolbars.tsx"],
@@ -53,7 +66,11 @@
           "desktop/src/panels/ToolOptionsPage.tsx"
         ],
         "tool.list": ["desktop/src/shell/Toolbars.tsx"],
-        "tool.options.get": ["desktop/src/panels/TextPanel.tsx", "desktop/src/panels/ToolOptionsPage.tsx"],
+        "tool.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/panels/TextPanel.tsx",
+          "desktop/src/panels/ToolOptionsPage.tsx"
+        ],
         "tool.pen.list": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/panels/PenPanel.tsx",
@@ -75,8 +92,8 @@
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "xsheet.exposures.get": [
           "desktop/src/timeline/TimelinePanel.tsx",
-          "desktop/src/xsheet/ExposureSheetPanel.tsx",
-          "desktop/src/xsheet/ElementListPanel.tsx"
+          "desktop/src/xsheet/ElementListPanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ]
       }
     },
@@ -94,11 +111,24 @@
         "anim.tool.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/shell/Toolbars.tsx"],
         "anim.view.get": ["desktop/src/panels/ViewChrome.tsx"],
         "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
+        "colour.current.get": ["desktop/src/colour/useColourPanel.ts"],
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
+        "colour.palette.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.palette.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.sceneStyles.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.style.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.swatch.list": ["desktop/src/colour/useColourPanel.ts"],
         "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
         "edit.selection.get": ["desktop/src/canvas/CanvasView.tsx"],
+        "fx.preview.options.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "fx.preview.status.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "fx.renderer.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/prefs/PreferencesDialog.tsx"
+        ],
+        "fx.types.list": ["desktop/src/effects/EffectToolButtons.tsx"],
         "job.list": ["desktop/src/shell/StatusBar.tsx"],
         "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "prefs.get": [
@@ -116,7 +146,11 @@
           "desktop/src/panels/ToolOptionsPage.tsx"
         ],
         "tool.list": ["desktop/src/shell/Toolbars.tsx"],
-        "tool.options.get": ["desktop/src/panels/TextPanel.tsx", "desktop/src/panels/ToolOptionsPage.tsx"],
+        "tool.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/panels/TextPanel.tsx",
+          "desktop/src/panels/ToolOptionsPage.tsx"
+        ],
         "tool.pen.list": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/panels/PenPanel.tsx",
@@ -281,7 +315,11 @@
           "desktop/src/panels/PenPanel.tsx",
           "desktop/src/panels/ToolOptionsPage.tsx"
         ],
-        "tool.options.get": ["desktop/src/panels/TextPanel.tsx", "desktop/src/panels/ToolOptionsPage.tsx"],
+        "tool.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/panels/TextPanel.tsx",
+          "desktop/src/panels/ToolOptionsPage.tsx"
+        ],
         "tool.pen.list": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/panels/PenPanel.tsx",
@@ -323,7 +361,11 @@
           "desktop/src/panels/PenPanel.tsx",
           "desktop/src/panels/ToolOptionsPage.tsx"
         ],
-        "tool.options.get": ["desktop/src/panels/TextPanel.tsx", "desktop/src/panels/ToolOptionsPage.tsx"],
+        "tool.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/panels/TextPanel.tsx",
+          "desktop/src/panels/ToolOptionsPage.tsx"
+        ],
         "tool.pen.list": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/panels/PenPanel.tsx",
@@ -365,7 +407,11 @@
           "desktop/src/panels/PenPanel.tsx",
           "desktop/src/panels/ToolOptionsPage.tsx"
         ],
-        "tool.options.get": ["desktop/src/panels/TextPanel.tsx", "desktop/src/panels/ToolOptionsPage.tsx"],
+        "tool.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/panels/TextPanel.tsx",
+          "desktop/src/panels/ToolOptionsPage.tsx"
+        ],
         "tool.pen.list": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/panels/PenPanel.tsx",
@@ -407,7 +453,11 @@
           "desktop/src/panels/PenPanel.tsx",
           "desktop/src/panels/ToolOptionsPage.tsx"
         ],
-        "tool.options.get": ["desktop/src/panels/TextPanel.tsx", "desktop/src/panels/ToolOptionsPage.tsx"],
+        "tool.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/panels/TextPanel.tsx",
+          "desktop/src/panels/ToolOptionsPage.tsx"
+        ],
         "tool.pen.list": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/panels/PenPanel.tsx",
@@ -449,7 +499,11 @@
           "desktop/src/panels/PenPanel.tsx",
           "desktop/src/panels/ToolOptionsPage.tsx"
         ],
-        "tool.options.get": ["desktop/src/panels/TextPanel.tsx", "desktop/src/panels/ToolOptionsPage.tsx"],
+        "tool.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/panels/TextPanel.tsx",
+          "desktop/src/panels/ToolOptionsPage.tsx"
+        ],
         "tool.pen.list": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/panels/PenPanel.tsx",
@@ -491,7 +545,11 @@
           "desktop/src/panels/PenPanel.tsx",
           "desktop/src/panels/ToolOptionsPage.tsx"
         ],
-        "tool.options.get": ["desktop/src/panels/TextPanel.tsx", "desktop/src/panels/ToolOptionsPage.tsx"],
+        "tool.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/panels/TextPanel.tsx",
+          "desktop/src/panels/ToolOptionsPage.tsx"
+        ],
         "tool.pen.list": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/panels/PenPanel.tsx",
@@ -527,7 +585,11 @@
         "project.presets.list": ["desktop/src/state/store.ts"],
         "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "project.recovery.list": ["desktop/src/state/store.ts"],
-        "tool.options.get": ["desktop/src/panels/TextPanel.tsx", "desktop/src/panels/ToolOptionsPage.tsx"],
+        "tool.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/panels/TextPanel.tsx",
+          "desktop/src/panels/ToolOptionsPage.tsx"
+        ],
         "ui.statusBar.get": ["desktop/src/state/store.ts"],
         "ui.theme.list": ["desktop/src/state/store.ts"],
         "ui.tips.list": ["desktop/src/state/store.ts"],
@@ -558,7 +620,11 @@
     "viewContextMenu:drawing": {
       "description": "viewContextMenu:drawing",
       "reads": {
-        "tool.options.get": ["desktop/src/panels/TextPanel.tsx", "desktop/src/panels/ToolOptionsPage.tsx"]
+        "tool.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/panels/TextPanel.tsx",
+          "desktop/src/panels/ToolOptionsPage.tsx"
+        ]
       }
     },
     "loadReport": {
@@ -578,18 +644,35 @@
           "desktop/src/timeline/TimelinePanel.tsx",
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
+        "colour.current.get": ["desktop/src/colour/useColourPanel.ts"],
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
+        "colour.palette.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.palette.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.sceneStyles.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.style.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.swatch.list": ["desktop/src/colour/useColourPanel.ts"],
         "doc.loadReport.get": ["desktop/src/shell/LoadReportWindow.tsx"],
+        "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
         "element.get": [
           "desktop/src/timeline/TimelinePanel.tsx",
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
+        "fx.preview.options.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "fx.preview.status.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "fx.renderer.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/prefs/PreferencesDialog.tsx"
+        ],
         "playback.state.get": ["desktop/src/shell/Toolbars.tsx"],
         "prefs.get": ["desktop/src/timeline/TimelinePanel.tsx"],
         "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "project.recovery.list": ["desktop/src/state/store.ts"],
+        "timeline.frameLabel.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
         "timeline.playbackRange.get": ["desktop/src/timeline/TimelinePanel.tsx"],
         "timeline.rows.list": ["desktop/src/timeline/TimelinePanel.tsx"],
         "tool.active.get": [
@@ -598,7 +681,11 @@
           "desktop/src/panels/ToolOptionsPage.tsx"
         ],
         "tool.list": ["desktop/src/shell/Toolbars.tsx"],
-        "tool.options.get": ["desktop/src/panels/TextPanel.tsx", "desktop/src/panels/ToolOptionsPage.tsx"],
+        "tool.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/panels/TextPanel.tsx",
+          "desktop/src/panels/ToolOptionsPage.tsx"
+        ],
         "tool.pen.list": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/panels/PenPanel.tsx",
@@ -695,7 +782,11 @@
           "desktop/src/panels/PenPanel.tsx",
           "desktop/src/panels/ToolOptionsPage.tsx"
         ],
-        "tool.options.get": ["desktop/src/panels/TextPanel.tsx", "desktop/src/panels/ToolOptionsPage.tsx"],
+        "tool.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/panels/TextPanel.tsx",
+          "desktop/src/panels/ToolOptionsPage.tsx"
+        ],
         "tool.pen.list": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/panels/PenPanel.tsx",
@@ -783,8 +874,8 @@
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "xsheet.exposures.get": [
           "desktop/src/timeline/TimelinePanel.tsx",
-          "desktop/src/xsheet/ExposureSheetPanel.tsx",
-          "desktop/src/xsheet/ElementListPanel.tsx"
+          "desktop/src/xsheet/ElementListPanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ]
       }
     },
@@ -1062,6 +1153,422 @@
         "workspace.get": ["desktop/src/state/store.ts"],
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
       }
+    },
+    "float:colour": {
+      "description": "the Colour panel in a floating window (03 §2; M7 C7.1b, design note 3 §3): the palette list, the current palette with its swatches, the current colour and the scene's styles, and the store's slices",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "colour.current.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.palette.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.palette.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.sceneStyles.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.style.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.swatch.list": ["desktop/src/colour/useColourPanel.ts"],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
+    "dialog:New Palette": {
+      "description": "the New Palette dialog (03 §3.1; M7 C7.1b): every palette's name, hidden ones included, for a first name none has",
+      "reads": {
+        "colour.palette.list": ["desktop/src/colour/colourFlows.tsx"]
+      }
+    },
+    "dialog:Rename Palette": {
+      "description": "the Rename Palette dialog (03 §3.3; M7 C7.1b), from the Colour panel's menu: the palette list for the current name",
+      "reads": {
+        "colour.palette.list": ["desktop/src/colour/colourFlows.tsx"]
+      }
+    },
+    "dialog:Rename Style": {
+      "description": "the Rename Style dialog (03 §4.3; M7 C7.1b), from the Colour panel's menu: the palette list for the style's current name",
+      "reads": {
+        "colour.palette.list": ["desktop/src/colour/colourFlows.tsx"]
+      }
+    },
+    "dialog:Export Palette": {
+      "description": "the Export Palette chooser (03 §3.7; M7 C7.1b), from the Colour panel's menu: the palette list it offers",
+      "reads": {
+        "colour.palette.list": ["desktop/src/colour/colourFlows.tsx"]
+      }
+    },
+    "dialog:Replace Uses of a Colour": {
+      "description": "the Replace Uses dialog (03 §16.3; M7 C7.1b), from the Colour panel's menu: the current palette's swatches to pick from",
+      "reads": {
+        "colour.palette.get": ["desktop/src/colour/colourFlows.tsx"],
+        "colour.palette.list": ["desktop/src/colour/colourFlows.tsx"]
+      }
+    },
+    "dialog:Missing Colours": {
+      "description": "the Missing Colours dialog (03 §16.3; M7 C7.1b), from the Colour panel's menu: the colours drawings use that no palette holds",
+      "reads": {
+        "colour.missing.list": ["desktop/src/colour/colourFlows.tsx"]
+      }
+    },
+    "colourEditor": {
+      "description": "the colour editor's own window (03 §6; M7 C7.1b, design note 3 §4): the edited swatch, and the store's slices",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "colour.swatch.get": ["desktop/src/colour/useColourEditor.ts"],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
+    "colourEditor:gradient": {
+      "description": "the colour editor's own window on a gradient (design note 3 §4.3): the gradient bar, as the colourEditor surface",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "colour.swatch.get": ["desktop/src/colour/useColourEditor.ts"],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
+    "colourEditor:texture": {
+      "description": "the colour editor's own window on a texture: its properties (design note 3 §4.5), as the colourEditor surface",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "colour.swatch.get": [
+          "desktop/src/colour/TextureProperties.tsx",
+          "desktop/src/colour/useColourEditor.ts"
+        ],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
+    "float:colour:usage": {
+      "description": "the Colour panel in a floating window with the pointer resting on a swatch (design note 3 §3.6): its uses counted for the usage line",
+      "reads": {
+        "colour.usage.list": ["desktop/src/colour/useSwatchUsage.ts"]
+      }
+    },
+    "float:properties:colourTransform": {
+      "description": "an effect's page in Properties (06 §2.11; M7 C7.2b, design note 5 §5): the effect, its parameters at the frame and its type's facts; a type with presets shows them with their pictures",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/effects/EffectFields.tsx",
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "fx.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "playback.state.get": [
+          "desktop/src/panels/TransformFields.tsx",
+          "desktop/src/shell/Toolbars.tsx",
+          "desktop/src/state/usePlaying.ts"
+        ]
+      }
+    },
+    "float:properties:clipping": {
+      "description": "the page of a Clipping (06 §3.3; design note 5 §5.1): the effect and the names in its mask",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/effects/EffectFields.tsx",
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "fx.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "playback.state.get": [
+          "desktop/src/panels/TransformFields.tsx",
+          "desktop/src/shell/Toolbars.tsx",
+          "desktop/src/state/usePlaying.ts"
+        ]
+      }
+    },
+    "float:properties:dropShadow": {
+      "description": "the page of a Drop Shadow (06 §3.4; design note 5 §5.1)",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/effects/EffectFields.tsx",
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "fx.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "playback.state.get": [
+          "desktop/src/panels/TransformFields.tsx",
+          "desktop/src/shell/Toolbars.tsx",
+          "desktop/src/state/usePlaying.ts"
+        ]
+      }
+    },
+    "float:properties:blur": {
+      "description": "the page of a Blur (06 §3.5; design note 5 §5.1)",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/effects/EffectFields.tsx",
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "fx.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "playback.state.get": [
+          "desktop/src/panels/TransformFields.tsx",
+          "desktop/src/shell/Toolbars.tsx",
+          "desktop/src/state/usePlaying.ts"
+        ]
+      }
+    },
+    "float:properties:shake": {
+      "description": "the page of a Shake (06 §3.6; design note 5 §5.1)",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/effects/EffectFields.tsx",
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "fx.get": ["desktop/src/effects/EffectFields.tsx"],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "playback.state.get": [
+          "desktop/src/panels/TransformFields.tsx",
+          "desktop/src/shell/Toolbars.tsx",
+          "desktop/src/state/usePlaying.ts"
+        ]
+      }
+    },
+    "dialog:Save as Preset": {
+      "description": "Save as Preset… (06 §3.7; design note 5 §5.3): the names that are taken, for the one it proposes",
+      "reads": {
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"]
+      }
+    },
+    "dialog:Rename Preset": {
+      "description": "Rename… of a preset (06 §3.7; design note 5 §5.3): its name now",
+      "reads": {
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"]
+      }
+    },
+    "preferences:general": {
+      "description": "Preferences as it opens with a project (01 §6): the renderer's options without a preference key and what this computer recommends, for its Display page (design note 5 §5.4)",
+      "reads": {
+        "fx.renderer.capabilities.get": ["desktop/src/prefs/PreferencesDialog.tsx"],
+        "fx.renderer.options.get": [
+          "desktop/src/canvas/CanvasView.tsx",
+          "desktop/src/prefs/PreferencesDialog.tsx"
+        ]
+      }
+    },
+    "float:properties:natureParticles": {
+      "description": "the page of a particle effect, a snow block of it (06 §3.8; design note 7 §6)",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/effects/EffectFields.tsx",
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
+        "fx.spriteSet.list": ["desktop/src/effects/ParticleFields.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "playback.state.get": [
+          "desktop/src/panels/TransformFields.tsx",
+          "desktop/src/shell/Toolbars.tsx",
+          "desktop/src/state/usePlaying.ts"
+        ]
+      }
+    },
+    "float:properties:actionParticles": {
+      "description": "the page of a particle effect, a magic block of it (06 §3.8; design note 7 §6)",
+      "reads": {
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/effects/EffectFields.tsx",
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "fx.params.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "fx.preset.get": ["desktop/src/effects/presetPictures.ts"],
+        "fx.preset.list": ["desktop/src/effects/PresetGrid.tsx", "desktop/src/effects/effectFlows.tsx"],
+        "fx.spriteSet.list": ["desktop/src/effects/ParticleFields.tsx"],
+        "fx.types.get": ["desktop/src/effects/EffectFields.tsx", "desktop/src/effects/ParticleFields.tsx"],
+        "playback.state.get": [
+          "desktop/src/panels/TransformFields.tsx",
+          "desktop/src/shell/Toolbars.tsx",
+          "desktop/src/state/usePlaying.ts"
+        ]
+      }
+    },
+    "float:effectPreview": {
+      "description": "the Effect preview panel at rest (06 §5.2; M7 C7.3b, design note 7 §8): its settings, the cache's use and the sizes in pixels, and the store's slices",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "fx.preview.options.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "fx.preview.status.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
+    "float:effectPreview:rendering": {
+      "description": "the same while a job renders",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "fx.preview.options.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "fx.preview.status.get": ["desktop/src/panels/EffectPreviewPanel.tsx"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
     }
   },
   "plumbing": {
@@ -1076,6 +1583,14 @@
     "app.state.get": {
       "files": ["desktop/src-tauri/src/watchdog.rs"],
       "reason": "the host's engine watchdog probes the document thread"
+    },
+    "colour.sceneStyles.get": {
+      "files": ["desktop/src/canvas/colourPreview.ts"],
+      "reason": "each window's canvases read the current scene's style map while the colour editor relays a preview, so a preview applies only where its style is the scene's (M7 design note 3 §4.2); sent when a preview arrives, not when a surface opens"
+    },
+    "colour.swatch.get": {
+      "files": ["desktop/src/colour/useColourPanel.ts"],
+      "reason": "the Colour panel reads the one swatch a colour.swatch.changed event names, in place of the whole palette (ruling G-21 item 4); sent after such a change, not when the panel opens"
     },
     "element.get": {
       "files": ["desktop/src/shell/makeActions.tsx"],

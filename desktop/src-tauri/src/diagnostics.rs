@@ -48,6 +48,8 @@ pub struct TimingCheckSettings {
     pub only: Option<String>,
     /// The window's budgets (plan §6.2) instead of the three-way rows (`--timing-check-budgets`).
     pub budgets: bool,
+    /// The colour surfaces' layout check instead (`--layout-check <out>`; M7 C7.1b, `layout_check.rs`).
+    pub layout: bool,
 }
 
 /// Errors parsing the diagnostics arguments.
@@ -61,7 +63,7 @@ pub enum ArgsError {
     BadCount(String),
     /// An argument this binary does not know.
     #[error(
-        "unknown argument `{0}` (usage: toontown [--ipc-bench <out.json> [--ipc-bench-count <n>]] [--timing-check <out.json> [--timing-check-external]] [--spike tablet|canvas [--spike-log <file>] [--spike-auto] [--spike-renderer auto|webgpu|webgl2]])"
+        "unknown argument `{0}` (usage: toontown [--ipc-bench <out.json> [--ipc-bench-count <n>]] [--timing-check <out.json> [--timing-check-external]] [--layout-check <out.json>] [--spike tablet|canvas [--spike-log <file>] [--spike-auto] [--spike-renderer auto|webgpu|webgl2]])"
     )]
     Unknown(String),
     /// `--spike` names a spike that does not exist.
@@ -100,6 +102,7 @@ pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<LaunchOptio
     let mut timing_external = false;
     let mut timing_only = None;
     let mut timing_budgets = false;
+    let mut layout_out = None;
     let mut count = DEFAULT_COUNT;
     let mut spike = None;
     let mut spike_log = None;
@@ -111,12 +114,16 @@ pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<LaunchOptio
     let mut open = Vec::new();
     let mut canvas_metrics = false;
     let mut canvas_backend = None;
+    let mut canvas_effect_bytes = None;
     let mut it = args.into_iter();
     while let Some(arg) = it.next() {
         match arg.as_str() {
             "--ipc-bench" => out = Some(PathBuf::from(it.next().ok_or(ArgsError::MissingValue("--ipc-bench"))?)),
             "--timing-check" => {
                 timing_out = Some(PathBuf::from(it.next().ok_or(ArgsError::MissingValue("--timing-check"))?));
+            }
+            "--layout-check" => {
+                layout_out = Some(PathBuf::from(it.next().ok_or(ArgsError::MissingValue("--layout-check"))?));
             }
             "--timing-check-external" => timing_external = true,
             "--timing-check-budgets" => timing_budgets = true,
@@ -164,6 +171,11 @@ pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<LaunchOptio
                 }
                 canvas_backend = Some(v);
             }
+            "--canvas-effect-bytes" => {
+                let v = it.next().ok_or(ArgsError::MissingValue("--canvas-effect-bytes"))?;
+                canvas_effect_bytes =
+                    Some(v.parse().map_err(|_| ArgsError::Unknown(format!("--canvas-effect-bytes {v}")))?);
+            }
             // macOS adds `-psn_…` when launched from Finder on older systems.
             other if other.starts_with("-psn_") => {}
             // A document to open (01 §1.1: command line and OS open-document requests).
@@ -185,11 +197,8 @@ pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<LaunchOptio
     }
     Ok(LaunchOptions {
         bench: out.map(|out| BenchSettings { out, count }),
-        timing_check: timing_out.map(|out| TimingCheckSettings {
-            out,
-            external: timing_external,
-            only: timing_only,
-            budgets: timing_budgets,
+        timing_check: timing_out.map(|out| (out, false)).or(layout_out.map(|out| (out, true))).map(|(out, layout)| {
+            TimingCheckSettings { out, external: timing_external, only: timing_only, budgets: timing_budgets, layout }
         }),
         spike: spike.map(|name| SpikeSettings {
             name,
@@ -203,6 +212,7 @@ pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<LaunchOptio
         open,
         canvas_metrics,
         canvas_backend,
+        canvas_effect_bytes,
     })
 }
 
@@ -244,6 +254,9 @@ pub struct LaunchOptions {
     /// `--canvas-backend webgpu|webgl2`: the canvas's back end, overriding the selection (ADR-0007 rule set step 1's
     /// user override, for measurements).
     pub canvas_backend: Option<String>,
+    /// `--canvas-effect-bytes <n>`: the most bytes of images a view's effects may take before the view shows the final
+    /// renderer's picture (M7 design note 5 §7.4: how the bound's edges are tested).
+    pub canvas_effect_bytes: Option<u32>,
 }
 
 impl LaunchOptions {
@@ -252,8 +265,8 @@ impl LaunchOptions {
     pub fn requested_diagnostic(&self) -> Option<&'static str> {
         if self.bench.is_some() {
             Some("--ipc-bench")
-        } else if self.timing_check.is_some() {
-            Some("--timing-check")
+        } else if let Some(t) = &self.timing_check {
+            Some(if t.layout { "--layout-check" } else { "--timing-check" })
         } else if self.spike.is_some() {
             Some("--spike")
         } else {
@@ -363,6 +376,9 @@ mod tests {
         assert_eq!(o.canvas_backend.as_deref(), Some("webgpu"));
         assert_eq!(o.requested_diagnostic(), None, "product flags, allowed in every build");
         assert!(parse_args(args(&["--canvas-backend", "vulkan"])).is_err());
+        let o = parse_args(args(&["--canvas-effect-bytes", "1000"])).unwrap();
+        assert_eq!(o.canvas_effect_bytes, Some(1000));
+        assert!(parse_args(args(&["--canvas-effect-bytes", "-1"])).is_err());
         assert_eq!(parse_args(args(&["--canvas-backend"])), Err(ArgsError::MissingValue("--canvas-backend")));
     }
 
@@ -379,8 +395,17 @@ mod tests {
         let s = parse_args(args(&["--timing-check", "t.json"])).unwrap();
         assert_eq!(
             s.timing_check,
-            Some(TimingCheckSettings { out: "t.json".into(), external: false, only: None, budgets: false })
+            Some(TimingCheckSettings {
+                out: "t.json".into(),
+                external: false,
+                only: None,
+                budgets: false,
+                layout: false
+            })
         );
+        let l = parse_args(args(&["--layout-check", "l.json"])).unwrap();
+        assert!(l.timing_check.as_ref().is_some_and(|t| t.layout && t.out.as_os_str() == "l.json"));
+        assert_eq!(l.requested_diagnostic(), Some("--layout-check"));
         assert_eq!(s.requested_diagnostic(), Some("--timing-check"));
         let s =
             parse_args(args(&["--timing-check", "t.json", "--timing-check-external", "--timing-check-only", "row"]))

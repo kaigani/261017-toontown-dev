@@ -182,30 +182,17 @@ export function ExposureSheetPanel() {
 
   // One sheet read in flight: a newer request makes the answer in flight stale (the read gate) and is sent when it
   // returns; only the newest waiting request is kept (the Timeline's rows discipline, C5.1b).
-  const sheetFlight = useRef<{ busy: boolean; queued: (() => void) | null }>({ busy: false, queued: null });
+  const sheetQueue = useReadQueue();
   const readSheet = useCallback(() => {
     // No project, nothing to read (the Timeline's rule): the start screen sends no sheet read.
     if (!open) return;
-    const flight = sheetFlight.current;
     const live = sheetGate();
-    const send = () => {
-      flight.busy = true;
-      void engine
-        .run('xsheet.exposures.get', { from, to, include: ['notes'] })
-        .done.then((env) => {
-          if (live()) setSheet(env.status === 'ok' ? parseSheet(env.result) : null);
-        })
-        .catch(() => undefined)
-        .finally(() => {
-          flight.busy = false;
-          const next = flight.queued;
-          flight.queued = null;
-          next?.();
-        });
-    };
-    if (flight.busy) flight.queued = send;
-    else send();
-  }, [engine, sheetGate, open, from, to]);
+    sheetQueue(() =>
+      engine.run('xsheet.exposures.get', { from, to, include: ['notes'] }).done.then((env) => {
+        if (live()) setSheet(env.status === 'ok' ? parseSheet(env.result) : null);
+      }),
+    );
+  }, [engine, sheetGate, sheetQueue, open, from, to]);
 
   const readView = useCallback(() => {
     const live = viewGate();
@@ -262,6 +249,18 @@ export function ExposureSheetPanel() {
         if (e.name === 'project.closed' || e.name === 'project.opened') {
           setSheet(null);
           setCells(null);
+          // Another project, or this file opened again: the same drawing at the same revision may hold other content, and
+          // the revisions start anywhere (ruling G-47 item 1). No image and no held preview is kept across it.
+          thumbRev.current.clear();
+          setThumbs(new Map());
+          setThumbsTick((n) => n + 1);
+          setPreview(null);
+          setCommitted(null);
+          // What was asked for in the old project is dropped: the view, the selection and the frame labels are asked for
+          // again, as the cells are below.
+          readers.current.readView();
+          selQueue(() => readers.current.readSelection());
+          setPrefsTick((n) => n + 1);
         }
         if (e.name === 'shell.xsheetView') {
           const v = parseXsheetView(e.payload);

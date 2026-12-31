@@ -1,0 +1,343 @@
+{
+  "evidenceFilesIncludingThis": 40,
+  "limits": {
+    "maxFiles": 40,
+    "pngBytesBelow": 300000,
+    "jsonBytesAtMost": 200000
+  },
+  "runtimeAbsent": true,
+  "ownPythonCacheAbsent": true,
+  "ownRuntimeProcesses": 0,
+  "freeBytes": 441753034752,
+  "onlyAuthorizedReviewPathsChangedSince": "9847883d",
+  "productSourceUnchanged": true,
+  "pythonAst": "all six files pass",
+  "text": "UTF-8 without BOM, LF, ASCII punctuation",
+  "diffCheck": "pass",
+  "reportSha256": "8f41855a81631775b83b6079237d13db56cd9f5a4694282f1682f91ea96a1a93",
+  "artifacts": [
+    {
+      "file": "build-receipt.json",
+      "bytes": 660,
+      "sha256": "4e0a48348537e1c28c1d5934dce1491b9ec2518aa3ff386188302fcae906bda9"
+    },
+    {
+      "file": "evidence-map.json",
+      "bytes": 2067,
+      "sha256": "1a053add845a5b7d2bc06e6911d7aabc7dbe9034e729d73f34d12218290da02c"
+    },
+    {
+      "file": "layout-results.json",
+      "bytes": 103084,
+      "sha256": "53ad582f874b23defae730f465318483f7523e79c1d9a16c3a6515a014606773"
+    },
+    {
+      "file": "other-results.json",
+      "bytes": 74141,
+      "sha256": "75fbeefa20701bc129e372f858d5c04bfc781a11ea5534a4ee48d6a6b72bd479"
+    },
+    {
+      "file": "pages-results.json",
+      "bytes": 158852,
+      "sha256": "5eccded381b18d43fdc98a6e5912711405386869859f71818e9cb5cb4e7198b3"
+    },
+    {
+      "file": "pictures-results.json",
+      "bytes": 146488,
+      "sha256": "840dea8141b015e5dc25b4f59d22dfc1d02c3a9ea2c04e690e36b9b207f1590b"
+    },
+    {
+      "file": "step01-creation-menus.png",
+      "bytes": 183254,
+      "sha256": "e0cdad7b3f5787a438e818cbfa8d1bec4940952f85456df9e7e2c37324542b1e",
+      "pixels": [
+        1280,
+        2460
+      ]
+    },
+    {
+      "file": "step03-pages.png",
+      "bytes": 109680,
+      "sha256": "62d0a725be0726a1067ee5175cabde832d0e65d184442e57c87d9d789918285e",
+      "pixels": [
+        340,
+        3735
+      ]
+    },
+    {
+      "file": "step04-held-released.png",
+      "bytes": 50532,
+      "sha256": "2a3061d842d177d0a2327cddd42060eabcde803e0b610e0a543ad8b901cc23c0",
+      "pixels": [
+        1640,
+        3535
+      ]
+    },
+    {
+      "file": "step05-conflict.png",
+      "bytes": 25020,
+      "sha256": "65d2334131a8526578ae5533a59696be941a346af8b51f81b563e6702d11d656",
+      "pixels": [
+        340,
+        727
+      ]
+    },
+    {
+      "file": "step07-comparisons.png",
+      "bytes": 76816,
+      "sha256": "33391beb4b3fa5f8ee9dc3da774f40a7e24bcfd5592cd59cfce8f3416682318d",
+      "pixels": [
+        1628,
+        3878
+      ]
+    },
+    {
+      "file": "step08-shadows.png",
+      "bytes": 25181,
+      "sha256": "9cbdc299990b9df3026e528a0ca2513b6c0d55b96f603a9a2ea1d33be9466487",
+      "pixels": [
+        1640,
+        2121
+      ]
+    },
+    {
+      "file": "step09-blur.png",
+      "bytes": 126814,
+      "sha256": "1168191482f71585245eed9dd12f4e58896f775fb9c782f4ecf68adfc85bcdf8",
+      "pixels": [
+        1200,
+        6456
+      ]
+    },
+    {
+      "file": "step09-clip.png",
+      "bytes": 95236,
+      "sha256": "69b70b8ee440c6dfa872f16d97003306c15d3c96226812dc69630d6a89818328",
+      "pixels": [
+        1200,
+        6456
+      ]
+    },
+    {
+      "file": "step09-colour.png",
+      "bytes": 111237,
+      "sha256": "b08ecf22f01caa6940cac705dc80d8a4cd784bdd696f98d9a26c10db4630afe9",
+      "pixels": [
+        1200,
+        6456
+      ]
+    },
+    {
+      "file": "step09-flatten.png",
+      "bytes": 108464,
+      "sha256": "66b75a9d32cc88d82837fe8210a1e9a690e2e1d6ef8cd5f5c06b3389e74d9817",
+      "pixels": [
+        1200,
+        6456
+      ]
+    },
+    {
+      "file": "step09-transforms.png",
+      "bytes": 89330,
+      "sha256": "4a74939a5d93fc87fb57a6ec52c2c570080a6df0a9232efbdb8a7b71c99d1f16",
+      "pixels": [
+        1200,
+        4304
+      ]
+    },
+    {
+      "file": "step10-presets.png",
+      "bytes": 106992,
+      "sha256": "e6389cc32a4a3a145b322b7244152321adc7d4d4a132d4031711a8f8edec2b77",
+      "pixels": [
+        340,
+        3735
+      ]
+    },
+    {
+      "file": "step114-default-pages-1.png",
+      "bytes": 226459,
+      "sha256": "ab8dd583dd0c21f389aea835d0da97cf8f8a4ded64b42697e1a668cd79c77ab9",
+      "pixels": [
+        1530,
+        1386
+      ]
+    },
+    {
+      "file": "step114-default-pages-2.png",
+      "bytes": 182816,
+      "sha256": "2d174a829075e9bfb6ca09763d576c5d923b7d51943daf51b7676b5bf8f3f2ca",
+      "pixels": [
+        1020,
+        1386
+      ]
+    },
+    {
+      "file": "step114-least-pages.png",
+      "bytes": 167299,
+      "sha256": "752976407e466c2e96db2e24d3c4de239b48c61ea422bad61abef1770b841f85",
+      "pixels": [
+        1200,
+        1204
+      ]
+    },
+    {
+      "file": "step12-fallback-drag.png",
+      "bytes": 41997,
+      "sha256": "115f13a9ed90f882236a4f6e676f34ac6c41d8bde36d2a5ce3e9645e079474fe",
+      "pixels": [
+        1640,
+        687
+      ]
+    },
+    {
+      "file": "step12-fallbackOverlays.png",
+      "bytes": 61822,
+      "sha256": "b201d0fa0e71382c5fa42f33bb046bc557b2223855760b9b20f09fef4d276927",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "file": "step12-fallbackSliderHeld.png",
+      "bytes": 72244,
+      "sha256": "8bf057e985c205c102c21680d22c916f98f0343732168f03bc45de0d33df81d6",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "file": "step120-softwareFallback.png",
+      "bytes": 52268,
+      "sha256": "b2a5ebac27c1dd5433677b5f004f2035f35de4d3dd74ae42e3c2f5ef2096b5ab",
+      "pixels": [
+        1190,
+        800
+      ]
+    },
+    {
+      "file": "step13-displayOptions.png",
+      "bytes": 58087,
+      "sha256": "e10f608d099dfd4a25822bbdca70ffeda4c61fed2d9969ebb553ccf2c0f17970",
+      "pixels": [
+        1022,
+        583
+      ]
+    },
+    {
+      "file": "step14-default-pages.png",
+      "bytes": 189923,
+      "sha256": "4dabeab6f87467a0639656b727716782aa7c801505b5829535aab7d609f291cd",
+      "pixels": [
+        1700,
+        1454
+      ]
+    },
+    {
+      "file": "step14-least-pages.png",
+      "bytes": 123144,
+      "sha256": "4c84ca4824fd8b2a82433dce95782ced2de6451d171233b926a2d2776ce08ddb",
+      "pixels": [
+        800,
+        1228
+      ]
+    },
+    {
+      "file": "step15-boneShadow.png",
+      "bytes": 34119,
+      "sha256": "b55c6c54e0c09ebf8b91f8daa38e548d5246409d1057742a5ba69f1458b9e151",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "file": "step155-undo-reference.png",
+      "bytes": 6400,
+      "sha256": "d7164296575e2f33c8e81890aebfa3e3d40ac164e424f4b3c0740824d8525353",
+      "pixels": [
+        1640,
+        687
+      ]
+    },
+    {
+      "file": "step17-pages.png",
+      "bytes": 14584,
+      "sha256": "1dc29113357522c6871cefb3abe29a3545b8f06cbba302e271fd32c3b5a9b15f",
+      "pixels": [
+        340,
+        1113
+      ]
+    },
+    {
+      "file": "step18-builtinMenu.png",
+      "bytes": 23426,
+      "sha256": "36283b9e1b3adbf2711ce32bdeb1e234b98474f1043c5b6a9508a90626d1de36",
+      "pixels": [
+        340,
+        727
+      ]
+    },
+    {
+      "file": "step19-switchMenuFalse.png",
+      "bytes": 65097,
+      "sha256": "1fcbf303b9937b649c2a6bcc50fe60bac6d85732580791be6777de4de2c4b5a1",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "file": "step22-timeline.png",
+      "bytes": 41821,
+      "sha256": "c497249d768f4d652d28b8d1400d9c0b7a1c09dee4521b5d658f857dc4ab3a24",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "file": "step33-shadowFields.png",
+      "bytes": 20468,
+      "sha256": "68e46beb91d8168ec99ed159a5c52b825b5b7809b30f40be4744c50349488209",
+      "pixels": [
+        340,
+        727
+      ]
+    },
+    {
+      "file": "step41-reopen-remount.png",
+      "bytes": 6012,
+      "sha256": "2790d51483e5bd138b92bbca08ddee7aa655fc5476306d7c68c20571b5050688",
+      "pixels": [
+        1640,
+        687
+      ]
+    },
+    {
+      "file": "step55-committed-vs-agent-held.png",
+      "bytes": 29627,
+      "sha256": "f329e2e9e26546fb661ef77a11fd3a5f9b308ed5e962662f99f19235846c7194",
+      "pixels": [
+        1640,
+        687
+      ]
+    },
+    {
+      "file": "step77-comparisons.png",
+      "bytes": 72498,
+      "sha256": "ad59ad156be66c0253fbf4240ccbedab873253c763b6a261342c92b7f180df6c",
+      "pixels": [
+        1628,
+        3878
+      ]
+    },
+    {
+      "file": "timeline-results.json",
+      "bytes": 22736,
+      "sha256": "955c819d554c9bc3e9fda9c883fa5f9dfe04e84d2b7547ebd1ae20e37f4c7e5e"
+    }
+  ]
+}

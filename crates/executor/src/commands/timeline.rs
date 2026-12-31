@@ -18,6 +18,7 @@ use serde_json::{Map, Value, json};
 use tt_anim::hierarchy as h;
 use tt_model::Id;
 use tt_model::document::Document;
+use tt_model::entities::effect::{DynamicParam, ParticleBlock, StoredType};
 use tt_model::entities::element::ElementType;
 use tt_registry::{CommandError, codes, command};
 
@@ -540,10 +541,68 @@ pub(crate) struct RowBar {
 pub(crate) struct RowKeyframe {
     /// Scene frame.
     frame: u32,
-    /// Keyed transform channels: `position`, `scale`, `rotation`, `skew`.
+    /// Keyed transform channels: `position`, `scale`, `rotation`, `skew`; none for an effect's keyframe, which holds
+    /// its parameters together.
     channels: Vec<String>,
     /// `constant` when every channel keyed here starts a constant segment, else `interpolated`.
     segment_after: String,
+}
+
+/// When the effect of a row acts in the interactive views (06 §2.7: a row whose effect does nothing has a dimmed icon).
+#[derive(Debug, Serialize, JsonSchema)]
+pub(crate) struct RowEffect {
+    /// Whether it acts at `currentFrame`.
+    active: bool,
+    /// The frames it acts at; `null` when it acts at none.
+    frames: Option<RowSpan>,
+    /// Why it does not act at `currentFrame`: `switchedOff` (`fx.allEffects.set`), `hidden` (itself or a row above it),
+    /// `parametersHidden` (one of its parameter elements), `outsideItsFrames`.
+    why: Option<&'static str>,
+}
+
+/// A block of a particle effect (06 §3.8.2).
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct RowBlock {
+    block_id: String,
+    /// First frame.
+    start: u32,
+    /// Last frame.
+    end: u32,
+    /// The particle type, also one that this version does not know.
+    #[serde(rename = "type")]
+    #[schemars(with = "String")]
+    ty: StoredType,
+}
+
+impl RowBlock {
+    /// The blocks of an element, in their order; `None` for what is no particle effect.
+    fn of(e: &tt_model::entities::element::Element) -> Option<Vec<Self>> {
+        let row = |b: &ParticleBlock| Self {
+            block_id: b.id().as_str().to_owned(),
+            start: b.statics().first_frame,
+            end: b.statics().first_frame.saturating_add(b.statics().duration.max(1)) - 1,
+            ty: b.particle_type().clone(),
+        };
+        e.blocks().as_ref().map(|b| b.iter().map(row).collect())
+    }
+}
+
+/// Frames, both ends included.
+#[derive(Debug, Clone, Copy, Serialize, JsonSchema)]
+pub(crate) struct RowSpan {
+    start: u32,
+    end: u32,
+}
+
+impl RowEffect {
+    fn at(frame: u32, shown: bool, hidden: bool, parameters_hidden: bool, span: RowSpan) -> Self {
+        let never = [(!shown, "switchedOff"), (hidden, "hidden"), (parameters_hidden, "parametersHidden")];
+        let never = never.into_iter().find(|(is, _)| *is).map(|(_, why)| why);
+        let outside = (frame < span.start || frame > span.end).then_some("outsideItsFrames");
+        let why = never.or(outside);
+        Self { active: why.is_none(), frames: never.is_none().then_some(span), why }
+    }
 }
 
 /// One Timeline row (04 §17.5).
@@ -564,6 +623,12 @@ pub(crate) struct Row {
     bar: Option<RowBar>,
     keyframes: Vec<RowKeyframe>,
     child_keyframe_frames: Vec<u32>,
+    /// Of an effect: when it acts.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    effect: Option<RowEffect>,
+    /// Of a particle effect: its blocks, in their order.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    blocks: Option<Vec<RowBlock>>,
     /// Sound clips (M8; empty until then).
     #[serde(skip_serializing_if = "Option::is_none")]
     clips: Option<Vec<Value>>,
@@ -606,6 +671,18 @@ fn keys_of(
     let e = element(doc, id)?;
     let bar = tt_anim::timing::Bar::of(e, scene_length);
     let mut map: BTreeMap<u32, (BTreeSet<&'static str>, bool)> = BTreeMap::new();
+    // A block's keyframes hold its values together, in scene frames; its last one leads to no other.
+    for b in e.blocks().iter().flatten() {
+        let mut frames: BTreeSet<u32> = BTreeSet::new();
+        for p in b.dynamic().values() {
+            if let DynamicParam::Keyframes { keyframes } = p {
+                budget.spend(keyframes.len())?;
+                frames.extend(keyframes.iter().map(|k| k.frame));
+            }
+        }
+        let last = frames.last().copied();
+        map.extend(frames.into_iter().map(|f| (f, (BTreeSet::new(), Some(f) == last))));
+    }
     let mut put = |local: u32, ch: &'static str, constant: bool| {
         let scene = bar.scene(f64::from(local));
         if scene >= 1.0 && scene <= f64::from(u32::MAX) {
@@ -615,6 +692,18 @@ fn keys_of(
         }
     };
     let Some(channels) = e.channels() else { return Ok(map) };
+    // An effect's keyframe holds all its parameters (06 line 222) and shows on its track (04 line 209): a marker without
+    // a transform channel (SI-273).
+    if super::fx_params::FxType::of(*e.element_type()).is_some_and(|t| t.animatable().next().is_some()) {
+        for key in channels.values().flat_map(|c| c.keys().iter().flatten()) {
+            budget.spend(1)?;
+            let scene = bar.scene(f64::from(*key.frame()));
+            if scene >= 1.0 && scene <= f64::from(u32::MAX) {
+                map.entry(scene as u32).or_insert((BTreeSet::new(), true)).1 &= *key.constant_segment();
+            }
+        }
+        return Ok(map);
+    }
     // The motion path's keyframes stand for `position` (its 1-D keys are not glyphs of their own).
     for q in channels.get("position").and_then(|c| c.points().as_ref()).into_iter().flatten() {
         budget.spend(1)?;
@@ -679,6 +768,16 @@ pub(crate) fn timeline_rows_list(cx: &mut Cx, p: RowsListParams) -> Result<RowsR
     // grew with the square of the rows; the CI ratio of 1,000 to 10 elements caught it on macOS, run 45139823182). With
     // the reported `len` above that is two walks per query, a constant.
     let scene_length = doc.scene_length(sc);
+    let (frame, effects_shown) = (cx.app().frame, super::anim_display::effects_shown(cx));
+    // The effects with a hidden parameter element, whether or not the parameter rows are listed.
+    let hidden_slots: BTreeSet<&Id> = placed
+        .iter()
+        .filter(|q| {
+            doc.element(&q.id)
+                .is_some_and(|e| *e.element_type() == ElementType::EffectParameter && !*e.visible_in_scene())
+        })
+        .filter_map(|q| q.parent.as_ref())
+        .collect();
     let mut hidden: BTreeMap<Id, bool> = BTreeMap::new();
     let mut parent_of: BTreeMap<Id, Option<Id>> = BTreeMap::new();
     let mut keyed: BTreeMap<Id, Vec<u32>> = BTreeMap::new();
@@ -734,6 +833,13 @@ pub(crate) fn timeline_rows_list(cx: &mut Cx, p: RowsListParams) -> Result<RowsR
             bar,
             keyframes,
             child_keyframe_frames: Vec::new(),
+            effect: e.element_type().is_effect().then(|| {
+                let start = e.start().unwrap_or(1);
+                let span = RowSpan { start, end: start.saturating_add(e.duration().unwrap_or(1).max(1) - 1) };
+                let off = hidden_slots.contains(&q.id);
+                RowEffect::at(frame, effects_shown, parent_hidden || !*e.visible_in_scene(), off, span)
+            }),
+            blocks: RowBlock::of(e),
             clips: (*e.element_type() == ElementType::Sound).then(Vec::new),
         });
     }
@@ -982,6 +1088,8 @@ pub(crate) fn timeline_effect_parameter_rows_set(
                     | ElementType::Shake
                     | ElementType::ParticleNature
                     | ElementType::ParticleImpact
+                    // A Skeleton has parameter rows too: its bones and its skin (06 §2.8 line 199).
+                    | ElementType::Skeleton
             ) {
                 return Err(err(
                     codes::ARG_INVALID,

@@ -21,6 +21,7 @@ import { useActions } from '../shell/actionsApi';
 import { ContextMenu } from '../shell/ContextMenu';
 import { menuAt, type MenuAt, type MenuGroup } from '../shell/contextMenuModel';
 import { useStoreValue } from '../state/context';
+import { projectOpen } from '../state/selectors';
 import { useAppliedTheme } from '../theme/theme';
 import type { AppState, Arrangement, Layout, PanelEntry } from '../state/types';
 import { applyPlan } from './applyPlan';
@@ -60,6 +61,12 @@ function Tab(props: IDockviewPanelHeaderProps<{ panelId: string }>) {
       ((s.slices.panels as readonly PanelEntry[] | undefined) ?? []).find((p) => p.panelId === id)
         ?.floating === true,
   );
+  const project = useStoreValue(projectOpen);
+  // The Effect preview panel has a command of its own for it (06 §8.1), which a project has to be open for.
+  const hide =
+    id === 'effectPreview' && project
+      ? { command: 'fx.preview.close', params: {} }
+      : { command: 'window.panel.set', params: { panelId: id, visible: false } };
   const [menu, setMenu] = useState<MenuAt | null>(null);
   // The shown tab of its group is reported as selected (the UI tree's `checked`; O-5).
   const [shown, setShown] = useState(props.api.isVisible);
@@ -98,14 +105,14 @@ function Tab(props: IDockviewPanelHeaderProps<{ panelId: string }>) {
         aria-label={`Hide ${title(id)}`}
         data-tt-role="button"
         data-tt-id={`tab.${id}.hide`}
-        data-tt-command="window.panel.set"
-        data-tt-params={JSON.stringify({ panelId: id, visible: false })}
+        data-tt-command={hide.command}
+        data-tt-params={JSON.stringify(hide.params)}
         onPointerDown={(e) => {
           e.stopPropagation();
         }}
         onClick={(e) => {
           e.stopPropagation();
-          void actions.run('window.panel.set', { panelId: id, visible: false });
+          void actions.run(hide.command, hide.params);
         }}
       >
         ×

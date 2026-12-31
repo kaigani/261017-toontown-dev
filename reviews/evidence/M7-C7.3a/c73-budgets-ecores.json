@@ -1,0 +1,230 @@
+{
+  "kind": "toontown.c73.budgets",
+  "cores": "ecores",
+  "plainMs": 44.1762,
+  "rows": [
+    {
+      "case": "step: Rain",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.1414,
+      "p95Ms": 0.1639
+    },
+    {
+      "case": "step: Snow",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.25730000000000003,
+      "p95Ms": 0.264
+    },
+    {
+      "case": "step: Hail",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.1311,
+      "p95Ms": 0.1342
+    },
+    {
+      "case": "step: Fog",
+      "particles": 50,
+      "samples": 200,
+      "p50Ms": 0.001,
+      "p95Ms": 0.0011
+    },
+    {
+      "case": "step: Cloud",
+      "particles": 50,
+      "samples": 200,
+      "p50Ms": 0.001,
+      "p95Ms": 0.001
+    },
+    {
+      "case": "step: Eruption",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.1061,
+      "p95Ms": 0.1095
+    },
+    {
+      "case": "step: Shatter",
+      "particles": 280,
+      "samples": 200,
+      "p50Ms": 0.0108,
+      "p95Ms": 0.0109
+    },
+    {
+      "case": "step: Magic, glitter",
+      "particles": 2989,
+      "samples": 200,
+      "p50Ms": 0.2698,
+      "p95Ms": 0.3077
+    },
+    {
+      "case": "step: Magic, bubbles",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.2258,
+      "p95Ms": 0.2427
+    },
+    {
+      "case": "step: Magic, radiatingStars",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.0513,
+      "p95Ms": 0.0535
+    },
+    {
+      "case": "step: Magic, spinningStars",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.0515,
+      "p95Ms": 0.0547
+    },
+    {
+      "case": "step: Magic, circlingStars",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.1686,
+      "p95Ms": 0.1736
+    },
+    {
+      "case": "step: Explosion, blast",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.09050000000000001,
+      "p95Ms": 0.1114
+    },
+    {
+      "case": "step: Explosion, electricSparks",
+      "particles": 2962,
+      "samples": 200,
+      "p50Ms": 0.2821,
+      "p95Ms": 0.31829999999999997
+    },
+    {
+      "case": "step: Explosion, fireworks",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.21680000000000002,
+      "p95Ms": 0.261
+    },
+    {
+      "case": "step: Splash",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.1648,
+      "p95Ms": 0.1718
+    },
+    {
+      "case": "step: Fire, flame",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.1991,
+      "p95Ms": 0.22619999999999998
+    },
+    {
+      "case": "step: Fire, smoke",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.06770000000000001,
+      "p95Ms": 0.0697
+    },
+    {
+      "case": "step: Fire, sparks",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.0997,
+      "p95Ms": 0.1062
+    },
+    {
+      "case": "step: Celestial, fireBurst",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.1426,
+      "p95Ms": 0.152
+    },
+    {
+      "case": "step: Celestial, lightBurst",
+      "particles": 3000,
+      "samples": 200,
+      "p50Ms": 0.0773,
+      "p95Ms": 0.079
+    },
+    {
+      "case": "step: Celestial, meteorRain",
+      "particles": 2995,
+      "samples": 200,
+      "p50Ms": 0.131,
+      "p95Ms": 0.1951
+    },
+    {
+      "case": "cold: rain, frame 240",
+      "particles": 2970,
+      "samples": 15,
+      "p50Ms": 40.050000000000004,
+      "p95Ms": 41.7688
+    },
+    {
+      "case": "cold: snow, frame 240",
+      "particles": 2980,
+      "samples": 15,
+      "p50Ms": 72.1851,
+      "p95Ms": 74.1052
+    },
+    {
+      "case": "cold: fog, frame 240",
+      "particles": 50,
+      "samples": 15,
+      "p50Ms": 1.5605,
+      "p95Ms": 1.6869999999999998
+    },
+    {
+      "case": "frame: 3,000 rain drops, nothing kept",
+      "particles": 2641,
+      "samples": 15,
+      "p50Ms": 49.6315,
+      "p95Ms": 56.0161,
+      "addsMs": 5.455300000000001
+    },
+    {
+      "case": "frame: 3,000 rain drops, again",
+      "particles": 2641,
+      "samples": 15,
+      "p50Ms": 46.7293,
+      "p95Ms": 52.0604,
+      "addsMs": 2.5531000000000006
+    },
+    {
+      "case": "frame: 50 fog sprites, nothing kept",
+      "particles": 50,
+      "samples": 15,
+      "p50Ms": 142.9724,
+      "p95Ms": 156.1205,
+      "addsMs": 98.7962
+    },
+    {
+      "case": "frame: 50 fog sprites, again",
+      "particles": 50,
+      "samples": 15,
+      "p50Ms": 150.9055,
+      "p95Ms": 155.5925,
+      "addsMs": 106.7293
+    },
+    {
+      "case": "frame: a drawing in 400 pieces, nothing kept",
+      "particles": 400,
+      "samples": 15,
+      "p50Ms": 247.7115,
+      "p95Ms": 251.6388,
+      "addsMs": 203.5353
+    },
+    {
+      "case": "frame: a drawing in 400 pieces, again",
+      "particles": 400,
+      "samples": 15,
+      "p50Ms": 247.8161,
+      "p95Ms": 259.98949999999996,
+      "addsMs": 203.6399
+    }
+  ]
+}

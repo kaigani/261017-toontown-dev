@@ -1,0 +1,930 @@
+ok   webgl2: the camera frame of 640 px lies on whole pixels
+ok   plain, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   plain, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   plain, 640 px, antialiasing off (webgl2)
+ok   unblurred, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   unblurred, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   unblurred, 640 px, antialiasing off (webgl2)
+ok   colour, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   colour, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   colour, 640 px, antialiasing off (webgl2)
+ok   colour-clamped, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   colour-clamped, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   colour-clamped, 640 px, antialiasing off (webgl2)
+ok   shake, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   shake, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   shake, 640 px, antialiasing off (webgl2)
+ok   clip, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   clip, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   clip, 640 px, antialiasing off (webgl2)
+ok   clip-inverted, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   clip-inverted, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   clip-inverted, 640 px, antialiasing off (webgl2)
+ok   flatten, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   flatten, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   flatten, 640 px, antialiasing off (webgl2)
+ok   shadow, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   shadow, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   shadow, 640 px, antialiasing off (webgl2)
+ok   shadow-alone, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   shadow-alone, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   shadow-alone, 640 px, antialiasing off (webgl2)
+ok   blur-1, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-1, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-1, 640 px, antialiasing off (webgl2)
+ok   blur-3, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-3, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-3, 640 px, antialiasing off (webgl2)
+ok   blur-8, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-8, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-8, 640 px, antialiasing off (webgl2)
+ok   blur-30, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-30, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-30, 640 px, antialiasing off (webgl2)
+ok   blur-100, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-100, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-100, 640 px, antialiasing off (webgl2)
+ok   line-8, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   line-8, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   line-8, 640 px, antialiasing off (webgl2)
+ok   line-30, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   line-30, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   line-30, 640 px, antialiasing off (webgl2)
+ok   line-100, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   line-100, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   line-100, 640 px, antialiasing off (webgl2)
+ok   nested, 640 px, antialiasing off (webgl2): the view shows the tree
+ok   nested, 640 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   nested, 640 px, antialiasing off (webgl2)
+ok   plain, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   plain, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   plain, 640 px, antialiasing on (webgl2)
+ok   unblurred, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   unblurred, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   unblurred, 640 px, antialiasing on (webgl2)
+ok   colour, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   colour, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   colour, 640 px, antialiasing on (webgl2)
+ok   colour-clamped, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   colour-clamped, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   colour-clamped, 640 px, antialiasing on (webgl2)
+ok   shake, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   shake, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   shake, 640 px, antialiasing on (webgl2)
+ok   clip, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   clip, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   clip, 640 px, antialiasing on (webgl2)
+ok   clip-inverted, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   clip-inverted, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   clip-inverted, 640 px, antialiasing on (webgl2)
+ok   flatten, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   flatten, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   flatten, 640 px, antialiasing on (webgl2)
+ok   shadow, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   shadow, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   shadow, 640 px, antialiasing on (webgl2)
+ok   shadow-alone, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   shadow-alone, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   shadow-alone, 640 px, antialiasing on (webgl2)
+ok   blur-1, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-1, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-1, 640 px, antialiasing on (webgl2)
+ok   blur-3, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-3, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-3, 640 px, antialiasing on (webgl2)
+ok   blur-8, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-8, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-8, 640 px, antialiasing on (webgl2)
+ok   blur-30, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-30, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-30, 640 px, antialiasing on (webgl2)
+ok   blur-100, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-100, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-100, 640 px, antialiasing on (webgl2)
+ok   line-8, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   line-8, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   line-8, 640 px, antialiasing on (webgl2)
+ok   line-30, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   line-30, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   line-30, 640 px, antialiasing on (webgl2)
+ok   line-100, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   line-100, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   line-100, 640 px, antialiasing on (webgl2)
+ok   nested, 640 px, antialiasing on (webgl2): the view shows the tree
+ok   nested, 640 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   nested, 640 px, antialiasing on (webgl2)
+ok   webgl2: the camera frame of 960 px lies on whole pixels
+ok   plain, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   plain, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   plain, 960 px, antialiasing off (webgl2)
+ok   unblurred, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   unblurred, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   unblurred, 960 px, antialiasing off (webgl2)
+ok   colour, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   colour, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   colour, 960 px, antialiasing off (webgl2)
+ok   colour-clamped, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   colour-clamped, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   colour-clamped, 960 px, antialiasing off (webgl2)
+ok   shake, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   shake, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   shake, 960 px, antialiasing off (webgl2)
+ok   clip, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   clip, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   clip, 960 px, antialiasing off (webgl2)
+ok   clip-inverted, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   clip-inverted, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   clip-inverted, 960 px, antialiasing off (webgl2)
+ok   flatten, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   flatten, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   flatten, 960 px, antialiasing off (webgl2)
+ok   shadow, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   shadow, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   shadow, 960 px, antialiasing off (webgl2)
+ok   shadow-alone, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   shadow-alone, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   shadow-alone, 960 px, antialiasing off (webgl2)
+ok   blur-1, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-1, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-1, 960 px, antialiasing off (webgl2)
+ok   blur-3, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-3, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-3, 960 px, antialiasing off (webgl2)
+ok   blur-8, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-8, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-8, 960 px, antialiasing off (webgl2)
+ok   blur-30, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-30, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-30, 960 px, antialiasing off (webgl2)
+ok   blur-100, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-100, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-100, 960 px, antialiasing off (webgl2)
+ok   line-8, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   line-8, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   line-8, 960 px, antialiasing off (webgl2)
+ok   line-30, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   line-30, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   line-30, 960 px, antialiasing off (webgl2)
+ok   line-100, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   line-100, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   line-100, 960 px, antialiasing off (webgl2)
+ok   nested, 960 px, antialiasing off (webgl2): the view shows the tree
+ok   nested, 960 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   nested, 960 px, antialiasing off (webgl2)
+ok   plain, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   plain, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   plain, 960 px, antialiasing on (webgl2)
+ok   unblurred, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   unblurred, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   unblurred, 960 px, antialiasing on (webgl2)
+ok   colour, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   colour, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   colour, 960 px, antialiasing on (webgl2)
+ok   colour-clamped, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   colour-clamped, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   colour-clamped, 960 px, antialiasing on (webgl2)
+ok   shake, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   shake, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   shake, 960 px, antialiasing on (webgl2)
+ok   clip, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   clip, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   clip, 960 px, antialiasing on (webgl2)
+ok   clip-inverted, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   clip-inverted, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   clip-inverted, 960 px, antialiasing on (webgl2)
+ok   flatten, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   flatten, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   flatten, 960 px, antialiasing on (webgl2)
+ok   shadow, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   shadow, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   shadow, 960 px, antialiasing on (webgl2)
+ok   shadow-alone, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   shadow-alone, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   shadow-alone, 960 px, antialiasing on (webgl2)
+ok   blur-1, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-1, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-1, 960 px, antialiasing on (webgl2)
+ok   blur-3, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-3, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-3, 960 px, antialiasing on (webgl2)
+ok   blur-8, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-8, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-8, 960 px, antialiasing on (webgl2)
+ok   blur-30, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-30, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-30, 960 px, antialiasing on (webgl2)
+ok   blur-100, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-100, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-100, 960 px, antialiasing on (webgl2)
+ok   line-8, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   line-8, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   line-8, 960 px, antialiasing on (webgl2)
+ok   line-30, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   line-30, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   line-30, 960 px, antialiasing on (webgl2)
+ok   line-100, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   line-100, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   line-100, 960 px, antialiasing on (webgl2)
+ok   nested, 960 px, antialiasing on (webgl2): the view shows the tree
+ok   nested, 960 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   nested, 960 px, antialiasing on (webgl2)
+ok   webgl2: the camera frame of 2560 px lies on whole pixels
+ok   plain, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   plain, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   plain, 2560 px, antialiasing off (webgl2)
+ok   unblurred, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   unblurred, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   unblurred, 2560 px, antialiasing off (webgl2)
+ok   colour, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   colour, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   colour, 2560 px, antialiasing off (webgl2)
+ok   colour-clamped, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   colour-clamped, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   colour-clamped, 2560 px, antialiasing off (webgl2)
+ok   shake, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   shake, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   shake, 2560 px, antialiasing off (webgl2)
+ok   clip, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   clip, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   clip, 2560 px, antialiasing off (webgl2)
+ok   clip-inverted, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   clip-inverted, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   clip-inverted, 2560 px, antialiasing off (webgl2)
+ok   flatten, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   flatten, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   flatten, 2560 px, antialiasing off (webgl2)
+ok   shadow, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   shadow, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   shadow, 2560 px, antialiasing off (webgl2)
+ok   shadow-alone, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   shadow-alone, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   shadow-alone, 2560 px, antialiasing off (webgl2)
+ok   blur-1, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-1, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-1, 2560 px, antialiasing off (webgl2)
+ok   blur-3, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-3, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-3, 2560 px, antialiasing off (webgl2)
+ok   blur-8, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-8, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-8, 2560 px, antialiasing off (webgl2)
+ok   blur-30, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-30, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-30, 2560 px, antialiasing off (webgl2)
+ok   blur-100, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   blur-100, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   blur-100, 2560 px, antialiasing off (webgl2)
+ok   line-8, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   line-8, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   line-8, 2560 px, antialiasing off (webgl2)
+ok   line-30, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   line-30, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   line-30, 2560 px, antialiasing off (webgl2)
+ok   line-100, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   line-100, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   line-100, 2560 px, antialiasing off (webgl2)
+ok   nested, 2560 px, antialiasing off (webgl2): the view shows the tree
+ok   nested, 2560 px, antialiasing off (webgl2): drawn by that back end, no error
+ok   nested, 2560 px, antialiasing off (webgl2)
+ok   plain, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   plain, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   plain, 2560 px, antialiasing on (webgl2)
+ok   unblurred, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   unblurred, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   unblurred, 2560 px, antialiasing on (webgl2)
+ok   colour, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   colour, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   colour, 2560 px, antialiasing on (webgl2)
+ok   colour-clamped, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   colour-clamped, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   colour-clamped, 2560 px, antialiasing on (webgl2)
+ok   shake, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   shake, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   shake, 2560 px, antialiasing on (webgl2)
+ok   clip, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   clip, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   clip, 2560 px, antialiasing on (webgl2)
+ok   clip-inverted, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   clip-inverted, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   clip-inverted, 2560 px, antialiasing on (webgl2)
+ok   flatten, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   flatten, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   flatten, 2560 px, antialiasing on (webgl2)
+ok   shadow, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   shadow, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   shadow, 2560 px, antialiasing on (webgl2)
+ok   shadow-alone, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   shadow-alone, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   shadow-alone, 2560 px, antialiasing on (webgl2)
+ok   blur-1, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-1, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-1, 2560 px, antialiasing on (webgl2)
+ok   blur-3, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-3, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-3, 2560 px, antialiasing on (webgl2)
+ok   blur-8, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-8, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-8, 2560 px, antialiasing on (webgl2)
+ok   blur-30, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-30, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-30, 2560 px, antialiasing on (webgl2)
+ok   blur-100, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   blur-100, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   blur-100, 2560 px, antialiasing on (webgl2)
+ok   line-8, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   line-8, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   line-8, 2560 px, antialiasing on (webgl2)
+ok   line-30, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   line-30, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   line-30, 2560 px, antialiasing on (webgl2)
+ok   line-100, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   line-100, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   line-100, 2560 px, antialiasing on (webgl2)
+ok   nested, 2560 px, antialiasing on (webgl2): the view shows the tree
+ok   nested, 2560 px, antialiasing on (webgl2): drawn by that back end, no error
+ok   nested, 2560 px, antialiasing on (webgl2)
+ok   webgpu: the camera frame of 640 px lies on whole pixels
+ok   plain, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   plain, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   plain, 640 px, antialiasing off (webgpu)
+ok   unblurred, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   unblurred, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   unblurred, 640 px, antialiasing off (webgpu)
+ok   colour, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   colour, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   colour, 640 px, antialiasing off (webgpu)
+ok   colour-clamped, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   colour-clamped, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   colour-clamped, 640 px, antialiasing off (webgpu)
+ok   shake, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   shake, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   shake, 640 px, antialiasing off (webgpu)
+ok   clip, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   clip, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   clip, 640 px, antialiasing off (webgpu)
+ok   clip-inverted, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   clip-inverted, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   clip-inverted, 640 px, antialiasing off (webgpu)
+ok   flatten, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   flatten, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   flatten, 640 px, antialiasing off (webgpu)
+ok   shadow, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   shadow, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   shadow, 640 px, antialiasing off (webgpu)
+ok   shadow-alone, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   shadow-alone, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   shadow-alone, 640 px, antialiasing off (webgpu)
+ok   blur-1, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-1, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-1, 640 px, antialiasing off (webgpu)
+ok   blur-3, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-3, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-3, 640 px, antialiasing off (webgpu)
+ok   blur-8, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-8, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-8, 640 px, antialiasing off (webgpu)
+ok   blur-30, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-30, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-30, 640 px, antialiasing off (webgpu)
+ok   blur-100, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-100, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-100, 640 px, antialiasing off (webgpu)
+ok   line-8, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   line-8, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   line-8, 640 px, antialiasing off (webgpu)
+ok   line-30, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   line-30, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   line-30, 640 px, antialiasing off (webgpu)
+ok   line-100, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   line-100, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   line-100, 640 px, antialiasing off (webgpu)
+ok   nested, 640 px, antialiasing off (webgpu): the view shows the tree
+ok   nested, 640 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   nested, 640 px, antialiasing off (webgpu)
+ok   plain, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   plain, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   plain, 640 px, antialiasing on (webgpu)
+ok   unblurred, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   unblurred, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   unblurred, 640 px, antialiasing on (webgpu)
+ok   colour, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   colour, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   colour, 640 px, antialiasing on (webgpu)
+ok   colour-clamped, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   colour-clamped, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   colour-clamped, 640 px, antialiasing on (webgpu)
+ok   shake, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   shake, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   shake, 640 px, antialiasing on (webgpu)
+ok   clip, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   clip, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   clip, 640 px, antialiasing on (webgpu)
+ok   clip-inverted, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   clip-inverted, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   clip-inverted, 640 px, antialiasing on (webgpu)
+ok   flatten, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   flatten, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   flatten, 640 px, antialiasing on (webgpu)
+ok   shadow, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   shadow, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   shadow, 640 px, antialiasing on (webgpu)
+ok   shadow-alone, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   shadow-alone, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   shadow-alone, 640 px, antialiasing on (webgpu)
+ok   blur-1, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-1, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-1, 640 px, antialiasing on (webgpu)
+ok   blur-3, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-3, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-3, 640 px, antialiasing on (webgpu)
+ok   blur-8, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-8, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-8, 640 px, antialiasing on (webgpu)
+ok   blur-30, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-30, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-30, 640 px, antialiasing on (webgpu)
+ok   blur-100, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-100, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-100, 640 px, antialiasing on (webgpu)
+ok   line-8, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   line-8, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   line-8, 640 px, antialiasing on (webgpu)
+ok   line-30, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   line-30, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   line-30, 640 px, antialiasing on (webgpu)
+ok   line-100, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   line-100, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   line-100, 640 px, antialiasing on (webgpu)
+ok   nested, 640 px, antialiasing on (webgpu): the view shows the tree
+ok   nested, 640 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   nested, 640 px, antialiasing on (webgpu)
+ok   webgpu: the camera frame of 960 px lies on whole pixels
+ok   plain, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   plain, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   plain, 960 px, antialiasing off (webgpu)
+ok   unblurred, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   unblurred, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   unblurred, 960 px, antialiasing off (webgpu)
+ok   colour, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   colour, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   colour, 960 px, antialiasing off (webgpu)
+ok   colour-clamped, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   colour-clamped, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   colour-clamped, 960 px, antialiasing off (webgpu)
+ok   shake, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   shake, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   shake, 960 px, antialiasing off (webgpu)
+ok   clip, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   clip, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   clip, 960 px, antialiasing off (webgpu)
+ok   clip-inverted, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   clip-inverted, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   clip-inverted, 960 px, antialiasing off (webgpu)
+ok   flatten, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   flatten, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   flatten, 960 px, antialiasing off (webgpu)
+ok   shadow, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   shadow, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   shadow, 960 px, antialiasing off (webgpu)
+ok   shadow-alone, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   shadow-alone, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   shadow-alone, 960 px, antialiasing off (webgpu)
+ok   blur-1, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-1, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-1, 960 px, antialiasing off (webgpu)
+ok   blur-3, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-3, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-3, 960 px, antialiasing off (webgpu)
+ok   blur-8, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-8, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-8, 960 px, antialiasing off (webgpu)
+ok   blur-30, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-30, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-30, 960 px, antialiasing off (webgpu)
+ok   blur-100, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-100, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-100, 960 px, antialiasing off (webgpu)
+ok   line-8, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   line-8, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   line-8, 960 px, antialiasing off (webgpu)
+ok   line-30, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   line-30, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   line-30, 960 px, antialiasing off (webgpu)
+ok   line-100, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   line-100, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   line-100, 960 px, antialiasing off (webgpu)
+ok   nested, 960 px, antialiasing off (webgpu): the view shows the tree
+ok   nested, 960 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   nested, 960 px, antialiasing off (webgpu)
+ok   plain, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   plain, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   plain, 960 px, antialiasing on (webgpu)
+ok   unblurred, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   unblurred, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   unblurred, 960 px, antialiasing on (webgpu)
+ok   colour, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   colour, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   colour, 960 px, antialiasing on (webgpu)
+ok   colour-clamped, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   colour-clamped, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   colour-clamped, 960 px, antialiasing on (webgpu)
+ok   shake, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   shake, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   shake, 960 px, antialiasing on (webgpu)
+ok   clip, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   clip, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   clip, 960 px, antialiasing on (webgpu)
+ok   clip-inverted, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   clip-inverted, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   clip-inverted, 960 px, antialiasing on (webgpu)
+ok   flatten, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   flatten, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   flatten, 960 px, antialiasing on (webgpu)
+ok   shadow, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   shadow, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   shadow, 960 px, antialiasing on (webgpu)
+ok   shadow-alone, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   shadow-alone, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   shadow-alone, 960 px, antialiasing on (webgpu)
+ok   blur-1, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-1, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-1, 960 px, antialiasing on (webgpu)
+ok   blur-3, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-3, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-3, 960 px, antialiasing on (webgpu)
+ok   blur-8, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-8, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-8, 960 px, antialiasing on (webgpu)
+ok   blur-30, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-30, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-30, 960 px, antialiasing on (webgpu)
+ok   blur-100, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-100, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-100, 960 px, antialiasing on (webgpu)
+ok   line-8, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   line-8, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   line-8, 960 px, antialiasing on (webgpu)
+ok   line-30, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   line-30, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   line-30, 960 px, antialiasing on (webgpu)
+ok   line-100, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   line-100, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   line-100, 960 px, antialiasing on (webgpu)
+ok   nested, 960 px, antialiasing on (webgpu): the view shows the tree
+ok   nested, 960 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   nested, 960 px, antialiasing on (webgpu)
+ok   webgpu: the camera frame of 2560 px lies on whole pixels
+ok   plain, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   plain, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   plain, 2560 px, antialiasing off (webgpu)
+ok   unblurred, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   unblurred, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   unblurred, 2560 px, antialiasing off (webgpu)
+ok   colour, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   colour, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   colour, 2560 px, antialiasing off (webgpu)
+ok   colour-clamped, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   colour-clamped, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   colour-clamped, 2560 px, antialiasing off (webgpu)
+ok   shake, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   shake, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   shake, 2560 px, antialiasing off (webgpu)
+ok   clip, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   clip, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   clip, 2560 px, antialiasing off (webgpu)
+ok   clip-inverted, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   clip-inverted, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   clip-inverted, 2560 px, antialiasing off (webgpu)
+ok   flatten, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   flatten, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   flatten, 2560 px, antialiasing off (webgpu)
+ok   shadow, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   shadow, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   shadow, 2560 px, antialiasing off (webgpu)
+ok   shadow-alone, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   shadow-alone, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   shadow-alone, 2560 px, antialiasing off (webgpu)
+ok   blur-1, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-1, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-1, 2560 px, antialiasing off (webgpu)
+ok   blur-3, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-3, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-3, 2560 px, antialiasing off (webgpu)
+ok   blur-8, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-8, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-8, 2560 px, antialiasing off (webgpu)
+ok   blur-30, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-30, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-30, 2560 px, antialiasing off (webgpu)
+ok   blur-100, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   blur-100, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   blur-100, 2560 px, antialiasing off (webgpu)
+ok   line-8, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   line-8, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   line-8, 2560 px, antialiasing off (webgpu)
+ok   line-30, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   line-30, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   line-30, 2560 px, antialiasing off (webgpu)
+ok   line-100, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   line-100, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   line-100, 2560 px, antialiasing off (webgpu)
+ok   nested, 2560 px, antialiasing off (webgpu): the view shows the tree
+ok   nested, 2560 px, antialiasing off (webgpu): drawn by that back end, no error
+ok   nested, 2560 px, antialiasing off (webgpu)
+ok   plain, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   plain, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   plain, 2560 px, antialiasing on (webgpu)
+ok   unblurred, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   unblurred, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   unblurred, 2560 px, antialiasing on (webgpu)
+ok   colour, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   colour, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   colour, 2560 px, antialiasing on (webgpu)
+ok   colour-clamped, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   colour-clamped, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   colour-clamped, 2560 px, antialiasing on (webgpu)
+ok   shake, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   shake, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   shake, 2560 px, antialiasing on (webgpu)
+ok   clip, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   clip, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   clip, 2560 px, antialiasing on (webgpu)
+ok   clip-inverted, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   clip-inverted, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   clip-inverted, 2560 px, antialiasing on (webgpu)
+ok   flatten, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   flatten, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   flatten, 2560 px, antialiasing on (webgpu)
+ok   shadow, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   shadow, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   shadow, 2560 px, antialiasing on (webgpu)
+ok   shadow-alone, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   shadow-alone, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   shadow-alone, 2560 px, antialiasing on (webgpu)
+ok   blur-1, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-1, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-1, 2560 px, antialiasing on (webgpu)
+ok   blur-3, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-3, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-3, 2560 px, antialiasing on (webgpu)
+ok   blur-8, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-8, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-8, 2560 px, antialiasing on (webgpu)
+ok   blur-30, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-30, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-30, 2560 px, antialiasing on (webgpu)
+ok   blur-100, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   blur-100, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   blur-100, 2560 px, antialiasing on (webgpu)
+ok   line-8, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   line-8, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   line-8, 2560 px, antialiasing on (webgpu)
+ok   line-30, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   line-30, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   line-30, 2560 px, antialiasing on (webgpu)
+ok   line-100, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   line-100, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   line-100, 2560 px, antialiasing on (webgpu)
+ok   nested, 2560 px, antialiasing on (webgpu): the view shows the tree
+ok   nested, 2560 px, antialiasing on (webgpu): drawn by that back end, no error
+ok   nested, 2560 px, antialiasing on (webgpu)
+ok   228 rows ran
+ok   plain, 640 px, antialiasing off (webgl2): inside shapes 2 (bound 2), control -; inside 2/1.0, all 139/104.0/1.889
+ok   unblurred, 640 px, antialiasing off (webgl2): inside shapes 1 (bound 2), control -; inside 1/1.0, all 139/101.0/1.513
+ok   colour, 640 px, antialiasing off (webgl2): inside shapes 2 (bound 3), control 177; inside 2/1.0, all 64/42.0/1.025
+ok   colour-clamped, 640 px, antialiasing off (webgl2): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 103/72.0/1.303
+ok   shake, 640 px, antialiasing off (webgl2): inside shapes 2 (bound 3), control 238; inside 2/1.0, all 139/101.0/1.515
+ok   clip, 640 px, antialiasing off (webgl2): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 148/90.0/0.721
+ok   clip-inverted, 640 px, antialiasing off (webgl2): inside shapes 1 (bound 3), control 226; inside 1/1.0, all 139/98.0/1.094
+ok   flatten, 640 px, antialiasing off (webgl2): inside shapes 2 (bound 4), control 221; inside 2/1.0, all 58/43.0/0.747
+ok   shadow, 640 px, antialiasing off (webgl2): inside shapes 3 (bound 4), control 83; inside 3/2.0, all 139/94.0/1.64
+ok   shadow-alone, 640 px, antialiasing off (webgl2): inside shapes 2 (bound 4), control 83; inside 2/1.0, all 79/56.0/0.683
+ok   blur-1, 640 px, antialiasing off (webgl2): the kernel on the view's own shapes 4.4 (bound 6), control 8.0; inside 1/1.0, all 134/95.0/1.468
+ok   blur-3, 640 px, antialiasing off (webgl2): the kernel on the view's own shapes 4.1 (bound 6), control 28.3; inside 1/1.0, all 111/80.0/1.453
+ok   blur-8, 640 px, antialiasing off (webgl2): the kernel on the view's own shapes 2.7 (bound 4), control 88.6; inside 1/1.0, all 43/43.0/1.114
+ok   blur-30, 640 px, antialiasing off (webgl2): the kernel on the view's own shapes 2.2 (bound 4), control 81.3; inside 2/1.0, all 18/17.0/0.889
+ok   blur-100, 640 px, antialiasing off (webgl2): the kernel on the view's own shapes 2.2 (bound 4), control 80.7; inside 7/6.0, all 7/6.0/0.818
+ok   line-8, 640 px, antialiasing off (webgl2): the kernel on the view's own shapes 1.5 (bound 4), control 75.4; inside 2/1.0, all 65/62.0/1.341
+ok   line-30, 640 px, antialiasing off (webgl2): the kernel on the view's own shapes 1.6 (bound 4), control 98.0; inside 2/1.0, all 35/29.0/1.2
+ok   line-100, 640 px, antialiasing off (webgl2): the kernel on the view's own shapes 1.7 (bound 4), control 106.2; inside 6/6.0, all 15/11.0/1.03
+ok   nested, 640 px, antialiasing off (webgl2): inside shapes 2 (bound 4), control 229; inside 2/1.0, all 33/18.0/0.401
+ok   plain, 640 px, antialiasing on (webgl2): inside shapes 2 (bound 2), control -; inside 2/1.0, all 78/46.0/0.659
+ok   unblurred, 640 px, antialiasing on (webgl2): inside shapes 1 (bound 2), control -; inside 1/1.0, all 77/42.0/0.512
+ok   colour, 640 px, antialiasing on (webgl2): inside shapes 2 (bound 3), control 177; inside 2/1.0, all 33/17.6/0.457
+ok   colour-clamped, 640 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 56/30.0/0.512
+ok   shake, 640 px, antialiasing on (webgl2): inside shapes 2 (bound 3), control 238; inside 2/1.0, all 78/42.0/0.512
+ok   clip, 640 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 68/22.0/0.194
+ok   clip-inverted, 640 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control 226; inside 1/1.0, all 77/39.6/0.344
+ok   flatten, 640 px, antialiasing on (webgl2): inside shapes 1 (bound 4), control 221; inside 1/1.0, all 31/17.0/0.322
+ok   shadow, 640 px, antialiasing on (webgl2): inside shapes 2 (bound 4), control 83; inside 2/2.0, all 78/37.0/0.598
+ok   shadow-alone, 640 px, antialiasing on (webgl2): inside shapes 1 (bound 4), control 83; inside 1/1.0, all 41/22.6/0.232
+ok   blur-1, 640 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control -; inside 1/1.0, all 74/42.0/0.517
+ok   blur-3, 640 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control -; inside 1/1.0, all 63/32.0/0.481
+ok   blur-8, 640 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control -; inside 1/1.0, all 23/10.0/0.384
+ok   blur-30, 640 px, antialiasing on (webgl2): all pixels 6 (bound 9), control 78; inside 2/1.0, all 6/5.0/0.349
+ok   blur-100, 640 px, antialiasing on (webgl2): all pixels 3 (bound 4), control 79; inside 2/2.0, all 3/2.0/0.398
+ok   line-8, 640 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control -; inside 1/1.0, all 34/17.0/0.435
+ok   line-30, 640 px, antialiasing on (webgl2): all pixels 12 (bound 18), control 97; inside 2/1.0, all 12/8.0/0.409
+ok   line-100, 640 px, antialiasing on (webgl2): all pixels 5 (bound 8), control 106; inside 3/2.0, all 5/4.0/0.376
+ok   nested, 640 px, antialiasing on (webgl2): inside shapes 2 (bound 4), control 229; inside 2/1.0, all 9/5.0/0.163
+ok   plain, 960 px, antialiasing off (webgl2): inside shapes 2 (bound 2), control -; inside 2/1.0, all 191/104.0/2.01
+ok   unblurred, 960 px, antialiasing off (webgl2): inside shapes 2 (bound 2), control -; inside 2/1.0, all 192/102.0/1.697
+ok   colour, 960 px, antialiasing off (webgl2): inside shapes 1 (bound 3), control 177; inside 1/1.0, all 75/42.0/1.129
+ok   colour-clamped, 960 px, antialiasing off (webgl2): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 111/72.0/1.386
+ok   shake, 960 px, antialiasing off (webgl2): inside shapes 2 (bound 3), control 239; inside 2/1.0, all 191/98.0/1.646
+ok   clip, 960 px, antialiasing off (webgl2): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 192/90.0/0.798
+ok   clip-inverted, 960 px, antialiasing off (webgl2): inside shapes 2 (bound 3), control 229; inside 2/1.0, all 192/98.0/1.278
+ok   flatten, 960 px, antialiasing off (webgl2): inside shapes 2 (bound 4), control 222; inside 2/1.0, all 77/43.0/0.862
+ok   shadow, 960 px, antialiasing off (webgl2): inside shapes 2 (bound 4), control 83; inside 2/2.0, all 191/96.0/1.846
+ok   shadow-alone, 960 px, antialiasing off (webgl2): inside shapes 2 (bound 4), control 84; inside 2/1.0, all 80/55.0/0.68
+ok   blur-1, 960 px, antialiasing off (webgl2): the kernel on the view's own shapes 4.4 (bound 6), control 8.0; inside 2/1.0, all 186/96.0/1.656
+ok   blur-3, 960 px, antialiasing off (webgl2): the kernel on the view's own shapes 3.5 (bound 6), control 49.2; inside 2/1.0, all 132/72.0/1.559
+ok   blur-8, 960 px, antialiasing off (webgl2): the kernel on the view's own shapes 2.3 (bound 4), control 87.3; inside 2/1.0, all 36/26.0/1.284
+ok   blur-30, 960 px, antialiasing off (webgl2): the kernel on the view's own shapes 2.2 (bound 4), control 83.1; inside 2/1.0, all 16/13.0/1.177
+ok   blur-100, 960 px, antialiasing off (webgl2): the kernel on the view's own shapes 2.1 (bound 4), control 79.9; inside 8/6.0, all 8/6.0/1.117
+ok   line-8, 960 px, antialiasing off (webgl2): the kernel on the view's own shapes 1.5 (bound 4), control 59.3; inside 2/1.0, all 71/45.0/1.529
+ok   line-30, 960 px, antialiasing off (webgl2): the kernel on the view's own shapes 1.5 (bound 4), control 99.4; inside 3/1.0, all 30/23.0/1.461
+ok   line-100, 960 px, antialiasing off (webgl2): the kernel on the view's own shapes 1.7 (bound 4), control 109.0; inside 8/5.0, all 16/11.0/1.325
+ok   nested, 960 px, antialiasing off (webgl2): inside shapes 3 (bound 4), control 231; inside 3/2.0, all 19/14.0/0.549
+ok   plain, 960 px, antialiasing on (webgl2): inside shapes 2 (bound 2), control -; inside 2/1.0, all 101/46.0/0.681
+ok   unblurred, 960 px, antialiasing on (webgl2): inside shapes 2 (bound 2), control -; inside 2/1.0, all 101/41.0/0.55
+ok   colour, 960 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control 177; inside 1/1.0, all 37/18.0/0.525
+ok   colour-clamped, 960 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 68/30.0/0.571
+ok   shake, 960 px, antialiasing on (webgl2): inside shapes 2 (bound 3), control 238; inside 2/1.0, all 101/39.0/0.534
+ok   clip, 960 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 101/23.0/0.24
+ok   clip-inverted, 960 px, antialiasing on (webgl2): inside shapes 2 (bound 3), control 228; inside 2/1.0, all 81/38.0/0.405
+ok   flatten, 960 px, antialiasing on (webgl2): inside shapes 1 (bound 4), control 222; inside 1/1.0, all 43/17.0/0.365
+ok   shadow, 960 px, antialiasing on (webgl2): inside shapes 2 (bound 4), control 83; inside 2/1.0, all 81/36.0/0.66
+ok   shadow-alone, 960 px, antialiasing on (webgl2): inside shapes 1 (bound 4), control 84; inside 1/1.0, all 57/22.0/0.235
+ok   blur-1, 960 px, antialiasing on (webgl2): inside shapes 2 (bound 3), control -; inside 2/1.0, all 98/40.8/0.568
+ok   blur-3, 960 px, antialiasing on (webgl2): inside shapes 2 (bound 3), control -; inside 2/1.0, all 69/24.0/0.492
+ok   blur-8, 960 px, antialiasing on (webgl2): inside shapes 2 (bound 3), control -; inside 2/1.0, all 15/7.0/0.424
+ok   blur-30, 960 px, antialiasing on (webgl2): all pixels 5 (bound 7), control 78; inside 2/1.0, all 5/4.0/0.467
+ok   blur-100, 960 px, antialiasing on (webgl2): all pixels 3 (bound 4), control 79; inside 3/2.0, all 3/2.0/0.505
+ok   line-8, 960 px, antialiasing on (webgl2): inside shapes 2 (bound 3), control -; inside 2/1.0, all 30/12.0/0.484
+ok   line-30, 960 px, antialiasing on (webgl2): all pixels 9 (bound 14), control 97; inside 2/1.0, all 9/6.0/0.468
+ok   line-100, 960 px, antialiasing on (webgl2): all pixels 5 (bound 8), control 107; inside 3/2.0, all 5/3.0/0.46
+ok   nested, 960 px, antialiasing on (webgl2): inside shapes 3 (bound 4), control 231; inside 3/1.0, all 6/4.0/0.194
+ok   plain, 2560 px, antialiasing off (webgl2): inside shapes 1 (bound 2), control -; inside 1/1.0, all 163/90.0/0.819
+ok   unblurred, 2560 px, antialiasing off (webgl2): inside shapes 1 (bound 2), control -; inside 1/1.0, all 162/77.0/0.46
+ok   colour, 2560 px, antialiasing off (webgl2): inside shapes 2 (bound 3), control 170; inside 2/1.0, all 68/38.0/0.683
+ok   colour-clamped, 2560 px, antialiasing off (webgl2): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 115/62.0/0.948
+ok   shake, 2560 px, antialiasing off (webgl2): inside shapes 1 (bound 3), control 239; inside 1/1.0, all 163/82.0/0.425
+ok   clip, 2560 px, antialiasing off (webgl2): inside shapes 1 (bound 3), control 202; inside 1/1.0, all 162/77.0/0.46
+ok   clip-inverted, 2560 px, antialiasing off (webgl2): inside shapes 0 (bound 3), control 224; inside 0/0.0, all 0/0.0/0.0
+ok   flatten, 2560 px, antialiasing off (webgl2): inside shapes 1 (bound 4), control 211; inside 1/1.0, all 68/38.0/0.262
+ok   shadow, 2560 px, antialiasing off (webgl2): inside shapes 3 (bound 4), control 83; inside 3/1.0, all 98/70.0/0.551
+ok   shadow-alone, 2560 px, antialiasing off (webgl2): inside shapes 3 (bound 4), control 84; inside 3/1.0, all 90/34.0/0.128
+ok   blur-1, 2560 px, antialiasing off (webgl2): the kernel on the view's own shapes 3.6 (bound 6), control 43.1; inside 1/1.0, all 114/63.0/0.438
+ok   blur-3, 2560 px, antialiasing off (webgl2): the kernel on the view's own shapes 2.1 (bound 4), control 82.8; inside 1/1.0, all 34/22.0/0.377
+ok   blur-8, 2560 px, antialiasing off (webgl2): the kernel on the view's own shapes 1.9 (bound 4), control 76.9; inside 2/1.0, all 13/10.0/0.37
+ok   blur-30, 2560 px, antialiasing off (webgl2): the kernel on the view's own shapes 2.1 (bound 4), control 77.5; inside 6/4.0, all 6/5.0/0.393
+ok   blur-100, 2560 px, antialiasing off (webgl2): the kernel on the view's own shapes 2.0 (bound 4), control 50.4; inside 3/2.0, all 3/2.0/0.351
+ok   line-8, 2560 px, antialiasing off (webgl2): the kernel on the view's own shapes 1.6 (bound 4), control 96.2; inside 2/1.0, all 25/16.0/0.431
+ok   line-30, 2560 px, antialiasing off (webgl2): the kernel on the view's own shapes 1.7 (bound 4), control 105.6; inside 6/2.0, all 11/8.0/0.412
+ok   line-100, 2560 px, antialiasing off (webgl2): the kernel on the view's own shapes 2.0 (bound 4), control 109.5; inside 5/3.0, all 5/4.0/0.352
+ok   nested, 2560 px, antialiasing off (webgl2): inside shapes 4 (bound 4), control 235; inside 4/2.0, all 9/6.0/0.259
+ok   plain, 2560 px, antialiasing on (webgl2): inside shapes 1 (bound 2), control -; inside 1/1.0, all 99/40.0/0.306
+ok   unblurred, 2560 px, antialiasing on (webgl2): inside shapes 1 (bound 2), control -; inside 1/1.0, all 99/22.0/0.155
+ok   colour, 2560 px, antialiasing on (webgl2): inside shapes 2 (bound 3), control 170; inside 2/1.0, all 41/13.0/0.446
+ok   colour-clamped, 2560 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 71/18.0/0.671
+ok   shake, 2560 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control 239; inside 1/1.0, all 100/22.0/0.151
+ok   clip, 2560 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control 202; inside 1/1.0, all 99/22.0/0.155
+ok   clip-inverted, 2560 px, antialiasing on (webgl2): inside shapes 0 (bound 3), control 224; inside 0/0.0, all 0/0.0/0.0
+ok   flatten, 2560 px, antialiasing on (webgl2): inside shapes 1 (bound 4), control 211; inside 1/1.0, all 40/9.0/0.128
+ok   shadow, 2560 px, antialiasing on (webgl2): inside shapes 2 (bound 4), control 83; inside 2/1.0, all 57/18.0/0.306
+ok   shadow-alone, 2560 px, antialiasing on (webgl2): inside shapes 1 (bound 4), control 84; inside 1/1.0, all 57/13.0/0.059
+ok   blur-1, 2560 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control -; inside 1/1.0, all 68/18.0/0.15
+ok   blur-3, 2560 px, antialiasing on (webgl2): inside shapes 1 (bound 3), control -; inside 1/1.0, all 17/7.0/0.141
+ok   blur-8, 2560 px, antialiasing on (webgl2): all pixels 6 (bound 9), control 77; inside 1/1.0, all 6/4.0/0.143
+ok   blur-30, 2560 px, antialiasing on (webgl2): all pixels 3 (bound 4), control 79; inside 2/2.0, all 3/2.0/0.204
+ok   blur-100, 2560 px, antialiasing on (webgl2): all pixels 2 (bound 4), control 57; inside 2/2.0, all 2/2.0/0.256
+ok   line-8, 2560 px, antialiasing on (webgl2): all pixels 13 (bound 18), control 98; inside 1/1.0, all 13/5.0/0.152
+ok   line-30, 2560 px, antialiasing on (webgl2): all pixels 4 (bound 8), control 106; inside 3/1.0, all 4/3.0/0.153
+ok   line-100, 2560 px, antialiasing on (webgl2): all pixels 3 (bound 5), control 107; inside 3/2.0, all 3/2.0/0.165
+ok   nested, 2560 px, antialiasing on (webgl2): inside shapes 3 (bound 4), control 235; inside 3/2.0, all 5/2.0/0.175
+ok   plain, 640 px, antialiasing off (webgpu): inside shapes 2 (bound 2), control -; inside 2/1.0, all 139/104.0/1.889
+ok   unblurred, 640 px, antialiasing off (webgpu): inside shapes 1 (bound 2), control -; inside 1/1.0, all 139/101.0/1.513
+ok   colour, 640 px, antialiasing off (webgpu): inside shapes 2 (bound 3), control 177; inside 2/1.0, all 64/42.0/1.025
+ok   colour-clamped, 640 px, antialiasing off (webgpu): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 103/72.0/1.303
+ok   shake, 640 px, antialiasing off (webgpu): inside shapes 2 (bound 3), control 238; inside 2/1.0, all 139/101.0/1.515
+ok   clip, 640 px, antialiasing off (webgpu): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 148/90.0/0.721
+ok   clip-inverted, 640 px, antialiasing off (webgpu): inside shapes 1 (bound 3), control 226; inside 1/1.0, all 139/98.0/1.094
+ok   flatten, 640 px, antialiasing off (webgpu): inside shapes 2 (bound 4), control 221; inside 2/1.0, all 58/43.0/0.747
+ok   shadow, 640 px, antialiasing off (webgpu): inside shapes 3 (bound 4), control 83; inside 3/2.0, all 139/94.0/1.64
+ok   shadow-alone, 640 px, antialiasing off (webgpu): inside shapes 2 (bound 4), control 83; inside 2/1.0, all 79/56.0/0.683
+ok   blur-1, 640 px, antialiasing off (webgpu): the kernel on the view's own shapes 4.4 (bound 6), control 8.0; inside 1/1.0, all 134/95.0/1.468
+ok   blur-3, 640 px, antialiasing off (webgpu): the kernel on the view's own shapes 4.1 (bound 6), control 28.3; inside 1/1.0, all 111/80.0/1.453
+ok   blur-8, 640 px, antialiasing off (webgpu): the kernel on the view's own shapes 2.7 (bound 4), control 88.6; inside 1/1.0, all 43/43.0/1.114
+ok   blur-30, 640 px, antialiasing off (webgpu): the kernel on the view's own shapes 2.2 (bound 4), control 81.3; inside 2/1.0, all 18/17.0/0.889
+ok   blur-100, 640 px, antialiasing off (webgpu): the kernel on the view's own shapes 2.2 (bound 4), control 80.7; inside 7/6.0, all 7/6.0/0.818
+ok   line-8, 640 px, antialiasing off (webgpu): the kernel on the view's own shapes 1.5 (bound 4), control 75.4; inside 2/1.0, all 65/62.0/1.341
+ok   line-30, 640 px, antialiasing off (webgpu): the kernel on the view's own shapes 1.6 (bound 4), control 98.0; inside 2/1.0, all 35/29.0/1.199
+ok   line-100, 640 px, antialiasing off (webgpu): the kernel on the view's own shapes 1.7 (bound 4), control 106.2; inside 6/6.0, all 15/11.0/1.029
+ok   nested, 640 px, antialiasing off (webgpu): inside shapes 2 (bound 4), control 229; inside 2/1.0, all 33/18.0/0.401
+ok   plain, 640 px, antialiasing on (webgpu): inside shapes 2 (bound 2), control -; inside 2/1.0, all 72/45.0/0.648
+ok   unblurred, 640 px, antialiasing on (webgpu): inside shapes 1 (bound 2), control -; inside 1/1.0, all 72/42.0/0.504
+ok   colour, 640 px, antialiasing on (webgpu): inside shapes 2 (bound 3), control 177; inside 2/1.0, all 35/18.0/0.454
+ok   colour-clamped, 640 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 51/30.0/0.506
+ok   shake, 640 px, antialiasing on (webgpu): inside shapes 2 (bound 3), control 238; inside 2/1.0, all 72/42.0/0.503
+ok   clip, 640 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 67/22.0/0.195
+ok   clip-inverted, 640 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control 226; inside 1/1.0, all 72/38.0/0.335
+ok   flatten, 640 px, antialiasing on (webgpu): inside shapes 2 (bound 4), control 221; inside 2/1.0, all 36/16.0/0.317
+ok   shadow, 640 px, antialiasing on (webgpu): inside shapes 2 (bound 4), control 83; inside 2/2.0, all 72/37.0/0.596
+ok   shadow-alone, 640 px, antialiasing on (webgpu): inside shapes 1 (bound 4), control 83; inside 1/1.0, all 42/24.0/0.237
+ok   blur-1, 640 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control -; inside 1/1.0, all 70/41.6/0.508
+ok   blur-3, 640 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control -; inside 1/1.0, all 59/31.0/0.477
+ok   blur-8, 640 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control -; inside 1/1.0, all 20/10.0/0.388
+ok   blur-30, 640 px, antialiasing on (webgpu): all pixels 7 (bound 9), control 77; inside 2/1.0, all 7/5.0/0.358
+ok   blur-100, 640 px, antialiasing on (webgpu): all pixels 3 (bound 4), control 79; inside 2/2.0, all 3/2.0/0.395
+ok   line-8, 640 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control -; inside 1/1.0, all 35/18.0/0.442
+ok   line-30, 640 px, antialiasing on (webgpu): all pixels 15 (bound 18), control 97; inside 2/1.0, all 15/8.0/0.418
+ok   line-100, 640 px, antialiasing on (webgpu): all pixels 6 (bound 8), control 105; inside 3/2.0, all 6/4.0/0.378
+ok   nested, 640 px, antialiasing on (webgpu): inside shapes 2 (bound 4), control 229; inside 2/1.0, all 9/5.0/0.163
+ok   plain, 960 px, antialiasing off (webgpu): inside shapes 2 (bound 2), control -; inside 2/1.0, all 191/104.0/2.01
+ok   unblurred, 960 px, antialiasing off (webgpu): inside shapes 2 (bound 2), control -; inside 2/1.0, all 192/102.0/1.697
+ok   colour, 960 px, antialiasing off (webgpu): inside shapes 1 (bound 3), control 177; inside 1/1.0, all 75/42.0/1.129
+ok   colour-clamped, 960 px, antialiasing off (webgpu): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 111/72.0/1.386
+ok   shake, 960 px, antialiasing off (webgpu): inside shapes 2 (bound 3), control 239; inside 2/1.0, all 191/98.0/1.646
+ok   clip, 960 px, antialiasing off (webgpu): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 192/90.0/0.798
+ok   clip-inverted, 960 px, antialiasing off (webgpu): inside shapes 2 (bound 3), control 229; inside 2/1.0, all 192/98.0/1.278
+ok   flatten, 960 px, antialiasing off (webgpu): inside shapes 2 (bound 4), control 222; inside 2/1.0, all 77/43.0/0.862
+ok   shadow, 960 px, antialiasing off (webgpu): inside shapes 2 (bound 4), control 83; inside 2/2.0, all 191/96.0/1.846
+ok   shadow-alone, 960 px, antialiasing off (webgpu): inside shapes 2 (bound 4), control 84; inside 2/1.0, all 80/55.0/0.68
+ok   blur-1, 960 px, antialiasing off (webgpu): the kernel on the view's own shapes 4.4 (bound 6), control 8.0; inside 2/1.0, all 186/96.0/1.656
+ok   blur-3, 960 px, antialiasing off (webgpu): the kernel on the view's own shapes 3.5 (bound 6), control 49.2; inside 2/1.0, all 132/72.0/1.559
+ok   blur-8, 960 px, antialiasing off (webgpu): the kernel on the view's own shapes 2.3 (bound 4), control 87.3; inside 2/1.0, all 36/26.0/1.284
+ok   blur-30, 960 px, antialiasing off (webgpu): the kernel on the view's own shapes 2.2 (bound 4), control 83.1; inside 2/1.0, all 16/13.0/1.177
+ok   blur-100, 960 px, antialiasing off (webgpu): the kernel on the view's own shapes 2.1 (bound 4), control 79.9; inside 8/6.0, all 8/6.0/1.117
+ok   line-8, 960 px, antialiasing off (webgpu): the kernel on the view's own shapes 1.5 (bound 4), control 59.3; inside 2/1.0, all 71/45.0/1.529
+ok   line-30, 960 px, antialiasing off (webgpu): the kernel on the view's own shapes 1.6 (bound 4), control 99.4; inside 3/1.0, all 30/23.0/1.46
+ok   line-100, 960 px, antialiasing off (webgpu): the kernel on the view's own shapes 1.7 (bound 4), control 109.0; inside 8/5.0, all 16/11.0/1.324
+ok   nested, 960 px, antialiasing off (webgpu): inside shapes 3 (bound 4), control 231; inside 3/2.0, all 19/14.0/0.549
+ok   plain, 960 px, antialiasing on (webgpu): inside shapes 2 (bound 2), control -; inside 2/1.0, all 83/45.0/0.669
+ok   unblurred, 960 px, antialiasing on (webgpu): inside shapes 2 (bound 2), control -; inside 2/1.0, all 82/41.0/0.545
+ok   colour, 960 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control 177; inside 1/1.0, all 34/17.0/0.522
+ok   colour-clamped, 960 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 58/29.0/0.565
+ok   shake, 960 px, antialiasing on (webgpu): inside shapes 2 (bound 3), control 238; inside 2/1.0, all 83/38.0/0.53
+ok   clip, 960 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 82/23.0/0.238
+ok   clip-inverted, 960 px, antialiasing on (webgpu): inside shapes 2 (bound 3), control 228; inside 2/1.0, all 81/37.0/0.402
+ok   flatten, 960 px, antialiasing on (webgpu): inside shapes 2 (bound 4), control 222; inside 2/1.0, all 35/17.0/0.363
+ok   shadow, 960 px, antialiasing on (webgpu): inside shapes 2 (bound 4), control 83; inside 2/1.0, all 81/36.0/0.654
+ok   shadow-alone, 960 px, antialiasing on (webgpu): inside shapes 2 (bound 4), control 84; inside 2/1.0, all 46/22.0/0.232
+ok   blur-1, 960 px, antialiasing on (webgpu): inside shapes 2 (bound 3), control -; inside 2/1.0, all 80/40.0/0.561
+ok   blur-3, 960 px, antialiasing on (webgpu): inside shapes 2 (bound 3), control -; inside 2/1.0, all 54/23.0/0.492
+ok   blur-8, 960 px, antialiasing on (webgpu): inside shapes 2 (bound 3), control -; inside 2/1.0, all 13/7.0/0.421
+ok   blur-30, 960 px, antialiasing on (webgpu): all pixels 5 (bound 7), control 79; inside 2/1.0, all 5/4.0/0.465
+ok   blur-100, 960 px, antialiasing on (webgpu): all pixels 3 (bound 4), control 79; inside 3/2.0, all 3/2.0/0.501
+ok   line-8, 960 px, antialiasing on (webgpu): inside shapes 2 (bound 3), control -; inside 2/1.0, all 27/12.0/0.488
+ok   line-30, 960 px, antialiasing on (webgpu): all pixels 11 (bound 14), control 98; inside 2/1.0, all 11/6.0/0.471
+ok   line-100, 960 px, antialiasing on (webgpu): all pixels 6 (bound 8), control 107; inside 3/2.0, all 6/3.0/0.467
+ok   nested, 960 px, antialiasing on (webgpu): inside shapes 2 (bound 4), control 231; inside 2/1.0, all 6/4.0/0.194
+ok   plain, 2560 px, antialiasing off (webgpu): inside shapes 1 (bound 2), control -; inside 1/1.0, all 163/90.0/0.819
+ok   unblurred, 2560 px, antialiasing off (webgpu): inside shapes 1 (bound 2), control -; inside 1/1.0, all 162/77.0/0.46
+ok   colour, 2560 px, antialiasing off (webgpu): inside shapes 2 (bound 3), control 170; inside 2/1.0, all 68/38.0/0.683
+ok   colour-clamped, 2560 px, antialiasing off (webgpu): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 115/62.0/0.948
+ok   shake, 2560 px, antialiasing off (webgpu): inside shapes 1 (bound 3), control 239; inside 1/1.0, all 163/82.0/0.425
+ok   clip, 2560 px, antialiasing off (webgpu): inside shapes 1 (bound 3), control 202; inside 1/1.0, all 162/77.0/0.46
+ok   clip-inverted, 2560 px, antialiasing off (webgpu): inside shapes 0 (bound 3), control 224; inside 0/0.0, all 0/0.0/0.0
+ok   flatten, 2560 px, antialiasing off (webgpu): inside shapes 1 (bound 4), control 211; inside 1/1.0, all 68/38.0/0.262
+ok   shadow, 2560 px, antialiasing off (webgpu): inside shapes 3 (bound 4), control 83; inside 3/1.0, all 98/70.0/0.551
+ok   shadow-alone, 2560 px, antialiasing off (webgpu): inside shapes 3 (bound 4), control 84; inside 3/1.0, all 90/34.0/0.128
+ok   blur-1, 2560 px, antialiasing off (webgpu): the kernel on the view's own shapes 3.6 (bound 6), control 43.1; inside 1/1.0, all 114/63.0/0.438
+ok   blur-3, 2560 px, antialiasing off (webgpu): the kernel on the view's own shapes 2.1 (bound 4), control 82.8; inside 1/1.0, all 34/22.0/0.377
+ok   blur-8, 2560 px, antialiasing off (webgpu): the kernel on the view's own shapes 1.9 (bound 4), control 76.9; inside 2/1.0, all 13/10.0/0.37
+ok   blur-30, 2560 px, antialiasing off (webgpu): the kernel on the view's own shapes 2.1 (bound 4), control 77.5; inside 6/4.0, all 6/5.0/0.393
+ok   blur-100, 2560 px, antialiasing off (webgpu): the kernel on the view's own shapes 2.0 (bound 4), control 50.4; inside 3/2.0, all 3/2.0/0.351
+ok   line-8, 2560 px, antialiasing off (webgpu): the kernel on the view's own shapes 1.6 (bound 4), control 96.2; inside 2/1.0, all 25/16.0/0.431
+ok   line-30, 2560 px, antialiasing off (webgpu): the kernel on the view's own shapes 1.7 (bound 4), control 105.6; inside 6/2.0, all 11/8.0/0.412
+ok   line-100, 2560 px, antialiasing off (webgpu): the kernel on the view's own shapes 2.0 (bound 4), control 109.5; inside 5/3.0, all 5/4.0/0.352
+ok   nested, 2560 px, antialiasing off (webgpu): inside shapes 4 (bound 4), control 235; inside 4/2.0, all 9/6.0/0.259
+ok   plain, 2560 px, antialiasing on (webgpu): inside shapes 1 (bound 2), control -; inside 1/1.0, all 107/40.0/0.306
+ok   unblurred, 2560 px, antialiasing on (webgpu): inside shapes 1 (bound 2), control -; inside 1/1.0, all 106/22.0/0.155
+ok   colour, 2560 px, antialiasing on (webgpu): inside shapes 2 (bound 3), control 170; inside 2/1.0, all 44/13.0/0.446
+ok   colour-clamped, 2560 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control 224; inside 1/1.0, all 75/18.0/0.671
+ok   shake, 2560 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control 239; inside 1/1.0, all 107/22.0/0.15
+ok   clip, 2560 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control 202; inside 1/1.0, all 106/22.0/0.155
+ok   clip-inverted, 2560 px, antialiasing on (webgpu): inside shapes 0 (bound 3), control 224; inside 0/0.0, all 0/0.0/0.0
+ok   flatten, 2560 px, antialiasing on (webgpu): inside shapes 1 (bound 4), control 211; inside 1/1.0, all 43/9.0/0.128
+ok   shadow, 2560 px, antialiasing on (webgpu): inside shapes 2 (bound 4), control 83; inside 2/1.0, all 59/18.0/0.306
+ok   shadow-alone, 2560 px, antialiasing on (webgpu): inside shapes 1 (bound 4), control 84; inside 1/1.0, all 59/13.0/0.058
+ok   blur-1, 2560 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control -; inside 1/1.0, all 77/18.0/0.15
+ok   blur-3, 2560 px, antialiasing on (webgpu): inside shapes 1 (bound 3), control -; inside 1/1.0, all 18/7.0/0.141
+ok   blur-8, 2560 px, antialiasing on (webgpu): all pixels 7 (bound 9), control 78; inside 2/1.0, all 7/4.0/0.144
+ok   blur-30, 2560 px, antialiasing on (webgpu): all pixels 3 (bound 4), control 79; inside 2/2.0, all 3/2.0/0.201
+ok   blur-100, 2560 px, antialiasing on (webgpu): all pixels 2 (bound 4), control 57; inside 2/2.0, all 2/2.0/0.255
+ok   line-8, 2560 px, antialiasing on (webgpu): all pixels 12 (bound 18), control 95; inside 1/1.0, all 12/5.0/0.151
+ok   line-30, 2560 px, antialiasing on (webgpu): all pixels 4 (bound 8), control 106; inside 3/1.0, all 4/3.0/0.152
+ok   line-100, 2560 px, antialiasing on (webgpu): all pixels 3 (bound 5), control 108; inside 3/2.0, all 3/2.0/0.166
+ok   nested, 2560 px, antialiasing on (webgpu): inside shapes 3 (bound 4), control 235; inside 3/2.0, all 5/2.0/0.175
+{
+ "kind": "toontown.c72b.effect-views",
+ "platform": "win32",
+ "backends": [
+  "webgl2",
+  "webgpu"
+ ],
+ "fallback": false,
+ "seconds": 464.7,
+ "rows": 228
+} 0 failures
