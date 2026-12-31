@@ -8,6 +8,8 @@ G-1 to G-68). Design notes: `reviews/M7-design-*.md` (seven).
 CI is marked **waits**: the first full green CI run after the sign-in (which closes C7.1b to C7.3b), the long jobs'
 durations of §7, and the merge to `main` with its tag. The tables of §6 and §8 have been kept since the first C7.1a run.
 
+Merged into main as ccf5ace8 (tag m7) on run 52913576646 attempt 2 (81021dfa, 44/44); main run 52931659009 attempt 2, 44/44.
+
 ## 1. Checkpoints and closures
 
 | Checkpoint | Scope | Closure |
