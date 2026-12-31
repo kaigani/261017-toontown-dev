@@ -16,6 +16,7 @@ import { effectLayoutRows, layoutEffects, TYPES } from './effectLayout';
 import { cutWords, layoutProblems, type LayoutProblem, overruns, sideways } from './layoutRules';
 import { layoutParticles, particleLayoutRows, tenPresets } from './particleLayout';
 import { layoutElements, propertiesLayoutRows } from './propertiesLayout';
+import { layoutSound, soundLayoutRows } from './soundLayout';
 import { el, pause, until } from './waiting';
 
 interface Row {
@@ -141,6 +142,7 @@ async function runChecks(
   actions: ActionsApi,
   dialogs: DialogsApi,
   image: string | null,
+  dir: string | null,
 ): Promise<Row[]> {
   const rows: Row[] = [];
   const run = async (command: string, params: Record<string, unknown>) => {
@@ -261,6 +263,7 @@ async function runChecks(
     skeletonId,
     TYPES.map(([, label], i) => [label, effects.ids[i] ?? '']),
   );
+  const sound = await layoutSound(effectTools, host, dir);
   for (const percent of [100, 150]) {
     const at = ` at ${String(percent)} percent`;
     await host.layoutCheckView({ zoom: percent / 100 });
@@ -322,6 +325,7 @@ async function runChecks(
     await effectLayoutRows(effectTools, effects, at);
     await propertiesLayoutRows(effectTools, elements, at);
     await particleLayoutRows(effectTools, host.engine, particles, at, percent);
+    await soundLayoutRows(effectTools, sound, at);
     // The skeleton again: the floating panel below shows its page.
     await run('xsheet.currentCell.set', { elementId: skeletonId, frame: 1 });
     await run('window.panel.set', { panelId: 'colour', visible: true, focus: true });
@@ -442,15 +446,17 @@ export default function LayoutCheck({ editor, float }: { editor: boolean; float?
         return;
       }
       const { actions: act, dialogs: open } = latest.current;
-      const rows = await runChecks(host, act, open, plan.image).catch((e: unknown): Row[] => [
-        {
-          name: 'the check itself',
-          ok: false,
-          controls: 0,
-          problems: [],
-          error: e instanceof Error ? e.message : String(e),
-        },
-      ]);
+      const rows = await runChecks(host, act, open, plan.image, plan.dir ?? null).catch(
+        (e: unknown): Row[] => [
+          {
+            name: 'the check itself',
+            ok: false,
+            controls: 0,
+            problems: [],
+            error: e instanceof Error ? e.message : String(e),
+          },
+        ],
+      );
       await host.timingCheckReport({ ok: rows.every((r) => r.ok), rows });
     })();
     return () => {

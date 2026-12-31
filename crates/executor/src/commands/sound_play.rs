@@ -20,7 +20,8 @@ use crate::sound_engine::{self, OneShot, Subject, asset_frames};
 pub(crate) const DEVICE_UNAVAILABLE: &str = "sound.deviceUnavailable";
 
 /// Tells `sound.deviceUnavailable` once per session when the output cannot play (the first `playback.start` or
-/// `sound.play` that meets it); whether the device can play.
+/// `sound.play` that meets it); whether the device can play. A person's call also puts it on the window's message line
+/// (07 line 126: "the user is informed"); an agent has it in the result's warnings.
 pub(crate) fn check_device(cx: &mut Cx) -> bool {
     if sound_engine::device_ready(cx.session_mut()) {
         return true;
@@ -32,6 +33,18 @@ pub(crate) fn check_device(cx: &mut Cx) -> bool {
             "no audio output device: playback is silent; import and editing work as usual",
             Vec::new(),
         );
+        if matches!(cx.origin(), crate::types::Origin::User) {
+            cx.emit(
+                "ui.message.shown",
+                json!({
+                    "messageId": DEVICE_UNAVAILABLE,
+                    "severity": "warning",
+                    "text": "No audio output device: playback is silent. Import and editing work as usual.",
+                    "source": "user",
+                    "suppressed": false,
+                }),
+            );
+        }
     }
     false
 }

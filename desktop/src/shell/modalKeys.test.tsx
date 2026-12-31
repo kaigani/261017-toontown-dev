@@ -64,3 +64,66 @@ describe('keys inside a modal question are the question’s', () => {
     expect(fireEvent.keyDown(must(save), { key: ' ', code: 'Space' })).toBe(true);
   });
 });
+
+describe('Escape stops one-shot sounds (07 D12)', () => {
+  it('an Escape nothing took sends sound.stop {all: true} while a one-shot plays; inside a question it is the question’s', async () => {
+    const h = createScriptedHost({
+      'app.state.get': () => ok(OPEN),
+      'keymap.list': () => ok([]),
+      'sound.stop': () => ok({}),
+    });
+    render(
+      <HostProvider api={createHostApi(h)}>
+        <App />
+      </HostProvider>,
+    );
+    await screen.findByRole('toolbar', { name: 'Main toolbar' });
+    const stops = () => h.sent.filter((s) => s.command === 'sound.stop');
+    // Nothing plays: Escape sends nothing (an Escape that ends a drag or closes a menu stays silent).
+    fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(stops()).toHaveLength(0);
+    act(() => {
+      h.event('shell.soundOneShot', { playing: true });
+    });
+    fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
+    await waitFor(() => {
+      expect(stops()).toHaveLength(1);
+    });
+    expect(stops()[0]?.params).toEqual({ all: true });
+    // A question's Escape is the question's: no sound.stop.
+    act(() => {
+      h.menu('project.close', {});
+    });
+    const box = await screen.findByRole('alertdialog');
+    fireEvent.keyDown(box, { key: 'Escape', code: 'Escape' });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(stops()).toHaveLength(1);
+  });
+
+  it('sends nothing once the one-shot has stopped, nor without a project', async () => {
+    const h = createScriptedHost({ 'keymap.list': () => ok([]) });
+    render(
+      <HostProvider api={createHostApi(h)}>
+        <App />
+      </HostProvider>,
+    );
+    await screen.findByRole('toolbar', { name: 'Main toolbar' });
+    act(() => {
+      h.event('shell.soundOneShot', { playing: true });
+    });
+    fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
+    act(() => {
+      h.event('shell.soundOneShot', { playing: false });
+    });
+    fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(h.sent.some((s) => s.command === 'sound.stop')).toBe(false);
+  });
+});

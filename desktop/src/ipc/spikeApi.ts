@@ -48,7 +48,7 @@ export interface BenchApi {
   /** What the audio output reports now, with the host's clock (nanoseconds since the first read). */
   timingSyncHeard(): Promise<SyncHeard>;
   /** M7 C7.1b: the colour surfaces' layout check requested on the command line (`--layout-check`), or null. */
-  layoutCheckPlan(): Promise<{ image: string | null } | null>;
+  layoutCheckPlan(): Promise<{ image: string | null; dir?: string | null } | null>;
   /** The colour editor window's answer, left for the main window (`put`) and read by it (`get`). */
   layoutCheckPut(answer: unknown): Promise<void>;
   layoutCheckGet(): Promise<unknown>;
@@ -182,7 +182,7 @@ export function createBenchApi(transport: HostTransport): BenchApi {
       checked(
         transport.invoke('layout_check_plan'),
         'layout_check_plan',
-        (v: unknown): v is { image: string | null } | null =>
+        (v: unknown): v is { image: string | null; dir?: string | null } | null =>
           v === null ||
           (typeof v === 'object' && 'image' in v && (v.image === null || typeof v.image === 'string')),
       ),

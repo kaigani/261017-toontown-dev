@@ -400,6 +400,15 @@ function Window() {
           const line = fontsNoticeLine(e.payload);
           if (line !== null) messages.status(line, 'info');
         }
+        // The kernel tells a person once per session that playback is silent (07 line 126): on the status line, which
+        // is not reported back (a notification would be, and would come back as this event).
+        if (
+          e.name === 'ui.message.shown' &&
+          p['source'] === 'user' &&
+          p['messageId'] === 'sound.deviceUnavailable' &&
+          typeof p['text'] === 'string'
+        )
+          messages.status(p['text'], 'warning');
         if (e.name === 'ui.message.shown' && p['source'] === 'agent') {
           // Agent-originated messages are non-modal (01 §12.1 rule 6).
           messages.notify({

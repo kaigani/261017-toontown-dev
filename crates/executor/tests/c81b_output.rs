@@ -317,3 +317,24 @@ fn a_scrub_slice_and_a_one_shot_start_past_the_device_lead_and_the_report_names_
     ok(&h, "sound.stop", json!({}));
     assert_eq!(h.sound_heard().unwrap().program_start, None);
 }
+
+#[test]
+fn the_window_is_told_when_a_one_shot_plays_and_when_it_stops() {
+    // 07 D12: the window's Escape stops one-shots; it is told whether one plays (`shell.soundOneShot`), on a change.
+    let (h, _f, r, _c) = with_sound();
+    let events = h.subscribe();
+    let told = |events: &std::sync::mpsc::Receiver<tt_executor::Event>| -> Vec<Value> {
+        events.try_iter().filter(|e| e.name == "shell.soundOneShot").map(|e| e.payload["playing"].clone()).collect()
+    };
+    ok(&h, "sound.play", json!({ "elementId": r["elementId"], "loop": true }));
+    assert_eq!(told(&events), vec![json!(true)]);
+    ok(&h, "timeline.currentFrame.set", json!({ "frame": 3 }));
+    assert_eq!(told(&events), Vec::<Value>::new(), "told on a change only");
+    ok(&h, "sound.stop", json!({ "all": true }));
+    assert_eq!(told(&events), vec![json!(false)]);
+    // Another playback stops a one-shot (D12): told too.
+    ok(&h, "sound.play", json!({ "elementId": r["elementId"], "loop": true }));
+    ok(&h, "playback.start", json!({ "fromFrame": 1 }));
+    assert_eq!(told(&events), vec![json!(true), json!(false)]);
+    ok(&h, "playback.stop", json!({}));
+}

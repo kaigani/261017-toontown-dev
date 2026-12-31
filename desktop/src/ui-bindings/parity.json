@@ -37923,6 +37923,10 @@
       "file": "desktop/src/sound/waveforms.ts"
     },
     {
+      "command": "sound.stop",
+      "file": "desktop/src/shell/windowHooks.ts"
+    },
+    {
       "command": "sound.waveform.get",
       "file": "desktop/src/sound/waveforms.ts"
     },
@@ -45294,6 +45298,7 @@
         "desktop/src/shell/LoadReportWindow.tsx",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/shell/toolbarGroups.tsx",
+        "desktop/src/shell/windowHooks.ts",
         "desktop/src/sound/waveforms.ts",
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/state/store.ts",
@@ -45386,6 +45391,7 @@
         "desktop/src/shell/LoadReportWindow.tsx",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/shell/toolbarGroups.tsx",
+        "desktop/src/shell/windowHooks.ts",
         "desktop/src/sound/waveforms.ts",
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/state/store.ts",
@@ -45729,6 +45735,12 @@
       ]
     },
     {
+      "command": "shell.soundOneShot",
+      "files": [
+        "desktop/src/shell/windowHooks.ts"
+      ]
+    },
+    {
       "command": "shell.textEdit",
       "files": [
         "desktop/src/canvas/CanvasView.tsx",
@@ -45781,6 +45793,12 @@
       "command": "sound.asset.get",
       "files": [
         "desktop/src/sound/waveforms.ts"
+      ]
+    },
+    {
+      "command": "sound.deviceUnavailable",
+      "files": [
+        "desktop/src/App.tsx"
       ]
     },
     {
@@ -45951,6 +45969,7 @@
     {
       "command": "sound.stop",
       "files": [
+        "desktop/src/shell/windowHooks.ts",
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/xsheet/menus.ts"
       ]

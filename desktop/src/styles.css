@@ -604,6 +604,15 @@ select:focus-visible {
   box-sizing: border-box;
 }
 
+/* The sound element editor's rows hold several labelled controls each (transports, Start and Stop, Zoom and Scrubbing):
+   they stand in a row and wrap, so a number field never lies over the next control's words (M8 C8.1b layout check). */
+.sound-editor .field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
 /* A field in Properties (ruling G-47 item 11): the label beside its control while both fit, above it when they do not, and
    whole at every width down to a float's 160 pixels. A box to tick stands beside its label always. */
 /* Nothing is wider than the page, a group whatever is in it and a control whatever it holds. */

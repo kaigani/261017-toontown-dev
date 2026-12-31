@@ -1575,6 +1575,13 @@ impl Core {
         );
         // The audio output follows what the session wants heard (design note 1 §6-§8).
         crate::sound_engine::settle(s, scrub);
+        // Whether a one-shot plays, told to the window on a change: its Escape then stops it (07 D12). One that sounded
+        // to its end is seen at the next call.
+        let playing = s.audio.oneshot.is_some();
+        if playing != s.audio.oneshot_told {
+            s.audio.oneshot_told = playing;
+            s.emit("shell.soundOneShot", serde_json::json!({ "playing": playing }));
+        }
         // The function editor follows the selection and the document (05 §11.1): the window reads it again on a change.
         let editor = crate::commands::function_editor::notice(s);
         if editor != before.editor {

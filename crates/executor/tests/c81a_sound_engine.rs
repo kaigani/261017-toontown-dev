@@ -232,10 +232,19 @@ fn placement_add_next_free_skips_to_the_first_gap() {
 #[test]
 fn without_a_device_playback_is_silent_and_told_once() {
     let (h, _f, _r) = with_sound();
+    let events = h.subscribe();
     assert_eq!(ok(&h, "sound.settings.get", json!({}))["deviceAvailable"], false);
     let first = run(&h, "playback.start", json!({}));
     assert!(first.is_ok(), "{first:?}");
     assert!(codes(&first).contains(&"sound.deviceUnavailable".to_owned()), "{:?}", first.warnings);
+    // A person's call is also told on the window's message line (C8.1b), once.
+    let told = |events: &std::sync::mpsc::Receiver<tt_executor::Event>| {
+        events
+            .try_iter()
+            .filter(|e| e.name == "ui.message.shown" && e.payload["messageId"] == "sound.deviceUnavailable")
+            .count()
+    };
+    assert_eq!(told(&events), 1);
     ok(&h, "playback.stop", json!({}));
     let again = run(&h, "playback.start", json!({}));
     assert!(!codes(&again).contains(&"sound.deviceUnavailable".to_owned()), "once per session: {:?}", again.warnings);
@@ -244,6 +253,7 @@ fn without_a_device_playback_is_silent_and_told_once() {
     let play = run(&h, "sound.play", json!({}));
     assert!(play.is_ok() && !codes(&play).contains(&"sound.deviceUnavailable".to_owned()), "{play:?}");
     assert!(play.result.unwrap()["playbackId"].as_str().unwrap().starts_with("sound-playback-"));
+    assert_eq!(told(&events), 0, "once per session");
 }
 
 #[test]

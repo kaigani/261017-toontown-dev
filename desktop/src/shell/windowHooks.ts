@@ -1,7 +1,7 @@
 // Behaviour every window of the shell shares (the main window and each floating-panel window; ruling O-2): the mirror
 // store over the numbered engine events, the key dispatch through the kernel's keymap, the text-focus sensor and the
 // rendered UI tree with the event number it reflects. Each window reports its own facts; the host combines them.
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { recordingHeld } from '../canvas/recordingHold';
 import { GENERATION_EVENT, toHostError, type ShellReport } from '../ipc';
@@ -9,7 +9,7 @@ import { isUnmodified, sequenceOf } from '../keys/sequence';
 import { focusedView } from '../keys/focusOrder';
 import TEXT_FIELD_KEYS from '../keys/text-field-keys.json';
 import type { ShellServices } from '../state/context';
-import type { Binding } from '../state/types';
+import type { AppState, Binding } from '../state/types';
 import type { ActionsApi } from './actionsApi';
 import { lastOpening, retireOpeningsAfter } from './contextMenuModel';
 import { anyModalOpen } from './modalFocus';
@@ -297,6 +297,27 @@ export function useShortcuts(
   keymap: readonly Binding[],
   mac: boolean,
 ): void {
+  // Whether a one-shot sound plays, as the kernel last told (`shell.soundOneShot`; 07 D12).
+  const oneShot = useRef(false);
+  useEffect(() => {
+    let off: (() => void) | null = null;
+    let stopped = false;
+    void services.engine
+      .onEvent((e) => {
+        if (e.name === 'shell.soundOneShot')
+          oneShot.current = (e.payload as { playing?: unknown } | null)?.playing === true;
+        else if (e.name === 'project.closed' || e.name === 'project.opened') oneShot.current = false;
+      })
+      .then((u) => {
+        if (stopped) u();
+        else off = u;
+      })
+      .catch(() => undefined);
+    return () => {
+      stopped = true;
+      off?.();
+    };
+  }, [services]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
@@ -335,6 +356,13 @@ export function useShortcuts(
         at?.dispatchEvent(
           new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 0, clientY: 0 }),
         );
+        return;
+      }
+      // 07 D12: the platform's cancel key stops every one-shot sound while one plays. Escape alone takes no binding
+      // (it cancels gestures, captures and dialogs first); one that nothing took reaches here.
+      if (seq === 'Escape') {
+        const state = services.store.getState().slices.appState as AppState | undefined;
+        if (oneShot.current && state?.project) void actions.perform('sound.stop', { all: true });
         return;
       }
       const bound = keymap.some((b) => b.keys === seq);

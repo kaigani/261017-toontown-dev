@@ -11861,6 +11861,11 @@ async def sound_rows(t: Table, bob: str) -> list:
                  "setup": setup(on_sheet, lambda: cmd("sound.play", {"elementId": ctx["snd"], "loop": True})),
                  "action": sheet_item("stop"), "label": None, "expect": ("sound.stop", {}),
                  "effect": lambda b, a, k: a["playing"] is None})
+    # 07 D12: the platform's cancel key stops every one-shot sound, once nothing else (a gesture, a dialog) took it.
+    rows.append({**sheet, "name": "Escape › Stop Sound (07 D12)", "spec": f"{sp('sound.stop')}; 07 D12",
+                 "setup": setup(on_sheet, lambda: cmd("sound.play", {"elementId": ctx["snd"], "loop": True})),
+                 "action": ("key", 0x1B, "Escape"), "label": None, "expect": ("sound.stop", {"all": True}),
+                 "effect": lambda b, a, k: a["playing"] is None})
 
     async def sheet_import():
         await Table.do(t, sheet_item("importSound")())

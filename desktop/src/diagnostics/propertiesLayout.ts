@@ -35,12 +35,14 @@ export async function layoutElements(
   });
   const points = (await t.run('anim.path.get', { nodeId: peg }))['points'] as { id?: string }[] | undefined;
   const camera = first((await t.run('element.create', { type: 'camera' }))['elementIds']);
+  const sound = first((await t.run('element.create', { type: 'sound', name: 'Voice' }))['elementIds']);
   const bone = await t.run('anim.bone.create', { skeletonId, root: { x: -2, y: 0 }, tip: { x: 0, y: 0 } });
   return {
     elements: [
       ['properties.element.controls', 'a drawing element', drawing],
       ['properties.peg.controls', 'a peg', peg],
       ['properties.camera.roll', 'a camera', camera],
+      ['properties.sound.import', 'a sound element', sound],
       ['properties.skeleton.boneColour', 'a skeleton', skeletonId],
       ['properties.bone.rotation', 'a bone', String(bone['boneId'])],
       ...effects.map(([name, id]) => ['properties.effect', name, id] as const),

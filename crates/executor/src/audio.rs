@@ -153,6 +153,8 @@ pub(crate) struct AudioSession {
     pub oneshot_serial: u64,
     /// `sound.deviceUnavailable` was told in this session (07 line 126: once per session).
     pub device_told: bool,
+    /// Whether the window was last told a one-shot plays (`shell.soundOneShot`: its Escape stops it, 07 D12).
+    pub oneshot_told: bool,
     /// A continuous-scrubbing slice the editor asked for (07 §8.3, §9.4): what to hear and the mix sample it is
     /// centred on; played and cleared by the next settle.
     pub editor_scrub: Option<(crate::sound_engine::Subject, u64)>,
@@ -177,6 +179,7 @@ impl Default for AudioSession {
             oneshot: None,
             oneshot_serial: 0,
             device_told: false,
+            oneshot_told: false,
             editor_scrub: None,
         }
     }

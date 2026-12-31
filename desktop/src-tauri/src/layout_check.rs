@@ -18,6 +18,8 @@ use crate::diagnostics::Diagnostics;
 pub struct LayoutCheckPlan {
     /// A picture for the texture swatch: `texture.png` beside the report, when the script put one there.
     pub image: Option<String>,
+    /// The report's folder: where the check writes the sound it imports (M8 C8.1b: the sound panels' rows).
+    pub dir: Option<String>,
 }
 
 /// The last answer of a window other than the main one.
@@ -28,12 +30,14 @@ static EDITOR: Mutex<Value> = Mutex::new(Value::Null);
 #[must_use]
 pub fn layout_check_plan(diagnostics: State<'_, Diagnostics>) -> Option<LayoutCheckPlan> {
     let settings = diagnostics.timing_check.as_ref().filter(|t| t.layout)?;
-    let image = std::path::absolute(&settings.out)
-        .ok()
+    let out = std::path::absolute(&settings.out).ok();
+    let image = out
+        .as_ref()
         .map(|out| out.with_file_name("texture.png"))
         .filter(|p| p.is_file())
         .map(|p| p.to_string_lossy().into_owned());
-    Some(LayoutCheckPlan { image })
+    let dir = out.as_ref().and_then(|out| out.parent()).map(|d| d.to_string_lossy().into_owned());
+    Some(LayoutCheckPlan { image, dir })
 }
 
 /// The colour editor's window leaves its answer.

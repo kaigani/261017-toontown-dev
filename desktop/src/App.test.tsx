@@ -385,6 +385,43 @@ describe('shortcuts (01 §8.4)', () => {
   });
 });
 
+describe('the audio output device (07 line 126)', () => {
+  it('a person is told on the status line that playback is silent, and nothing is reported back', async () => {
+    const host = renderApp();
+    await screen.findByRole('toolbar', { name: 'Main toolbar' });
+    const before = host.rawReports.length;
+    const text = 'No audio output device: playback is silent. Import and editing work as usual.';
+    act(() => {
+      host.event('ui.message.shown', {
+        messageId: 'sound.deviceUnavailable',
+        severity: 'warning',
+        text,
+        source: 'user',
+        suppressed: false,
+      });
+    });
+    const line = document.querySelector('[data-tt-id="status.line"]');
+    await vi.waitFor(() => {
+      expect(line?.textContent).toBe(text);
+    });
+    // A message the window showed itself comes back as the same event: only this one is put on the line.
+    act(() => {
+      host.event('ui.message.shown', {
+        messageId: 'workspace.notFound',
+        severity: 'warning',
+        text: 'Another line',
+        source: 'user',
+        suppressed: false,
+      });
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(line?.textContent).toBe(text);
+    expect(host.rawReports.slice(before).some((r) => r.includes('messageShown'))).toBe(false);
+  });
+});
+
 describe('preferences (01 §7.1)', () => {
   it('a dialog opened by the engine takes the focus: Escape closes it and {"modal":null} is sent with its generation (C41-R1-01)', async () => {
     const host = renderApp();
