@@ -1,0 +1,1 @@
+{"step":11,"checks":[],"assertions":[{"check":"placement save/reopen equality","pass":true,"detail":null}],"fixtureDeviation":"Licensed MP3 replaces requested click track and sine; no effects synthesized. Music length follows source; envelope fixture not established.","captures":["step11-reopened.jpg"]}
