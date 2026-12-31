@@ -269,6 +269,21 @@ Line numbers are of `spec/07_sound_lipsync.md` unless another file is named.
   rate, silence after an underrun keeps the frames aligned); a pump thread every 2 ms keeps the lock-free ring one and a
   half device requests ahead (at least 10 ms), with silence for what is not queued in time; the callback only copies
   from the ring and counts. An empty ring plays silence and is counted (`DeviceOut::underruns`).
+- **Deviation, the ring's floor (C81B-R1S-04, H-23).** §6 keeps the ring one and a half device requests ahead; the
+  pump keeps at least 10 ms as well (`device.rs` `fill_target`, unit-tested). Measured reason: the pump's 2 ms sleep is
+  2.5 ms at the median on the reference machine, 3.8 ms at p99, 8.0 ms at p99.9 and 14.8 ms at most, so one and a half
+  small requests run dry when a turn is late. The pump loop against a device timed by spinning on the monotonic clock,
+  20 s at 48 kHz (`device.rs` `small_requests_need_the_floor`, run with `--ignored`; asserted at 128 frames):
+
+  | Device request | One and a half requests alone | With the 10 ms floor |
+  |---|---|---|
+  | 128 frames (2.7 ms) | 1,830 of 7,497 callbacks short (24 %) | 0 of 7,497 |
+  | 256 frames (5.3 ms) | 8 of 3,747 | 5 of 3,747 |
+  | 480 frames (10 ms) | 0 of 1,997 | 0 of 1,997 |
+
+  At requests of 10 ms or more (the reference output asks for 480 frames) the floor changes nothing: the ring holds
+  one and a half requests, and the device's lead (§12, SI-285) is unchanged. Below about 7 ms a request, the ring holds
+  10 ms, which lengthens the lead by at most 10 ms less one and a half requests.
 - **The position** is the callback's frame count, interpolated by the monotonic clock from the instant its first frame
   is heard (callback time plus the latency the library reports, `tt_audio::staging::heard_frame`), held at the end of
   what the callback took, never moving back (a sequence lock: the callback never waits).

@@ -3579,9 +3579,11 @@ its loop count (07 §1.2), undoable as one step.
 07 §8.3 (lines 338-341) plays the current frame's sound when the frame changes with Scrubbing on and gives no figure;
 07's 100 ms response rule covers a command's answer, not when its sound is heard. A slice can be heard no sooner than
 the device's lead: what the application has already handed to the output when the frame changes (the system's buffer
-and the latency it reports, plus a ring of at most one and a half of the device's requests, design note 1 §6). The
-lead is the device's: about 51 ms on the reference workstation's shared-mode output (the system reports 32 ms with
-10 ms requests), and 150 ms or more on a wireless one.
+and the latency it reports, plus a ring of one and a half of the device's requests and at least 10 ms, design note
+1 §6 and §12; the 10 ms floor is measured there: at 128-frame requests one and a half requests alone left 24 % of the
+callbacks short and the floor none, C81B-R1S-04). The lead is the device's: about 51 ms on the reference
+workstation's shared-mode output (the system reports 32 ms with 10 ms requests, where the floor changes nothing), and
+150 ms or more on a wireless one.
 
 **Interim:** the slice is heard at most 25 ms beyond the device's lead at the frame change, p95 over 40 changes; the
 whole latency is reported beside it. A one-shot's start after `sound.play` is bounded on the whole latency, p95 at most

@@ -21,7 +21,10 @@ use tt_audio::staging::{Staging, heard_frame};
 
 /// The ring's capacity.
 const RING_MS: u64 = 100;
-/// The ring is kept at least this far ahead of the callback (more when the device asks for more at a time).
+/// The ring is kept at least this far ahead of the callback (more when the device asks for more at a time): the pump's
+/// turn is not 2 ms but up to 3.8 ms at p99 and 8 ms at p99.9 on the reference machine, so one and a half small requests
+/// alone run dry (C81B-R1S-04, H-23: at 128-frame requests, 1.5 x the request underran where the floor did not; the
+/// figures are in design note 1 §12 and SI-285, the measurement `small_requests_need_the_floor`).
 const FILL_MS: u64 = 10;
 /// The pump's period.
 const PUMP_PERIOD: Duration = Duration::from_millis(2);
@@ -125,8 +128,7 @@ impl Pump {
         let capacity = self.ring.buffer().capacity() / 2;
         let held = capacity.saturating_sub(self.ring.slots() / 2);
         let request = usize::try_from(shared.request.load(Ordering::Acquire)).unwrap_or(0);
-        let least = usize::try_from(rate * FILL_MS / 1000).unwrap_or(0);
-        let target = least.max(request + request / 2).min(capacity / 2);
+        let target = fill_target(rate, request, capacity, FILL_MS);
         if held >= target {
             return;
         }
@@ -138,6 +140,13 @@ impl Pump {
         }
         let _ = self.ring.push_partial_slice(&self.scratch);
     }
+}
+
+/// The frames the pump keeps queued: one and a half of the device's requests, at least `floor_ms` of the device's rate,
+/// at most half the ring.
+fn fill_target(rate: u64, request: usize, capacity: usize, floor_ms: u64) -> usize {
+    let least = usize::try_from(rate * floor_ms / 1000).unwrap_or(0);
+    least.max(request + request / 2).min(capacity / 2)
 }
 
 /// An open stream.
@@ -389,6 +398,99 @@ impl AudioOut for DeviceOut {
         drop(l.close.take());
         for t in l.threads.drain(..) {
             let _ = t.join();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_target_is_one_and_a_half_requests_with_a_ten_ms_floor() {
+        let capacity = 4_800;
+        // 48 kHz: the floor is 480 frames; a 128-frame request keeps the floor, a 480-frame one 720, a 960-frame one 1,440.
+        assert_eq!(fill_target(48_000, 128, capacity, FILL_MS), 480);
+        assert_eq!(fill_target(48_000, 480, capacity, FILL_MS), 720);
+        assert_eq!(fill_target(48_000, 960, capacity, FILL_MS), 1_440);
+        // Never more than half the ring.
+        assert_eq!(fill_target(48_000, 4_000, capacity, FILL_MS), 2_400);
+        // Without the floor: one and a half requests.
+        assert_eq!(fill_target(48_000, 128, capacity, 0), 192);
+    }
+
+    /// The pump's real loop (`fill`, then `PUMP_PERIOD` asleep) against a device that takes `request` frames every
+    /// period, timed by spinning on the monotonic clock: the callbacks that found the ring short.
+    fn underruns(request: usize, floor_ms: u64, seconds: f64) -> (u64, u64) {
+        let rate = 48_000_u32;
+        let shared = Arc::new(Shared::new(rate));
+        let capacity = usize::try_from(u64::from(rate) * RING_MS / 1000).unwrap_or(4_800) * 2;
+        let (ring, mut from) = rtrb::RingBuffer::<f32>::new(capacity);
+        let mut pump = Pump { staging: Staging::new(rate), ring, scratch: Vec::new() };
+        shared.request.store(request as u64, Ordering::Release);
+        let sh = Arc::clone(&shared);
+        let pumping = std::thread::spawn(move || {
+            while !sh.stop.load(Ordering::Acquire) {
+                let rate = u64::from(sh.rate);
+                let capacity = pump.ring.buffer().capacity() / 2;
+                let held = capacity.saturating_sub(pump.ring.slots() / 2);
+                let r = usize::try_from(sh.request.load(Ordering::Acquire)).unwrap_or(0);
+                let target = fill_target(rate, r, capacity, floor_ms);
+                if held < target {
+                    pump.scratch.clear();
+                    let want = target - held;
+                    let got = pump.staging.produce(&mut pump.scratch, want);
+                    if got < want {
+                        pump.staging.pad(&mut pump.scratch, want - got);
+                    }
+                    let _ = pump.ring.push_partial_slice(&pump.scratch);
+                }
+                std::thread::sleep(PUMP_PERIOD);
+            }
+        });
+        let period = Duration::from_secs_f64(request as f64 / f64::from(rate));
+        let start = Instant::now();
+        let mut next = start + period * 4;
+        let (mut calls, mut short) = (0_u64, 0_u64);
+        while start.elapsed().as_secs_f64() < seconds {
+            while Instant::now() < next {
+                std::hint::spin_loop();
+            }
+            next += period;
+            let take = (from.slots() / 2).min(request);
+            if let Ok(chunk) = from.read_chunk(take * 2) {
+                chunk.commit_all();
+            }
+            calls += 1;
+            if take < request {
+                short += 1;
+            }
+        }
+        shared.stop.store(true, Ordering::Release);
+        assert!(pumping.join().is_ok(), "the pump thread ended cleanly");
+        (short, calls)
+    }
+
+    /// C81B-R1S-04 (H-23): the measured reason for the 10 ms floor. A workstation measurement (timing; `--ignored`):
+    /// at 128-frame requests at 48 kHz (2.7 ms), one and a half requests (4 ms) run dry when a pump turn is late, and
+    /// the floor does not.
+    #[test]
+    #[ignore = "workstation timing measurement (C81B-R1S-04)"]
+    fn small_requests_need_the_floor() {
+        for request in [128_usize, 256, 480] {
+            let (bare, calls) = underruns(request, 0, 20.0);
+            let (floored, calls_f) = underruns(request, FILL_MS, 20.0);
+            println!(
+                "request {request} frames: 1.5 x the request: {bare} of {calls} callbacks short; with the 10 ms floor: \
+                 {floored} of {calls_f}"
+            );
+            // At 128 frames (the requests the floor is for) one and a half requests run dry often (a quarter of the
+            // callbacks on the reference machine) and the floor rarely; at larger requests both are rare (a pump turn
+            // past 10 ms, max 14.8 ms there), and the figures are reported.
+            if request == 128 {
+                assert!(bare >= calls / 20, "{request}: 1.5 x the request alone ran dry in {bare} of {calls}");
+                assert!(floored * 10 <= bare, "{request}: the floor keeps the ring fed: {floored} against {bare}");
+            }
         }
     }
 }
