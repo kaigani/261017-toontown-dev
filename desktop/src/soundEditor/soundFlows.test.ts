@@ -60,7 +60,7 @@ describe('Edit Sound with another element’s edits held (SI-288)', () => {
     expect(await soundFlow('sound.editor.open', OPEN, cx)).toBeNull();
     expect(asked).toHaveLength(1);
     expect(asked[0]?.messageId).toBe(EDITOR_DIRTY);
-    expect(asked[0]?.text).toContain('“Dialogue”');
+    expect(asked[0]?.text).toContain('\u201cDialogue\u201d');
     expect(asked[0]?.buttons?.map((b) => [b.id, b.role ?? null])).toEqual([
       ['commit', null],
       ['discard', 'destructive'],

@@ -88,7 +88,7 @@ export function soundFlow(
       severity: 'question',
       messageId: 'sound.editorDirty',
       title: 'Edit Sound',
-      text: `The sound element editor holds edits of “${name}”. Commit them or discard them before editing another sound element.`,
+      text: `The sound element editor holds edits of \u201c${name}\u201d. Commit them or discard them before editing another sound element.`,
       // Discard loses edits: the question defaults to Cancel (D-49).
       buttons: [
         { id: 'commit', label: 'Commit' },

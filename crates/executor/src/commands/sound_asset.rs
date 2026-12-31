@@ -1158,8 +1158,6 @@ pub(crate) fn sound_waveform_ready(_cx: &mut Cx, _p: NoParams) -> Result<Wavefor
 
 #[cfg(test)]
 mod tests {
-    #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, reason = "test")]
-
     use super::*;
 
     /// C81A-R1S-01: a call's preparation is kept however many other callers prepared files since; it goes only when its
@@ -1177,6 +1175,6 @@ mod tests {
         for id in others {
             prepared.discard(id);
         }
-        assert!(prepared.entries.lock().unwrap().is_empty());
+        assert!(prepared.entries.lock().is_ok_and(|e| e.is_empty()));
     }
 }
