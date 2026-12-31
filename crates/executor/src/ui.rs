@@ -512,6 +512,14 @@ impl UiState {
         self.focused.as_deref()
     }
 
+    /// A press in the window landed in `panel` (the sensor fact `pressedPanel`, C81B-R1L-01): a shown panel becomes the
+    /// focused one, as `window.panel.set {focus: true}` makes it; an unknown or hidden panel changes nothing.
+    pub fn focus_pressed(&mut self, panel: &str) {
+        if self.panels().iter().any(|p| p.panel_id == panel && p.visible) {
+            self.focused = Some(panel.to_owned());
+        }
+    }
+
     /// The current layout (live normal + full-screen arrangements).
     #[must_use]
     pub fn layout(&self) -> Layout {

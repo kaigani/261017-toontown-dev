@@ -49,7 +49,7 @@ import { applyTheme, useAppliedTheme } from './theme/theme';
 import { CadenceProbe } from './canvas/CadenceProbe';
 import { setCanvasLaunch } from './canvas/launch';
 import { recordingHeld } from './canvas/recordingHold';
-import { useActedSurface } from './shell/actedSurface';
+import { useActedSurface, usePressedPanelReport } from './shell/actedSurface';
 import { useHoverDescription } from './shell/hoverDescription';
 
 // M0 spike pages (C0.2 tablet, C0.3 canvas), loaded only when the host was started with --spike. They exist only in
@@ -180,6 +180,7 @@ function useSubWindow(nodeId: string, title: string) {
   useShortcuts(services, actions, keymap, isMac());
   useTextFocusReport(services);
   useActedSurface(useStoreValue(focusedPanel));
+  usePressedPanelReport(services);
   usePageReady(services);
   useNoBrowserMenus();
   const node = useCallback((): UiNode => ({ role: 'window', id: nodeId, label: title }), [nodeId, title]);
@@ -508,6 +509,7 @@ function Window() {
   useShortcuts(services, actions, keymap, mac);
   useTextFocusReport(services);
   useActedSurface(useStoreValue(focusedPanel));
+  usePressedPanelReport(services);
   usePageReady(services);
   useNoBrowserMenus();
   const mainNode = useCallback((): UiNode => {

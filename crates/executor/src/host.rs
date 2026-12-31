@@ -256,6 +256,12 @@ pub struct ShellReport {
     /// bound to Previous / Next Element follows it (04 lines 862 to 863; M5 ruling E-82 item 7).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub focused_view: Option<String>,
+    /// The panel a press in the window landed in: the Timeline, the Exposure Sheet, the function editor or a view
+    /// (C81B-R1L-01). It becomes the focused panel, so the next key's edit command acts in that panel's context (01
+    /// §6.4): a press in the Timeline left the Camera view focused, and Delete on a selected sound clip deleted its
+    /// element. A press elsewhere (Properties, a menu, a dialog) is not reported and leaves the focus as it was.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pressed_panel: Option<String>,
     /// The status bar's description segment.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
@@ -1020,6 +1026,9 @@ impl ExecutorHandle {
                 && s.timeline.playback.playing
             {
                 s.timeline.playback.presented = Some(f);
+            }
+            if let Some(p) = report.pressed_panel {
+                s.ui.focus_pressed(&p);
             }
             let sh = s.ui.shell_mut();
             if let Some(vp) = report.view_pointer

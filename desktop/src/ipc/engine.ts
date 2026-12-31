@@ -64,6 +64,9 @@ export interface ShellReport {
   /** The view holding the keyboard focus: `timeline`, `xsheet`, or empty (Previous / Next Element follows it; M5
    *  ruling E-82 item 7). */
   focusedView?: 'timeline' | 'xsheet' | '';
+  /** The panel a press landed in (the Timeline, the Exposure Sheet, the function editor or a view): the kernel makes it
+   *  the focused panel (C81B-R1L-01). */
+  pressedPanel?: string;
   description?: string;
   pointer?: string;
   /** The pointer's last position over a view's canvas, view pixels (View › Centre on Pointer, `view.pan.set

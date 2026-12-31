@@ -13,6 +13,8 @@
 // follow the same rule.
 import { useEffect } from 'react';
 
+import type { ShellServices } from '../state/context';
+
 /** The function editor's plot, the Timeline, the Exposure Sheet, or a canvas view (Drawing, Camera, Top, Side). */
 export type ActedSurface = 'functionEditor' | 'timeline' | 'xsheet' | 'view';
 
@@ -75,4 +77,31 @@ export function useActedSurface(focusedPanel: string | null | undefined): void {
       window.removeEventListener('focusin', from, true);
     };
   }, []);
+}
+
+/** The kernel panel a press landed in: the function editor, the Timeline, the Exposure Sheet or a view (its panel id);
+ *  null for anywhere else (Properties, a menu, a dialog), which leaves the kernel's focused panel as it was. */
+export function pressedPanelOf(el: Element | null): string | null {
+  if (!el) return null;
+  if (el.closest('.function-editor')) return 'functionEditor';
+  if (el.closest('.timeline-panel')) return 'timeline';
+  if (el.closest('.xsheet-panel')) return 'xsheet';
+  return el.closest('.view-panel')?.getAttribute('data-tt-id') ?? null;
+}
+
+/** Reports a press in a panel to the kernel (the sensor fact `pressedPanel`), which makes it the focused panel, so the
+ *  next key's edit command acts in that panel's context (01 §6.4). A press in the Timeline left the Camera view
+ *  focused, and Delete on a selected sound clip deleted its element (C81B-R1L-01). Every press is reported, as an
+ *  agent may have focused another panel since the last one. */
+export function usePressedPanelReport(services: ShellServices): void {
+  useEffect(() => {
+    const pressed = (e: Event) => {
+      const panel = pressedPanelOf(e.target instanceof Element ? e.target : null);
+      if (panel) void services.engine.report({ pressedPanel: panel }).catch(() => undefined);
+    };
+    window.addEventListener('pointerdown', pressed, true);
+    return () => {
+      window.removeEventListener('pointerdown', pressed, true);
+    };
+  }, [services]);
 }
