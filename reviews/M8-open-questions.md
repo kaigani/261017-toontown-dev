@@ -1,7 +1,7 @@
 # M8 open questions
 
 Each question is committed as soon as it is written. "Not a stop" means work goes on with the interim named.
-Rulings answer with H-numbers (ledger: `reviews/M8-C8.1-plan.md` §13). Next ruling: H-26.
+Rulings answer with H-numbers (ledger: `reviews/M8-C8.1-plan.md` §13). Next ruling: H-27.
 
 | # | Part | Question | Interim (not a stop) | Status |
 |---|---|---|---|---|

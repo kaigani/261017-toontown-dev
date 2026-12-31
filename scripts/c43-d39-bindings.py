@@ -11887,6 +11887,39 @@ async def sound_rows(t: Table, bob: str) -> list:
                               "in (the pressedPanel report); an agent names the context in edit.delete",
                  # It deleted the element the click had made current (the Staging context): the element must stay.
                  "effect": lambda b, a, k: mine(b) is not None and mine(a) is None and ctx["snd"] in a["sounds"]})
+    async def clip_drag_then_undo():
+        # H-25: a clip drag is one undo step. A real drag of the clip from frame 5 to frame 8 (the placement moves three
+        # frames later), checked moved, then the real Ctrl+Z: the placement is back at frame 1.
+        r = t.cdp.js("(() => { const box = id => document.querySelector('[data-tt-id=' + JSON.stringify(id) + ']')"
+                     "?.getBoundingClientRect(); const a = box('timeline.tracks'), b = box(%s); if (!a || !b) return null;"
+                     " return [a.x, b.y + b.height / 2, window.devicePixelRatio || 1]; })()"
+                     % json.dumps(f"timeline.row.{ctx['snd']}"))
+        if not r:
+            raise RuntimeError("the sound's Timeline row is absent")
+        client = [((r[0] + (f - 1) * cell + cell // 2) * r[2], r[1] * r[2]) for f in (5, 6, 8)]
+        front()
+        times: dict = {}
+        e6.os_drag(e2e.APP_PID["pid"], client, 0.06 * (len(client) - 1), 0.05, times)
+        if "error" in times:
+            raise RuntimeError(times["error"])
+        await asyncio.sleep(0.8)
+        moved = await state()
+        if (mine(moved) or (None, None))[1] != 4:
+            raise RuntimeError(f"the drag did not move the placement to frame 4: {mine(moved)}")
+        front()
+        key(0x5A, 0x11)  # Ctrl+Z
+        await asyncio.sleep(0.8)
+        return "a real drag of the sound clip from frame 5 to 8 (moved to 4), the real Ctrl+Z"
+
+    rows.append({**timeline, "name": "Timeline sound clip › a drag, then Ctrl+Z puts it back in one step (H-25)",
+                 "spec": f"{sp('sound.placement.move')}; {sp('edit.undo')}; 07 §6.2; H-25", "action": ("none",),
+                 "custom": clip_drag_then_undo, "expect": None,
+                 "sentMatch": lambda sent, before: (
+                     [c.get("command") for c in sent].count("sound.placement.move") == 1
+                     and [c.get("command") for c in sent][-1:] == ["edit.undo"]),
+                 "osOnly": True,
+                 "mcpReason": "the drag and the key are the person's; an agent sends sound.placement.move and edit.undo",
+                 "effect": lambda b, a, k: mine(b) is not None and mine(a) == mine(b)})
     for item, command, field, label in (("soundPlayback", "sound.playback.set", "playback", "Sound Playback"),
                                         ("soundScrubbing", "sound.scrubbing.set", "scrubbing", "Sound Scrubbing"),
                                         ("waveforms", "timeline.soundWaveforms.set", "waveforms", "Sound Waveforms")):
