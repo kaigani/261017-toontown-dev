@@ -14,7 +14,7 @@ use serde_json::Value;
 use tt_audio::envelope::EnvPoint;
 use tt_audio::mixer::{MIX_RATE, Mix, Voice, render};
 use tt_audio::output::AudioOut;
-use tt_audio::scrub::{FADE, fade_table, frame_slice, frame_span};
+use tt_audio::scrub::{FADE, fade_table, frame_slice, frame_span, window_slice};
 use tt_model::document::EntryKey;
 use tt_model::entities::element::ElementType;
 use tt_model::id::Id;
@@ -296,6 +296,13 @@ impl Engine {
             run: program.is_some_and(|p| matches!(p.key, Key::Run(_))),
             underruns: st.out.underruns(),
         }
+    }
+
+    /// The mix sample heard now of program `key` (`None` while another plays, before its first sample or past its end).
+    fn heard_of(&self, key: Key) -> Option<u64> {
+        let st = self.lock();
+        let pos = st.out.position();
+        st.program.as_ref().filter(|p| p.key == key).and_then(|p| p.mix_at(pos))
     }
 
     /// The mix sample heard now, when a program plays.
@@ -724,12 +731,84 @@ pub(crate) fn settle(s: &mut Session, scrub: Option<u32>) {
         let mix = mix_of(s, &Subject::Scene(scene));
         engine.slice(frame_slice(&mix, frame));
     }
+    // The editor's continuous scrubbing (07 §8.3): heard only with sound playback on and nothing else playing.
+    if let Some((subject, at)) = s.audio.editor_scrub.take()
+        && want.is_none()
+        && s.audio.playback
+        && engine.ensure_open(false)
+    {
+        let mix = mix_of(s, &subject);
+        engine.slice(window_slice(&mix, at));
+    }
+    // The editor's indicator and pointer follow its one-shot (07 §9.2: "the indicator follows"; §9.3).
+    if let Some(o) = s.audio.oneshot.as_ref().map(|o| o.serial)
+        && let Some(ed) = s.audio.editor.as_ref()
+        && !editor_playing(s).is_null()
+        && let Some((frame, time)) = editor_heard(s, ed, o)
+        && let Some(ed) = s.audio.editor.as_mut()
+    {
+        ed.current_frame = frame;
+        if time.is_some() {
+            ed.pointer = time;
+        }
+    }
 }
 
 /// Whether mix sample `heard` is more than a frame (`n` samples) outside the span of the frame shown, from `at`.
 fn drifted(heard: u64, at: u64, n: u64) -> bool {
     let outside = if heard < at { at - heard } else { heard.saturating_sub(at + n) };
     outside > n
+}
+
+/// The open editor's one-shot, when its element or one of its placements plays (07 §9.2, §9.3): `{playbackId, kind,
+/// frame, time}`, `kind` `element` or `placement`, `frame` the scene frame sounding and `time` the selected placement's
+/// source time there (each `null` while nothing of it sounds: the device's lead, or past the end); `null` otherwise.
+pub(crate) fn editor_playing(s: &Session) -> Value {
+    let (Some(ed), Some(o)) = (s.audio.editor.as_ref(), s.audio.oneshot.as_ref()) else { return Value::Null };
+    let kind = match &o.subject {
+        Subject::Element(e) if e.as_str() == ed.element => "element",
+        Subject::Placement { element, .. } if element.as_str() == ed.element => "placement",
+        _ => return Value::Null,
+    };
+    let (frame, time) = editor_heard(s, ed, o.serial).map_or((None, None), |(f, t)| (Some(f), t));
+    serde_json::json!({ "playbackId": format!("sound-playback-{}", o.serial), "kind": kind, "frame": frame,
+                        "time": time })
+}
+
+/// The scene frame of the editor's one-shot heard now, and the selected placement's source time there.
+fn editor_heard(s: &Session, ed: &crate::audio::Editor, serial: u64) -> Option<(u32, Option<f64>)> {
+    let m = s.audio.engine.as_ref()?.heard_of(Key::OneShot(serial))?;
+    let fps = scene_fps(s);
+    let time = ed.selected_placement().and_then(|p| {
+        let span = span_of(p);
+        let (a, _) = frame_span(span.start, fps);
+        let (b, n) = frame_span(span.stop, fps);
+        (m >= a && m < b + n as u64)
+            .then(|| span.in_point + span.loop_at((m - a) as f64 / f64::from(MIX_RATE)).1)
+            .map(|t| t.min(span.out_point))
+    });
+    Some((frame_of(m, fps), time))
+}
+
+/// The element panel's scrub (07 §9.4): the element's mix around the middle of the editor's current frame.
+pub(crate) fn frame_scrub(ed: &crate::audio::Editor, fps: f64) -> Option<(Subject, u64)> {
+    let element = Id::parse(&ed.element).ok()?;
+    let (a, n) = frame_span(ed.current_frame.max(1), fps);
+    Some((Subject::Element(element), a + (n / 2) as u64))
+}
+
+/// The current-sound panel's scrub (07 §9.4): the selected placement around the pointer's source time (in its first
+/// loop).
+pub(crate) fn pointer_scrub(ed: &crate::audio::Editor, fps: f64) -> Option<(Subject, u64)> {
+    let element = Id::parse(&ed.element).ok()?;
+    let p = ed.selected_placement()?;
+    let t = ed.pointer_shown()?;
+    let span = span_of(p);
+    let (a, _) = frame_span(span.start.max(1), fps);
+    let d = ((t - span.in_point).max(0.0) * f64::from(MIX_RATE)).round();
+    let d = if d.is_finite() && d >= 0.0 { d as u64 } else { 0 };
+    let id = crate::commands::sound_model::id_of(p);
+    Some((Subject::Placement { element, id }, a + d))
 }
 
 /// `sound.deviceUnavailable` on the message line, once per session (07 line 126), outside a command.

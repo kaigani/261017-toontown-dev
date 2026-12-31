@@ -149,7 +149,8 @@ describe('the current-sound panel', () => {
     expect(sourceTarget(A, env, timeX(A, 1.5), levelY(A, 1) + 2)).toEqual({ kind: 'line' });
     expect(sourceTarget(A, env, timeX(A, 1.5), 100)).toEqual({ kind: 'band' });
     expect(sourceTarget(A, env, timeX(A, 3), 80)).toEqual({ kind: 'none' });
-    expect(sourceTarget(A, env, 100, SOURCE.ruler - 1)).toEqual({ kind: 'none' });
+    // The seconds ruler carries the playback pointer (07 §9.3; C8.1b).
+    expect(sourceTarget(A, env, 100, SOURCE.ruler - 1)).toEqual({ kind: 'pointer' });
   });
 
   it('trims, slides, adds, moves (between its neighbours, the level alone with the constrain key) and removes', () => {
@@ -195,6 +196,15 @@ describe('the current-sound panel', () => {
       false,
     );
     expect(gone.commands).toEqual([['sound.envelope.point.remove', { placementId: 'a', index: 0 }]]);
+  });
+
+  it('sets the playback pointer within the kept range, at a click or along a drag', () => {
+    const at = (x: number) => sourceDrag(A, env, { kind: 'pointer' }, { x: 0, y: 5 }, { x, y: 5 }, false);
+    expect(at(timeX(A, 1.25)).commands).toEqual([['sound.editor.state.set', { pointer: 1.25 }]]);
+    expect(at(timeX(A, 1.25)).ghost?.pointer).toBe(1.25);
+    // Before the in-point and past the out-point: the kept range's ends.
+    expect(at(timeX(A, 0.2)).commands).toEqual([['sound.editor.state.set', { pointer: env.inPoint }]]);
+    expect(at(timeX(A, 9)).commands).toEqual([['sound.editor.state.set', { pointer: env.outPoint }]]);
   });
 });
 

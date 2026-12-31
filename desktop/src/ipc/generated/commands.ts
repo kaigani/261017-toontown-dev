@@ -74735,6 +74735,14 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         ],
         default: null,
       },
+      pointer: {
+        description: "The current-sound panel's playback pointer: source seconds of the selected placement, from its in-point to its\nout-point.",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
     },
     additionalProperties: false,
   },
@@ -104920,6 +104928,8 @@ export interface sound_editor_state_set_params {
   scrubbing?: boolean | null;
   /** The element transport's loop. */
   loop?: boolean | null;
+  /** The current-sound panel's playback pointer: source seconds of the selected placement, from its in-point to its out-point. */
+  pointer?: number | null;
 }
 
 export type sound_editor_state_set_result = unknown;

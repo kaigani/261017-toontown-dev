@@ -7747,7 +7747,9 @@
         "sound.import"
       ],
       "params": {
-        "elementId": "el_snd"
+        "elementId": "el_snd",
+        "frame": 3,
+        "onOverlap": "nextFree"
       }
     },
     {
@@ -7830,7 +7832,9 @@
         "sound.play"
       ],
       "params": {
-        "elementId": "el_snd"
+        "elementId": "el_snd",
+        "fromFrame": 3,
+        "loop": false
       }
     },
     {
@@ -7840,7 +7844,8 @@
         "sound.play"
       ],
       "params": {
-        "placementId": "pl_1"
+        "placementId": "pl_1",
+        "fromFrame": 1
       }
     },
     {
@@ -7851,6 +7856,16 @@
       ],
       "params": {
         "currentFrame": 2
+      }
+    },
+    {
+      "id": "soundEditor.rewind",
+      "surface": "float:soundEditor:menu",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "pointer": 0
       }
     },
     {
@@ -7955,7 +7970,9 @@
         "sound.import"
       ],
       "params": {
-        "elementId": "el_snd"
+        "elementId": "el_snd",
+        "frame": 3,
+        "onOverlap": "nextFree"
       }
     },
     {
@@ -8038,7 +8055,9 @@
         "sound.play"
       ],
       "params": {
-        "elementId": "el_snd"
+        "elementId": "el_snd",
+        "fromFrame": 3,
+        "loop": false
       }
     },
     {
@@ -8048,7 +8067,8 @@
         "sound.play"
       ],
       "params": {
-        "placementId": "pl_1"
+        "placementId": "pl_1",
+        "fromFrame": 1
       }
     },
     {
@@ -8059,6 +8079,16 @@
       ],
       "params": {
         "currentFrame": 2
+      }
+    },
+    {
+      "id": "soundEditor.rewind",
+      "surface": "float:soundEditor:open",
+      "commands": [
+        "sound.editor.state.set"
+      ],
+      "params": {
+        "pointer": 0
       }
     },
     {
@@ -37831,6 +37861,10 @@
       "file": "desktop/src/sound/SoundToolButtons.tsx"
     },
     {
+      "command": "sound.import",
+      "file": "desktop/src/soundEditor/soundFlows.ts"
+    },
+    {
       "command": "sound.placement.list",
       "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
     },
@@ -45768,6 +45802,7 @@
         "desktop/src/panels/elementModel.ts",
         "desktop/src/sound/SoundToolButtons.tsx",
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
+        "desktop/src/soundEditor/soundFlows.ts",
         "desktop/src/timeline/menus.ts",
         "desktop/src/xsheet/menus.ts"
       ]
@@ -45842,7 +45877,14 @@
     {
       "command": "sound.stop",
       "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "sound.tooLarge",
+      "files": [
+        "desktop/src/soundEditor/soundFlows.ts"
       ]
     },
     {
@@ -45967,6 +46009,12 @@
     },
     {
       "command": "soundEditor.outPoint",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.pointer",
       "files": [
         "desktop/src/soundEditor/SoundEditorPanel.tsx"
       ]

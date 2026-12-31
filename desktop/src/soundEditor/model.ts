@@ -18,6 +18,35 @@ export interface EditorState {
   readonly scrubbing: boolean;
   readonly loop: boolean;
   readonly dirty: boolean;
+  /** The current-sound panel's playback pointer, source seconds (null: no placement selected; 07 §9.3). */
+  readonly pointer: number | null;
+  /** The frame the current-sound transport plays from: the pointer's frame in the placement's first loop. */
+  readonly pointerFrame: number | null;
+  /** What the editor's transports play now (null: nothing of this element). */
+  readonly playing: EditorPlaying | null;
+}
+
+/** The editor's one-shot (`sound.editor.state.get`'s `playing`). */
+export interface EditorPlaying {
+  readonly playbackId: string;
+  /** The element transport (the element's mix) or the current-sound transport (one placement). */
+  readonly kind: 'element' | 'placement';
+  /** The scene frame sounding (null within the device's lead or past the end). */
+  readonly frame: number | null;
+  /** The selected placement's source time sounding (null when it is not sounding). */
+  readonly time: number | null;
+}
+
+function playing(v: unknown): EditorPlaying | null {
+  if (!isObj(v) || !str(v['playbackId'])) return null;
+  const kind = v['kind'];
+  if (kind !== 'element' && kind !== 'placement') return null;
+  return {
+    playbackId: v['playbackId'],
+    kind,
+    frame: num(v['frame']) ? v['frame'] : null,
+    time: num(v['time']) ? v['time'] : null,
+  };
 }
 
 export function parseEditorState(v: unknown): EditorState | null {
@@ -31,6 +60,9 @@ export function parseEditorState(v: unknown): EditorState | null {
     scrubbing: v['scrubbing'] === true,
     loop: v['loop'] === true,
     dirty: v['dirty'] === true,
+    pointer: num(v['pointer']) ? v['pointer'] : null,
+    pointerFrame: num(v['pointerFrame']) ? v['pointerFrame'] : null,
+    playing: playing(v['playing']),
   };
 }
 

@@ -14427,7 +14427,10 @@
         "zoom": null,
         "scrubbing": null,
         "loop": null,
-        "dirty": false
+        "dirty": false,
+        "pointer": null,
+        "pointerFrame": null,
+        "playing": null
       },
       "varies": []
     }
@@ -14443,7 +14446,10 @@
         "zoom": 50,
         "scrubbing": false,
         "loop": false,
-        "dirty": false
+        "dirty": false,
+        "pointer": 0.0,
+        "pointerFrame": 1,
+        "playing": null
       },
       "varies": []
     }

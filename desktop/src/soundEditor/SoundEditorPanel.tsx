@@ -1,9 +1,10 @@
 // The sound element editor panel (07 §9; 01 §5.2 `soundEditor`; M8 design note 6). The kernel holds the working copy
 // (`sound.editor.open` / `close`, design note 2 §4): every control sends a sound command on the element, which edits the
 // copy while the editor is open, and the panel reads the copy again after `sound.element.changed`. OK commits the copy
-// as one Edit Sound step, Cancel drops it. What needs decoded audio (the waveform, the source's duration, playback,
-// scrubbing by ear, the clip indicator) arrives with the audio engine (design note 1); those controls are disabled with
-// the kernel's reason until then.
+// as one Edit Sound step, Cancel drops it. The transports (07 §9.2, §9.3) play through `sound.play` and stop through
+// `sound.stop`; while one plays the panel reads the editor's state every POLL_MS, and the kernel moves the current-frame
+// indicator and the playback pointer to what is heard (`playing`). With Scrubbing on, a drag of the indicator or of
+// the pointer sends each new position at once, and the kernel plays the audio around it (07 §8.3).
 import {
   useCallback,
   useEffect,
@@ -60,6 +61,8 @@ const REREAD = new Set([
   'project.closed',
 ]);
 const ELEMENT_HEIGHT = ELEMENT.barTop + ELEMENT.barHeight + ELEMENT.strip + 8;
+/** How often the panel reads the editor while one of its transports plays (milliseconds). */
+const POLL_MS = 40;
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Obj) : {});
@@ -116,6 +119,8 @@ export function SoundEditorPanel() {
   const gate = useReadGate();
   const elementDragRef = useRef<Drag<ElementTarget> | null>(null);
   const sourceDragRef = useRef<Drag<SourceTarget> | null>(null);
+  /** The last position sent during a scrubbing drag (each new one is sent once). */
+  const lastLive = useRef('');
 
   const read = useCallback((): void => {
     const live = gate();
@@ -171,6 +176,30 @@ export function SoundEditorPanel() {
     };
   }, [engine, read]);
 
+  // While a transport plays, the indicator and the pointer follow the sound (the kernel's `playing`, 07 §9.2).
+  const playingId = state?.playing?.playbackId ?? null;
+  useEffect(() => {
+    if (playingId === null) return;
+    let stopped = false;
+    let timer = 0;
+    const tick = () => {
+      void engine
+        .run('sound.editor.state.get', {})
+        .done.then((env) => {
+          if (stopped) return;
+          const s = env.status === 'ok' ? parseEditorState(env.result) : null;
+          if (s?.open) setState(s);
+          if (s?.playing?.playbackId === playingId) timer = window.setTimeout(tick, POLL_MS);
+        })
+        .catch(() => undefined);
+    };
+    timer = window.setTimeout(tick, POLL_MS);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [engine, playingId]);
+
   const open = state?.open === true;
   const elementId = state?.elementId ?? null;
   const index = placements.findIndex((p) => p.id === state?.selectedPlacementId);
@@ -197,6 +226,7 @@ export function SoundEditorPanel() {
       return r;
     }
     r.push({ commandId: 'sound.play', params: { elementId } });
+    r.push({ commandId: 'sound.stop', params: {} });
     r.push({ commandId: 'sound.import', params: { elementId } });
     if (selected) {
       r.push({ commandId: 'sound.placement.remove', params: { placementId: selected.id } });
@@ -232,7 +262,17 @@ export function SoundEditorPanel() {
   useCanvas(
     sourceCanvas,
     (ctx, width) => {
-      drawSource(ctx, { placement: selected, ghost: sourceGhost, duration: null }, sourceAxis, width);
+      drawSource(
+        ctx,
+        {
+          placement: selected,
+          ghost: sourceGhost,
+          duration: null,
+          pointer: sourceGhost?.pointer ?? state?.pointer ?? null,
+        },
+        sourceAxis,
+        width,
+      );
     },
     SOURCE_HEIGHT,
   );
@@ -266,11 +306,20 @@ export function SoundEditorPanel() {
     };
   }, []);
 
+  // A scrubbing drag sends each new position at once (07 §9.4: "plays the audio under it").
+  const live = (commands: readonly Command[]) => {
+    const key = JSON.stringify(commands);
+    if (key === lastLive.current) return;
+    lastLive.current = key;
+    void send(commands);
+  };
+
   const elementHandlers = {
     onPointerDown: (e: ReactPointerEvent<HTMLCanvasElement>) => {
       if (e.button !== 0 || !open) return;
       const at = local(e);
       capture(e);
+      lastLive.current = '';
       elementDragRef.current = {
         target: elementTarget(frameAxis, placements, at.x, at.y),
         from: at,
@@ -280,7 +329,9 @@ export function SoundEditorPanel() {
     onPointerMove: (e: ReactPointerEvent<HTMLCanvasElement>) => {
       const d = elementDragRef.current;
       if (d?.pointerId !== e.pointerId) return;
-      setElementGhost(elementDrag(frameAxis, placements, d.target, d.from.x, local(e).x).ghost);
+      const r = elementDrag(frameAxis, placements, d.target, d.from.x, local(e).x);
+      setElementGhost(r.ghost);
+      if (state?.scrubbing === true && d.target.kind === 'ruler') live(r.commands);
     },
     onPointerUp: (e: ReactPointerEvent<HTMLCanvasElement>) => {
       const d = elementDragRef.current;
@@ -300,6 +351,7 @@ export function SoundEditorPanel() {
       if (e.button !== 0 || !selected) return;
       const at = local(e);
       capture(e);
+      lastLive.current = '';
       sourceDragRef.current = {
         target: sourceTarget(sourceAxis, selected, at.x, at.y),
         from: at,
@@ -309,7 +361,9 @@ export function SoundEditorPanel() {
     onPointerMove: (e: ReactPointerEvent<HTMLCanvasElement>) => {
       const d = sourceDragRef.current;
       if (d?.pointerId !== e.pointerId || !selected) return;
-      setSourceGhost(sourceDrag(sourceAxis, selected, d.target, d.from, local(e), e.shiftKey).ghost);
+      const r = sourceDrag(sourceAxis, selected, d.target, d.from, local(e), e.shiftKey);
+      setSourceGhost(r.ghost);
+      if (state?.scrubbing === true && d.target.kind === 'pointer') live(r.commands);
     },
     onPointerUp: (e: ReactPointerEvent<HTMLCanvasElement>) => {
       const d = sourceDragRef.current;
@@ -411,6 +465,30 @@ export function SoundEditorPanel() {
       </button>
     );
   };
+  // A transport's button: its availability from the plain reference (`sound.play {elementId}`), so a moving frame does
+  // not ask again; the click sends the full parameters.
+  const transport = (id: string, label: string, command: string, params: Obj, base: CommandRef) => {
+    const facts = availability(base);
+    return (
+      <button
+        type="button"
+        disabled={!enabledIn(facts)}
+        {...(facts?.reason ? { title: facts.reason } : {})}
+        data-tt-role="button"
+        data-tt-id={`soundEditor.${id}`}
+        data-tt-command={command}
+        data-tt-params={JSON.stringify(params)}
+        onClick={() => {
+          void actions.perform(command, params);
+        }}
+      >
+        {label}
+      </button>
+    );
+  };
+  const stopRef: CommandRef = { commandId: 'sound.stop', params: {} };
+  const playingElement = state.playing?.kind === 'element' ? state.playing : null;
+  const playingSound = state.playing?.kind === 'placement' ? state.playing : null;
   const stateButton = (id: string, label: string, params: Obj) => (
     <button
       type="button"
@@ -459,7 +537,15 @@ export function SoundEditorPanel() {
       <div className="field sound-editor-transport">
         {stateButton('first', 'First Frame', { currentFrame: firstFrame })}
         {stateButton('previous', 'Previous Frame', { currentFrame: Math.max(1, frame - 1) })}
-        {commanded('play', 'Play', 'sound.play', { elementId })}
+        {playingElement
+          ? transport('stop', 'Stop', 'sound.stop', { playbackId: playingElement.playbackId }, stopRef)
+          : transport(
+              'play',
+              'Play',
+              'sound.play',
+              { elementId, fromFrame: frame, loop: state.loop },
+              { commandId: 'sound.play', params: { elementId } },
+            )}
         {stateButton('next', 'Next Frame', { currentFrame: frame + 1 })}
         {stateButton('last', 'Last Frame', { currentFrame: lastFrame })}
         <label>
@@ -550,8 +636,31 @@ export function SoundEditorPanel() {
         }}
       />
       <div className="field sound-editor-transport">
-        {/* The playback pointer and Rewind come with the audio engine (design note 1). */}
-        {selected ? commanded('playSound', 'Play Sound', 'sound.play', { placementId: selected.id }) : null}
+        {/* 07 §9.3: Rewind puts the pointer at the in-point; play/stop plays this placement from the pointer. */}
+        {selected ? stateButton('rewind', 'Rewind', { pointer: selected.inPoint }) : null}
+        {selected && playingSound
+          ? transport(
+              'stopSound',
+              'Stop Sound',
+              'sound.stop',
+              { playbackId: playingSound.playbackId },
+              stopRef,
+            )
+          : null}
+        {selected && !playingSound
+          ? transport(
+              'playSound',
+              'Play Sound',
+              'sound.play',
+              { placementId: selected.id, fromFrame: state.pointerFrame ?? selected.startFrame },
+              { commandId: 'sound.play', params: { placementId: selected.id } },
+            )
+          : null}
+        {selected && state.pointer !== null ? (
+          <span data-tt-role="text" data-tt-id="soundEditor.pointer" data-tt-value={state.pointer.toFixed(3)}>
+            {state.pointer.toFixed(3)} s
+          </span>
+        ) : null}
       </div>
       <div className="field sound-editor-fields">
         <label>
@@ -652,7 +761,14 @@ export function SoundEditorPanel() {
 
       {/* 07 §9.7 and §9.1: import, delete, OK and Cancel. */}
       <div className="field sound-editor-actions">
-        {commanded('import', 'Import…', 'sound.import', { elementId })}
+        {/* 07 §9.7 and §4.2 rule 3: at the editor's current frame, else the first free frame after it. */}
+        {transport(
+          'import',
+          'Import…',
+          'sound.import',
+          { elementId, frame: state.currentFrame, onOverlap: 'nextFree' },
+          { commandId: 'sound.import', params: { elementId } },
+        )}
         {selected ? (
           commanded('delete', 'Delete', 'sound.placement.remove', { placementId: selected.id })
         ) : (

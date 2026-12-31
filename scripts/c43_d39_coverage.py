@@ -486,22 +486,19 @@ COVERAGE: dict[str, dict] = {
     "properties.peg.constantZ": {"rows": ["Properties › Peg page Constant Z"]},
     "properties.element.velocity": {"rows": ["Properties › Element page Velocity…"]},
     "properties.peg.velocity": {"rows": ["Properties › Peg page Velocity…"]},
-    # M8 C8.1b (design note 6): the sound element editor's controls; what needs decoded audio is refused by the kernel.
-    **{f"soundEditor.{i}": {"reason": f"{c} {LATER}"}
-       for i, c in (("play", "sound.play"), ("playSound", "sound.play"), ("import", "sound.import"))},
+    # M8 C8.1b (design note 6): the sound element editor's controls, the transports among them.
     **{f"soundEditor.{i}": {"reason": C81B}
-       for i in ("first", "previous", "next", "last", "loop", "startFrame", "stopFrame", "streamed",
+       for i in ("play", "playSound", "rewind", "import",
+                 "first", "previous", "next", "last", "loop", "startFrame", "stopFrame", "streamed",
                  "inPoint", "outPoint", "loops", "volume", "zoom", "scrubbing", "delete", "ok", "cancel")},
     **{f"soundEditor.contextMenu.soundEditor.{i}": {"reason": C81B}
        for i in ("fadeIn", "fadeOut", "fadeInOut", "removeEnvelope")},
     # M8 C8.1b (design note 7): the Sound tools palette.
-    **{f"soundTools.{i}": {"reason": f"{c} {LATER}"} for i, c in (("import", "sound.import"),
-                                                                  ("lipSync", "lipsync.panel.open"))},
-    **{f"soundTools.{i}": {"reason": C81B} for i in ("edit", "playback", "scrubbing")},
+    **{f"soundTools.{i}": {"reason": f"{c} {LATER}"} for i, c in (("lipSync", "lipsync.panel.open"),)},
+    **{f"soundTools.{i}": {"reason": C81B} for i in ("import", "edit", "playback", "scrubbing")},
     # M8 C8.1b (design note 5 section 7): 07 §5's sound panel.
-    "properties.sound.edit": {"reason": C81B},
-    **{f"properties.sound.{i}": {"reason": f"{c} {LATER}"}
-       for i, c in (("import", "sound.import"), ("lipSync", "lipsync.panel.open"))},
+    **{f"properties.sound.{i}": {"reason": C81B} for i in ("edit", "import")},
+    **{f"properties.sound.{i}": {"reason": f"{c} {LATER}"} for i, c in (("lipSync", "lipsync.panel.open"),)},
     # M6 C6.2b (design note 10 §3-§5): the function editor panel, the camera page and the motion point page.
     "functionEditor.channel*": {"rows": ["Function editor › Channel"]},
     "functionEditor.curveType*": {"rows": ["Function editor › Curve type"]},

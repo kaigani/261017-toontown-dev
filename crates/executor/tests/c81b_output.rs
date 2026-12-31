@@ -208,3 +208,84 @@ fn frame_based_playback_with_sound_follows_the_heard_frame() {
     assert_samples(&c, heard_at(6), 2_000, |k| value(heard_at(6) - LEAD + k), "frame 6 as begun");
     ok(&h, "playback.stop", json!({}));
 }
+
+/// The first mix sample of scene frame `f` at 23.976 fps.
+fn start(f: u32) -> u64 {
+    (f64::from(f - 1) / 23.976 * 48_000.0).floor() as u64
+}
+
+fn close_to(v: &Value, want: f64) -> bool {
+    v.as_f64().is_some_and(|x| (x - want).abs() < 1e-6)
+}
+
+#[test]
+fn the_editors_transports_answer_what_plays_and_the_indicator_and_pointer_follow() {
+    // 07 §9.2: the element transport plays the element's mix from the current frame, "the indicator follows";
+    // §9.3: the playback pointer shows the playing position, Rewind puts it at the in-point.
+    let (h, _f, r, c) = with_sound();
+    ok(&h, "sound.editor.open", json!({ "elementId": r["elementId"] }));
+    let s = ok(&h, "sound.editor.state.set", json!({ "currentFrame": 5 }));
+    assert_eq!((s["playing"].clone(), s["pointer"].as_f64()), (Value::Null, Some(0.0)), "the pointer at the in-point");
+    let p = ok(&h, "sound.play", json!({ "elementId": r["elementId"], "fromFrame": 5 }));
+    h.sound_feed_now();
+    let s = ok(&h, "sound.editor.state.get", json!({}));
+    assert_eq!(s["playing"]["playbackId"], p["playbackId"]);
+    assert_eq!(s["playing"]["kind"], "element");
+    assert_eq!(s["playing"]["frame"], Value::Null, "nothing of it sounds within the device's lead");
+    // Three frames and a bit past frame 5's start are heard.
+    let heard = start(5) + 3 * 2_002 + 100;
+    c.set_position(LEAD + 3 * 2_002 + 100);
+    let s = ok(&h, "sound.editor.state.get", json!({}));
+    assert_eq!(s["playing"]["frame"], 8);
+    assert!(close_to(&s["playing"]["time"], heard as f64 / 48_000.0), "{s}");
+    // The read's settle moved the indicator and the pointer there.
+    let s = ok(&h, "sound.editor.state.get", json!({}));
+    assert_eq!(s["currentFrame"], 8, "the indicator follows");
+    assert!(close_to(&s["pointer"], heard as f64 / 48_000.0), "the pointer follows: {s}");
+    // Stopped: nothing plays; the indicator stays where the sound got to.
+    ok(&h, "sound.stop", json!({ "playbackId": p["playbackId"] }));
+    let s = ok(&h, "sound.editor.state.get", json!({}));
+    assert_eq!((s["playing"].clone(), s["currentFrame"].as_u64()), (Value::Null, Some(8)));
+    // The current-sound transport: Rewind (the in-point), a pointer inside the kept range, one outside refused.
+    assert!(close_to(&ok(&h, "sound.editor.state.set", json!({ "pointer": 0.0 }))["pointer"], 0.0));
+    assert!(close_to(&ok(&h, "sound.editor.state.set", json!({ "pointer": 1.25 }))["pointer"], 1.25));
+    let e = err(&h, "sound.editor.state.set", json!({ "pointer": 4.0 }));
+    assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("sound.outOfRange", Some("/pointer")), "{e:?}");
+    let pid = r["placementId"].as_str().unwrap();
+    let q = ok(&h, "sound.play", json!({ "placementId": pid, "fromFrame": 31 }));
+    h.sound_feed_now();
+    let s = ok(&h, "sound.editor.state.get", json!({}));
+    assert_eq!(
+        (s["playing"]["playbackId"].clone(), s["playing"]["kind"].as_str()),
+        (q["playbackId"].clone(), Some("placement"))
+    );
+    ok(&h, "sound.stop", json!({}));
+}
+
+#[test]
+fn the_editors_scrubbing_plays_around_the_indicator_and_the_pointer() {
+    // 07 §8.3 continuous scrubbing, §9.4: with the editor's Scrubbing on, a move of the current-frame indicator or of
+    // the playback pointer plays the audio around it (a 40 ms window with 5 ms fades).
+    let (h, _f, r, c) = with_sound();
+    ok(&h, "sound.editor.open", json!({ "elementId": r["elementId"] }));
+    ok(&h, "sound.editor.state.set", json!({ "currentFrame": 10 }));
+    assert!(c.seen().blocks.is_empty(), "the editor's scrubbing is off by default");
+    ok(&h, "sound.editor.state.set", json!({ "scrubbing": true, "currentFrame": 11 }));
+    let seen = c.seen();
+    assert_eq!(seen.blocks.len(), 1);
+    assert_eq!((seen.blocks[0].0, seen.blocks[0].1.len() / 2), (LEAD, 1_920), "a 40 ms window past the device's lead");
+    let centre = start(11) + (start(12) - start(11)) / 2;
+    assert_samples(&c, LEAD + 240, 1_000, |k| value(centre - 960 + 240 + k), "the element's mix around frame 11");
+    // The pointer's move, in the selected placement's source time (1 s in): the slice not yet heard is replaced.
+    ok(&h, "sound.editor.state.set", json!({ "pointer": 1.0 }));
+    assert_samples(&c, LEAD + 240, 1_000, |k| value(48_000 - 960 + 240 + k), "the placement around 1 s");
+    // The same value again is no move: nothing more is queued.
+    let before = c.seen().blocks.len();
+    ok(&h, "sound.editor.state.set", json!({ "pointer": 1.0 }));
+    assert_eq!(c.seen().blocks.len(), before);
+    // Sound Playback off: scrubbing is silent.
+    ok(&h, "sound.playback.set", json!({ "enabled": false }));
+    let flushes = c.seen().flushes.len();
+    ok(&h, "sound.editor.state.set", json!({ "currentFrame": 20 }));
+    assert_eq!((c.seen().blocks.len(), c.seen().flushes.len()), (before, flushes), "nothing queued");
+}

@@ -1539,6 +1539,7 @@ pub(crate) fn sound_editor_open(cx: &mut Cx, p: EditorOpenParams) -> Result<Edit
         zoom: 50,
         scrubbing: false,
         looping: false,
+        pointer: None,
     });
     editor_notice(cx, Some((element.as_str(), serial)))?;
     Ok(EditorOpenResult { editor_id: format!("sound-editor-{serial}") })
@@ -1641,13 +1642,30 @@ pub(crate) fn sound_editor_close(cx: &mut Cx, p: EditorCloseParams) -> Result<Ed
     gui = "The sound element editor panel reads its state (M8 C8.1b, design note 6)",
 )]
 pub(crate) fn sound_editor_state_get(cx: &mut Cx, _p: NoParams) -> Result<Value, CommandError> {
-    Ok(cx.session().audio.editor.as_ref().map_or_else(
-        || {
-            json!({ "open": false, "elementId": null, "selectedPlacementId": null, "currentFrame": null, "zoom": null,
-                    "scrubbing": null, "loop": null, "dirty": false })
-        },
-        crate::audio::Editor::state,
-    ))
+    Ok(editor_answer(cx.session()))
+}
+
+/// The editor's state with what its transports play now (`playing`, 07 §9.2 and §9.3; null when neither plays).
+fn editor_answer(s: &crate::session::Session) -> Value {
+    let Some(ed) = s.audio.editor.as_ref() else {
+        return json!({ "open": false, "elementId": null, "selectedPlacementId": null, "currentFrame": null,
+                       "zoom": null, "scrubbing": null, "loop": null, "dirty": false, "pointer": null,
+                       "pointerFrame": null, "playing": null });
+    };
+    let mut v = ed.state();
+    // The frame the current-sound transport plays from: the pointer's frame in the placement's first loop.
+    let fps = s.project.as_ref().map_or(24.0, |p| *p.doc.project().frame_rate());
+    let pointer_frame = ed.selected_placement().zip(ed.pointer_shown()).map(|(p, t)| {
+        let span = span_of(p);
+        let k = ((t - span.in_point).max(0.0) * fps + 1e-9).floor();
+        let k = if k.is_finite() && k >= 0.0 { u32::try_from(k as u64).unwrap_or(u32::MAX) } else { 0 };
+        span.start.saturating_add(k).clamp(span.start, span.stop.max(span.start))
+    });
+    if let Some(m) = v.as_object_mut() {
+        m.insert("pointerFrame".into(), json!(pointer_frame));
+        m.insert("playing".into(), crate::sound_engine::editor_playing(s));
+    }
+    v
 }
 
 /// `sound.editor.state.set` parameters.
@@ -1670,6 +1688,10 @@ pub(crate) struct EditorStateParams {
     /// The element transport's loop.
     #[serde(default, rename = "loop")]
     looping: Option<bool>,
+    /// The current-sound panel's playback pointer: source seconds of the selected placement, from its in-point to its
+    /// out-point.
+    #[serde(default)]
+    pointer: Option<f64>,
 }
 
 #[command(
@@ -1699,15 +1721,43 @@ pub(crate) fn sound_editor_state_set(cx: &mut Cx, p: EditorStateParams) -> Resul
     {
         return Err(sm::no_placement(s, "/selectedPlacementId"));
     }
-    if cx.dry_run() {
-        return Ok(ed.state());
+    // The pointer belongs to the placement selected after this call.
+    let selected = p.selected_placement_id.clone().or_else(|| ed.selected.clone());
+    if let Some(t) = p.pointer {
+        let span = selected.as_deref().and_then(|s| ed.placements.iter().find(|v| id_of(v) == s)).map(span_of);
+        let Some(span) = span else {
+            return Err(err(
+                tt_registry::codes::ARG_INVALID,
+                "the playback pointer needs a selected placement",
+                json!({ "pointer": "/pointer", "reason": "noSelection" }),
+            ));
+        };
+        if !t.is_finite() || t < span.in_point || t > span.out_point {
+            return Err(out_of_range(
+                "/pointer",
+                "the playback pointer lies between the placement's in-point and out-point",
+                json!({ "minimum": span.in_point, "maximum": span.out_point }),
+            ));
+        }
     }
+    if cx.dry_run() {
+        return Ok(editor_answer(cx.session()));
+    }
+    let fps = sm::fps(cx.document()?);
     let Some(e) = cx.session_mut().audio.editor.as_mut() else { return Err(editor_not_open()) };
+    let moved = current.is_some_and(|f| f != e.current_frame);
     if let Some(f) = current {
         e.current_frame = f;
     }
-    if let Some(s) = p.selected_placement_id {
+    if let Some(s) = p.selected_placement_id
+        && e.selected.as_deref() != Some(s.as_str())
+    {
         e.selected = Some(s);
+        e.pointer = None;
+    }
+    let pointed = p.pointer.is_some_and(|t| e.pointer_shown() != Some(t));
+    if let Some(t) = p.pointer {
+        e.pointer = Some(t);
     }
     if let Some(z) = zoom {
         e.zoom = z;
@@ -1718,7 +1768,15 @@ pub(crate) fn sound_editor_state_set(cx: &mut Cx, p: EditorStateParams) -> Resul
     if let Some(l) = p.looping {
         e.looping = l;
     }
-    let state = e.state();
+    // Continuous scrubbing (07 §8.3, §9.4): the indicator's or the pointer's move plays the audio around it.
+    let scrub = if pointed { crate::sound_engine::pointer_scrub(e, fps) } else { None };
+    let scrub = scrub.or_else(|| if moved { crate::sound_engine::frame_scrub(e, fps) } else { None });
+    if e.scrubbing
+        && let Some(sc) = scrub
+    {
+        cx.session_mut().audio.editor_scrub = Some(sc);
+    }
+    let state = editor_answer(cx.session());
     editor_changed(cx);
     Ok(state)
 }

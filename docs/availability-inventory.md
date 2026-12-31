@@ -1679,7 +1679,8 @@ and `second-sound` (a new sound element, `$sound2`; M8 C8.1a); `no-track` (the l
 | `sound.editor.open` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
 | `sound.editor.open` | `sound.placementNotFound` | parameter | the placement the caller names is not one of the element's |  |
 | `sound.editor.state.set` | `sound.editorNotOpen` | precheck | the sound element editor is not open | refuse: element {"currentFrame": 12} · pass: sound-editor-open {"currentFrame": 12} |
-| `sound.editor.state.set` | `sound.outOfRange` | parameter | a frame or zoom the caller gives is out of range |  |
+| `sound.editor.state.set` | `arg.invalid` | parameter | the caller gives a playback pointer with no placement selected (the window shows no pointer then) |  |
+| `sound.editor.state.set` | `sound.outOfRange` | parameter | a frame, zoom or playback pointer the caller gives is out of range |  |
 | `sound.editor.state.set` | `sound.placementNotFound` | parameter | the placement the caller selects is not in the editor |  |
 | `sound.element.streamed.set` | `element.locked` | precheck | a locked sound element plays but cannot be edited (07 line 252) | refuse: locked-sound {"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "enabled": true} · pass: element {"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "enabled": true} |
 | `sound.element.streamed.set` | `element.notFound` | parameter | the element the caller names does not exist |  |

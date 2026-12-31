@@ -1,6 +1,5 @@
 // The sound element editor's two canvases (07 §9.2, §9.3; M8 design note 6 §3, §4): pure functions of the panel's
-// model and geometry, drawing only what is in view. The waveform, the playback pointer and the clip indicator come
-// with the audio engine (design note 1); until then the kept range is a band.
+// model and geometry, drawing only what is in view. The current-sound panel shows the playback pointer (07 §9.3).
 import type { Ctx2D } from '../timeline/draw';
 import {
   ELEMENT,
@@ -118,6 +117,8 @@ export interface SourceModel {
   readonly ghost: SourceGhost | null;
   /** The source's duration when known (design note 1); else the axis runs to the out-point. */
   readonly duration: number | null;
+  /** The playback pointer, source seconds (07 §9.3: "shows the playing position"); null: not shown. */
+  readonly pointer?: number | null;
 }
 
 /** The seconds ruler's label step: at least 60 px apart. */
@@ -192,6 +193,17 @@ export function drawSource(ctx: Ctx2D, m: SourceModel, a: SourceAxis, width: num
   for (const e of points) {
     ctx.beginPath();
     ctx.arc(timeX(a, e.time), levelY(a, e.left), 3.5, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+  // The playback pointer: a line through the panel and a mark on the ruler, where a click or drag sets it.
+  if (m.pointer !== undefined && m.pointer !== null) {
+    const x = timeX(a, m.pointer);
+    ctx.fillStyle = C.current;
+    ctx.fillRect(x - 0.5, 0, 1, a.height);
+    ctx.beginPath();
+    ctx.moveTo(x - 4, 0);
+    ctx.lineTo(x + 4, 0);
+    ctx.lineTo(x, 6);
     ctx.fill();
   }
 }

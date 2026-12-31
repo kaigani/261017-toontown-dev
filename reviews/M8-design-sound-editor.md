@@ -125,3 +125,32 @@ panel's minimum (520 × 420) both canvases keep 96 px of height and the field ro
 - SI-288's question (`soundFlows.ts`): Edit Sound refused with `sound.editorDirty` asks Commit / Discard / Cancel
   (Cancel the default), then closes the editor that way and opens it on the element asked for. Reached only without a
   control while the precheck disables the controls (open question Q6).
+
+## As built with the audio engine (C8.1b, readings for review)
+
+- **What plays.** `sound.editor.state.get` (and `.set`'s answer) gains `playing` `{playbackId, kind, frame, time}`
+  while a one-shot of the editor's element (`kind: "element"`) or of one of its placements (`"placement"`) plays:
+  `frame` is the scene frame heard, `time` the selected placement's source time there (each null within the device's
+  lead or past the end). After every call the kernel's settle moves the editor's current frame, and its playback
+  pointer when the selected placement sounds, to what is heard (07 §9.2 "the indicator follows"; §9.3 "shows the
+  playing position"); the indicator stays where the sound got to when it stops. A one-shot has no clock ticks, so
+  the panel reads the state every 40 ms while `playing` names a playback, and stops reading when it ends.
+- **The playback pointer** is editor state: `pointer` (source seconds of the selected placement; its in-point by
+  default and after a selection change), set by `sound.editor.state.set {pointer}` within the kept range (outside:
+  `sound.outOfRange`; with no placement selected: `arg.invalid`). The answer's `pointerFrame` is the pointer's scene
+  frame in the placement's first loop. A click or drag on the seconds ruler sets it; Rewind sets the in-point.
+- **The transports.** Element: Play sends `sound.play {elementId, fromFrame: currentFrame, loop}`, Stop
+  `sound.stop {playbackId}`. Reading: with Loop on, 07 says nothing of where the loop starts; `sound.play` loops between
+  its two frames, so the element loops from the current frame to its last frame. Current sound: Play Sound sends
+  `sound.play {placementId, fromFrame: pointerFrame}` (spec A's `sound.play` has frames, not seconds: the pointer's
+  frame, a frame's precision), Stop Sound `sound.stop {playbackId}`. Each button's availability is read on the plain
+  reference (`{elementId}`, `{placementId}`, `sound.stop {}`) so a moving frame does not ask again.
+- **Scrubbing** (07 §8.3 continuous, §9.4): with the editor's Scrubbing and Sound Playback on, and nothing playing, a
+  change of the current frame plays the element's mix in a 40 ms window around the frame's middle, and a change of
+  the pointer the selected placement around the pointer (its first loop), each through the engine's one pending
+  slot (a slice not yet heard is replaced). During a drag of the indicator or the pointer the panel sends each new
+  position at once; without Scrubbing it sends the release only.
+- Tests: `c81b_output::the_editors_transports_answer_what_plays_and_the_indicator_and_pointer_follow`,
+  `the_editors_scrubbing_plays_around_the_indicator_and_the_pointer` (each fails with its settle block removed);
+  `soundEditor/SoundEditorTransport.test.tsx`; `gesture.test.ts` (the pointer).
+

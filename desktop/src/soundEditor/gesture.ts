@@ -178,13 +178,14 @@ export function envelopeAt(points: readonly EnvelopePoint[], t: number): number 
 }
 
 export type SourceTarget =
-  | { readonly kind: 'in' | 'out' | 'band' | 'line' }
+  | { readonly kind: 'in' | 'out' | 'band' | 'line' | 'pointer' }
   | { readonly kind: 'point'; readonly index: number }
   | { readonly kind: 'none' };
 
 /** What a press on the current-sound panel takes: a point first, then a handle, the envelope's line, the band. */
 export function sourceTarget(a: SourceAxis, p: EditorPlacement, x: number, y: number): SourceTarget {
-  if (y < SOURCE.ruler) return { kind: 'none' };
+  // The seconds ruler carries the playback pointer (07 §9.3): a click or a drag there sets it.
+  if (y < SOURCE.ruler) return { kind: 'pointer' };
   for (let i = 0; i < p.envelope.length; i++) {
     const e = p.envelope[i];
     if (!e) continue;
@@ -204,6 +205,8 @@ export interface SourceGhost {
   readonly inPoint: number;
   readonly outPoint: number;
   readonly point?: { readonly index: number; readonly at: EnvelopePoint | null };
+  /** The playback pointer where it would go. */
+  readonly pointer?: number;
 }
 
 const ms = (t: number): number => Math.round(t * 1000) / 1000;
@@ -249,6 +252,14 @@ export function sourceDrag(
       return {
         ghost: { inPoint, outPoint },
         commands: [['sound.placement.set', { placementId: id, inPoint, outPoint }]],
+      };
+    }
+    case 'pointer': {
+      // Within the kept range (the kernel's bound): a click puts it there, a drag follows the pointer.
+      const pointer = ms(Math.min(p.outPoint, Math.max(p.inPoint, timeAt(a, to.x))));
+      return {
+        ghost: { inPoint: p.inPoint, outPoint: p.outPoint, pointer },
+        commands: [['sound.editor.state.set', { pointer }]],
       };
     }
     case 'line': {

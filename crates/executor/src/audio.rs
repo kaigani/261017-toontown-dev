@@ -70,6 +70,9 @@ pub(crate) struct Editor {
     pub scrubbing: bool,
     /// The element transport's loop toggle.
     pub looping: bool,
+    /// The current-sound panel's playback pointer, in source seconds of the selected placement (`None`: its
+    /// in-point; 07 §9.3).
+    pub pointer: Option<f64>,
 }
 
 impl Editor {
@@ -84,7 +87,20 @@ impl Editor {
             "scrubbing": self.scrubbing,
             "loop": self.looping,
             "dirty": self.dirty,
+            "pointer": self.pointer_shown(),
         })
+    }
+
+    /// The selected placement of the working copy.
+    pub(crate) fn selected_placement(&self) -> Option<&Value> {
+        let sel = self.selected.as_deref()?;
+        self.placements.iter().find(|v| crate::commands::sound_model::id_of(v) == sel)
+    }
+
+    /// The playback pointer shown: the one set, else the selected placement's in-point (`None` with no selection).
+    pub(crate) fn pointer_shown(&self) -> Option<f64> {
+        let p = self.selected_placement()?;
+        Some(self.pointer.unwrap_or_else(|| crate::commands::sound_model::span_of(p).in_point))
     }
 }
 
@@ -137,6 +153,9 @@ pub(crate) struct AudioSession {
     pub oneshot_serial: u64,
     /// `sound.deviceUnavailable` was told in this session (07 line 126: once per session).
     pub device_told: bool,
+    /// A continuous-scrubbing slice the editor asked for (07 §8.3, §9.4): what to hear and the mix sample it is
+    /// centred on; played and cleared by the next settle.
+    pub editor_scrub: Option<(crate::sound_engine::Subject, u64)>,
 }
 
 impl Default for AudioSession {
@@ -158,6 +177,7 @@ impl Default for AudioSession {
             oneshot: None,
             oneshot_serial: 0,
             device_told: false,
+            editor_scrub: None,
         }
     }
 }
