@@ -339,3 +339,15 @@ describe('the cell menu on a sound clip', () => {
     expect(params(5, 'timeline.cell.splitSound')).toEqual({ placementId: 'pl_1', frame: 5 });
   });
 });
+
+// 07 §3, §4.1: the row menu's Import Sound is "import sound as new element": the scene named makes the kernel create a
+// new element instead of filling the current sound element.
+describe("the row menu's Import Sound", () => {
+  const importOf = (menu: TimelineMenu) =>
+    menu.groups.flatMap((g) => g.items).find((i) => i.id === 'timeline.row.importSound')?.params;
+  it('names the scene', () => {
+    const snd = row('sound');
+    expect(importOf(rowMenu(snd, [snd], [], 1, false, 'sc_1'))).toEqual({ sceneId: 'sc_1' });
+    expect(importOf(rowMenu(drawing, [drawing], [], 1, false, 'sc_1'))).toEqual({ sceneId: 'sc_1' });
+  });
+});

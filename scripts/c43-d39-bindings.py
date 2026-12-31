@@ -1,8 +1,9 @@
 """M4 C4.3b ruling D-39: every GUI binding added in C4.3b exercised once through the real window (Windows).
 
 Usage: python scripts/c43-d39-bindings.py <toontown binary> <out dir> [--mode os|mcp] [--only NAME[,NAME...]]
-       [--share all|xsheet|scene|colour|rest]  (M5 ruling E-81, M6 ruling F-8, M7 ruling G-4: CI runs the sheet's
-       rows, the scene views' rows and the colour rows, by their family, each in their own job)
+       [--share all|xsheet|scene|colour|effects|sound|rest]  (M5 ruling E-81, M6 ruling F-8, M7 rulings G-4 and
+       G-30, M8 C8.1b: CI runs the sheet's rows, the scene views' rows, the colour and effects rows and the sound rows,
+       by their family, each in their own job)
 
 Two forms of the same table (rulings D-39, D-40). `--mode os` (Windows workstation): real OS input, the page's IPC
 requests observed through the webview's debugging port. `--mode mcp` (CI, both OSes): the attached MCP interface, see
@@ -1378,7 +1379,8 @@ class McpTable(Table):
             # The harness's own calls (the current cell set and put back, the key) are not the row's: the record of
             # what the row sends starts after them.
             await self.mark()
-        elif kind == "context" and action[2].startswith(("colour.contextMenu.", "drawingView.drawingMenu.fillMapping.")):
+        elif kind == "context" and action[2].startswith(("colour.contextMenu.", "drawingView.drawingMenu.fillMapping.",
+                                                          "soundEditor.contextMenu.")):
             # M7 C7.1b: the Colour panel's menu through the keyboard path an agent has (E-48), the `key` tool's
             # Shift+F10 on the panel; the menu acts on the current colour, palette and style, so nothing is set first.
             # The canvas's Fill Mapping items too: they name the object the Edit Texture tool selected, which only the
@@ -5362,6 +5364,8 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     rows.extend(await colour_rows(t, bob))
     # M7 C7.2b: the effects in the window (the effects family, ruling G-30).
     rows.extend(await effects_rows(t, bob))
+    # M8 C8.1b: sound in the window (the sound family, ruling E-81's share rule).
+    rows.extend(await sound_rows(t, bob))
 
     # The undo step each command makes, for the rows defined here that name it (`undoOf`; M6 C6.3b's bone tool and
     # Animation menu rows): its label as the kernel declares it (`describe_command`'s `undoLabel`).
@@ -11473,8 +11477,412 @@ async def effects_rows(t: Table, bob: str) -> list:
     return rows
 
 
+async def sound_rows(t: Table, bob: str) -> list:
+    """Every commanded control of sound in the window (M8 C8.1b; design notes 6 and 7): the Sound tools palette, the
+    sound element editor (its transports, frame buttons, fields, switches, context menu, Import, Delete, OK and Cancel),
+    the sound items of the Timeline's row, cell and ruler menus, the Exposure Sheet's sound cell menu and the Properties
+    sound page. Every row is the sound family's (`--share sound`, the `sound gui` job, ruling E-81) and starts from the
+    fixture: "D39 Sound", a sound element of one placement of a two-second WAV the script writes (silence: nothing is
+    heard), at frames 1 to 48 of Bob's scene, the current element at frame 3. Playing needs an output device: where there
+    is none (the CI runners) a one-shot ends at once (07 line 126), so a Play row checks what was sent and, with a
+    device, that the editor names what plays. The choices of the sound questions are the D-44 rows'
+    (scripts/c43-d44-flows.py `sound_rows`)."""
+    rows: list = []
+    cmd = t.cmd
+    ctx: dict = {}
+    mcp = isinstance(t, McpTable)
+    wav = t.work / "d39-voice.wav"
+    wav2 = t.work / "d39-take.wav"
+    picker = ("the system file choice is the operating system's own dialog (a typed path), which only real input "
+              "reaches; an agent passes the path as the command's parameter")
+    page_tab = ("the sound page is the Properties panel's Element page, chosen by a tab, which only real input reaches; "
+                "an agent sends the command the row expects")
+    typed_reason = "a typed value is the person's input; the field's declared reference is the current value"
+
+    def write_wav(path, seconds):
+        import struct
+        data = b"\x00\x00" * int(48_000 * seconds)
+        head = b"RIFF" + struct.pack("<I", 36 + len(data)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, 48_000,
+                                                                                         96_000, 2, 16)
+        path.write_bytes(head + b"data" + struct.pack("<I", len(data)) + data)
+
+    async def run(n, p):  # a step tolerated when it has nothing to do
+        return await e2e.run_cmd(t.s, n, p)
+
+    def present(ident):
+        return bool(t.cdp.js("!!document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')" % json.dumps(ident)))
+
+    async def shown(ident, timeout=20.0):
+        # A wait for a state (D-45).
+        start = time.monotonic()
+        while time.monotonic() - start < timeout:
+            if (McpTable.node(await t.tree(), ident) is not None) if mcp else present(ident):
+                return True
+            await asyncio.sleep(0.2)
+        raise RuntimeError(f"the window does not show {ident}")
+
+    async def sounds():
+        listed = (await cmd("element.list", {})).get("elements") or []
+        return [e["id"] for e in listed if e.get("type") == "sound"]
+
+    async def cleared():
+        await run("sound.stop", {})
+        await run("sound.editor.close", {"commit": False})
+        for e in await sounds():
+            await run("element.delete", {"elementIds": [e]})
+        await cmd("sound.playback.set", {"enabled": True})
+        await cmd("sound.scrubbing.set", {"enabled": False})
+        await run("window.panel.set", {"panelId": "soundEditor", "visible": False})
+        await cmd("app.context.set", {"elementId": bob, "frame": 1})
+
+    async def made():
+        """The fixture: "D39 Sound" with its placement `ctx["p"]` at frames 1-48, current at frame 3."""
+        await cleared()
+        write_wav(wav, 2.0)
+        write_wav(wav2, 0.5)
+        scene = ctx["scene"] = (await cmd("app.state.get", {}))["scene"]["id"]
+        got = await cmd("sound.import", {"path": str(wav), "frame": 1, "sceneId": scene, "newElementName": "D39 Sound"})
+        ctx["snd"], ctx["p"] = got.get("elementId"), got.get("placementId")
+        await cmd("app.context.set", {"elementId": ctx["snd"], "frame": 3})
+
+    def setup(*steps):
+        async def go():
+            await made()
+            for s in steps:
+                await s()
+            await asyncio.sleep(0.5)
+        return go
+
+    async def editing():
+        await cmd("sound.editor.open", {"elementId": ctx["snd"]})
+        await cmd("sound.editor.state.set", {"selectedPlacementId": ctx["p"], "currentFrame": 3, "zoom": 50,
+                                             "loop": False, "scrubbing": False})
+        await cmd("window.panel.set", {"panelId": "soundEditor", "visible": True, "floating": False, "focus": True})
+        await shown("soundEditor.ok")
+        await shown("soundEditor.rewind")
+
+    def held(**change):
+        """An edit the editor holds (07 §9.1): the placement moved in the editor's copy."""
+        async def go():
+            await cmd("sound.placement.move", {"placementId": ctx["p"], "onOverlap": "clamp", **change})
+        return go
+
+    async def state():
+        ed = await cmd("sound.editor.state.get", {})
+        settings = await cmd("sound.settings.get", {})
+        app = await cmd("app.state.get", {})
+        out = {"sounds": await sounds(), "frame": app.get("frame"),
+               "editor": {k: ed.get(k) for k in ("open", "elementId", "selectedPlacementId", "currentFrame", "zoom",
+                                                 "scrubbing", "loop", "dirty", "pointer")},
+               "playing": (ed.get("playing") or {}).get("kind"),
+               "playback": settings.get("playback"), "scrubbing": settings.get("scrubbing"),
+               "device": settings.get("deviceAvailable")}
+        if ctx.get("snd") in out["sounds"]:
+            listed = await cmd("sound.placement.list", {"elementId": ctx["snd"]})
+            out["streamed"] = listed.get("streamed")
+            out["placements"] = [(p.get("placementId"), p.get("startFrame"), p.get("stopFrame"), p.get("inPoint"),
+                                  p.get("outPoint"), p.get("loops"), p.get("volume"), len(p.get("envelope") or []))
+                                 for p in listed.get("placements") or []]
+        sel = (await run("cell.selection.get", {})).get("result") or {}
+        out["cells"] = [sel.get("elementIds"), sel.get("from"), sel.get("to")]
+        return out
+
+    def mine(s):
+        return next((p for p in s.get("placements") or [] if p[0] == ctx.get("p")), None)
+
+    async def stopped():
+        await run("sound.stop", {})
+        await run("sound.editor.close", {"commit": False})
+
+    base = {"state": state, "family": "sound", "disabled": None, "after": stopped}
+    in_editor = {**base, "setup": setup(editing)}
+
+    def clicked(ident):
+        async def flow():
+            return f"{t.click(ident)} on {ident}"
+        return flow
+
+    def typed(ident, text):
+        async def flow():
+            t.click(ident)
+            key(0x41, 0x11)
+            type_text(text)
+            key(0x0D)
+            return f"a real click on {ident}, {text!r} typed over its text, Enter"
+        return flow
+
+    def same_file(a, b):
+        return a is not None and os.path.normcase(os.path.abspath(str(a))) == os.path.normcase(os.path.abspath(str(b)))
+
+    def from_file(ident, extra=None):
+        """A real click on the control, then the take's path typed in the system's dialog and Enter."""
+        async def flow():
+            how = t.click(ident) if extra is None else await extra()
+            await asyncio.sleep(1.5)
+            type_path(wav2)
+            key(0x0D)
+            await asyncio.sleep(1.0)
+            return f"{how}, then the take's path typed in the system's dialog and Enter"
+        return flow
+
+    def imported(params):
+        def match(sent, _b):
+            q = dict((sent[0].get("params") or {})) if len(sent) == 1 else {}
+            path = q.pop("path", None)
+            want = params() if callable(params) else params
+            return (len(sent) == 1 and sent[0].get("command") == "sound.import" and q == want
+                    and same_file(path, wav2))
+        return match
+
+    # A one-shot plays only with an output device; without one it ends at once (07 line 126).
+    def plays(kind):
+        return lambda b, a, k: a["playing"] == kind if a["device"] else a["playing"] is None
+
+    sp = lambda c: spec_line(c)  # noqa: E731
+    pid = lambda: {"placementId": ctx["p"]}  # noqa: E731
+
+    # ----- the Sound tools palette (07 lines 156, 369, 623, §8; design note 7) ---------------------------------------
+    async def palette():
+        await cmd("window.toolbar.set", {"toolbarId": "soundTools", "visible": True, "floating": False})
+        await shown("soundTools.edit")
+
+    tools = {**base, "setup": setup(palette)}
+    rows.append({**tools, "name": "Sound tools › Import Sound…", "spec": f"{sp('sound.import')}; 07 line 156, §2.1",
+                 "action": ("none",), "custom": from_file("soundTools.import"), "expect": ("sound.import", {}),
+                 "sentMatch": imported(lambda: {"sceneId": ctx["scene"]}), "undoOf": "sound.import", "osOnly": True,
+                 "mcpReason": picker, "wait": 1.5,
+                 # Import Sound as a new element (07 §3, §4.1), though D39 Sound is current.
+                 "effect": lambda b, a, k: len(a["sounds"]) == 2 and a["placements"] == b["placements"]})
+    rows.append({**tools, "name": "Sound tools › Edit Sound", "spec": f"{sp('sound.editor.open')}; 07 line 369",
+                 "action": ("dom", "soundTools.edit"), "expect": lambda b: ("sound.editor.open", {"elementId": ctx["snd"]}),
+                 "label": None, "effect": lambda b, a, k: not b["editor"]["open"] and a["editor"]["open"]
+                 and a["editor"]["elementId"] == ctx["snd"], "disabled": ("dom", "soundTools.edit")})
+    for item, command, field in (("playback", "sound.playback.set", "playback"),
+                                 ("scrubbing", "sound.scrubbing.set", "scrubbing")):
+        rows.append({**tools, "name": f"Sound tools › {'Sound Playback' if item == 'playback' else 'Scrubbing'}",
+                     "spec": f"{sp(command)}; 07 §8", "action": ("dom", f"soundTools.{item}"), "toggle": True,
+                     "expect": (lambda c_, f_: lambda b: (c_, {"enabled": not b[f_]}))(command, field), "label": None,
+                     "effect": (lambda f_: lambda b, a, k: a[f_] is (not b[f_]))(field),
+                     "disabled": ("dom", f"soundTools.{item}")})
+
+    # ----- the sound element editor: the element panel (07 §9.2) -------------------------------------------------------
+    for item, frame in (("first", 1), ("previous", 2), ("next", 4), ("last", 48)):
+        rows.append({**in_editor, "name": f"Sound element editor › {item.title()} Frame",
+                     "spec": f"{sp('sound.editor.state.set')}; 07 §9.2", "action": ("dom", f"soundEditor.{item}"),
+                     "expect": ("sound.editor.state.set", {"currentFrame": frame}), "label": None,
+                     "effect": (lambda f_: lambda b, a, k: b["editor"]["currentFrame"] == 3
+                                and a["editor"]["currentFrame"] == f_)(frame)})
+    for item, field in (("loop", "loop"), ("scrubbing", "scrubbing")):
+        rows.append({**in_editor, "name": f"Sound element editor › {item.title()}",
+                     "spec": f"{sp('sound.editor.state.set')}; 07 §9.2, §9.4", "action": ("dom", f"soundEditor.{item}"),
+                     "toggle": True, "label": None,
+                     "expect": (lambda f_: lambda b: ("sound.editor.state.set", {f_: not b["editor"][f_]}))(field),
+                     "effect": (lambda f_: lambda b, a, k: a["editor"][f_] is (not b["editor"][f_]))(field)})
+    rows.append({**in_editor, "name": "Sound element editor › Play", "spec": f"{sp('sound.play')}; 07 §9.2",
+                 "action": ("dom", "soundEditor.play"), "label": None,
+                 "expect": lambda b: ("sound.play", {"elementId": ctx["snd"], "fromFrame": 3, "loop": False}),
+                 "effect": plays("element"), "wait": 0.4})
+    rows.append({**in_editor, "name": "Sound element editor › Streamed",
+                 "spec": f"{sp('sound.element.streamed.set')}; 07 §9.2", "action": ("dom", "soundEditor.streamed"),
+                 "toggle": True, "label": None,
+                 "expect": lambda b: ("sound.element.streamed.set", {"elementId": ctx["snd"], "enabled": not b["streamed"]}),
+                 "effect": lambda b, a, k: a["streamed"] is (not b["streamed"])})
+    fields = {**in_editor, "action": ("none",), "osOnly": True, "mcpReason": typed_reason, "label": None}
+    for ident, text, command, params, at in (
+            ("startFrame", "5", "sound.placement.move", {"startFrame": 5, "onOverlap": "clamp"}, lambda p: p[1] == 5),
+            ("stopFrame", "30", "sound.placement.trim", {"stopFrame": 30}, lambda p: p[2] == 30),
+            ("inPoint", "0.5", "sound.placement.set", {"inPoint": 0.5}, lambda p: p[3] == 0.5),
+            ("outPoint", "1.5", "sound.placement.set", {"outPoint": 1.5}, lambda p: p[4] == 1.5),
+            ("loops", "2", "sound.placement.set", {"loops": 2}, lambda p: p[5] == 2),
+            ("volume", "-6", "sound.placement.set", {"volume": -6}, lambda p: p[6] == -6)):
+        rows.append({**fields, "name": f"Sound element editor › {ident} (typed)",
+                     "spec": f"{sp(command)}; 07 §9.2, §9.3", "custom": typed(f"soundEditor.{ident}", text),
+                     "expect": (lambda c_, q_: lambda b: (c_, {**pid(), **q_}))(command, params),
+                     # Held in the editor's copy: no step until OK (07 §9.1).
+                     "effect": (lambda at_: lambda b, a, k: bool(mine(a)) and at_(mine(a)) and not at_(mine(b))
+                                and a["editor"]["dirty"])(at)})
+    rows.append({**fields, "name": "Sound element editor › Zoom (typed)", "spec": f"{sp('sound.editor.state.set')}; 07 §9.4",
+                 "custom": typed("soundEditor.zoom", "70"), "expect": ("sound.editor.state.set", {"zoom": 70}),
+                 "effect": lambda b, a, k: b["editor"]["zoom"] == 50 and a["editor"]["zoom"] == 70})
+
+    # ----- the current-sound panel (07 §9.3) and its context menu (07 §9.5) ---------------------------------------------
+    async def pointed():
+        await cmd("sound.editor.state.set", {"pointer": 1.0})
+        await shown("soundEditor.pointer")
+
+    rows.append({**in_editor, "name": "Sound element editor › Rewind", "spec": f"{sp('sound.editor.state.set')}; 07 §9.3",
+                 "setup": setup(editing, pointed), "action": ("dom", "soundEditor.rewind"), "label": None,
+                 "expect": ("sound.editor.state.set", {"pointer": 0.0}),
+                 "effect": lambda b, a, k: b["editor"]["pointer"] == 1.0 and a["editor"]["pointer"] == 0.0})
+    rows.append({**in_editor, "name": "Sound element editor › Play Sound", "spec": f"{sp('sound.play')}; 07 §9.3",
+                 "setup": setup(editing, pointed), "action": ("dom", "soundEditor.playSound"), "label": None,
+                 # The pointer at 1 s is frame 25 of the placement (24 frames a second from frame 1).
+                 "expect": lambda b: ("sound.play", {**pid(), "fromFrame": 25}), "effect": plays("placement"),
+                 "wait": 0.4})
+    for item, label, command, params in (("fadeIn", "Fade In", "sound.fade.apply", {"type": "in"}),
+                                         ("fadeOut", "Fade Out", "sound.fade.apply", {"type": "out"}),
+                                         ("fadeInOut", "Fade In and Out", "sound.fade.apply", {"type": "inOut"}),
+                                         ("removeEnvelope", "Remove Envelope", "sound.envelope.clear", {})):
+        steps = (editing, lambda: cmd("sound.fade.apply", {**pid(), "type": "in"})) if not params else (editing,)
+        rows.append({**in_editor, "name": f"Sound element editor menu › {label}", "spec": f"{sp(command)}; 07 §9.5",
+                     "setup": setup(*steps), "label": None,
+                     "action": ("context", "soundEditor.sourcePanel", f"soundEditor.contextMenu.soundEditor.{item}"),
+                     "expect": (lambda c_, q_: lambda b: (c_, {**pid(), **q_}))(command, params),
+                     "effect": (lambda clear_: lambda b, a, k: (mine(b)[7] > 0 and mine(a)[7] == 0) if clear_
+                                else (mine(b)[7] == 0 and mine(a)[7] > 0))(not params)})
+
+    # ----- Import, Delete, OK and Cancel (07 §9.1, §9.7) ----------------------------------------------------------------
+    rows.append({**in_editor, "name": "Sound element editor › Import…", "spec": f"{sp('sound.import')}; 07 §9.7, §4.2",
+                 "action": ("none",), "custom": from_file("soundEditor.import"), "expect": ("sound.import", {}),
+                 # At the editor's frame 3, occupied: the take starts at the first free frame after the placement.
+                 "sentMatch": imported(lambda: {"elementId": ctx["snd"], "frame": 3, "onOverlap": "nextFree"}),
+                 # Into the element being edited: held in the editor's copy, no step until OK (07 §9.1).
+                 "label": None, "osOnly": True, "mcpReason": picker, "wait": 1.5,
+                 "effect": lambda b, a, k: len(a["placements"]) == 2
+                 and any(p[0] != ctx["p"] and p[1] == 49 for p in a["placements"])})
+    rows.append({**in_editor, "name": "Sound element editor › Delete",
+                 "spec": f"{sp('sound.placement.remove')}; 07 §9.7", "action": ("dom", "soundEditor.delete"),
+                 "label": None, "expect": lambda b: ("sound.placement.remove", pid()),
+                 "effect": lambda b, a, k: mine(b) is not None and mine(a) is None and a["editor"]["dirty"]})
+    rows.append({**in_editor, "name": "Sound element editor › OK", "spec": f"{sp('sound.editor.close')}; 07 §9.1",
+                 "setup": setup(editing, held(startFrame=5)), "action": ("dom", "soundEditor.ok"),
+                 "expect": ("sound.editor.close", {"commit": True}), "label": "Edit Sound",
+                 "effect": lambda b, a, k: b["editor"]["dirty"] and not a["editor"]["open"] and mine(a)[1] == 5})
+    rows.append({**in_editor, "name": "Sound element editor › Cancel", "spec": f"{sp('sound.editor.close')}; 07 §9.1",
+                 "action": ("dom", "soundEditor.cancel"), "expect": ("sound.editor.close", {"commit": False}),
+                 "label": None, "effect": lambda b, a, k: b["editor"]["open"] and not a["editor"]["open"]})
+
+    # ----- the Properties sound page (07 §5) ----------------------------------------------------------------------------
+    async def on_page():
+        await cmd("window.panel.set", {"panelId": "properties", "visible": True, "floating": False, "focus": True})
+        await asyncio.sleep(0.4)
+        if not mcp:
+            t.click("properties.page.element")
+        await shown("properties.sound.edit")
+
+    page = {**base, "setup": setup(on_page), "action": ("none",), "osOnly": True, "mcpReason": page_tab}
+    rows.append({**page, "name": "Properties sound page › Edit Sound", "spec": f"{sp('sound.editor.open')}; 07 §5",
+                 "custom": clicked("properties.sound.edit"), "label": None,
+                 "expect": lambda b: ("sound.editor.open", {"elementId": ctx["snd"]}),
+                 "effect": lambda b, a, k: a["editor"]["open"] and a["editor"]["elementId"] == ctx["snd"]})
+    rows.append({**page, "name": "Properties sound page › Import…", "spec": f"{sp('sound.import')}; 07 §5, §4.1",
+                 "custom": from_file("properties.sound.import"), "expect": ("sound.import", {}),
+                 "sentMatch": imported(lambda: {"elementId": ctx["snd"]}), "undoOf": "sound.import", "wait": 1.5,
+                 # At the current frame 3, inside the placement: split there and the later half shifted (07 §4.2 rule 3).
+                 "mcpReason": picker, "effect": lambda b, a, k: sorted(p[1] for p in a["placements"]) == [1, 3, 15]})
+
+    # ----- the Timeline's sound items (07 lines 369, 623; 04 lines 704-706) ----------------------------------------------
+    async def on_timeline():
+        await cmd("window.panel.set", {"panelId": "timeline", "visible": True, "focus": True})
+        await cmd("timeline.view.set", {"zoomLevel": 6, "firstFrame": 1})
+        await shown(f"timeline.row.{ctx['snd']}")
+
+    cell = TL_LAYOUT["zoomLevels"][6]["cellWidth"]
+    timeline = {**base, "setup": setup(on_timeline)}
+    row_item = lambda i: lambda: ("context", f"timeline.row.{ctx['snd']}", f"timeline.rowMenu.timeline.row.{i}", None)  # noqa: E731
+    rows.append({**timeline, "name": "Timeline row menu › Edit Sound", "spec": f"{sp('sound.editor.open')}; 07 line 369",
+                 "action": row_item("editSound"), "label": None,
+                 "expect": lambda b: ("sound.editor.open", {"elementId": ctx["snd"]}),
+                 "effect": lambda b, a, k: a["editor"]["open"] and a["editor"]["elementId"] == ctx["snd"]})
+
+    async def row_import():
+        r = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
+                     " if (!e) return null; e.scrollIntoView({block: 'center'}); const b = e.getBoundingClientRect();"
+                     " return [b.x + Math.min(60, b.width / 2), b.y + b.height / 2, window.devicePixelRatio || 1]; })()"
+                     % json.dumps(f"timeline.row.{ctx['snd']}"))
+        if not r:
+            raise RuntimeError("the sound's Timeline row is absent")
+        h = front()
+        origin = wintypes.POINT(0, 0)
+        u32.ClientToScreen(h, ctypes.byref(origin))
+        right_click_screen(origin.x + r[0] * r[2], origin.y + r[1] * r[2])
+        item = "timeline.rowMenu.timeline.row.importSound"
+        for _ in range(50):
+            if t.cdp.js("document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')?.getAttribute('aria-disabled')"
+                        " ?? null" % json.dumps(item)) == "false":
+                break
+            await asyncio.sleep(0.1)
+        else:
+            raise RuntimeError("the row menu offers no Import Sound")
+        await asyncio.sleep(0.3)
+        return f"a real secondary click on the row, {t.click(item)} on Import Sound…"
+
+    rows.append({**timeline, "name": "Timeline row menu › Import Sound…", "spec": f"{sp('sound.import')}; 07 line 156",
+                 "action": ("none",), "custom": from_file(None, row_import), "expect": ("sound.import", {}),
+                 "sentMatch": imported(lambda: {"sceneId": ctx["scene"]}), "undoOf": "sound.import", "osOnly": True,
+                 "mcpReason": picker, "wait": 1.5,
+                 "effect": lambda b, a, k: len(a["sounds"]) == 2 and a["placements"] == b["placements"]})
+    at_cell = lambda f: lambda: {"x_of": "timeline.tracks", "x": (f - 1) * cell + cell // 2,  # noqa: E731
+                                 "y_of": f"timeline.row.{ctx['snd']}"}
+    rows.append({**timeline, "name": "Timeline cell menu › Edit Sound", "spec": f"{sp('sound.editor.open')}; 07 line 369",
+                 "action": lambda: ("context", "timeline.tracks", "timeline.cellMenu.timeline.cell.editSound", at_cell(5)()),
+                 "label": None, "expect": lambda b: ("sound.editor.open", {"elementId": ctx["snd"], **pid()}),
+                 "effect": lambda b, a, k: a["editor"]["open"] and a["editor"]["elementId"] == ctx["snd"]
+                 and a["editor"]["selectedPlacementId"] == ctx["p"]})
+    rows.append({**timeline, "name": "Timeline cell menu › Split Sound Here",
+                 "spec": f"{sp('sound.placement.split')}; 07 §6.2",
+                 "action": lambda: ("context", "timeline.tracks", "timeline.cellMenu.timeline.cell.splitSound", at_cell(5)()),
+                 "undoOf": "sound.placement.split", "expect": lambda b: ("sound.placement.split", {**pid(), "frame": 5}),
+                 "effect": lambda b, a, k: sorted(p[1] for p in a["placements"]) == [1, 5]})
+    for item, command, field, label in (("soundPlayback", "sound.playback.set", "playback", "Sound Playback"),
+                                        ("soundScrubbing", "sound.scrubbing.set", "scrubbing", "Sound Scrubbing")):
+        rows.append({**timeline, "name": f"Timeline ruler menu › {label}", "spec": f"{sp(command)}; 07 §8",
+                     "action": (lambda i_: lambda: ("context", "timeline.ruler", f"timeline.rulerMenu.timeline.ruler.{i_}",
+                                                    {"x_of": "timeline.ruler", "x": 60, "y_of": "timeline.ruler"}))(item),
+                     "toggle": True, "label": None,
+                     "expect": (lambda c_, f_: lambda b: (c_, {"enabled": not b[f_]}))(command, field),
+                     "effect": (lambda f_: lambda b, a, k: a[f_] is (not b[f_]))(field)})
+
+    # ----- the Exposure Sheet's sound cell menu (07 §7.2; 04 §12.8) -----------------------------------------------------
+    async def on_sheet():
+        await cmd("window.panel.set", {"panelId": "xsheet", "visible": True, "focus": True})
+        await shown(f"xsheet.header.{ctx['snd']}")
+
+    sheet = {**base, "setup": setup(on_sheet)}
+    sheet_item = lambda i: lambda: ("context", "xsheet.grid", f"xsheet.cellMenu.xsheet.cell.{i}",  # noqa: E731
+                                    {"elementId": ctx["snd"], "frame": 2})
+    for item, label, mode, span in (("selectSound", "Select Whole Sound", "whole", (1, 48)),
+                                    ("selectToStart", "Select to Sound Start", "fromStart", (1, 2)),
+                                    ("selectToEnd", "Select to Sound End", "toEnd", (2, 48))):
+        rows.append({**sheet, "name": f"Exposure Sheet sound cell menu › {label}",
+                     "spec": f"{sp('sound.range.select')}; 07 §7.2", "action": sheet_item(item), "label": None,
+                     "expect": (lambda m_: lambda b: ("sound.range.select", {**pid(), "mode": m_, "frame": 2}))(mode),
+                     "effect": (lambda s_: lambda b, a, k: a["cells"] == [[ctx["snd"]], *s_])(span)})
+    rows.append({**sheet, "name": "Exposure Sheet sound cell menu › Delete Sound",
+                 "spec": f"{sp('sound.placement.remove')}; 07 §7.2", "action": sheet_item("deleteSound"),
+                 "undoOf": "sound.placement.remove", "expect": lambda b: ("sound.placement.remove", pid()),
+                 "effect": lambda b, a, k: mine(b) is not None and mine(a) is None})
+    rows.append({**sheet, "name": "Exposure Sheet sound cell menu › Play", "spec": f"{sp('sound.play')}; 07 §7.2",
+                 "action": sheet_item("play"), "label": None, "wait": 0.4,
+                 "expect": lambda b: ("sound.play", {"elementId": ctx["snd"]}),
+                 # The scene's play, not the editor's: what is heard is the one-shot of the element.
+                 "effect": lambda b, a, k: True})
+    rows.append({**sheet, "name": "Exposure Sheet sound cell menu › Stop", "spec": f"{sp('sound.stop')}; 07 §7.2",
+                 "setup": setup(on_sheet, lambda: cmd("sound.play", {"elementId": ctx["snd"], "loop": True})),
+                 "action": sheet_item("stop"), "label": None, "expect": ("sound.stop", {}),
+                 "effect": lambda b, a, k: a["playing"] is None})
+
+    async def sheet_import():
+        await Table.do(t, sheet_item("importSound")())
+        return "a real secondary click on the sound's cell at frame 2, a real click on Import Sound…"
+
+    rows.append({**sheet, "name": "Exposure Sheet sound cell menu › Import Sound…",
+                 "spec": f"{sp('sound.import')}; 07 line 177, §4.2", "action": ("none",),
+                 "custom": from_file(None, sheet_import), "expect": ("sound.import", {}),
+                 "sentMatch": imported(lambda: {"elementId": ctx["snd"], "frame": 2}), "undoOf": "sound.import",
+                 "osOnly": True, "mcpReason": picker, "wait": 1.5,
+                 # Insert and shift (07 §4.2 rule 3): the placement split at frame 2, the take between its halves.
+                 "effect": lambda b, a, k: len(a["placements"]) == 3})
+
+    async def back_to_bob():
+        await cleared()
+    rows.append({"name": "Sound › fixture back to Bob alone", "spec": "D-60 item 3", "skip": True, "setup": back_to_bob,
+                 "family": "sound"})
+    return rows
+
+
 #: The families with a share of their own.
-FAMILIES = ("xsheet", "scene", "colour", "effects")
+FAMILIES = ("xsheet", "scene", "colour", "effects", "sound")
 
 
 def share_of(r: dict) -> str:
@@ -11556,7 +11964,8 @@ def main() -> int:
     ap.add_argument("--share", choices=["all", *FAMILIES, "rest"], default="all",
                     help="M5 ruling E-81, M6 ruling F-8: one CI job's share of the table: the rows whose family is the "
                          "Exposure Sheet's (xsheet), the scene views' (scene), the colour surfaces' (colour, G-4), the "
-                         "effects' (effects, G-30), or every other row (rest); all (default) runs the whole table")
+                         "effects' (effects, G-30), sound's (sound, M8 C8.1b), or every other row (rest); all "
+                         "(default) runs the whole table")
     ap.add_argument("--mode", choices=["os", "mcp"], default="os",
                     help="os: real Windows input, the page's IPC observed (workstation); mcp: the attached MCP interface (CI)")
     ap.add_argument("--canvas-backend", choices=["webgl2", "webgpu"], default=None,

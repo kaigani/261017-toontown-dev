@@ -12,7 +12,7 @@ the switches):
 
 | Button | Command | Parameters | Until it works |
 |---|---|---|---|
-| Import Sound… | `sound.import` | `{}` (the window's file chooser fills `path`, as the Timeline row menu's Import Sound) | the kernel refuses it until the audio engine (design note 1, gated): shown disabled with the kernel's reason |
+| Import Sound… | `sound.import` | `{sceneId}` of the current scene, so the kernel makes a new element (07 §3 and §4.1: "Import sound as new element"; without it the import fills the current sound element); the window's file chooser fills `path` (07 §2.1: the sound formats, then all files), as for the Timeline row menu's Import Sound | works since C8.1a (C8.1b: the chooser, and `sceneId`) |
 | Edit Sound | `sound.editor.open` | `{elementId}` of the current element | disabled with the kernel's reason when the current element is not a sound element (07 line 370) |
 | Lip-sync | `lipsync.panel.open` | `{soundElementId}` when the current element is a sound element, else `{}` | C8.2b: disabled with the kernel's reason until then |
 | Sound Playback | `sound.playback.set` | `{}`, completed by the kernel to the next state (O-10) | works |

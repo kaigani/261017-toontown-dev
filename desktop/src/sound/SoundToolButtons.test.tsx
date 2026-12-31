@@ -43,11 +43,10 @@ const declared = (id: string) => JSON.parse(el(id).getAttribute('data-tt-params'
 const LATER = 'This command is not implemented yet (M8 C8.2b).';
 const NOT_SOUND = 'The current element is not a sound element.';
 
-/** The kernel's answers: Import Sound and the Lip-sync panel wait for their parts; Edit Sound needs a sound element;
- *  playback is on and scrubbing off, each completed to its next state. */
+/** The kernel's answers: the Lip-sync panel waits for its part; Edit Sound needs a sound element; playback is on and
+ *  scrubbing off, each completed to its next state. */
 const kernel: ScriptedHost['available'] = (ref) => {
   switch (ref.commandId) {
-    case 'sound.import':
     case 'lipsync.panel.open':
       return { enabled: false, reason: LATER };
     case 'sound.editor.open':
@@ -106,9 +105,22 @@ describe('the Sound tools palette (design note 7)', () => {
       expect(el('soundTools.edit').title).toBe(NOT_SOUND);
     });
     expect(el('soundTools.edit').disabled).toBe(true);
-    expect([el('soundTools.import').disabled, el('soundTools.import').title]).toEqual([true, LATER]);
     expect([el('soundTools.lipSync').disabled, el('soundTools.lipSync').title]).toEqual([true, LATER]);
     expect(declared('soundTools.lipSync')).toEqual({});
+  });
+
+  it('Import Sound makes a new sound element even with one current (07 §3, §4.1)', async () => {
+    const h = await shell({ id: 'el_snd', name: 'Dialogue', type: 'sound' });
+    h.picked = 'C:/s/take.wav';
+    await waitFor(() => {
+      expect(el('soundTools.import').disabled).toBe(false);
+    });
+    // The scene named: the kernel makes a new element instead of filling the current sound element.
+    expect(declared('soundTools.import')).toEqual({ sceneId: 'sc_1' });
+    fireEvent.click(el('soundTools.import'));
+    await waitFor(() => {
+      expect(sent(h, 'sound.import')).toEqual([{ sceneId: 'sc_1', path: 'C:/s/take.wav' }]);
+    });
   });
 
   it("the switches show the kernel's state and send its next one", async () => {

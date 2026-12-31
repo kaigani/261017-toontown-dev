@@ -20,7 +20,7 @@ import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useMessages } from '../shell/messagesApi';
 import { useShell, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
-import { projectOpen } from '../state/selectors';
+import { projectOpen, sceneId } from '../state/selectors';
 import { useReadGate, useReadQueue } from '../state/readGate';
 import type { Envelope, TimingLayout, TimingSample } from '../ipc';
 import { drawRuler, drawTracks, type Ctx2D } from './draw';
@@ -176,6 +176,7 @@ export function TimelinePanel() {
   const dialogs = useDialogs();
   useRenderProbe('TimelinePanel');
   const open = useStoreValue(projectOpen);
+  const scene = useStoreValue(sceneId);
 
   const [rows, setRows] = useState<RowsAnswer | null>(null);
   const [view, setView] = useState<ViewAnswer | null>(null);
@@ -814,7 +815,14 @@ export function TimelinePanel() {
       at: menuAt(e),
       id: 'timeline.rowMenu',
       label: 'Timeline row',
-      menu: rowMenu(row, shown, selectedRows, currentFrame, (display.get(row.elementId)?.note ?? '') !== ''),
+      menu: rowMenu(
+        row,
+        shown,
+        selectedRows,
+        currentFrame,
+        (display.get(row.elementId)?.note ?? '') !== '',
+        scene,
+      ),
     });
   };
   // A menu the keyboard opened (the context-menu key or Shift+F10: no pointer position, D-66 item 3) acts on the current

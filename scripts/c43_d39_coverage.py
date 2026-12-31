@@ -226,7 +226,6 @@ C81B = ("a C8.1b control, its window part still in progress (design note 5): its
         "the parity gate cover it meanwhile")
 LATER = "arrives with a later checkpoint (registered, not implemented): the item is disabled with that reason"
 XS_LATER = {"importArtwork": "import.file.run", "importImages": "import.file.run", "importMovie": "import.movie.run",
-            "importSound": "sound.import", "play": "sound.play", "stop": "sound.stop",
             "lipSync": "lipsync.display.set",
             "recomputeLipSync": "lipsync.detect"}
 XS_SUBMITS = {"cellExposureN.submit": "Set Exposure", "cellExtend.submit": "Extend Exposure",
@@ -439,11 +438,14 @@ COVERAGE: dict[str, dict] = {
     **{f"timeline.rowMenu.timeline.row.{i}": {"reason": f"{c} arrives with a later checkpoint (registered, not "
                                                          "implemented): the item is disabled with that reason"}
        for i, c in (("importImage", "import.file.run"), ("importArtwork", "import.file.run"),
-                    ("importSound", "sound.import"), ("importMovie", "import.movie.run"))},
-    # M8 C8.1b (C81B): the sound items whose command C8.1a implemented.
-    "timeline.rowMenu.timeline.row.editSound": {"reason": C81B},
-    **{f"timeline.cellMenu.timeline.cell.{i}": {"reason": C81B} for i in ("editSound", "splitSound")},
-    **{f"timeline.rulerMenu.timeline.ruler.{i}": {"reason": C81B} for i in ("soundPlayback", "soundScrubbing")},
+                    ("importMovie", "import.movie.run"))},
+    # M8 C8.1b: the Timeline's sound items (the sound family's rows).
+    **{f"timeline.rowMenu.timeline.row.{i}": {"rows": [f"Timeline row menu › {label}"]}
+       for i, label in (("editSound", "Edit Sound"), ("importSound", "Import Sound…"))},
+    **{f"timeline.cellMenu.timeline.cell.{i}": {"rows": [f"Timeline cell menu › {label}"]}
+       for i, label in (("editSound", "Edit Sound"), ("splitSound", "Split Sound Here"))},
+    **{f"timeline.rulerMenu.timeline.ruler.{i}": {"rows": [f"Timeline ruler menu › {label}"]}
+       for i, label in (("soundPlayback", "Sound Playback"), ("soundScrubbing", "Sound Scrubbing"))},
     **{c: {"d44": names} for c, names in TL_DIALOG_ITEMS.items()},
     **{c: {"d44": names} for c, names in TL_SUBMITS.items()},
     # M5 C5.2b: the Exposure Sheet, its contexts, the static light table panel and the Element page.
@@ -456,8 +458,11 @@ COVERAGE: dict[str, dict] = {
     **{f"xsheet.cellMenu.xsheet.cell.{i}": {"d44": d44_both(n)} for i, n in XS_DIALOGS.items()},
     **{f"timeline.cellMenu.timeline.cell.{i}": {"d44": d44_both(n)} for i, n in TL_CELL_DIALOGS.items()},
     **{f"xsheet.cellMenu.xsheet.cell.{i}": {"reason": f"{c} {LATER}"} for i, c in XS_LATER.items()},
-    **{f"xsheet.cellMenu.xsheet.cell.{i}": {"reason": C81B}
-       for i in ("deleteSound", "selectSound", "selectToStart", "selectToEnd")},
+    # M8 C8.1b: the sound cell menu (the sound family's rows).
+    **{f"xsheet.cellMenu.xsheet.cell.{i}": {"rows": [f"Exposure Sheet sound cell menu › {label}"]}
+       for i, label in (("deleteSound", "Delete Sound"), ("selectSound", "Select Whole Sound"),
+                        ("selectToStart", "Select to Sound Start"), ("selectToEnd", "Select to Sound End"),
+                        ("importSound", "Import Sound…"), ("play", "Play"), ("stop", "Stop"))},
     "xsheet.cellMenu.xsheet.cell.resetMedia": {"reason": "element.mediaLength.set without a length is refused while the "
                                                          "media's natural length is unknown (command.disabled, owner M8 "
                                                          "C8.3, ruling E-75): the item is disabled with that reason"},
@@ -487,17 +492,25 @@ COVERAGE: dict[str, dict] = {
     "properties.element.velocity": {"rows": ["Properties › Element page Velocity…"]},
     "properties.peg.velocity": {"rows": ["Properties › Peg page Velocity…"]},
     # M8 C8.1b (design note 6): the sound element editor's controls, the transports among them.
-    **{f"soundEditor.{i}": {"reason": C81B}
-       for i in ("play", "playSound", "rewind", "import",
-                 "first", "previous", "next", "last", "loop", "startFrame", "stopFrame", "streamed",
-                 "inPoint", "outPoint", "loops", "volume", "zoom", "scrubbing", "delete", "ok", "cancel")},
-    **{f"soundEditor.contextMenu.soundEditor.{i}": {"reason": C81B}
-       for i in ("fadeIn", "fadeOut", "fadeInOut", "removeEnvelope")},
+    **{f"soundEditor.{i}": {"rows": [f"Sound element editor › {label}"]}
+       for i, label in (("play", "Play"), ("playSound", "Play Sound"), ("rewind", "Rewind"), ("import", "Import…"),
+                        ("first", "First Frame"), ("previous", "Previous Frame"), ("next", "Next Frame"),
+                        ("last", "Last Frame"), ("loop", "Loop"), ("scrubbing", "Scrubbing"), ("streamed", "Streamed"),
+                        ("startFrame", "startFrame (typed)"), ("stopFrame", "stopFrame (typed)"),
+                        ("inPoint", "inPoint (typed)"), ("outPoint", "outPoint (typed)"), ("loops", "loops (typed)"),
+                        ("volume", "volume (typed)"), ("zoom", "Zoom (typed)"), ("delete", "Delete"), ("ok", "OK"),
+                        ("cancel", "Cancel"))},
+    **{f"soundEditor.contextMenu.soundEditor.{i}": {"rows": [f"Sound element editor menu › {label}"]}
+       for i, label in (("fadeIn", "Fade In"), ("fadeOut", "Fade Out"), ("fadeInOut", "Fade In and Out"),
+                        ("removeEnvelope", "Remove Envelope"))},
     # M8 C8.1b (design note 7): the Sound tools palette.
     **{f"soundTools.{i}": {"reason": f"{c} {LATER}"} for i, c in (("lipSync", "lipsync.panel.open"),)},
-    **{f"soundTools.{i}": {"reason": C81B} for i in ("import", "edit", "playback", "scrubbing")},
+    **{f"soundTools.{i}": {"rows": [f"Sound tools › {label}"]}
+       for i, label in (("import", "Import Sound…"), ("edit", "Edit Sound"), ("playback", "Sound Playback"),
+                        ("scrubbing", "Scrubbing"))},
     # M8 C8.1b (design note 5 section 7): 07 §5's sound panel.
-    **{f"properties.sound.{i}": {"reason": C81B} for i in ("edit", "import")},
+    **{f"properties.sound.{i}": {"rows": [f"Properties sound page › {label}"]}
+       for i, label in (("edit", "Edit Sound"), ("import", "Import…"))},
     **{f"properties.sound.{i}": {"reason": f"{c} {LATER}"} for i, c in (("lipSync", "lipsync.panel.open"),)},
     # M6 C6.2b (design note 10 §3-§5): the function editor panel, the camera page and the motion point page.
     "functionEditor.channel*": {"rows": ["Function editor › Channel"]},

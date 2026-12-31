@@ -9932,7 +9932,9 @@
       "commands": [
         "sound.import"
       ],
-      "params": {}
+      "params": {
+        "sceneId": "sc_1"
+      }
     },
     {
       "id": "soundTools.lipSync",
@@ -12757,7 +12759,9 @@
       "commands": [
         "sound.import"
       ],
-      "params": {}
+      "params": {
+        "sceneId": "sc_1"
+      }
     },
     {
       "id": "timeline.rowMenu.timeline.row.lock",
@@ -13555,7 +13559,9 @@
       "commands": [
         "sound.import"
       ],
-      "params": {}
+      "params": {
+        "sceneId": "sc_1"
+      }
     },
     {
       "id": "timeline.rowMenu.timeline.row.lock",
@@ -14320,7 +14326,9 @@
       "commands": [
         "sound.import"
       ],
-      "params": {}
+      "params": {
+        "sceneId": "sc_1"
+      }
     },
     {
       "id": "timeline.rowMenu.timeline.row.lock",
@@ -15049,7 +15057,9 @@
       "commands": [
         "sound.import"
       ],
-      "params": {}
+      "params": {
+        "sceneId": "sc_1"
+      }
     },
     {
       "id": "timeline.rowMenu.timeline.row.lock",
@@ -15833,7 +15843,9 @@
       "commands": [
         "sound.import"
       ],
-      "params": {}
+      "params": {
+        "sceneId": "sc_1"
+      }
     },
     {
       "id": "timeline.rowMenu.timeline.row.lock",
@@ -16618,7 +16630,9 @@
       "commands": [
         "sound.import"
       ],
-      "params": {}
+      "params": {
+        "sceneId": "sc_1"
+      }
     },
     {
       "id": "timeline.rowMenu.timeline.row.lock",

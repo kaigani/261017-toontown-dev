@@ -154,6 +154,7 @@ export function rowMenu(
   selected: readonly string[],
   currentFrame = 1,
   hasNote = false,
+  sceneId: string | null = null,
 ): TimelineMenu {
   const id = row.elementId;
   // Toggle Constant Z acts on the segment at the current frame: the motion keyframe that starts it.
@@ -200,7 +201,14 @@ export function rowMenu(
           command: 'import.file.run',
           params: {},
         },
-        { id: 'timeline.row.importSound', label: 'Import Sound…', command: 'sound.import', params: {} },
+        // 07 §3, §4.1: Import Sound as a new element; the scene named makes the kernel create one, not fill the
+        // current sound element.
+        {
+          id: 'timeline.row.importSound',
+          label: 'Import Sound…',
+          command: 'sound.import',
+          params: sceneId ? { sceneId } : {},
+        },
         {
           id: 'timeline.row.importMovie',
           label: 'Import Movie as Image Sequence…',

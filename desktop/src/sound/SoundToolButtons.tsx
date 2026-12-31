@@ -8,7 +8,7 @@ import type { Availability, CommandRef } from '../shell/availability';
 import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
-import { currentElementId, currentElementType } from '../state/selectors';
+import { currentElementId, currentElementType, sceneId } from '../state/selectors';
 
 /** The parameters as the kernel completes them (a switch's next state, O-10), else the window's own. */
 function completed(
@@ -25,6 +25,10 @@ export function SoundToolButtons() {
   useRenderProbe('SoundToolButtons');
   const actions = useActions();
   const elementId = useStoreValue(currentElementId);
+  const scene = useStoreValue(sceneId);
+  // 07 §3, §4.1: Import Sound as a new element; the scene named makes the kernel create one, not fill the current
+  // sound element.
+  const importParams = useMemo<Record<string, unknown>>(() => (scene ? { sceneId: scene } : {}), [scene]);
   const sound = useStoreValue(currentElementType) === 'sound' ? elementId : null;
   const editParams = useMemo<Record<string, unknown>>(() => (elementId ? { elementId } : {}), [elementId]);
   const lipSyncParams = useMemo<Record<string, unknown>>(
@@ -33,13 +37,13 @@ export function SoundToolButtons() {
   );
   const refs = useMemo<readonly CommandRef[]>(
     () => [
-      { commandId: 'sound.import', params: {} },
+      { commandId: 'sound.import', params: importParams },
       { commandId: 'sound.editor.open', params: editParams },
       { commandId: 'lipsync.panel.open', params: lipSyncParams },
       { commandId: 'sound.playback.set', params: {} },
       { commandId: 'sound.scrubbing.set', params: {} },
     ],
-    [editParams, lipSyncParams],
+    [importParams, editParams, lipSyncParams],
   );
   const availability = useAvailability(refs);
   const button = (
