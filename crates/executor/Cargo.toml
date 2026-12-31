@@ -78,5 +78,19 @@ required-features = ["test-hooks"]
 name = "c81a_r1_clock"
 required-features = ["test-hooks"]
 
+# The reviewer's round 2 tests feed the output through the same hook (M8 C8.1a round 2, ruling H-24), merged as written,
+# and the builder's test of its one fix (C81A-R2-01).
+[[test]]
+name = "c81a_r2_cases"
+required-features = ["test-hooks"]
+
+[[test]]
+name = "c81a_r2_fixes"
+required-features = ["test-hooks"]
+
+[[test]]
+name = "c81a_r2_relink_undo"
+required-features = ["test-hooks"]
+
 [lints]
 workspace = true

@@ -525,11 +525,10 @@ pub(crate) fn track_stale(p: &Value, fps: f64) -> bool {
 pub(crate) fn placement_json(cx: &Cx, element: &Id, p: &Value, fps: f64) -> Value {
     let s = span_of(p);
     let asset = asset_of(p);
-    let info = cx.session().audio.assets.get(&asset);
-    let asset_name = cx
-        .document()
-        .ok()
-        .and_then(|d| d.project().assets().iter().find(|a| a.id().as_str() == asset).map(|a| a.name().clone()));
+    let record = cx.document().ok().and_then(|d| d.project().assets().iter().find(|a| a.id().as_str() == asset));
+    let asset_name = record.map(|a| a.name().clone());
+    // Missing while the document does not hold the bytes its record names (C81A-R2-01), whatever the session decoded.
+    let missing = record.is_none_or(|a| !super::sound_asset::present(cx.session(), a));
     json!({
         "placementId": id_of(p),
         "elementId": element.as_str(),
@@ -546,7 +545,7 @@ pub(crate) fn placement_json(cx: &Cx, element: &Id, p: &Value, fps: f64) -> Valu
         "durationSec": s.played(),
         "hasLipSync": p.get("mouthTrack").is_some_and(Value::is_object),
         "lipSyncStale": track_stale(p, fps),
-        "missing": info.is_none(),
+        "missing": missing,
     })
 }
 

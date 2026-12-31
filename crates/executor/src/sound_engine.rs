@@ -471,6 +471,10 @@ fn placements(s: &Session, element: &Id) -> Vec<Value> {
 fn source_of(s: &Session, asset: &str) -> Option<Arc<dyn tt_audio::source::Source>> {
     let p = s.project.as_ref()?;
     let a = p.doc.project().assets().iter().find(|x| x.id().as_str() == asset)?;
+    // Silent while the document does not hold the bytes (C81A-R2-01): the decoded sound is found by content only.
+    if !crate::commands::sound_asset::holds_bytes(s, a) {
+        return None;
+    }
     let l = s.audio.loaded.get(a.sha256())?;
     Some(l.source.clone())
 }

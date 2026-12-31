@@ -938,7 +938,7 @@ fn asset_path(a: &tt_model::entities::asset::Asset) -> Option<String> {
 fn asset_json(cx: &Cx, a: &tt_model::entities::asset::Asset) -> serde_json::Map<String, Value> {
     let id = a.id().as_str();
     let info = cx.session().audio.assets.get(id);
-    let missing = cx.session().audio.missing.contains(id) || info.is_none();
+    let missing = !present(cx.session(), a);
     let mut m = serde_json::Map::new();
     m.insert("assetId".into(), json!(id));
     m.insert("name".into(), json!(a.name()));
@@ -1051,7 +1051,10 @@ pub(crate) fn sound_asset_relink(cx: &mut Cx, p: RelinkParams) -> Result<RelinkR
     let index = doc.project().assets().iter().position(|a| a.id().as_str() == id).ok_or_else(|| internal("asset"))?;
     let a = &doc.project().assets()[index];
     let embedded = *a.storage() == AssetStorage::Embedded;
-    let entry = format!("media/{id}.{}", file.probe.stream.format.extension());
+    // An entry of its own for these bytes (C81A-R2-01): undone, the record names the entry it named before, which stays
+    // as it was (a missing one stays missing), as the staged bytes are not taken back from the project's store.
+    let short = file.sha256.get(..12).unwrap_or(&file.sha256);
+    let entry = format!("media/{id}-{short}.{}", file.probe.stream.format.extension());
     let base = format!("/assets/{index}");
     let mut ops = vec![
         op("replace", &format!("{base}/mediaType"), Some(json!(file.probe.stream.format.media_type()))),
@@ -1124,6 +1127,23 @@ fn asset_bytes(s: &Session, a: &tt_model::entities::asset::Asset, limit: u64) ->
             Some((out.into(), size))
         }
     }
+}
+
+/// Whether the document holds the bytes its record names now: the package entry, or the linked file (C81A-R2-01). The
+/// session's decoded sounds and the per-user cache are found by content, so they never stand in for bytes the document
+/// does not hold: an undone relink names its earlier entry again, and a missing one is missing again.
+pub(crate) fn holds_bytes(s: &Session, a: &tt_model::entities::asset::Asset) -> bool {
+    let Some(p) = s.project.as_ref() else { return false };
+    match a.entry() {
+        Some(entry) => p.store.blobs.size(entry).is_some(),
+        None => asset_path(a).is_some_and(|path| Path::new(&path).is_file()),
+    }
+}
+
+/// Whether an asset can sound: the document holds its bytes and they were read as a sound (`missing: false`).
+pub(crate) fn present(s: &Session, a: &tt_model::entities::asset::Asset) -> bool {
+    let id = a.id().as_str();
+    !s.audio.missing.contains(id) && s.audio.assets.contains_key(id) && holds_bytes(s, a)
 }
 
 /// A project was opened: every sound asset's format is read from its bytes' header, missing ones are announced once
@@ -1249,6 +1269,9 @@ pub(crate) fn loaded_now(cx: &mut Cx, asset: &str) -> Result<Loaded, CommandErro
         .find(|x| x.id().as_str() == asset)
         .cloned()
         .ok_or_else(|| asset_missing(cx, asset))?;
+    if !holds_bytes(cx.session(), &a) {
+        return Err(asset_missing(cx, asset));
+    }
     if let Some(l) = cx.session().audio.loaded.get(a.sha256()) {
         return Ok(l.clone());
     }
@@ -1264,6 +1287,9 @@ pub(crate) fn loaded_now(cx: &mut Cx, asset: &str) -> Result<Loaded, CommandErro
 /// The decoded sound of an asset when the session holds it; otherwise a background decode is started (`wait: false`).
 pub(crate) fn loaded_or_start(cx: &mut Cx, asset: &str) -> Option<Loaded> {
     let a = cx.document().ok()?.project().assets().iter().find(|x| x.id().as_str() == asset).cloned()?;
+    if !holds_bytes(cx.session(), &a) {
+        return None;
+    }
     if let Some(l) = cx.session().audio.loaded.get(a.sha256()) {
         return Some(l.clone());
     }
