@@ -2,6 +2,7 @@
 // a geometry, drawing only the rows and frames in view, so a Vitest recording context can count their operations (the
 // CI shape of the plan's section 6.2: the 1,000-row scene costs at most three times the 10-row scene).
 import { KEYED_EFFECTS } from '../effects/effectRow';
+import { drawWave, type Waveforms } from '../sound/waveforms';
 import { LAYOUT, xOf, zoomOf, type ViewPosition } from './geometry';
 import {
   CELL_BASED,
@@ -55,6 +56,8 @@ export interface TracksModel {
   readonly background: string;
   /** Strokes a particle type's icon in a square; none where the host has no paths (the test documents). */
   readonly icon?: (type: string, x: number, y: number, size: number) => void;
+  /** The sound clips' waveforms by placement id (`sound/waveforms.ts`); a clip without one is a solid bar. */
+  readonly waveforms?: Waveforms;
 }
 
 /** Where the tracks are drawn. */
@@ -161,14 +164,15 @@ function drawBlocks(
 }
 
 /** A sound row's placements (07 §6.1; design note reviews/M8-design-sound-timeline.md §2): a bar from each start frame
- *  to its stop frame in the element's colour, solid (the waveform comes with the audio engine), a line where one ends,
- *  and the sound's name inside where it fits. */
+ *  to its stop frame in the element's colour, its waveform over it (each frame's lowest to highest sample, C8.1b) once
+ *  read and while waveforms are on, a line where one ends, and the sound's name inside where it fits. */
 function drawClips(
   ctx: Ctx2D,
   row: TimelineRow,
   top: number,
   marker: string,
   span: (a: number, b: number) => [number, number] | null,
+  wave?: (clipId: string, from: number, to: number, top: number, height: number) => void,
 ): void {
   const rh = LAYOUT.rowHeight;
   for (const c of row.clips ?? []) {
@@ -176,6 +180,7 @@ function drawClips(
     if (!s) continue;
     ctx.fillStyle = marker;
     ctx.fillRect(s[0], top + 3, s[1] - s[0], rh - 6);
+    wave?.(c.clipId, c.from, c.to, top + 3, rh - 6);
     ctx.fillStyle = GREY.held;
     ctx.fillRect(s[1] - 1, top + 3, 1, rh - 6);
     if (s[1] - s[0] >= CLIP_LABEL) {
@@ -254,7 +259,11 @@ export function drawTracks(ctx: Ctx2D, m: TracksModel, g: TracksGeometry): void 
         }
       }
     }
-    drawClips(ctx, row, top, marker, span);
+    drawClips(ctx, row, top, marker, span, (id, from, to, t0, h) => {
+      const frames = m.waveforms?.get(id);
+      if (frames)
+        drawWave(ctx, frames, Math.max(from, win.first), Math.min(to, win.last), x, cw, t0, h, GREY.held);
+    });
     const r = Math.min(LAYOUT.keyframeRadius, Math.max(2, cw / 2));
     drawBlocks(ctx, row, top, cw, r, x, span, m.icon);
     // Keyframes: upper half of a cell-based row, centred on a bar row; a line to the next interpolated key.

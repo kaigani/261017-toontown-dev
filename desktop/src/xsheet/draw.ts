@@ -2,6 +2,7 @@
 // geometry that draw only the cells in view (virtualised in both directions), so a Vitest recording context can count
 // their operations: the CI shape of the C5.2 plan's section 11 (a 1,000-column, 9,999-frame scene costs what its window
 // costs, not more).
+import { drawWaveAcross, frameAt, type Waveforms } from '../sound/waveforms';
 import type { Ctx2D } from '../timeline/draw';
 import { columnBoxes, rowHeight, sheetWindow, type ColumnBox, type SheetWindow } from './geometry';
 import type { SheetPreview } from './gesture';
@@ -35,6 +36,8 @@ export interface GridModel {
   readonly preview?: SheetPreview | null;
   /** The elements' marker colours (the headers' facts), by element id: a sound clip's band is drawn in its element's. */
   readonly markers?: ReadonlyMap<string, string>;
+  /** The sound clips' waveforms (M8 C8.1b, `sound.waveform.get`), by clip id: a clip without one is a solid band. */
+  readonly waveforms?: Waveforms;
 }
 
 /** A context that can draw images (a canvas's; the recording context of the tests may leave it out). */
@@ -62,6 +65,7 @@ const GREY = {
   lock: 'rgba(230, 120, 120, 0.95)',
   preview: 'rgba(255, 255, 255, 0.9)',
   sound: 'rgba(120, 190, 150, 1)',
+  wave: 'rgba(0, 0, 0, 0.55)',
 };
 
 /** A sound clip's band opacity over its element's marker colour. */
@@ -69,7 +73,8 @@ const BAND_ALPHA = 0.45;
 
 /**
  * A sound column's cell on a clip (07 §7.1; M8 design note 5 section 4): a band in the element's colour, the file name
- * in the clip's first cell and a stop mark under its last. The rotated waveform comes with the audio engine (note 1).
+ * in the clip's first cell and a stop mark under its last; with its waveform read (M8 C8.1b), the frame's span of the
+ * waveform rotated so time runs down (07 §7.1), under the name.
  */
 function drawClipCell(
   ctx: Ctx2D,
@@ -77,6 +82,7 @@ function drawClipCell(
   f: number,
   at: { readonly left: number; readonly y: number; readonly width: number; readonly rh: number },
   colour: string,
+  waveforms: Waveforms | undefined,
 ): void {
   const c = col.clips.find((x) => f >= x.from && f <= x.to);
   if (!c) return;
@@ -84,6 +90,9 @@ function drawClipCell(
   ctx.fillStyle = colour;
   ctx.fillRect(at.left + 2, at.y, at.width - 5, at.rh);
   ctx.globalAlpha = 1;
+  const frames = waveforms?.get(c.clipId);
+  const w = frames ? frameAt(frames, f) : null;
+  if (w) drawWaveAcross(ctx, w, at.left + 2, at.width - 5, at.y, at.rh, GREY.wave);
   if (f === c.from && c.continues !== 'before' && c.continues !== 'both') {
     ctx.fillStyle = GREY.text;
     ctx.fillText(c.file, at.left + 4, at.y + at.rh / 2);
@@ -188,7 +197,7 @@ export function drawGrid(ctx: Ctx2D, m: GridModel, g: GridGeometry): SheetWindow
     const band = col.clips.length > 0 ? (m.markers?.get(col.elementId) ?? GREY.sound) : null;
     for (let f = win.from; f <= win.to; f++) {
       const y = top(f);
-      if (band) drawClipCell(ctx, col, f, { left, y, width: box.width, rh }, band);
+      if (band) drawClipCell(ctx, col, f, { left, y, width: box.width, rh }, band, m.waveforms);
       if (sel && f >= sel.from && f <= sel.to) {
         ctx.fillStyle = GREY.selection;
         ctx.fillRect(left, y, box.width - 1, rh);

@@ -15,6 +15,7 @@ import { useDialogs } from '../shell/dialogsApi';
 import { openTimelineDialog } from '../timeline/dialogOpen';
 import { parseDisplay } from '../timeline/model';
 import { useMessages } from '../shell/messagesApi';
+import { useWaveforms } from '../sound/waveforms';
 import { useShell, useSlice, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
 import { appMode, frameOnlyNotice, projectOpen, sceneName } from '../state/selectors';
@@ -991,6 +992,21 @@ export function ExposureSheetPanel() {
 
   // A sound clip's band takes its element's marker colour (M8 design note 5 section 4), from the headers' facts.
   const markers = useMemo(() => new Map([...facts].map(([id, f]) => [id, f.marker] as const)), [facts]);
+  // M8 C8.1b: the sound clips' waveforms (07 §7.1), while Waveform Display is on. An edge the read window cuts is not a
+  // span change (the waveform is the whole placement's), so a scroll alone reads no clip again.
+  const soundClips = useMemo(
+    () =>
+      shown.flatMap((col) =>
+        col.clips.map((c) => ({
+          clipId: c.clipId,
+          file: c.file,
+          from: c.continues === 'before' || c.continues === 'both' ? 0 : c.from,
+          to: c.continues === 'after' || c.continues === 'both' ? 0 : c.to,
+        })),
+      ),
+    [shown],
+  );
+  const waveforms = useWaveforms(engine, soundClips);
   const model: GridModel = useMemo(
     () => ({
       columns: shown,
@@ -1009,8 +1025,9 @@ export function ExposureSheetPanel() {
       thumbs,
       locked,
       markers,
+      waveforms,
     }),
-    [shown, widths, thumbnails, view, cells, current, sheetPreview, thumbs, locked, markers],
+    [shown, widths, thumbnails, view, cells, current, sheetPreview, thumbs, locked, markers, waveforms],
   );
 
   useEffect(() => {

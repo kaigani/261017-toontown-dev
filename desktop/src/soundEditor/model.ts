@@ -77,6 +77,8 @@ export interface EnvelopePoint {
 export interface EditorPlacement {
   readonly id: string;
   readonly file: string;
+  /** Its sound asset (the current-sound panel's waveform and duration, 07 §9.3). */
+  readonly assetId: string;
   readonly startFrame: number;
   readonly stopFrame: number;
   /** The last frame the kept segment and its loops cover (07 §1.2): the stop frame's upper bound. */
@@ -103,6 +105,7 @@ function placement(v: unknown): EditorPlacement | null {
   return {
     id: v['placementId'],
     file: str(v['assetName']) ? v['assetName'] : '',
+    assetId: str(v['assetId']) ? v['assetId'] : '',
     startFrame: v['startFrame'],
     stopFrame: v['stopFrame'],
     naturalEndFrame: num(v['naturalEndFrame']) ? v['naturalEndFrame'] : v['stopFrame'],

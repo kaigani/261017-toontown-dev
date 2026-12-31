@@ -1701,6 +1701,18 @@
       "files": ["desktop/src/App.tsx"],
       "reason": "the start-up behaviour 'open the last project' (01 §1.1) reads the most recent project"
     },
+    "sound.asset.get": {
+      "files": ["desktop/src/sound/waveforms.ts"],
+      "reason": "the sound element editor's current-sound panel reads the selected placement's source duration for its seconds axis and waveform (07 §9.3; M8 C8.1b); the collected editor surfaces show no source"
+    },
+    "sound.settings.get": {
+      "files": ["desktop/src/sound/waveforms.ts"],
+      "reason": "the Timeline and the Exposure Sheet read the saved Waveform Display switch once (07 §8; M8 C8.1b) before drawing sound clips; later changes come with the view notice"
+    },
+    "sound.waveform.get": {
+      "files": ["desktop/src/sound/waveforms.ts"],
+      "reason": "the Timeline, the Exposure Sheet and the sound element editor read the waveform of each sound clip in view (07 §6.1, §7.1, §9.2, §9.3; M8 C8.1b), when a clip comes into view and again when it changes, and the editor its selected placement's source in seconds; the collected surfaces show no sound clip"
+    },
     "window.geometry.get": {
       "files": ["desktop/src-tauri/src/shell.rs"],
       "reason": "the host applies the stored main-window geometry to the native window"

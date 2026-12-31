@@ -18,6 +18,7 @@ import { useActions } from '../shell/actionsApi';
 import type { Availability, CommandRef } from '../shell/availability';
 import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useMessages } from '../shell/messagesApi';
+import { useWaveforms } from '../sound/waveforms';
 import { useShell, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
 import { projectOpen, sceneId } from '../state/selectors';
@@ -331,6 +332,9 @@ export function TimelinePanel() {
     return shown.slice(w.first, w.last + 1);
   }, [shown, scrollTop, tracksHeight]);
   const visibleKey = visible.map((r) => r.elementId).join('|');
+  // M8 C8.1b: the waveforms of the sound clips in view (07 §6.1), while Waveform Display is on.
+  const clips = useMemo(() => visible.flatMap((r) => r.clips ?? []), [visible]);
+  const waveforms = useWaveforms(engine, clips);
   useEffect(() => {
     if (!open || visible.length === 0) return;
     const ids = visible.filter((r) => CELL_BASED.has(r.type)).map((r) => r.elementId);
@@ -538,6 +542,7 @@ export function TimelinePanel() {
         currentFrame,
         background,
         ...(typeof Path2D === 'function' ? { icon: iconStroker(ctx) } : {}),
+        waveforms,
       },
       { view: position, width: size.width, height: tracksHeight, scrollTop },
     );
@@ -569,6 +574,7 @@ export function TimelinePanel() {
     tracksHeight,
     scrollTop,
     shownPreview,
+    waveforms,
   ]);
 
   useEffect(() => {

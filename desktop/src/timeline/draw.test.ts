@@ -209,3 +209,47 @@ describe('the Timeline drawing', () => {
     expect(free.calls.get('fill')).toBe(2);
   });
 });
+
+// M8 C8.1b (07 §6.1): a sound clip's waveform over its bar, each frame from its lowest to its highest sample.
+describe("a sound clip's waveform", () => {
+  const sound = (): TracksModel => {
+    const m = scene(1);
+    const first = m.rows[0];
+    if (!first) throw new Error('no row');
+    const row: TimelineRow = {
+      ...first,
+      type: 'sound',
+      bar: null,
+      keyframes: [],
+      clips: [{ clipId: 'pl_1', file: 'a.wav', from: 3, to: 6 }],
+    };
+    return { ...m, rows: [row], selectedRows: new Set(), cells: null };
+  };
+  const frames = [
+    { frame: 3, min: -1, max: 1 },
+    { frame: 4, min: 0, max: 0 },
+    { frame: 5, min: -0.5, max: 0.25 },
+    { frame: 6, min: -0.1, max: 0.1 },
+  ];
+
+  it('draws one span a frame inside the bar, full scale its whole height; none without a waveform', () => {
+    const plain = recorder();
+    drawTracks(plain.ctx, sound(), geometry);
+    const waved = recorder();
+    drawTracks(waved.ctx, { ...sound(), waveforms: new Map([['pl_1', frames]]) }, geometry);
+    const extra = waved.rects.filter((r) => !plain.rects.some((p) => p.join() === r.join()));
+    expect(extra).toHaveLength(4);
+    // The bar's own rectangle: the clip's first fill (from frame 3's left edge, 3 pixels below the row's top).
+    const [x0, , w0] = extra[0] ?? [NaN, 0, 0];
+    const bar = plain.rects.find((r) => r[0] === x0 && r[2] > w0);
+    if (!bar) throw new Error('no bar under the waveform');
+    const [, top, , height] = bar;
+    for (const [, y, , h] of extra) {
+      expect(y).toBeGreaterThanOrEqual(top);
+      expect(y + h).toBeLessThanOrEqual(top + height);
+    }
+    expect([extra[0]?.[1], extra[0]?.[3]]).toEqual([top, height]);
+    // Silence: a one-pixel line at the middle.
+    expect([extra[1]?.[1], extra[1]?.[3]]).toEqual([top + height / 2, 1]);
+  });
+});

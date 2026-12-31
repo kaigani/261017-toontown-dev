@@ -24,11 +24,13 @@ import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useShell } from '../state/context';
 import { useReadGate } from '../state/readGate';
 import { useRenderProbe } from '../state/renderProbe';
+import { useAssetWave, useWaveforms } from '../sound/waveforms';
 import { drawElement, drawSource } from './draw';
 import {
   ELEMENT,
   elementDrag,
   elementTarget,
+  secondPx,
   sendPlanned,
   SOURCE_HEIGHT,
   sourceDrag,
@@ -237,6 +239,26 @@ export function SoundEditorPanel() {
   const availability = useAvailability(refs);
 
   // ----- the element panel --------------------------------------------------------------------------------------------
+  // The waveforms (M8 C8.1b): each placement's mix as the working copy has it, read again when the placement changes
+  // (a held edit raises no sound.element.changed, so what it changes is in the key); the selected placement's source in
+  // seconds, with its duration.
+  const clips = useMemo(
+    () =>
+      placements.map((p) => ({
+        clipId: p.id,
+        from: p.startFrame,
+        to: p.stopFrame,
+        file: p.file,
+        rev: JSON.stringify([p.assetId, p.inPoint, p.outPoint, p.loops, p.volume, p.envelope]),
+      })),
+    [placements],
+  );
+  const waveforms = useWaveforms(engine, clips, false);
+  const sourceWave = useAssetWave(
+    engine,
+    selected && !selected.missing ? selected.assetId || null : null,
+    secondPx(zoom),
+  );
   const frameAxis = { zoom, scroll: 0 };
   const elementCanvas = useRef<HTMLCanvasElement | null>(null);
   const sourceCanvas = useRef<HTMLCanvasElement | null>(null);
@@ -250,6 +272,7 @@ export function SoundEditorPanel() {
           selectedId: state?.selectedPlacementId ?? null,
           currentFrame: state?.currentFrame ?? 1,
           ghost: elementGhost,
+          waveforms,
         },
         frameAxis,
         width,
@@ -267,7 +290,8 @@ export function SoundEditorPanel() {
         {
           placement: selected,
           ghost: sourceGhost,
-          duration: null,
+          duration: sourceWave?.duration ?? null,
+          wave: sourceWave,
           pointer: sourceGhost?.pointer ?? state?.pointer ?? null,
         },
         sourceAxis,

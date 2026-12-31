@@ -37823,6 +37823,10 @@
       "file": "desktop/src/shell/makeActions.tsx"
     },
     {
+      "command": "sound.asset.get",
+      "file": "desktop/src/sound/waveforms.ts"
+    },
+    {
       "command": "sound.editor.close",
       "file": "desktop/src/soundEditor/SoundEditorPanel.tsx"
     },
@@ -37913,6 +37917,14 @@
     {
       "command": "sound.scrubbing.set",
       "file": "desktop/src/sound/SoundToolButtons.tsx"
+    },
+    {
+      "command": "sound.settings.get",
+      "file": "desktop/src/sound/waveforms.ts"
+    },
+    {
+      "command": "sound.waveform.get",
+      "file": "desktop/src/sound/waveforms.ts"
     },
     {
       "command": "timeline.currentFrame.set",
@@ -40330,6 +40342,10 @@
     },
     {
       "surface": "float:soundEditor:menu",
+      "query": "sound.waveform.get"
+    },
+    {
+      "surface": "float:soundEditor:menu",
       "query": "ui.statusBar.get"
     },
     {
@@ -40403,6 +40419,10 @@
     {
       "surface": "float:soundEditor:open",
       "query": "sound.placement.list"
+    },
+    {
+      "surface": "float:soundEditor:open",
+      "query": "sound.waveform.get"
     },
     {
       "surface": "float:soundEditor:open",
@@ -40539,6 +40559,14 @@
     {
       "surface": "float:xsheet",
       "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "sound.settings.get"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "sound.waveform.get"
     },
     {
       "surface": "float:xsheet",
@@ -40858,6 +40886,10 @@
     },
     {
       "surface": "main",
+      "query": "sound.settings.get"
+    },
+    {
+      "surface": "main",
       "query": "timeline.frameLabel.get"
     },
     {
@@ -41055,6 +41087,10 @@
     {
       "surface": "startScreen",
       "query": "project.recovery.list"
+    },
+    {
+      "surface": "startScreen",
+      "query": "sound.settings.get"
     },
     {
       "surface": "startScreen",
@@ -43126,6 +43162,7 @@
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/PenPanel.tsx",
         "desktop/src/shell/Toolbars.tsx",
+        "desktop/src/sound/waveforms.ts",
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx"
@@ -43144,6 +43181,7 @@
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/PenPanel.tsx",
         "desktop/src/shell/Toolbars.tsx",
+        "desktop/src/sound/waveforms.ts",
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx"
@@ -45250,6 +45288,7 @@
         "desktop/src/shell/LoadReportWindow.tsx",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/shell/toolbarGroups.tsx",
+        "desktop/src/sound/waveforms.ts",
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
@@ -45341,6 +45380,7 @@
         "desktop/src/shell/LoadReportWindow.tsx",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/shell/toolbarGroups.tsx",
+        "desktop/src/sound/waveforms.ts",
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/state/usePlaying.ts",
@@ -45699,6 +45739,7 @@
     {
       "command": "shell.timelineView",
       "files": [
+        "desktop/src/sound/waveforms.ts",
         "desktop/src/timeline/TimelinePanel.tsx"
       ]
     },
@@ -45728,6 +45769,12 @@
       "command": "shell.xsheetView",
       "files": [
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
+      "command": "sound.asset.get",
+      "files": [
+        "desktop/src/sound/waveforms.ts"
       ]
     },
     {
@@ -45771,6 +45818,7 @@
     {
       "command": "sound.element.changed",
       "files": [
+        "desktop/src/sound/waveforms.ts",
         "desktop/src/soundEditor/SoundEditorPanel.tsx"
       ]
     },
@@ -45889,6 +45937,12 @@
       ]
     },
     {
+      "command": "sound.settings.get",
+      "files": [
+        "desktop/src/sound/waveforms.ts"
+      ]
+    },
+    {
       "command": "sound.stop",
       "files": [
         "desktop/src/soundEditor/SoundEditorPanel.tsx",
@@ -45899,6 +45953,12 @@
       "command": "sound.tooLarge",
       "files": [
         "desktop/src/soundEditor/soundFlows.ts"
+      ]
+    },
+    {
+      "command": "sound.waveform.get",
+      "files": [
+        "desktop/src/sound/waveforms.ts"
       ]
     },
     {

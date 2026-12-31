@@ -1234,3 +1234,67 @@ describe('the Exposure Sheet headers after round 1 (ruling E-82 item 9)', () => 
     expect(document.querySelector('[data-tt-id="xsheet.header.el_bob.name"]')).toBeNull();
   });
 });
+
+// M8 C8.1b (07 §7.1): a sound column's clips show their waveforms, the kernel's summary read once a clip; an edge the
+// read window cuts is not a change of the clip (a scroll reads no waveform again); with Waveform Display saved off, none.
+describe("the Exposure Sheet's sound waveforms", () => {
+  const sound = (to: number) => ({
+    elementId: 'el_snd',
+    name: 'Dialogue',
+    elementType: 'sound',
+    visible: true,
+    exposures: [],
+    clips: [{ clipId: 'pl_1', file: 'line1.wav', from: 3, to, continues: 'after' }],
+  });
+  const waves = (h: ScriptedHost) =>
+    h.sent.filter((s) => s.command === 'sound.waveform.get').map((s) => s.params);
+  const wave = () =>
+    ok({ fps: 24, startFrame: 3, endFrame: 90, frames: [{ frame: 3, min: -0.5, max: 0.5, rms: 0.2 }] });
+
+  it('reads each clip once, and not again when only the window cuts it elsewhere', async () => {
+    let to = 60;
+    const h = await mounted(() => [BOB, sound(to)], { 'sound.waveform.get': wave });
+    await waitFor(() => {
+      expect(waves(h)).toEqual([{ placementId: 'pl_1' }]);
+    });
+    to = 80;
+    act(() => {
+      h.event('cell.exposures.changed', { elementId: 'el_bob', from: 1, to: 6, rev: 4 });
+    });
+    await waitFor(() => {
+      expect(reads(h, 'xsheet.exposures.get')).toBeGreaterThan(1);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(waves(h)).toHaveLength(1);
+    act(() => {
+      h.event('sound.element.changed', { elementId: 'el_snd', placementIds: ['pl_1'] });
+    });
+    await waitFor(() => {
+      expect(waves(h)).toHaveLength(2);
+    });
+  });
+
+  it('reads none while Waveform Display is saved off', async () => {
+    const h = await mounted(() => [BOB, sound(60)], {
+      'sound.settings.get': () =>
+        ok({
+          playback: true,
+          scrubbing: false,
+          waveforms: false,
+          deviceAvailable: false,
+          outputDevice: null,
+        }),
+      'sound.waveform.get': wave,
+    });
+    await waitFor(() => {
+      expect(reads(h, 'sound.settings.get')).toBe(1);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    const before = waves(h).length;
+    act(() => {
+      h.event('sound.element.changed', { elementId: 'el_snd', placementIds: ['pl_1'] });
+    });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(waves(h)).toHaveLength(before);
+  });
+});

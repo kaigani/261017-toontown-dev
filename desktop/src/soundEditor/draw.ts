@@ -1,5 +1,6 @@
 // The sound element editor's two canvases (07 §9.2, §9.3; M8 design note 6 §3, §4): pure functions of the panel's
 // model and geometry, drawing only what is in view. The current-sound panel shows the playback pointer (07 §9.3).
+import { drawWave, type AssetWave, type Waveforms } from '../sound/waveforms';
 import type { Ctx2D } from '../timeline/draw';
 import {
   ELEMENT,
@@ -31,6 +32,8 @@ const C = {
   trimmed: 'rgba(110, 170, 140, 0.12)',
   handle: 'rgba(230, 230, 230, 0.9)',
   envelope: 'rgba(255, 200, 60, 0.95)',
+  wave: 'rgba(0, 0, 0, 0.55)',
+  waveTrimmed: 'rgba(0, 0, 0, 0.3)',
 };
 
 /** The frame ruler's label step: every frame at 16 px and above, else a round step of at least 40 px. */
@@ -46,6 +49,8 @@ export interface ElementModel {
   readonly ghost: ElementGhost | null;
   /** The mouth letters of each placement with a track, by placement id (07 §9.2's lip-sync strip). */
   readonly mouths?: ReadonlyMap<string, string>;
+  /** Each placement's waveform (M8 C8.1b: the working copy's mix, `sound.waveform.get`), by placement id. */
+  readonly waveforms?: Waveforms;
 }
 
 /** The element panel: the ruler, the bars with their start and stop frames, the ghost, the current-frame indicator. */
@@ -73,6 +78,20 @@ export function drawElement(ctx: Ctx2D, m: ElementModel, a: FrameAxis, width: nu
     if (right < 0 || left > width) continue;
     ctx.fillStyle = C.bar;
     ctx.fillRect(left, ELEMENT.barTop, right - left - 1, ELEMENT.barHeight);
+    const wave = m.waveforms?.get(p.id);
+    if (wave) {
+      drawWave(
+        ctx,
+        wave,
+        Math.max(p.startFrame, first),
+        Math.min(p.stopFrame, last),
+        (f) => frameLeft(a, f),
+        px,
+        ELEMENT.barTop,
+        ELEMENT.barHeight,
+        C.wave,
+      );
+    }
     if (p.id === m.selectedId) {
       ctx.strokeStyle = C.selected;
       ctx.lineWidth = 2;
@@ -119,6 +138,8 @@ export interface SourceModel {
   readonly duration: number | null;
   /** The playback pointer, source seconds (07 §9.3: "shows the playing position"); null: not shown. */
   readonly pointer?: number | null;
+  /** The source's waveform in seconds (M8 C8.1b), its trimmed head and tail lighter than the kept part. */
+  readonly wave?: AssetWave | null;
 }
 
 /** The seconds ruler's label step: at least 60 px apart. */
@@ -174,6 +195,19 @@ export function drawSource(ctx: Ctx2D, m: SourceModel, a: SourceAxis, width: num
   }
   ctx.fillStyle = C.band;
   ctx.fillRect(timeX(a, inPoint), top, timeX(a, outPoint) - timeX(a, inPoint), h);
+  const w = m.wave;
+  if (w && w.frames.length > 0) {
+    // Bucket n starts at (n - 1) * bucket seconds; the buckets before the in-point and after the out-point are the
+    // trimmed head and tail (07 §9.3: visually distinguished).
+    const at = (n: number) => timeX(a, (n - 1) * w.bucket);
+    const cw = w.bucket * px;
+    const firstIn = Math.floor(inPoint / w.bucket) + 1;
+    const lastIn = Math.ceil(outPoint / w.bucket);
+    const lastBucket = w.frames[w.frames.length - 1]?.frame ?? 0;
+    drawWave(ctx, w.frames, 1, firstIn - 1, at, cw, top, h, C.waveTrimmed);
+    drawWave(ctx, w.frames, firstIn, lastIn, at, cw, top, h, C.wave);
+    drawWave(ctx, w.frames, lastIn + 1, lastBucket, at, cw, top, h, C.waveTrimmed);
+  }
   ctx.fillStyle = C.envelope;
   ctx.fillRect(timeX(a, inPoint), SOURCE.ruler - 3, timeX(a, outPoint) - timeX(a, inPoint), 3);
   ctx.fillStyle = C.handle;

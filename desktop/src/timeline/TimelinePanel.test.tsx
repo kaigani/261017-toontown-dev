@@ -51,8 +51,10 @@ function feet(f: number): string {
 async function timeline(
   prefs: Record<string, string>,
   rowsNow: () => unknown[] = () => [BOB],
+  extra: Parameters<typeof createScriptedHost>[0] = {},
 ): Promise<ScriptedHost> {
   const h = createScriptedHost({
+    ...extra,
     'app.state.get': () => ok({ ...PROJECT }),
     'timeline.rows.list': () =>
       ok({
@@ -1110,5 +1112,82 @@ describe('a double click on a sound clip', () => {
     });
     await quiet(h);
     expect(h.sent.filter((x) => x.command === 'sound.editor.open')).toHaveLength(1);
+  });
+});
+
+// M8 C8.1b (07 §6.1): the waveform of each sound clip in view is the kernel's summary, read once and again when the
+// clip changes; with Waveform Display off (as saved, or the view notice's switch) none is read.
+describe("the sound clips' waveforms", () => {
+  const SND = {
+    ...BOB,
+    elementId: 'el_snd',
+    name: 'Dialogue',
+    type: 'sound',
+    clips: [{ clipId: 'pl_1', file: 'line1.wav', from: 1, to: 8 }],
+  };
+  const reads = (h: ScriptedHost) =>
+    h.sent.filter((x) => x.command === 'sound.waveform.get').map((x) => x.params);
+
+  it('reads the clip, again after a change naming it, and not while waveforms are off', async () => {
+    const h = await timeline({}, () => [SND, BOB]);
+    h.handlers['sound.waveform.get'] = () =>
+      ok({ fps: 24, startFrame: 1, endFrame: 8, frames: [{ frame: 1, min: -0.5, max: 0.5, rms: 0.2 }] });
+    await waitFor(() => {
+      expect(reads(h)).toEqual([{ placementId: 'pl_1' }]);
+    });
+    act(() => {
+      h.event('sound.element.changed', { elementId: 'el_snd', placementIds: ['pl_1'] });
+    });
+    await waitFor(() => {
+      expect(reads(h)).toHaveLength(2);
+    });
+    act(() => {
+      h.event('shell.timelineView', {
+        sceneId: 'sc_1',
+        view: { zoomLevel: 6, firstFrame: 1, lastFrame: 40 },
+        soundWaveforms: false,
+      });
+    });
+    await quiet(h);
+    act(() => {
+      h.event('sound.element.changed', { elementId: 'el_snd', placementIds: ['pl_1'] });
+    });
+    await quiet(h);
+    expect(reads(h)).toHaveLength(2);
+  });
+
+  it('reads none when Waveform Display was saved off, and reads once it is turned on', async () => {
+    const h = await timeline({}, () => [SND, BOB], {
+      'sound.settings.get': () =>
+        ok({
+          playback: true,
+          scrubbing: false,
+          waveforms: false,
+          deviceAvailable: false,
+          outputDevice: null,
+        }),
+      'sound.waveform.get': () => ok({ fps: 24, startFrame: 1, endFrame: 8, frames: [] }),
+    });
+    await waitFor(() => {
+      expect(h.sent.some((x) => x.command === 'sound.settings.get')).toBe(true);
+    });
+    await quiet(h);
+    // At most the read sent before the switch's answer; none after it.
+    const before = reads(h).length;
+    act(() => {
+      h.event('sound.element.changed', { elementId: 'el_snd', placementIds: ['pl_1'] });
+    });
+    await quiet(h);
+    expect(reads(h)).toHaveLength(before);
+    act(() => {
+      h.event('shell.timelineView', {
+        sceneId: 'sc_1',
+        view: { zoomLevel: 6, firstFrame: 1, lastFrame: 40 },
+        soundWaveforms: true,
+      });
+    });
+    await waitFor(() => {
+      expect(reads(h)).toHaveLength(before + 1);
+    });
   });
 });

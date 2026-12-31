@@ -27,6 +27,7 @@ const P = (
 ): EditorPlacement => ({
   id,
   file: `${id}.wav`,
+  assetId: `as_${id}`,
   startFrame,
   stopFrame,
   naturalEndFrame: stopFrame + 10,

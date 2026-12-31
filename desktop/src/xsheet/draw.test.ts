@@ -138,6 +138,44 @@ describe('the Exposure Sheet drawing', () => {
     expect(ctx.calls - plain.calls).toBe(11);
   });
 
+  it("draws a clip's waveform rotated in its cells, time running down (07 §7.1; M8 C8.1b)", () => {
+    const sound: SheetColumn = {
+      ...column(9, 0),
+      elementId: 'el_s',
+      elementType: 'sound',
+      runs: [],
+      notes: new Map(),
+      clips: [
+        { clipId: 'pl_1', file: 'line1.wav', from: 2, to: 5, continues: null },
+        { clipId: 'pl_2', file: 'line2.wav', from: 9, to: 12, continues: 'after' },
+      ],
+    };
+    const base: GridModel = { ...model(0, 0), columns: [sound], widths: [80], cells: null };
+    const waves: [number, number, number, number][] = [];
+    const ctx = recorder();
+    const fill = ctx.fillRect.bind(ctx);
+    ctx.fillRect = (...a: Parameters<typeof fill>) => {
+      if (ctx.fillStyle === 'rgba(0, 0, 0, 0.55)') waves.push(a);
+      fill(...a);
+    };
+    // pl_1's frames 2-4 (5 lacks one); pl_2 has no waveform and stays a solid band.
+    const frames = [
+      { frame: 2, min: -0.5, max: 0.5 },
+      { frame: 3, min: 0, max: 0 },
+      { frame: 4, min: -1, max: 1 },
+    ];
+    drawGrid(ctx, { ...base, waveforms: new Map([['pl_1', frames]]) }, view);
+    // The band runs from x 2, 75 wide (middle 39.5); each span is one row high less a pixel, at its frame's row.
+    expect(waves.map(([x, , w]) => [x, w])).toEqual([
+      [20.75, 37.5],
+      [39.5, 1],
+      [2, 75],
+    ]);
+    const rh = (waves[1]?.[1] ?? 0) - (waves[0]?.[1] ?? 0);
+    expect(rh).toBeGreaterThan(0);
+    expect(waves.map(([, y, , h]) => [y, h])).toEqual([2, 3, 4].map((f) => [(f - 1) * rh, rh - 1]));
+  });
+
   it('draws what the window shows, not the scene: 1,000 columns of 9,999 frames cost what 40 columns cost', () => {
     const small = recorder();
     drawGrid(small, model(40, 9_999), view);

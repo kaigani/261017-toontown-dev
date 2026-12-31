@@ -1,6 +1,6 @@
 // The sound element editor panel (07 §9; M8 design note 6): the empty state's Edit Current Sound, the fields and
 // their commands, Streamed, OK, and Cancel's discard prompt on a dirty copy.
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from '../App';
@@ -155,6 +155,68 @@ describe('the sound element editor panel', () => {
     fireEvent.click(el('soundEditor.discard.discard', HTMLButtonElement));
     await waitFor(() => {
       expect(sent(h, 'sound.editor.close')).toEqual([{ commit: false }]);
+    });
+  });
+});
+
+// M8 C8.1b (07 §9.2, §9.3): the editor's waveforms. Each placement's mix is read as the working copy has it, again when
+// a held edit changes it (no sound.element.changed follows one), always (Waveform Display governs the Timeline and the
+// Exposure Sheet only); the selected placement's source is read in seconds at the panel's zoom, with its duration.
+describe("the sound element editor's waveforms", () => {
+  it('reads the placement and its source; a held edit reads the placement again, a notice alone does not', async () => {
+    let volume = -3;
+    const h = createScriptedHost({
+      'app.state.get': () => ok(STATE),
+      'cell.selection.get': () =>
+        ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_s', currentFrame: 1 }),
+      'sound.editor.state.get': () =>
+        ok({
+          open: true,
+          elementId: 'el_s',
+          selectedPlacementId: 'pl_1',
+          currentFrame: 3,
+          zoom: 50,
+          scrubbing: false,
+          loop: false,
+          dirty: volume !== -3,
+        }),
+      'sound.placement.list': () =>
+        ok({ placements: [{ ...PLACEMENT, assetId: 'as_1', missing: false, volume }], streamed: false }),
+      'element.get': () => ok({ id: 'el_s', name: 'Dialogue', elementType: 'sound' }),
+      'sound.asset.get': () => ok({ assetId: 'as_1', name: 'line1.wav', durationSec: 2.5, missing: false }),
+      'sound.waveform.get': () => ok({ fps: 24, startFrame: 1, endFrame: 1, frames: [] }),
+    });
+    render(
+      <HostProvider api={createHostApi(h)}>
+        <App floatPanel="soundEditor" />
+      </HostProvider>,
+    );
+    const placementReads = () => sent(h, 'sound.waveform.get').filter((p) => 'placementId' in p);
+    await waitFor(() => {
+      expect(placementReads()).toEqual([{ placementId: 'pl_1' }]);
+      // 160 pixels a second at zoom 50: a bucket of 2 pixels is 0.0125 s; 2.5 s is 200 of them.
+      expect(sent(h, 'sound.waveform.get').filter((p) => 'assetId' in p)).toEqual([
+        { assetId: 'as_1', bucketSeconds: 0.0125, startFrame: 1, endFrame: 200 },
+      ]);
+    });
+    expect(sent(h, 'sound.asset.get')).toEqual([{ assetId: 'as_1' }]);
+    expect(sent(h, 'sound.settings.get')).toEqual([]);
+    // The editor asked for again with nothing changed: no waveform read.
+    act(() => {
+      h.event('shell.soundEditor', { open: true, elementId: 'el_s', editorId: 'sound-editor-1' });
+    });
+    await waitFor(() => {
+      expect(sent(h, 'sound.placement.list').length).toBeGreaterThan(1);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(placementReads()).toHaveLength(1);
+    // A held volume change: the working copy's waveform is read again.
+    volume = 0;
+    act(() => {
+      h.event('shell.soundEditor', { open: true, elementId: 'el_s', editorId: 'sound-editor-1' });
+    });
+    await waitFor(() => {
+      expect(placementReads()).toHaveLength(2);
     });
   });
 });
