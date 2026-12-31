@@ -467,15 +467,22 @@ mod tests {
         needs: &[Need],
     ) -> (Vec<Stand>, u64) {
         let stands = swarms.ask(jobs, runs, viewer, needs).unwrap();
-        let before = runs::lock(runs).steps;
+        let steps = walked(&stands, runs, needs);
+        (stands, steps)
+    }
+
+    /// Steps what a request steps itself, and counts those steps alone: the job `ask` started for the blocks too far
+    /// away steps the same simulations on its own thread meanwhile, and the states' counter (`runs.steps`) counts its
+    /// steps too (ruling G-69 item 3: on macOS the job ran during the request's walk and the counter read 498).
+    fn walked(stands: &[Stand], runs: &SharedRuns, needs: &[Need]) -> u64 {
+        let mut steps = 0;
         for (stand, n) in stands.iter().zip(needs) {
             if let Stand::Here(from) = stand {
                 let to = i64::from(n.frame);
-                runs::walk_from(runs, &n.input, from.clone(), to, &mut || false, &mut |_| ()).unwrap();
+                runs::walk_from(runs, &n.input, from.clone(), to, &mut || false, &mut |_| steps += 1).unwrap();
             }
         }
-        let steps = runs::lock(runs).steps - before;
-        (stands, steps)
+        steps
     }
 
     /// A simulation whose one state is over the bound of what is kept ends with its job all the same; the requests that
@@ -567,6 +574,26 @@ mod tests {
         runs::lock(&runs).clear();
         let (_, steps) = request(&swarms, &jobs, &runs, &viewer, &needs);
         assert!(steps.saturating_mul(needs[0].weight()) <= INLINE_STEPS, "{steps} steps after the job");
+    }
+
+    /// The steps a request makes are its own, whatever the job it started does meanwhile (ruling G-69 item 3): the job
+    /// runs to its end between the request's answer and its walk, as a busy machine may let it, and the request still
+    /// steps within its bound, where the states' counter, which counts the job's steps too, reads far more.
+    #[test]
+    fn a_job_s_steps_are_not_the_request_s() {
+        let (jobs, swarms, runs) = (Arc::<JobTable>::default(), Arc::<SwarmJobs>::default(), SharedRuns::default());
+        let viewer = Viewer { opening: 1, view: "cameraView".to_owned() };
+        let needs: Vec<Need> = (0..20).map(|i| need(1 + i, 120)).collect();
+        swarms.shown(&jobs, &runs, &viewer, &needs);
+        let stands = swarms.ask(&jobs, &runs, &viewer, &needs).unwrap();
+        let before = runs::lock(&runs).steps;
+        let job = stands.iter().find_map(|s| if let Stand::Pending(j) = s { Some(j.clone()) } else { None });
+        let job = job.expect("the rest in a job");
+        assert_eq!(jobs.wait(&job, Duration::from_secs(120)).unwrap().0.state, crate::jobs::JobState::Succeeded);
+        let steps = walked(&stands, &runs, &needs);
+        let counted = runs::lock(&runs).steps - before;
+        assert!(steps.saturating_mul(needs[0].weight()) <= INLINE_STEPS, "{steps} steps");
+        assert!(counted.saturating_mul(needs[0].weight()) > INLINE_STEPS, "the counter counts the job's: {counted}");
     }
 
     /// A scene answer that no longer shows a frame a job reached lets go of its state, with no request after it (ruling
