@@ -17,7 +17,7 @@ def reach(t,ident):
             if t.rect(ident)==r:return
             continue
         menu=next((p for p in ('timeline.rowMenu','timeline.cellMenu') if ident.startswith(p+'.')),None)
-        box=t.rect(menu or ('timeline' if ident.startswith('timeline.') else 'properties'));t.move(box['x']+box['width']/2,min(box['bottom']-80,t.js('innerHeight')-80))
+        box=t.rect(menu or ('timeline' if ident.startswith('timeline.') else 'soundEditor' if ident.startswith('soundEditor.') else 'properties'));t.move(box['x']+box['width']/2,min(box['bottom']-80,t.js('innerHeight')-80))
         L.front(t.handle);D.u32.mouse_event(0x0800,0,0,L.ctypes.c_ulong(-120 if r['y']>100 else 120),0);time.sleep(.08)
     raise RuntimeError('physical wheel could not reveal '+ident)
 
@@ -141,7 +141,9 @@ async def main(n):
             await run(t,n)
     except Exception as ex:
         if t:
-            t.rec('notDoneCause',str(ex));t.rec('trace',traceback.format_exc())
+            def causes(x):
+                return '; '.join(causes(y) for y in x.exceptions) if isinstance(x,BaseExceptionGroup) else str(x)
+            t.rec('notDoneCause',causes(ex));t.rec('trace',traceback.format_exc())
             with contextlib.suppress(Exception):t.rec('diagnostic',t.tree('properties'));await shot(t,'stopped')
         else:raise
     finally:
