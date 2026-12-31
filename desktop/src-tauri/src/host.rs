@@ -372,6 +372,8 @@ impl Host {
                 person: true,
                 editor_session: beside.editor_session.filter(|_| window == crate::colour_editor::LABEL),
                 effect_press: beside.effect_press,
+                // F-134: a cancellable request's preparation tells its progress under its own token.
+                progress_key: token.map(str::to_owned),
                 ..InvokeOptions::default()
             },
             origin: tt_executor::Origin::User,
@@ -508,6 +510,12 @@ impl Host {
     /// Marks a cancellable request cancelled (unknown or finished tokens are ignored).
     pub fn cancel(&self, token: &str) {
         self.cancel_from("main", token);
+    }
+
+    /// The progress (0..1) of the preparation of the request `token` of the window `window` (F-134), while it runs.
+    #[must_use]
+    pub fn progress_from(&self, window: &str, token: &str) -> Option<f64> {
+        self.exec().preparation_progress(&format!("{window}\u{1f}{token}"))
     }
 
     /// [`Host::cancel`] from the window `window`: only that window's requests (ruling O-2).

@@ -140,6 +140,8 @@ export interface ScriptedHost extends HostTransport {
   /** The exact JSON text of each `report_shell` call, as the host receives it. */
   readonly rawReports: string[];
   readonly cancelled: string[];
+  /** What `request_progress` answers for each request token (absent: no preparation running). */
+  readonly progress: Record<string, number>;
   /** Commands sent, in order, without the queries the store makes. */
   actions(): Sent[];
 }
@@ -157,6 +159,7 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
     reports: [],
     rawReports: [],
     cancelled: [],
+    progress: {},
     keys: {},
     available: (ref) =>
       ref.commandId === 'edit.undo' || ref.commandId === 'edit.redo'
@@ -269,6 +272,8 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
         case 'cancel_request':
           host.cancelled.push(String(json['token']));
           return Promise.resolve({});
+        case 'request_progress':
+          return Promise.resolve({ fraction: host.progress[String(json['token'])] ?? null });
         case 'report_shell':
           host.reports.push(json);
           host.rawReports.push(String(args?.['json']));

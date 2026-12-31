@@ -92,6 +92,10 @@ pub struct InvokeOptions {
     /// effect was pressed. Set only by the desktop host for the window's own calls, never from an agent's options and
     /// never a parameter; the kernel refuses the release when the effect is no longer as the press found it.
     pub effect_press: Option<u64>,
+    /// Where the progress of this call's preparation on the caller's thread is kept (F-134: a sound import's file read
+    /// and decoded before the document thread), for [`crate::ExecutorHandle::preparation_progress`]. Set only by the
+    /// desktop host for the window's own calls that offer Cancel (their request token), never from an agent's options.
+    pub progress_key: Option<String>,
 }
 
 /// One command invocation.

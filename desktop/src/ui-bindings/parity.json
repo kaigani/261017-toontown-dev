@@ -42110,6 +42110,12 @@
       ]
     },
     {
+      "command": "busy.progress",
+      "files": [
+        "desktop/src/shell/actions.tsx"
+      ]
+    },
+    {
       "command": "camera.cameraToView",
       "files": [
         "desktop/src/canvas/scene.ts"

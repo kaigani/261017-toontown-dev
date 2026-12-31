@@ -1142,6 +1142,8 @@ fn call_tool(
                 person: false,
                 editor_session: None,
                 effect_press: None,
+                // The window's own progress key (F-134); an agent's call names none.
+                progress_key: None,
             };
             let inv = Invocation { command: id.clone(), params: params.clone(), options, origin: origin.clone() };
             // `inspect_ui` describes the GUI after the commands before it (M4 C4.1): wait, bounded, until the front

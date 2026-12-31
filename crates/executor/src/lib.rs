@@ -974,7 +974,10 @@ impl ExecutorHandle {
         // Ruling G-11: a palette import's file is read, parsed, checked and its textures decoded here, on the caller's
         // thread, so the document thread answers other calls meanwhile; its handler takes the result.
         let import = self.prepare_import(&inv);
-        let sound = self.prepare_sound(&inv);
+        let sound = match self.prepare_sound(&inv, cancelled) {
+            Ok(s) => s,
+            Err(e) => return (Envelope::error(e, None), false),
+        };
         let from = std::time::Instant::now();
         // Ruling G-31 (Q15): the pixels of a picture are made on this caller's side, the document thread serving others.
         // Made again when another project was opened meanwhile (ruling G-46 item 4), until the call's budget is over.
@@ -1034,23 +1037,50 @@ impl ExecutorHandle {
 
     /// Reads and decodes the file of a sound import on this thread (as [`Self::prepare_import`] does for palettes), when
     /// its path is one the caller may read. Answers the prepared file's number, or `None` when the handler is to read it.
-    fn prepare_sound(&self, inv: &Invocation) -> Option<u64> {
+    /// The preparation can take seconds (F-134: a 60-minute WAV): it tells its progress under the call's `progress_key`
+    /// ([`Self::preparation_progress`]) and stops when its caller cancels.
+    ///
+    /// # Errors
+    /// `command.timeout` with `reason: "cancelled"`: the caller cancelled while the file was read or decoded.
+    fn prepare_sound(&self, inv: &Invocation, cancelled: Cancelled<'_>) -> Result<Option<u64>, CommandError> {
         // A dry run reports the file's numbers too, so it is prepared here alike (C81A-R1S-01).
         if !commands::sound_asset::PREPARED_COMMANDS.contains(&inv.command.as_str()) {
-            return None;
+            return Ok(None);
         }
-        let given = inv.params.get("path")?.as_str()?.to_owned();
+        let Some(given) = inv.params.get("path").and_then(Value::as_str).map(str::to_owned) else { return Ok(None) };
         let origin = inv.origin.clone();
-        let (path, cache) = Poster(self.tx.clone())
+        let found = Poster(self.tx.clone())
             .run(self.config.budget, move |core| {
                 let s = core.session()?;
                 let p = tt_persist::fsx::absolute(&given, "/path").ok()?;
                 persistence::check_roots(s, &origin, &p, "/path").ok()?;
                 Some((p, commands::sound_asset::cache_of(s)))
             })
-            .ok()??;
-        let prepared = commands::sound_asset::prepare(&path, &cache);
-        Some(self.sounds.put(path, prepared))
+            .ok()
+            .flatten();
+        let Some((path, cache)) = found else { return Ok(None) };
+        let key = inv.options.progress_key.clone();
+        let tell = |f: f64| {
+            if let Some(k) = &key {
+                self.sounds.set_progress(k, f);
+            }
+        };
+        let watch = commands::sound_asset::Watch { cancelled, progress: &tell };
+        let prepared = commands::sound_asset::prepare_watched(&path, &cache, &watch);
+        if let Some(k) = &key {
+            self.sounds.end_progress(k);
+        }
+        match prepared {
+            Err(e) if cancelled() => Err(e),
+            prepared => Ok(Some(self.sounds.put(path, prepared))),
+        }
+    }
+
+    /// The progress (0..1) of the preparation on the caller's thread of the call whose `progress_key` is `key` (F-134:
+    /// a sound import's file read and decoded), while it runs; `None` before and after it, and for a call without one.
+    #[must_use]
+    pub fn preparation_progress(&self, key: &str) -> Option<f64> {
+        self.sounds.progress_of(key)
     }
 
     /// The picture of a command that makes one ([`offload`]): planned on the document thread, made while this caller

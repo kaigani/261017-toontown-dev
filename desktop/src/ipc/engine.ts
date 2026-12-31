@@ -188,6 +188,9 @@ export interface EngineApi {
    *  called `name` was not kept, and why (`colour_editor_refused`; ruling G-34 item 3). */
   colourEditorRefused?(refused: { name: string; part: RefusedPart; message: string }): Promise<void>;
   cancel(token: string): Promise<void>;
+  /** The progress (0..1) of a cancellable request's preparation before the document thread (F-134; M8 C8.1b: a sound
+   *  import's file read and decoded), `null` before and after it and for a request without one (`request_progress`). */
+  requestProgress?(token: string): Promise<number | null>;
   dispatchKey(keys: string): Promise<KeyOutcome>;
   report(report: ShellReport): Promise<void>;
   /** The engine generation the window follows; sensor reports name it (ruling O-14). */
@@ -732,6 +735,11 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     },
     async cancel(token) {
       await invoke('cancel_request', { token });
+    },
+    async requestProgress(token) {
+      const v = decode(await invoke('request_progress', { token }));
+      const f = typeof v === 'object' && v !== null ? (v as Record<string, unknown>)['fraction'] : null;
+      return typeof f === 'number' && Number.isFinite(f) ? Math.max(0, Math.min(1, f)) : null;
     },
     async dispatchKey(keys) {
       const v = decode(await invoke('dispatch_key', { keys }));

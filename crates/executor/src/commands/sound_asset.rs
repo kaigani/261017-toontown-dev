@@ -64,23 +64,113 @@ fn not_found(path: &str) -> CommandError {
         .hint("check the path; it must name a file, not a folder")
 }
 
+/// What watches a preparation on the caller's thread (F-134; design note 1 §3.6): the caller's cancellation, seen
+/// between chunks of the read and blocks of the decode, and where its progress (0..1) is told. The handler's own
+/// preparation (a call without a handle) has neither.
+pub(crate) struct Watch<'a> {
+    /// Whether the caller cancelled its request.
+    pub cancelled: &'a dyn Fn() -> bool,
+    /// Told the fraction done.
+    pub progress: &'a dyn Fn(f64),
+}
+
+impl Watch<'_> {
+    /// No caller to tell or to listen to.
+    pub(crate) const NONE: Watch<'static> = Watch { cancelled: &|| false, progress: &|_| {} };
+}
+
+/// The share of a preparation's progress that reading and hashing the file takes; decoding takes the rest.
+const READ_SHARE: f64 = 0.25;
+/// The chunk the file is read and hashed in, between two looks at the caller's cancellation.
+const READ_CHUNK: usize = 8 << 20;
+
+/// The decode's sink seen by a [`Watch`]: the frames so far against the probe's count, and the caller's cancellation
+/// (which ends the decode; `stopped` tells the preparation it was that and not the file).
+struct Watched<'a, 'w> {
+    inner: &'a mut dyn decode::Sink,
+    watch: &'a Watch<'w>,
+    expected: f64,
+    channels: usize,
+    frames: u64,
+    stopped: bool,
+}
+
+impl decode::Sink for Watched<'_, '_> {
+    fn begin(&mut self, stream: &decode::Stream) -> Result<(), DecodeError> {
+        self.channels = usize::from(stream.channels.max(1));
+        self.inner.begin(stream)
+    }
+
+    fn frames(&mut self, interleaved: &[f32]) -> Result<(), DecodeError> {
+        if (self.watch.cancelled)() {
+            self.stopped = true;
+            return Err(DecodeError::Failed("the import was cancelled".into()));
+        }
+        self.frames += (interleaved.len() / self.channels.max(1)) as u64;
+        if self.expected > 0.0 {
+            let done = (self.frames as f64 / self.expected).min(1.0);
+            (self.watch.progress)(READ_SHARE + (1.0 - READ_SHARE) * done);
+        }
+        self.inner.frames(interleaved)
+    }
+}
+
+/// How a watched decode ended.
+pub(crate) enum Decoded {
+    /// Decoded (or found in the cache).
+    Done(Loaded),
+    /// The decoder's refusal.
+    Refused(DecodeError),
+    /// The caller cancelled it.
+    Cancelled,
+}
+
 /// Decodes bytes into the cache (or finds them there) and answers the decoded sound.
 ///
 /// # Errors
 /// The decoder's refusal.
 pub(crate) fn decode_bytes(bytes: Arc<[u8]>, sha256: &str, cache: &PcmCache) -> Result<Loaded, DecodeError> {
+    match decode_watched(bytes, sha256, cache, 0.0, &Watch::NONE) {
+        Decoded::Done(l) => Ok(l),
+        Decoded::Refused(e) => Err(e),
+        Decoded::Cancelled => Err(DecodeError::Failed("the import was cancelled".into())),
+    }
+}
+
+/// [`decode_bytes`] watched: `expected` is the probe's frame count (0 when unknown: no progress is told).
+fn decode_watched(bytes: Arc<[u8]>, sha256: &str, cache: &PcmCache, expected: f64, watch: &Watch<'_>) -> Decoded {
+    match decode_inner(bytes, sha256, cache, expected, watch) {
+        Ok(l) => Decoded::Done(l),
+        Err((_, true)) => Decoded::Cancelled,
+        Err((e, false)) => Decoded::Refused(e),
+    }
+}
+
+fn decode_inner(
+    bytes: Arc<[u8]>,
+    sha256: &str,
+    cache: &PcmCache,
+    expected: f64,
+    watch: &Watch<'_>,
+) -> Result<Loaded, (DecodeError, bool)> {
     if let (Some(source), Some(_)) = (cache.open(sha256), cache.peaks(sha256)) {
         return Ok(Loaded { source });
     }
-    let io = |e: std::io::Error| DecodeError::Failed(format!("the decoded sound could not be cached: {e}"));
+    let io = |e: std::io::Error| (DecodeError::Failed(format!("the decoded sound could not be cached: {e}")), false);
     let mut writer = cache.writer(sha256).map_err(io)?;
     let mut peaks = PeaksBuilder::default();
-    let summary = decode::decode_into(bytes, &mut Tee(&mut writer, &mut peaks))?;
+    let mut tee = Tee(&mut writer, &mut peaks);
+    let mut watched = Watched { inner: &mut tee, watch, expected, channels: 1, frames: 0, stopped: false };
+    let decoded = decode::decode_into(bytes, &mut watched);
+    let stopped = watched.stopped;
+    // A cancelled decode leaves no cache entry: its writer is dropped unfinished.
+    let summary = decoded.map_err(|e| (e, stopped))?;
     writer.set_repaired(summary.repaired);
     writer.finish().map_err(io)?;
     let peaks = peaks.finish();
     cache.put_peaks(sha256, &peaks).map_err(io)?;
-    let source = cache.open(sha256).ok_or_else(|| DecodeError::Failed("the cached sound could not be read".into()))?;
+    let source =
+        cache.open(sha256).ok_or_else(|| (DecodeError::Failed("the cached sound could not be read".into()), false))?;
     // The folder's bound after each write, never removing what was just written (C81A-R1S-03).
     cache.keep(sha256);
     cache.bound_folder();
@@ -139,6 +229,26 @@ fn info_of(probe: &Probe, loaded: &Loaded) -> AssetInfo {
 /// # Errors
 /// `sound.fileNotFound`, `sound.formatUnsupported`, `sound.importFailed`, `sound.tooLarge` (past the hard bound).
 pub(crate) fn prepare(path: &Path, cache: &PcmCache) -> Result<SoundFile, CommandError> {
+    prepare_watched(path, cache, &Watch::NONE)
+}
+
+/// The caller cancelled the import while its file was read or decoded (the error a cancelled request answers).
+fn import_cancelled() -> CommandError {
+    CommandError::with_details(
+        tt_registry::codes::COMMAND_TIMEOUT,
+        "the import was not run: its caller cancelled the request",
+        json!({ "reason": "cancelled" }),
+    )
+}
+
+/// [`prepare`] watched by its caller (F-134): the file read and hashed in chunks, then decoded, its progress told and
+/// its caller's cancellation seen between chunks and blocks.
+///
+/// # Errors
+/// As [`prepare`]; `command.timeout` with `reason: "cancelled"` when the caller cancelled.
+pub(crate) fn prepare_watched(path: &Path, cache: &PcmCache, watch: &Watch<'_>) -> Result<SoundFile, CommandError> {
+    use sha2::Digest as _;
+    use std::io::Read as _;
     let shown = path.display().to_string();
     let meta = std::fs::metadata(path).map_err(|_| not_found(&shown))?;
     if !meta.is_file() {
@@ -147,18 +257,47 @@ pub(crate) fn prepare(path: &Path, cache: &PcmCache) -> Result<SoundFile, Comman
     if meta.len() > decode::MAX_FILE_BYTES {
         return Err(decode_error(&DecodeError::TooLarge("the file is larger than 8 GiB".into()), &shown));
     }
-    let bytes: Arc<[u8]> = std::fs::read(path)
-        .map_err(|e| {
-            CommandError::with_details(
-                "sound.importFailed",
-                format!("the file cannot be read: {e}"),
-                json!({ "path": shown }),
-            )
-        })?
-        .into();
-    let sha256 = tt_persist::fsx::sha256(&bytes);
+    let unreadable = |e: std::io::Error| {
+        CommandError::with_details(
+            "sound.importFailed",
+            format!("the file cannot be read: {e}"),
+            json!({ "path": shown }),
+        )
+    };
+    // Read and hashed in chunks; the buffer grows with what was read (the size is a hint, bounded above).
+    let mut file = std::fs::File::open(path).map_err(unreadable)?;
+    let total = meta.len();
+    let mut data: Vec<u8> = Vec::with_capacity(usize::try_from(total).unwrap_or(0));
+    let mut hasher = sha2::Sha256::new();
+    let mut chunk = vec![0u8; READ_CHUNK];
+    loop {
+        if (watch.cancelled)() {
+            return Err(import_cancelled());
+        }
+        let n = file.read(&mut chunk).map_err(unreadable)?;
+        if n == 0 {
+            break;
+        }
+        let part = chunk.get(..n).unwrap_or_default();
+        hasher.update(part);
+        data.extend_from_slice(part);
+        if data.len() as u64 > decode::MAX_FILE_BYTES {
+            return Err(decode_error(&DecodeError::TooLarge("the file is larger than 8 GiB".into()), &shown));
+        }
+        if total > 0 {
+            (watch.progress)(READ_SHARE * (data.len() as f64 / total as f64).min(1.0));
+        }
+    }
+    let sha256: String = hasher.finalize().iter().map(|b| format!("{b:02x}")).collect();
+    let bytes: Arc<[u8]> = data.into();
     let probe = probe::probe(bytes.clone(), bytes.len() as u64).map_err(|e| decode_error(&e, &shown))?;
-    let loaded = decode_bytes(bytes.clone(), &sha256, cache).map_err(|e| decode_error(&e, &shown))?;
+    let expected = probe.duration * f64::from(probe.stream.rate);
+    let loaded = match decode_watched(bytes.clone(), &sha256, cache, expected, watch) {
+        Decoded::Done(l) => l,
+        Decoded::Refused(e) => return Err(decode_error(&e, &shown)),
+        Decoded::Cancelled => return Err(import_cancelled()),
+    };
+    (watch.progress)(1.0);
     let name = path.file_name().map_or_else(|| "Sound".to_owned(), |n| n.to_string_lossy().into_owned());
     Ok(SoundFile { path: path.to_path_buf(), name, bytes, sha256, probe, loaded })
 }
@@ -179,9 +318,26 @@ pub struct PreparedSounds {
     entries: std::sync::Mutex<Vec<PreparedEntry>>,
     next: AtomicU64,
     running: std::sync::Mutex<Option<u64>>,
+    /// The progress (0..1) of each preparation running now that its caller named (`progress_key`), by that name.
+    progress: std::sync::Mutex<BTreeMap<String, f64>>,
 }
 
 impl PreparedSounds {
+    /// Tells the progress of the preparation named `key`.
+    pub(crate) fn set_progress(&self, key: &str, fraction: f64) {
+        self.progress.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(key.to_owned(), fraction);
+    }
+
+    /// The preparation named `key` is over.
+    pub(crate) fn end_progress(&self, key: &str) {
+        self.progress.lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(key);
+    }
+
+    /// The progress of the preparation named `key`, while it runs.
+    pub(crate) fn progress_of(&self, key: &str) -> Option<f64> {
+        self.progress.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(key).copied()
+    }
+
     /// Keeps a prepared file; answers its number.
     pub(crate) fn put(&self, path: PathBuf, prepared: Result<SoundFile, CommandError>) -> u64 {
         let id = self.next.fetch_add(1, Ordering::Relaxed);

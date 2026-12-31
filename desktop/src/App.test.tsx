@@ -237,6 +237,49 @@ describe('typed errors and cancellation (M3 merge note §8 item 1)', () => {
     expect(host.sent.find((s) => s.command === 'workspace.save')?.token).toMatch(/^r\d+$/);
     expect(host.sent.find((s) => s.command === 'app.state.get')?.token).toBeNull();
   });
+
+  // F-134 (M8 C8.1b): a long request with a preparation before the document thread (a sound import's file read and
+  // decoded) shows that preparation's progress beside its Cancel, as the host tells it under the request's token.
+  it("a long request's busy window shows its preparation's progress beside Cancel", async () => {
+    let finish: (v: unknown) => void = () => undefined;
+    const host = createScriptedHost({
+      'workspace.save': () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    });
+    renderApp(host);
+    await screen.findByRole('toolbar', { name: 'Main toolbar' });
+    act(() => {
+      host.menu('workspace.save');
+    });
+    const busy = await vi.waitFor(
+      () => {
+        const e = document.querySelector('[data-tt-id="busy"]');
+        if (!e) throw new Error('no busy window yet');
+        return e;
+      },
+      { timeout: 3000 },
+    );
+    const token = host.sent.find((s) => s.command === 'workspace.save')?.token ?? '';
+    expect(busy.querySelector('[data-tt-id="busy.cancel"]')).not.toBeNull();
+    // No preparation told yet: no bar.
+    expect(busy.querySelector('[data-tt-id="busy.progress"]')).toBeNull();
+    host.progress[token] = 0.4;
+    await vi.waitFor(() => {
+      expect(busy.querySelector('[data-tt-id="busy.progress"]')?.getAttribute('data-tt-value')).toBe('40');
+    });
+    host.progress[token] = 0.756;
+    await vi.waitFor(() => {
+      expect(busy.querySelector('[data-tt-id="busy.progress"]')?.getAttribute('data-tt-value')).toBe('76');
+    });
+    act(() => {
+      finish(ok({}));
+    });
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-tt-id="busy"]')).toBeNull();
+    });
+  });
 });
 
 describe('IPC freshness', () => {

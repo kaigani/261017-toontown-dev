@@ -62,6 +62,7 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'app_info',
       'run_command',
       'cancel_request',
+      'request_progress',
       'report_shell',
       'dispatch_key',
       'availability',

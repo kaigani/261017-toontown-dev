@@ -207,6 +207,18 @@ pub fn cancel_request(host: State<'_, Host>, window: tauri::Window, json: String
     respond(&json!({}))
 }
 
+/// The progress of a cancellable request's preparation before the document thread (F-134; M8 C8.1b: a sound import's
+/// file read and decoded), `{fraction}`: 0..1 while it runs, `null` before and after it and for a request without one.
+/// The busy window's progress bar reads it. Never blocks.
+///
+/// # Errors
+/// The JSON text of an `arg.invalid` error for a malformed request.
+#[tauri::command]
+pub fn request_progress(host: State<'_, Host>, window: tauri::Window, json: String) -> Result<Response, String> {
+    let req: CancelRequest = parse(&json)?;
+    respond(&json!({ "fraction": host.progress_from(window.label(), &req.token) }))
+}
+
 /// Applies a sensor report (ADR-0021). Never blocks.
 ///
 /// # Errors
