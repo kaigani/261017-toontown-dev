@@ -353,7 +353,25 @@ fn has_exposure(doc: &Document, element: &str) -> bool {
     Id::parse(element).ok().and_then(|id| doc.element(&id).map(|e| e.element_type().has_exposure())).unwrap_or(false)
 }
 
+fn is_sound(doc: &Document, element: &str) -> bool {
+    Id::parse(element)
+        .ok()
+        .and_then(|id| doc.element(&id).map(|e| *e.element_type() == ElementType::Sound))
+        .unwrap_or(false)
+}
+
 fn pick(cx: &Cx, context: EditContext, object_ids: Option<Vec<String>>) -> Result<Picked, CommandError> {
+    pick_with(cx, context, object_ids, false)
+}
+
+/// What a command acts on; with `sound`, a sound column's cells are taken too (Delete empties its frames, 07 §7.2;
+/// Cut and Copy have no sound clipboard and refuse them, as before M8 C8.1b).
+fn pick_with(
+    cx: &Cx,
+    context: EditContext,
+    object_ids: Option<Vec<String>>,
+    sound: bool,
+) -> Result<Picked, CommandError> {
     let ids = object_ids.unwrap_or_else(|| selection_in(cx, context));
     if ids.is_empty() {
         return Err(nothing_selected(context));
@@ -394,7 +412,7 @@ fn pick(cx: &Cx, context: EditContext, object_ids: Option<Vec<String>>) -> Resul
                 cells.extend((1..=n).map(|f| (k.clone(), f)));
             }
             for (e, _) in &cells {
-                if !has_exposure(doc, e) {
+                if !has_exposure(doc, e) && !(sound && is_sound(doc, e)) {
                     return Err(CommandError::with_details(
                         "edit.wrongElementType",
                         format!("element `{e}` has no exposure cells"),
@@ -878,7 +896,16 @@ fn deletion_refusal(doc: &Document, picked: &Picked, descendants: bool, replacin
                 }
             }
         }
-        Picked::Keys(_) | Picked::Points(_) | Picked::Library(_) | Picked::Cells(_) => {}
+        Picked::Cells(cells) => {
+            // A sound column's frames are emptied only while its element is editable (07 line 252).
+            let mut seen = BTreeSet::new();
+            for (e, _) in cells.iter().filter(|(e, _)| is_sound(doc, e)) {
+                if seen.insert(e) {
+                    super::sound_model::editable(doc, &Id::parse(e)?)?;
+                }
+            }
+        }
+        Picked::Keys(_) | Picked::Points(_) | Picked::Library(_) => {}
     }
     Ok(())
 }
@@ -1027,8 +1054,25 @@ fn delete_with(
         }
         Picked::Cells(cells) => {
             let mut by_element: BTreeMap<String, BTreeSet<u32>> = BTreeMap::new();
+            let mut sound: BTreeMap<String, BTreeSet<u32>> = BTreeMap::new();
             for (e, f) in cells {
-                by_element.entry(e.clone()).or_default().insert(*f);
+                let to = if is_sound(&doc, e) { &mut sound } else { &mut by_element };
+                to.entry(e.clone()).or_default().insert(*f);
+            }
+            // A sound column's cells are its placements: each run of selected frames is emptied, the last run first so
+            // a closed gap moves nothing still to come (07 §7.2; M8 C8.1b).
+            for (e, frames) in &sound {
+                let id = Id::parse(e)?;
+                let mut runs: Vec<(u32, u32)> = Vec::new();
+                for &f in frames {
+                    match runs.last_mut() {
+                        Some((_, b)) if *b + 1 == f => *b = f,
+                        _ => runs.push((f, f)),
+                    }
+                }
+                for &(a, b) in runs.iter().rev() {
+                    super::sound::empty_frames(cx, &id, a, b, remove_frames)?;
+                }
             }
             let mut changes = super::timing::Changes::default();
             let mut noted = Vec::new();
@@ -1900,9 +1944,10 @@ pub(crate) struct DeleteResult {
 )]
 pub(crate) fn edit_delete(cx: &mut Cx, p: ObjectsParams) -> Result<DeleteResult, CommandError> {
     let context = clip_context(cx, p.context);
-    let picked = pick(cx, context, p.object_ids)?;
+    let picked = pick_with(cx, context, p.object_ids, true)?;
     report_picked(cx, context, &picked);
-    // Plain Delete clears cells in both views (01 §6.2, as built since M3; ruling E-17).
+    // Plain Delete clears cells in both views (01 §6.2, as built since M3; ruling E-17); a sound column's frames are
+    // emptied (07 §7.2).
     let deleted_ids = delete(cx, &picked, false, false)?;
     Ok(DeleteResult { deleted_ids })
 }
@@ -2427,8 +2472,10 @@ enum Use {
 fn precheck_use(cx: &Cx, v: &Value, how: Use, points: bool) -> Result<(), CommandError> {
     let context = v.get("context").cloned().map_or(Ok(EditContext::Auto), serde_json::from_value).unwrap_or_default();
     let context = if points { clip_context(cx, context) } else { resolve_edit_context(cx, context) };
+    // Delete takes a sound column's cells, as its handler does (prechecks = handlers).
+    let sound = how == Use::Delete;
     let check = |ids: Option<Vec<String>>| -> Result<(), CommandError> {
-        let picked = pick(cx, context, ids)?;
+        let picked = pick_with(cx, context, ids, sound)?;
         match how {
             Use::Copy => Ok(()),
             Use::Cut => deletion_refusal(cx.document()?, &picked, true, false),
@@ -2446,8 +2493,8 @@ fn precheck_use(cx: &Cx, v: &Value, how: Use, points: bool) -> Result<(), Comman
     // walk per request of an availability pass).
     let (project, rev) = crate::memo::document_version(cx);
     let ctx = context.as_str();
-    let picked = crate::memo::memo(&format!("picked:{ctx}:{project}"), list, rev, || {
-        pick(cx, context, None).map(std::sync::Arc::new)
+    let picked = crate::memo::memo(&format!("picked:{ctx}:{sound}:{project}"), list, rev, || {
+        pick_with(cx, context, None, sound).map(std::sync::Arc::new)
     })?;
     match how {
         Use::Copy => Ok(()),

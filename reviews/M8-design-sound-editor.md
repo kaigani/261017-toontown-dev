@@ -101,7 +101,12 @@ panel's minimum (520 × 420) both canvases keep 96 px of height and the field ro
   - a double-click on a Timeline clip (design note 5 §3) sends `{elementId, placementId}`, so that placement is
     selected;
   - the Sound tools palette (`soundTools`, 01 line 371) gets its own short note when it is built.
-- The main menu has no Edit Sound item in 01's menu tables: none is added (an SI if a reviewer wants one).
+- The main menu: corrected at the end of C8.1b. This bullet first said 01's menu tables have no Edit Sound and none
+  is added; the spec has no main-menu table (the menu is `desktop/src/ui-bindings/menu.json`), and 07 lines 156 and
+  368 name the main menu. Element › Import Sound… (`sound.import`, as a new element) and Element › Edit Sound
+  (`sound.editor.open`, the current element) are added, each with its D-39 row. Their references leave the target
+  open; the GUI's completion (`host.rs` `complete`, which a menu click, the menu's tree and the key dispatch share)
+  names the current scene and the current element (`c81b_kernel`).
 
 ## 7. Tests and rows
 

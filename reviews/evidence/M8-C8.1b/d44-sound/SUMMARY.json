@@ -4,7 +4,7 @@
  "regenerate": "python scripts/c43-d44-flows.py <toontown.exe> <out> --only \"Edit Sound,sound editor\"",
  "manifest": {
   "kind": "toontown.c43b.d44-flows",
-  "seconds": 62.1,
+  "seconds": 61.5,
   "rows": 6,
   "named": [],
   "failed": [],
@@ -50,7 +50,7 @@
     {
      "command": "sound.editor.open",
      "must": {
-      "elementId": "el_01K7JJN80130Y0DVC157NV9X9K"
+      "elementId": "el_01K7JJN801J4HX2MEXG3BE9FMV"
      },
      "absent": []
     },
@@ -64,7 +64,7 @@
     {
      "command": "sound.editor.open",
      "must": {
-      "elementId": "el_01K7JJN80130Y0DVC157NV9X9K"
+      "elementId": "el_01K7JJN801J4HX2MEXG3BE9FMV"
      },
      "absent": []
     }
@@ -73,7 +73,7 @@
     {
      "command": "sound.editor.open",
      "params": {
-      "elementId": "el_01K7JJN80130Y0DVC157NV9X9K"
+      "elementId": "el_01K7JJN801J4HX2MEXG3BE9FMV"
      }
     },
     {
@@ -85,7 +85,7 @@
     {
      "command": "sound.editor.open",
      "params": {
-      "elementId": "el_01K7JJN80130Y0DVC157NV9X9K"
+      "elementId": "el_01K7JJN801J4HX2MEXG3BE9FMV"
      }
     }
    ],
@@ -116,13 +116,13 @@
    "effect": true,
    "before": {
     "open": true,
-    "element": "el_01K7JJN8014CG0WWDEBFQ11YX4",
+    "element": "el_01K7JJN80161EJ5Q44K8XAZKVQ",
     "dirty": true,
     "start": 5
    },
    "after": {
     "open": true,
-    "element": "el_01K7JJN80130Y0DVC157NV9X9K",
+    "element": "el_01K7JJN801J4HX2MEXG3BE9FMV",
     "dirty": false,
     "start": 5
    },
@@ -144,7 +144,7 @@
     {
      "command": "sound.editor.open",
      "must": {
-      "elementId": "el_01K7JJN800GC4FYPGQH8QHQVB2"
+      "elementId": "el_01K7JJN8006PC2XJ8GCNCCZXHC"
      },
      "absent": []
     },
@@ -158,7 +158,7 @@
     {
      "command": "sound.editor.open",
      "must": {
-      "elementId": "el_01K7JJN800GC4FYPGQH8QHQVB2"
+      "elementId": "el_01K7JJN8006PC2XJ8GCNCCZXHC"
      },
      "absent": []
     }
@@ -167,7 +167,7 @@
     {
      "command": "sound.editor.open",
      "params": {
-      "elementId": "el_01K7JJN800GC4FYPGQH8QHQVB2"
+      "elementId": "el_01K7JJN8006PC2XJ8GCNCCZXHC"
      }
     },
     {
@@ -179,7 +179,7 @@
     {
      "command": "sound.editor.open",
      "params": {
-      "elementId": "el_01K7JJN800GC4FYPGQH8QHQVB2"
+      "elementId": "el_01K7JJN8006PC2XJ8GCNCCZXHC"
      }
     }
    ],
@@ -198,13 +198,13 @@
    "effect": true,
    "before": {
     "open": true,
-    "element": "el_01K7JJN800Y52QM0EMTVP64YVA",
+    "element": "el_01K7JJN8000F7B3AKT3GD7Y8PQ",
     "dirty": true,
     "start": 5
    },
    "after": {
     "open": true,
-    "element": "el_01K7JJN800GC4FYPGQH8QHQVB2",
+    "element": "el_01K7JJN8006PC2XJ8GCNCCZXHC",
     "dirty": false,
     "start": 1
    },
@@ -226,7 +226,7 @@
     {
      "command": "sound.editor.open",
      "must": {
-      "elementId": "el_01K7JJN800TY2M74JYPK62QSJD"
+      "elementId": "el_01K7JJN800XTKEE9KRHTWXXK5W"
      },
      "absent": []
     }
@@ -235,7 +235,7 @@
     {
      "command": "sound.editor.open",
      "params": {
-      "elementId": "el_01K7JJN800TY2M74JYPK62QSJD"
+      "elementId": "el_01K7JJN800XTKEE9KRHTWXXK5W"
      }
     }
    ],
@@ -254,13 +254,13 @@
    "effect": true,
    "before": {
     "open": true,
-    "element": "el_01K7JJN800JRDJ9596P7JCPM3H",
+    "element": "el_01K7JJN800K8S2AE43R4JDXQTC",
     "dirty": true,
     "start": 5
    },
    "after": {
     "open": true,
-    "element": "el_01K7JJN800JRDJ9596P7JCPM3H",
+    "element": "el_01K7JJN800K8S2AE43R4JDXQTC",
     "dirty": true,
     "start": 5
    },
@@ -282,7 +282,7 @@
     {
      "command": "sound.editor.open",
      "must": {
-      "elementId": "el_01K7JJN800BGZCJM5HVE5DKNM2"
+      "elementId": "el_01K7JJN8001MS81MNJGQ88PBZ6"
      },
      "absent": []
     }
@@ -291,7 +291,7 @@
     {
      "command": "sound.editor.open",
      "params": {
-      "elementId": "el_01K7JJN800BGZCJM5HVE5DKNM2"
+      "elementId": "el_01K7JJN8001MS81MNJGQ88PBZ6"
      }
     }
    ],
@@ -310,13 +310,13 @@
    "effect": true,
    "before": {
     "open": true,
-    "element": "el_01K7JJN8005ZXSJCZD6YRTKC77",
+    "element": "el_01K7JJN8007TX54518WHCY43HR",
     "dirty": true,
     "start": 5
    },
    "after": {
     "open": true,
-    "element": "el_01K7JJN8005ZXSJCZD6YRTKC77",
+    "element": "el_01K7JJN8007TX54518WHCY43HR",
     "dirty": true,
     "start": 5
    },
@@ -342,13 +342,13 @@
    "effect": true,
    "before": {
     "open": true,
-    "element": "el_01K7JJN800DTQG7QKTW8M1M865",
+    "element": "el_01K7JJN8001GANMH59BNHC7P79",
     "dirty": true,
     "start": 5
    },
    "after": {
     "open": true,
-    "element": "el_01K7JJN800DTQG7QKTW8M1M865",
+    "element": "el_01K7JJN8001GANMH59BNHC7P79",
     "dirty": true,
     "start": 5
    },
@@ -389,7 +389,7 @@
    "effect": true,
    "before": {
     "open": true,
-    "element": "el_01K7JJN800M4W7FW5M1AZ6SDGG",
+    "element": "el_01K7JJN8009A82VHRN2NQJWTHZ",
     "dirty": true,
     "start": 5
    },
@@ -410,17 +410,17 @@
   {
    "file": "manifest.json",
    "bytes": 127,
-   "sha256": "595e2a1185b5c51c7e6a45f91f0ee55eafd2dc6131d30a4b9e8091e4f05667fd"
+   "sha256": "47c8b0fe6f1d36676a70a2ea933532574a7924eea1a8a8fe12199c143861e58c"
   },
   {
    "file": "rows.json",
    "bytes": 8623,
-   "sha256": "83d82daad68547f826db1b50cc14d295d7e724967a080c2fa9d174a27c319e10"
+   "sha256": "89e290331c46170d394bb559c0b8b20b1282fbe40718651ce4f3eb09d3a55997"
   },
   {
    "file": "transcript.json",
    "bytes": 4894,
-   "sha256": "81aefeb44350231bdf3a096e643089b7b76ef223ff0990806c175668d8e2eccf"
+   "sha256": "c0d25dd4cce75c315b6c972a748d8d40021832ca9e8ed65fa6bf858d19b035ad"
   }
  ]
 }

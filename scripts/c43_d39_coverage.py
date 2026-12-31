@@ -441,11 +441,12 @@ COVERAGE: dict[str, dict] = {
                     ("importMovie", "import.movie.run"))},
     # M8 C8.1b: the Timeline's sound items (the sound family's rows).
     **{f"timeline.rowMenu.timeline.row.{i}": {"rows": [f"Timeline row menu › {label}"]}
-       for i, label in (("editSound", "Edit Sound"), ("importSound", "Import Sound…"))},
+       for i, label in (("editSound", "Edit Sound"), ("importSound", "Import Sound…"), ("waveforms", "Sound Waveforms"))},
     **{f"timeline.cellMenu.timeline.cell.{i}": {"rows": [f"Timeline cell menu › {label}"]}
        for i, label in (("editSound", "Edit Sound"), ("splitSound", "Split Sound Here"))},
     **{f"timeline.rulerMenu.timeline.ruler.{i}": {"rows": [f"Timeline ruler menu › {label}"]}
-       for i, label in (("soundPlayback", "Sound Playback"), ("soundScrubbing", "Sound Scrubbing"))},
+       for i, label in (("soundPlayback", "Sound Playback"), ("soundScrubbing", "Sound Scrubbing"),
+                        ("waveforms", "Sound Waveforms"))},
     **{c: {"d44": names} for c, names in TL_DIALOG_ITEMS.items()},
     **{c: {"d44": names} for c, names in TL_SUBMITS.items()},
     # M5 C5.2b: the Exposure Sheet, its contexts, the static light table panel and the Element page.

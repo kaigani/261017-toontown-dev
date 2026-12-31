@@ -35,7 +35,9 @@ Two zones on a sound row, classified by the kernel as every other zone is (`timi
 - **Click** on a clip (no drag): the row's click (select the element, make it current) and
   `sound.range.select {placementId, mode: "whole"}`, which selects the placement's frames as cells: "selects that
   placement (and its element)" (07 §6.2). *Delete* then empties those frames (the cell delete of a sound column, 07
-  §7.2), which removes the placement.
+  §7.2), which removes the placement. (Corrected at the end of C8.1b: this was stated but not built; `edit.delete`
+  refused a sound column's cells with `edit.wrongElementType`. It now empties them by `sound.range.delete`'s rule,
+  `c81b_sound_cells`. Cut and Copy still refuse them: there is no sound clipboard, open question Q10.)
 - **Drag a clip**: the release sends `sound.placement.move {placementId, startFrame: start + travel}` (`onOverlap`
   `reject`). The window previews a ghost bar at the travelled frames, drawn as invalid outside `minStart..maxStart`
   (the frames between the neighbours), where the release is refused with `sound.overlap` and nothing changes.

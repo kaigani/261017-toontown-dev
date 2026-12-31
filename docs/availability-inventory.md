@@ -1050,7 +1050,7 @@ and `second-sound` (a new sound element, `$sound2`; M8 C8.1a); `no-track` (the l
 | `drawAid.onionSkinStyle.set` | `arg.invalid` | parameter | a colour the caller gives is not `#RRGGBB` or `#RRGGBBAA` |  |
 | `edit.copy` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
 | `edit.copy` | `edit.clipboardInvalid` | execution | a consistency check of content copied from a valid document |  |
-| `edit.copy` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure; the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |
+| `edit.copy` | `edit.wrongElementType` | precheck | a picked cell belongs to an element without exposure: a sound column's frames, which `sound.range.select` and a click on a Timeline clip select, have no clipboard (M8 C8.1b: Delete empties them); a cell of another element the caller names in `objectIds` (the selection setter refuses those) | refuse: sound-cells-selected {"context": "xsheet"} · pass: cell-selected {"context": "xsheet"} |
 | `edit.copy` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
 | `edit.cut` | `arg.invalid` | unreachable | handing a deleted bone's surviving chains up moves them within their own skeleton (ruling F-118 item 2): one scene, never another |  |
 | `edit.cut` | `anim.frameInvalid` | unreachable | a deleted skeleton's skin elements that stay move out keeping their world placement at the current frame (ruling F-130 item 8), which is always within 1-100000 |  |
@@ -1060,11 +1060,13 @@ and `second-sound` (a new sound element, `$sound2`; M8 C8.1a); `no-track` (the l
 | `edit.cut` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
 | `edit.cut` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing-selected {"context": "drawing"} · pass: drawing-selected {"context": "drawing"} |
 | `edit.cut` | `edit.clipboardInvalid` | execution | a consistency check of content copied from a valid document |  |
-| `edit.cut` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure; the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |
+| `edit.cut` | `edit.wrongElementType` | precheck | a picked cell belongs to an element without exposure: a sound column's frames, which `sound.range.select` and a click on a Timeline clip select, have no clipboard (M8 C8.1b: Delete empties them); a cell of another element the caller names in `objectIds` (the selection setter refuses those) | refuse: sound-cells-selected {"context": "xsheet"} · pass: cell-selected {"context": "xsheet"} |
 | `edit.cut` | `element.locked` | precheck | a selected element is locked | refuse: locked-element-selected · pass: element-selected |
 | `edit.cut` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `edit.cut` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
 | `edit.cut` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `edit.cut` | `sound.outOfRange` | unreachable | Cut refuses a sound column's cells before anything is deleted (no sound clipboard: `pick`), so the emptying of sound frames never runs |  |
+| `edit.cut` | `sound.overlap` | unreachable | Cut refuses a sound column's cells before anything is deleted (no sound clipboard: `pick`), so the emptying of sound frames never runs |  |
 | `edit.cutSpecial` | `arg.invalid` | unreachable | handing a deleted bone's surviving chains up moves them within their own skeleton (ruling F-118 item 2): one scene, never another |  |
 | `edit.cutSpecial` | `anim.frameInvalid` | unreachable | a deleted skeleton's skin elements that stay move out keeping their world placement at the current frame (ruling F-130 item 8), which is always within 1-100000 |  |
 | `edit.cutSpecial` | `anim.hierarchyCycle` | unreachable | handing a deleted bone's surviving chains up moves them to their nearest surviving ancestor bone or the bone group (ruling F-118 item 2): an ancestor of the deleted bone, never one of the moved chain's own descendants |  |
@@ -1073,12 +1075,14 @@ and `second-sound` (a new sound element, `$sound2`; M8 C8.1a); `no-track` (the l
 | `edit.cutSpecial` | `command.disabled` | precheck | nothing selected, or no current scene; an agent's call in the staging context (rulings F-88, F-100: `reason: "useChannelCut"`, the user's origin unchanged; both origins in `c62b_cut_special_origin`) | refuse: element · pass: element-selected |
 | `edit.cutSpecial` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing-selected {"context": "drawing"} · pass: drawing-selected {"context": "drawing"} |
 | `edit.cutSpecial` | `edit.clipboardInvalid` | execution | a consistency check of content copied from a valid document |  |
-| `edit.cutSpecial` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure; the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |
+| `edit.cutSpecial` | `edit.wrongElementType` | precheck | a picked cell belongs to an element without exposure: a sound column's frames, which `sound.range.select` and a click on a Timeline clip select, have no clipboard (M8 C8.1b: Delete empties them); a cell of another element the caller names in `objectIds` (the selection setter refuses those) | refuse: sound-cells-selected {"context": "xsheet"} · pass: cell-selected {"context": "xsheet"} |
 | `edit.cutSpecial` | `element.locked` | precheck | a selected element is locked | refuse: locked-element-selected · pass: element-selected |
 | `edit.cutSpecial` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `edit.cutSpecial` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
 | `edit.cutSpecial` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
 | `edit.cutSpecial` | `arg.unknown` | parameter | the options the caller gives hold a member the operation does not have |  |
+| `edit.cutSpecial` | `sound.outOfRange` | unreachable | Cut refuses a sound column's cells before anything is deleted (no sound clipboard: `pick`), so the emptying of sound frames never runs |  |
+| `edit.cutSpecial` | `sound.overlap` | unreachable | Cut refuses a sound column's cells before anything is deleted (no sound clipboard: `pick`), so the emptying of sound frames never runs |  |
 | `edit.delete` | `arg.invalid` | unreachable | handing a deleted bone's surviving chains up moves them within their own skeleton (ruling F-118 item 2): one scene, never another |  |
 | `edit.delete` | `anim.notFound` | unreachable | handing a deleted bone's chains up reads its skeleton's bone group, which every skeleton holds (05 §13.1, the document rule of ruling F-118 item 1) |  |
 | `edit.delete` | `anim.frameInvalid` | unreachable | a deleted skeleton's skin elements that stay move out keeping their world placement at the current frame (ruling F-130 item 8), which is always within 1-100000 |  |
@@ -1087,10 +1091,12 @@ and `second-sound` (a new sound element, `$sound2`; M8 C8.1a); `no-track` (the l
 | `edit.delete` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
 | `edit.delete` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
 | `edit.delete` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing-selected {"context": "drawing"} · pass: drawing-selected {"context": "drawing"} |
-| `edit.delete` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure; the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |
+| `edit.delete` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure that is not a sound element (a sound column's frames are emptied, M8 C8.1b); the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |
 | `edit.delete` | `element.locked` | precheck | a selected element is locked | refuse: locked-element-selected · pass: element-selected |
 | `edit.delete` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `edit.delete` | `anim.keyExists` | unreachable | only a call that moves a key of an effect in time returns it (`fx_keyframes::follow`), and this one moves none |  |
+| `edit.delete` | `sound.outOfRange` | unreachable | a sound column's frames are emptied in runs of selected cells, each frame within 1-100000 and each run's end at or after its start |  |
+| `edit.delete` | `sound.overlap` | unreachable | emptying frames shortens or removes placements and Delete closes no gap, so none meet |  |
 | `edit.history.move` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `edit.paste` | `cell.clipboardEmpty` | parameter | clipboard content an agent set (`edit.clipboard.set`) without a copied drawing; a copy always carries its drawings |  |
 | `edit.paste` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
@@ -1676,7 +1682,7 @@ and `second-sound` (a new sound element, `$sound2`; M8 C8.1a); `no-track` (the l
 | `sound.editor.close` | `sound.overlap` | unreachable | the working copy is settled at every write (`Placements::write`), so the commit's settle finds no overlap |  |
 | `sound.editor.open` | `element.notFound` | parameter | the element the caller names does not exist |  |
 | `sound.editor.open` | `sound.editorDirty` | asks-user | the editor holds edits of another sound element: the window asks Commit, Discard or Cancel (SI-288; ruling H-9) |
-| `sound.editor.open` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
+| `sound.editor.open` | `sound.notSoundElement` | precheck | Edit Sound is enabled only on a sound element (07 line 370); the main menu's item is completed with the current element (M8 C8.1b) | refuse: element {"elementId": "scene:\"Intro\"/element:\"Bob\""} · pass: element {"elementId": "scene:\"Intro\"/element:\"Dialogue\""} |
 | `sound.editor.open` | `sound.placementNotFound` | parameter | the placement the caller names is not one of the element's |  |
 | `sound.editor.state.set` | `sound.editorNotOpen` | precheck | the sound element editor is not open | refuse: element {"currentFrame": 12} · pass: sound-editor-open {"currentFrame": 12} |
 | `sound.editor.state.set` | `arg.invalid` | parameter | the caller gives a playback pointer with no placement selected (the window shows no pointer then) |  |
@@ -1737,11 +1743,6 @@ and `second-sound` (a new sound element, `$sound2`; M8 C8.1a); `no-track` (the l
 | `sound.play` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
 | `sound.play` | `sound.outOfRange` | parameter | the frames the caller gives are outside 1..the frame bound or out of order |  |
 | `sound.play` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |
-| `sound.range.delete` | `element.locked` | precheck | a locked sound element plays but cannot be edited (07 line 252) | refuse: locked-sound {"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "startFrame": 3, "endFrame": 4} · pass: element {"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "startFrame": 3, "endFrame": 4} |
-| `sound.range.delete` | `element.notFound` | parameter | the element the caller names does not exist |  |
-| `sound.range.delete` | `sound.notSoundElement` | parameter | the element the caller names is not a sound element |  |
-| `sound.range.delete` | `sound.outOfRange` | parameter | the caller's frames are out of range or the end is before the start |  |
-| `sound.range.delete` | `sound.overlap` | unreachable | emptying frames shortens or removes placements, and `closeGap` moves the later ones by no more than the emptied length, so none meet |  |
 | `sound.range.select` | `cell.noTarget` | unreachable | `select_cells` reads back the selection it has just written, which holds the placement's frames |  |
 | `sound.range.select` | `sound.outOfRange` | parameter | the frame the caller gives is out of range |  |
 | `sound.range.select` | `sound.placementNotFound` | parameter | the placement the caller names does not exist |  |

@@ -713,7 +713,10 @@ class Table:
             key(0x0D)
             return f"real click, {abs(moves)} arrow keys and Enter"
         if kind == "context":
-            key(0x1B)
+            # An Escape first closes a menu a row before left open. A row whose state answers Escape itself (a one-shot
+            # sound, 07 D12) opts out with `{"escape": False}` as the action's fifth item.
+            if not (len(action) > 4 and action[4].get("escape") is False):
+                key(0x1B)
             r = self.rect(action[1])
             if not r or r.get("hidden"):
                 raise RuntimeError(f"control absent or hidden: {action[1]}")
@@ -11576,7 +11579,7 @@ async def sound_rows(t: Table, bob: str) -> list:
                                                  "scrubbing", "loop", "dirty", "pointer")},
                "playing": (ed.get("playing") or {}).get("kind"),
                "playback": settings.get("playback"), "scrubbing": settings.get("scrubbing"),
-               "device": settings.get("deviceAvailable")}
+               "waveforms": settings.get("waveforms"), "device": settings.get("deviceAvailable")}
         if ctx.get("snd") in out["sounds"]:
             listed = await cmd("sound.placement.list", {"elementId": ctx["snd"]})
             out["streamed"] = listed.get("streamed")
@@ -11664,6 +11667,32 @@ async def sound_rows(t: Table, bob: str) -> list:
                      "expect": (lambda c_, f_: lambda b: (c_, {"enabled": not b[f_]}))(command, field), "label": None,
                      "effect": (lambda f_: lambda b, a, k: a[f_] is (not b[f_]))(field),
                      "disabled": ("dom", f"soundTools.{item}")})
+
+    # ----- the main menu's Element › Import Sound… and Edit Sound (07 lines 156, 368) ---------------------------------
+    async def menu_import():
+        key(0x1B)
+        key(0x1B)
+        # The native menu shows the label without its ellipsis (as `menu_labels` reads it).
+        choose_menu(["Element", "Import Sound"])
+        return "real native menu clicks on Element › Import Sound…"
+
+    rows.append({**base, "setup": setup(), "name": "Element menu › Import Sound…",
+                 "spec": f"{sp('sound.import')}; 07 line 156", "action": ("none",), "custom": from_file(None, menu_import),
+                 "expect": ("sound.import", {}), "sentMatch": imported(lambda: {"sceneId": ctx["scene"]}),
+                 "undoOf": "sound.import", "osOnly": True, "mcpReason": picker, "wait": 1.5,
+                 # A new sound element (07 line 156), though D39 Sound is current.
+                 "effect": lambda b, a, k: len(a["sounds"]) == 2 and a["placements"] == b["placements"]})
+    rows.append({**base, "setup": setup(), "name": "View menu › Sound Waveforms", "spec": f"{sp('sound.waveforms.set')}; 07 §8.1",
+                 "action": ("menu", ["View", "Sound Waveforms"]), "toggle": True, "label": None,
+                 "expect": lambda b: ("sound.waveforms.set", {"enabled": not b["waveforms"]}),
+                 # A per-user setting: enabled without a project too (01 §1.3), so no disabled check.
+                 "effect": lambda b, a, k: a["waveforms"] is (not b["waveforms"])})
+    rows.append({**base, "setup": setup(), "name": "Element menu › Edit Sound",
+                 "spec": f"{sp('sound.editor.open')}; 07 line 368", "action": ("menu", ["Element", "Edit Sound"]),
+                 # The GUI's completion names the current element, which the command requires (`host.rs` `complete`).
+                 "label": None, "expect": lambda b: ("sound.editor.open", {"elementId": ctx["snd"]}),
+                 "effect": lambda b, a, k: not b["editor"]["open"] and a["editor"]["open"]
+                 and a["editor"]["elementId"] == ctx["snd"], "disabled": ("menu", ["Element", "Edit Sound"])})
 
     # ----- the sound element editor: the element panel (07 §9.2) -------------------------------------------------------
     for item, frame in (("first", 1), ("previous", 2), ("next", 4), ("last", 48)):
@@ -11784,6 +11813,12 @@ async def sound_rows(t: Table, bob: str) -> list:
                  "action": row_item("editSound"), "label": None,
                  "expect": lambda b: ("sound.editor.open", {"elementId": ctx["snd"]}),
                  "effect": lambda b, a, k: a["editor"]["open"] and a["editor"]["elementId"] == ctx["snd"]})
+    # 07 §8.1, 04 §11.11: Waveform display, one state with `sound.waveforms.set`.
+    rows.append({**timeline, "name": "Timeline row menu › Sound Waveforms",
+                 "spec": f"{sp('timeline.soundWaveforms.set')}; 07 §8.1", "action": row_item("waveforms"),
+                 "toggle": True, "label": None,
+                 "expect": lambda b: ("timeline.soundWaveforms.set", {"enabled": not b["waveforms"]}),
+                 "effect": lambda b, a, k: a["waveforms"] is (not b["waveforms"])})
 
     async def row_import():
         r = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
@@ -11825,7 +11860,8 @@ async def sound_rows(t: Table, bob: str) -> list:
                  "undoOf": "sound.placement.split", "expect": lambda b: ("sound.placement.split", {**pid(), "frame": 5}),
                  "effect": lambda b, a, k: sorted(p[1] for p in a["placements"]) == [1, 5]})
     for item, command, field, label in (("soundPlayback", "sound.playback.set", "playback", "Sound Playback"),
-                                        ("soundScrubbing", "sound.scrubbing.set", "scrubbing", "Sound Scrubbing")):
+                                        ("soundScrubbing", "sound.scrubbing.set", "scrubbing", "Sound Scrubbing"),
+                                        ("waveforms", "timeline.soundWaveforms.set", "waveforms", "Sound Waveforms")):
         rows.append({**timeline, "name": f"Timeline ruler menu › {label}", "spec": f"{sp(command)}; 07 §8",
                      "action": (lambda i_: lambda: ("context", "timeline.ruler", f"timeline.rulerMenu.timeline.ruler.{i_}",
                                                     {"x_of": "timeline.ruler", "x": 60, "y_of": "timeline.ruler"}))(item),
@@ -11859,12 +11895,18 @@ async def sound_rows(t: Table, bob: str) -> list:
                  "effect": lambda b, a, k: True})
     rows.append({**sheet, "name": "Exposure Sheet sound cell menu › Stop", "spec": f"{sp('sound.stop')}; 07 §7.2",
                  "setup": setup(on_sheet, lambda: cmd("sound.play", {"elementId": ctx["snd"], "loop": True})),
-                 "action": sheet_item("stop"), "label": None, "expect": ("sound.stop", {}),
+                 # No Escape before the secondary click: with the one-shot playing it would stop it (07 D12).
+                 "action": lambda: (*sheet_item("stop")(), {"escape": False}), "label": None,
+                 "expect": ("sound.stop", {}),
                  "effect": lambda b, a, k: a["playing"] is None})
     # 07 D12: the platform's cancel key stops every one-shot sound, once nothing else (a gesture, a dialog) took it.
     rows.append({**sheet, "name": "Escape › Stop Sound (07 D12)", "spec": f"{sp('sound.stop')}; 07 D12",
                  "setup": setup(on_sheet, lambda: cmd("sound.play", {"elementId": ctx["snd"], "loop": True})),
                  "action": ("key", 0x1B, "Escape"), "label": None, "expect": ("sound.stop", {"all": True}),
+                 "osOnly": True,
+                 "mcpReason": "Escape is the window's own cancel key (07 D12), not a key binding: the agent's key tool reaches "
+                              "it and the one-shot stops, but the command is the window's, which the activity record of the "
+                              "agent's calls does not list; an agent stops every sound with sound.stop {all: true}",
                  "effect": lambda b, a, k: a["playing"] is None})
 
     async def sheet_import():

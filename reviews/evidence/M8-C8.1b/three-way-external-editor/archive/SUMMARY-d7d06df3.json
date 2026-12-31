@@ -1,0 +1,148 @@
+{
+ "receipt": "reviews/evidence/M8-C8.1b/three-way-external-editor",
+ "verdict": "see checks",
+ "regenerate": "python scripts/c51b-timing-three-way.py <diagnostics toontown.exe> <out> --external --only sound",
+ "manifest": {
+  "kind": "toontown.c51b.timing-three-way",
+  "external": true,
+  "exitCode": 0,
+  "seconds": 89.9,
+  "rows": 17,
+  "failed": [],
+  "error": null,
+  "platform": "windows",
+  "input": [
+   {
+    "index": 35,
+    "name": "tracks: a click on a sound clip selects the row and the placement’s frames",
+    "input": "real OS drag",
+    "press": 734700.9695654,
+    "release": 734701.0806242
+   },
+   {
+    "index": 36,
+    "name": "tracks: a sound clip dragged",
+    "input": "real OS drag",
+    "press": 734702.6027597,
+    "release": 734702.7733169
+   },
+   {
+    "index": 37,
+    "name": "tracks: a sound clip’s end dragged",
+    "input": "real OS drag",
+    "press": 734704.503622,
+    "release": 734704.6741733
+   },
+   {
+    "index": 38,
+    "name": "tracks: a sound clip dragged onto the next is refused",
+    "input": "real OS drag",
+    "press": 734706.3922155,
+    "release": 734706.5631491
+   },
+   {
+    "index": 39,
+    "name": "sound editor: a ruler click sets the current frame",
+    "input": "real OS drag",
+    "press": 734708.0808988,
+    "release": 734708.1913585
+   },
+   {
+    "index": 40,
+    "name": "sound editor: a click on a placement selects it",
+    "input": "real OS drag",
+    "press": 734709.7079656,
+    "release": 734709.8182839
+   },
+   {
+    "index": 41,
+    "name": "sound editor: a placement dragged",
+    "input": "real OS drag",
+    "press": 734711.3375859,
+    "release": 734711.5088045
+   },
+   {
+    "index": 42,
+    "name": "sound editor: a placement’s start handle dragged",
+    "input": "real OS drag",
+    "press": 734713.0273182,
+    "release": 734713.1984908
+   },
+   {
+    "index": 43,
+    "name": "sound editor: a placement’s stop handle dragged",
+    "input": "real OS drag",
+    "press": 734714.7119381,
+    "release": 734714.8832639
+   },
+   {
+    "index": 44,
+    "name": "sound editor: Escape during a placement drag sends nothing",
+    "input": "real OS drag"
+   },
+   {
+    "index": 45,
+    "name": "sound editor: the in-point handle dragged",
+    "input": "real OS drag",
+    "press": 734718.2204988,
+    "release": 734718.3916923
+   },
+   {
+    "index": 46,
+    "name": "sound editor: the out-point handle dragged",
+    "input": "real OS drag",
+    "press": 734719.9116672,
+    "release": 734720.0831223
+   },
+   {
+    "index": 47,
+    "name": "sound editor: the kept segment slid",
+    "input": "real OS drag",
+    "press": 734721.5969168,
+    "release": 734721.7681679
+   },
+   {
+    "index": 48,
+    "name": "sound editor: a click on the envelope line adds a point",
+    "input": "real OS drag",
+    "press": 734723.2848221,
+    "release": 734723.3955996
+   },
+   {
+    "index": 49,
+    "name": "sound editor: an envelope point dragged",
+    "input": "real OS drag",
+    "press": 734724.9113166,
+    "release": 734725.0826189
+   },
+   {
+    "index": 50,
+    "name": "sound editor: an envelope point Shift-dragged keeps its time",
+    "input": "real OS drag",
+    "press": 734726.6036449,
+    "release": 734726.7750139
+   },
+   {
+    "index": 51,
+    "name": "sound editor: an envelope point dragged out of the panel is removed",
+    "input": "real OS drag",
+    "press": 734728.2927189,
+    "release": 734728.4646327
+   }
+  ],
+  "ok": true
+ },
+ "kept": [],
+ "raw": [
+  {
+   "file": "manifest.json",
+   "bytes": 3220,
+   "sha256": "92b757f4c271a8f53c84aff110f8fe90cdaa3335541f8b691937d63e82718286"
+  },
+  {
+   "file": "report.json",
+   "bytes": 22967,
+   "sha256": "6f96e57aea80609d07f79f6bb758fe84bee6553d43defb59010a99e76451b900"
+  }
+ ]
+}

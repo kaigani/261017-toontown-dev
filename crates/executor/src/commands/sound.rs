@@ -196,6 +196,21 @@ pub(crate) fn precheck_editable(cx: &Cx, v: &Value) -> Result<(), CommandError> 
     }
 }
 
+/// `sound.editor.open`'s precheck: Edit Sound is enabled only when a sound element is selected (07 line 370). An element
+/// of another type is refused here, as the handler refuses it, so the GUI's references (the main menu's Edit Sound
+/// completed with the current element, the palette's) show it disabled; an element that does not exist stays the
+/// handler's (a caller's parameter).
+///
+/// # Errors
+/// `sound.notSoundElement`.
+pub(crate) fn precheck_editor_open(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let Some(r) = v.get("elementId").and_then(Value::as_str) else { return Ok(()) };
+    match sound_element(cx, r, "/elementId") {
+        Err(e) if e.code == "sound.notSoundElement" => Err(e),
+        _ => Ok(()),
+    }
+}
+
 /// `sound.editorDirty` (SI-288): an asks-user refusal (ruling H-9). Edit Sound stays enabled while the editor holds
 /// edits of another element (availability reads no precheck for it); the handler refuses, and the window asks Commit,
 /// Discard or Cancel before it opens the editor again (`desktop/src/soundEditor/soundFlows.ts`).
@@ -695,7 +710,7 @@ pub(crate) fn delete_range(
     undo = "Delete Sound Frames",
     needs_project,
     example(title = "Empty frames 3 to 4 of Dialogue", params = r#"{"elementId": "scene:\"Intro\"/element:\"Dialogue\"", "startFrame": 3, "endFrame": 4}"#),
-    gui = "Exposure Sheet sound cell context menu: Delete, Cut (M8 C8.1b)",
+    agent_only = "07 §15.1: the explicit-target form; the window's Delete on a sound column's cells sends edit.delete, which empties the frames by the same rule (M8 C8.1b)",
 )]
 pub(crate) fn sound_range_delete(cx: &mut Cx, p: RangeDeleteParams) -> Result<RangeDeleteResult, CommandError> {
     let a = frame_param(p.start_frame, "/startFrame")?;
@@ -704,8 +719,25 @@ pub(crate) fn sound_range_delete(cx: &mut Cx, p: RangeDeleteParams) -> Result<Ra
         return Err(out_of_range("/endFrame", "the end frame is before the start frame", json!({ "minimum": a })));
     }
     let element = sound_element(cx, &p.element_id, "/elementId")?;
-    sm::editable(cx.document()?, &element)?;
-    let ps = Placements::read(cx, &element)?;
+    let (removed, created) = empty_frames(cx, &element, a, b, p.close_gap)?;
+    Ok(RangeDeleteResult { removed_placement_ids: removed, created_placement_ids: created })
+}
+
+/// Empties frames `a..=b` of a sound element (07 §7.2's Delete: a placement crossing the range is split around it),
+/// closing the gap when asked: `sound.range.delete` and the cell selection's Delete on a sound column (`edit.delete`,
+/// M8 C8.1b) both use it. The removed and the created placements.
+///
+/// # Errors
+/// `element.locked` and the placement writes' errors.
+pub(crate) fn empty_frames(
+    cx: &mut Cx,
+    element: &Id,
+    a: u32,
+    b: u32,
+    close_gap: bool,
+) -> Result<(Vec<String>, Vec<String>), CommandError> {
+    sm::editable(cx.document()?, element)?;
+    let ps = Placements::read(cx, element)?;
     let crossing = ps
         .list
         .iter()
@@ -716,9 +748,9 @@ pub(crate) fn sound_range_delete(cx: &mut Cx, p: RangeDeleteParams) -> Result<Ra
         .count();
     let rate = fps(cx.document()?);
     let ids = reserve_ids(cx, crossing * 2)?;
-    let (list, removed, created) = delete_range(ps.list.clone(), a, b, p.close_gap, rate, &mut supplier(ids))?;
+    let (list, removed, created) = delete_range(ps.list.clone(), a, b, close_gap, rate, &mut supplier(ids))?;
     Placements { list, ..ps }.write(cx)?;
-    Ok(RangeDeleteResult { removed_placement_ids: removed, created_placement_ids: created })
+    Ok((removed, created))
 }
 
 /// `mode` of `sound.range.select`.
@@ -1343,8 +1375,12 @@ pub(crate) fn sound_scrubbing_set(cx: &mut Cx, p: EnabledParams) -> Result<Scrub
 
 /// Sets the waveform switch, the one state of `sound.waveforms.set` and `timeline.soundWaveforms.set` (E-4).
 pub(crate) fn set_waveforms(cx: &mut Cx, on: bool) {
+    let changed = cx.session().audio.waveforms != on;
     cx.session_mut().audio.waveforms = on;
     remember(cx, WAVEFORMS_SETTING, on);
+    // The three sound switches of 07 §8.1 share one notice: the main menu re-reads its marks (View › Sound Waveforms,
+    // M8 C8.1b), as for Play › Sound Playback and Sound Scrubbing.
+    play_switch_changed(cx, changed);
 }
 
 #[command(
@@ -1477,6 +1513,7 @@ pub(crate) struct EditorOpenResult {
 
 #[command(
     id = "sound.editor.open",
+    precheck = precheck_editor_open,
     kind = ui,
     label = "Edit sound",
     scopes = [ui],

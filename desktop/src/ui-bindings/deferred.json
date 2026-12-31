@@ -91,25 +91,10 @@
       "section": "10 §10.2 (Command table), 07 §2 (Audio import, validation and storage)",
       "location": "Project › Media › Relink; the missing-sound notice: Relink"
     },
-    "sound.range.delete": {
-      "owner": "M8 C8.1",
-      "section": "07 §7.2 (Sound column cell commands)",
-      "location": "Exposure Sheet sound cell context menu: Delete, Cut"
-    },
     "sound.recent.list": {
-      "owner": "M8 C8.1",
+      "owner": "M8 C8.2",
       "section": "07 §4.1 (Entry points), §7.3 (Lip-sync mode cell commands)",
       "location": "Exposure Sheet lip-sync cell context menu: Import Sound, recent sounds submenu"
-    },
-    "sound.waveforms.set": {
-      "owner": "M8 C8.1",
-      "section": "07 §8.1 (Sound toggles)",
-      "location": "View menu and the Timeline and Exposure Sheet sound contexts: Sound Waveforms"
-    },
-    "timeline.soundWaveforms.set": {
-      "owner": "M8 C8.1",
-      "section": "04 §11.11 (Sound rows)",
-      "location": "Timeline row and ruler context: Sound Waveforms (one state with sound.waveforms.set)"
     }
   }
 }

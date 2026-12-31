@@ -13024,6 +13024,14 @@
       }
     },
     {
+      "id": "timeline.rowMenu.timeline.row.waveforms",
+      "surface": "timelineContextMenu:row",
+      "commands": [
+        "timeline.soundWaveforms.set"
+      ],
+      "params": {}
+    },
+    {
       "id": "timeline.rowMenu.timeline.row.add.annotation",
       "surface": "timelineContextMenu:row:blur",
       "commands": [
@@ -13823,6 +13831,14 @@
       }
     },
     {
+      "id": "timeline.rowMenu.timeline.row.waveforms",
+      "surface": "timelineContextMenu:row:blur",
+      "commands": [
+        "timeline.soundWaveforms.set"
+      ],
+      "params": {}
+    },
+    {
       "id": "timeline.rowMenu.timeline.row.add.annotation",
       "surface": "timelineContextMenu:row:bone",
       "commands": [
@@ -14579,6 +14595,14 @@
       }
     },
     {
+      "id": "timeline.rowMenu.timeline.row.waveforms",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "timeline.soundWaveforms.set"
+      ],
+      "params": {}
+    },
+    {
       "id": "timeline.rowMenu.timeline.row.add.annotation",
       "surface": "timelineContextMenu:row:drawing",
       "commands": [
@@ -15320,6 +15344,14 @@
         "locked": false,
         "apply": "all"
       }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.waveforms",
+      "surface": "timelineContextMenu:row:drawing",
+      "commands": [
+        "timeline.soundWaveforms.set"
+      ],
+      "params": {}
     },
     {
       "id": "timeline.rowMenu.timeline.row.add.annotation",
@@ -16129,6 +16161,14 @@
       }
     },
     {
+      "id": "timeline.rowMenu.timeline.row.waveforms",
+      "surface": "timelineContextMenu:row:particles",
+      "commands": [
+        "timeline.soundWaveforms.set"
+      ],
+      "params": {}
+    },
+    {
       "id": "timeline.rowMenu.timeline.row.add.annotation",
       "surface": "timelineContextMenu:row:skeleton",
       "commands": [
@@ -16895,6 +16935,14 @@
       }
     },
     {
+      "id": "timeline.rowMenu.timeline.row.waveforms",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "timeline.soundWaveforms.set"
+      ],
+      "params": {}
+    },
+    {
       "id": "timeline.rulerMenu.timeline.ruler.currentFrame",
       "surface": "timelineContextMenu:ruler",
       "commands": [
@@ -16973,6 +17021,14 @@
       "params": {
         "start": 3
       }
+    },
+    {
+      "id": "timeline.rulerMenu.timeline.ruler.waveforms",
+      "surface": "timelineContextMenu:ruler",
+      "commands": [
+        "timeline.soundWaveforms.set"
+      ],
+      "params": {}
     },
     {
       "id": "cameraView.drawingMenu.arrange.back",
@@ -33418,17 +33474,7 @@
       "reason": "placeholder"
     },
     {
-      "id": "timeline.rowMenu.timeline.row.waveforms",
-      "surface": "timelineContextMenu:row",
-      "reason": "placeholder"
-    },
-    {
       "id": "timeline.rowMenu.timeline.row.importVectorize",
-      "surface": "timelineContextMenu:row:blur",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.waveforms",
       "surface": "timelineContextMenu:row:blur",
       "reason": "placeholder"
     },
@@ -33438,17 +33484,7 @@
       "reason": "placeholder"
     },
     {
-      "id": "timeline.rowMenu.timeline.row.waveforms",
-      "surface": "timelineContextMenu:row:bone",
-      "reason": "placeholder"
-    },
-    {
       "id": "timeline.rowMenu.timeline.row.importVectorize",
-      "surface": "timelineContextMenu:row:drawing",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.waveforms",
       "surface": "timelineContextMenu:row:drawing",
       "reason": "placeholder"
     },
@@ -33458,23 +33494,8 @@
       "reason": "placeholder"
     },
     {
-      "id": "timeline.rowMenu.timeline.row.waveforms",
-      "surface": "timelineContextMenu:row:particles",
-      "reason": "placeholder"
-    },
-    {
       "id": "timeline.rowMenu.timeline.row.importVectorize",
       "surface": "timelineContextMenu:row:skeleton",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.waveforms",
-      "surface": "timelineContextMenu:row:skeleton",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.rulerMenu.timeline.ruler.waveforms",
-      "surface": "timelineContextMenu:ruler",
       "reason": "placeholder"
     },
     {
@@ -33892,6 +33913,14 @@
       "commands": [
         "window.fullScreen.set"
       ]
+    },
+    {
+      "id": "menu:View/Sound Waveforms",
+      "surface": "menu",
+      "commands": [
+        "sound.waveforms.set"
+      ],
+      "params": {}
     },
     {
       "id": "menu:View/Staging Display/Show All Pegs",
@@ -34341,6 +34370,22 @@
       "surface": "menu",
       "commands": [
         "element.parentPeg.create"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Element/Import Sound…",
+      "surface": "menu",
+      "commands": [
+        "sound.import"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Element/Edit Sound",
+      "surface": "menu",
+      "commands": [
+        "sound.editor.open"
       ],
       "params": {}
     },

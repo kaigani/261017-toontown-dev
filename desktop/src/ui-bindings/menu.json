@@ -441,6 +441,14 @@
           "check": "fullScreen"
         },
         {
+          "kind": "command",
+          "command": "sound.waveforms.set",
+          "label": "Sound Waveforms",
+          "params": {},
+          "enabledWithoutProject": true,
+          "check": "soundWaveforms"
+        },
+        {
           "kind": "separator"
         },
         {
@@ -910,6 +918,20 @@
           "kind": "command",
           "command": "element.parentPeg.create",
           "label": "Add Parent Peg",
+          "params": {},
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "command",
+          "command": "sound.import",
+          "label": "Import Sound…",
+          "params": {},
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "command",
+          "command": "sound.editor.open",
+          "label": "Edit Sound",
           "params": {},
           "enabledWithoutProject": false
         },

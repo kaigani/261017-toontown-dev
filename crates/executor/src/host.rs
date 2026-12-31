@@ -788,6 +788,23 @@ fn complete(
     if command_id == "element.current.move" && !params.contains_key("order") && !focused_view.is_empty() {
         params.insert("order".to_owned(), json!(focused_view));
     }
+    // The main menu's Element › Edit Sound and Element › Import Sound… (07 lines 368 and 156; M8 C8.1b): Edit Sound acts
+    // on the current element (the command requires `elementId`; without it the window would ask for it), and Import
+    // Sound makes a new sound element in the current scene (`sound.import` without a target fills the current sound
+    // element, 07 line 176's generic rule). A direct call is not completed.
+    if command_id == "sound.editor.open"
+        && !params.contains_key("elementId")
+        && let Some(e) = &s.app.element
+    {
+        params.insert("elementId".to_owned(), json!(e.as_str()));
+    }
+    if command_id == "sound.import"
+        && !params.contains_key("elementId")
+        && !params.contains_key("sceneId")
+        && let Some(scene) = &s.app.scene
+    {
+        params.insert("sceneId".to_owned(), json!(scene.as_str()));
+    }
     // A flip from the GUI keys the animated scale while a keyframing scene tool is current, else it sets the static
     // scale (05 §6.3 line 486; M6 C6.1, design note 4 §3.4). The command itself never reads the tool (05 line 1184).
     if command_id == "anim.flip.apply" && !params.contains_key("target") {

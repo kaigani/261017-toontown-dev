@@ -6,7 +6,7 @@
   "kind": "toontown.c51b.timing-three-way",
   "external": true,
   "exitCode": 0,
-  "seconds": 89.9,
+  "seconds": 90.1,
   "rows": 17,
   "failed": [],
   "error": null,
@@ -16,64 +16,64 @@
     "index": 35,
     "name": "tracks: a click on a sound clip selects the row and the placement’s frames",
     "input": "real OS drag",
-    "press": 734700.9695654,
-    "release": 734701.0806242
+    "press": 1729722.0484603,
+    "release": 1729722.1591002
    },
    {
     "index": 36,
     "name": "tracks: a sound clip dragged",
     "input": "real OS drag",
-    "press": 734702.6027597,
-    "release": 734702.7733169
+    "press": 1729723.8817537,
+    "release": 1729724.0524844
    },
    {
     "index": 37,
     "name": "tracks: a sound clip’s end dragged",
     "input": "real OS drag",
-    "press": 734704.503622,
-    "release": 734704.6741733
+    "press": 1729725.7692239,
+    "release": 1729725.9400461
    },
    {
     "index": 38,
     "name": "tracks: a sound clip dragged onto the next is refused",
     "input": "real OS drag",
-    "press": 734706.3922155,
-    "release": 734706.5631491
+    "press": 1729727.6649707,
+    "release": 1729727.8357764
    },
    {
     "index": 39,
     "name": "sound editor: a ruler click sets the current frame",
     "input": "real OS drag",
-    "press": 734708.0808988,
-    "release": 734708.1913585
+    "press": 1729729.354404,
+    "release": 1729729.4651152
    },
    {
     "index": 40,
     "name": "sound editor: a click on a placement selects it",
     "input": "real OS drag",
-    "press": 734709.7079656,
-    "release": 734709.8182839
+    "press": 1729730.9903348,
+    "release": 1729731.1014884
    },
    {
     "index": 41,
     "name": "sound editor: a placement dragged",
     "input": "real OS drag",
-    "press": 734711.3375859,
-    "release": 734711.5088045
+    "press": 1729732.6316838,
+    "release": 1729732.8025307
    },
    {
     "index": 42,
     "name": "sound editor: a placement’s start handle dragged",
     "input": "real OS drag",
-    "press": 734713.0273182,
-    "release": 734713.1984908
+    "press": 1729734.3181649,
+    "release": 1729734.4893819
    },
    {
     "index": 43,
     "name": "sound editor: a placement’s stop handle dragged",
     "input": "real OS drag",
-    "press": 734714.7119381,
-    "release": 734714.8832639
+    "press": 1729736.0052676,
+    "release": 1729736.176475
    },
    {
     "index": 44,
@@ -84,50 +84,50 @@
     "index": 45,
     "name": "sound editor: the in-point handle dragged",
     "input": "real OS drag",
-    "press": 734718.2204988,
-    "release": 734718.3916923
+    "press": 1729739.5138971,
+    "release": 1729739.6844036
    },
    {
     "index": 46,
     "name": "sound editor: the out-point handle dragged",
     "input": "real OS drag",
-    "press": 734719.9116672,
-    "release": 734720.0831223
+    "press": 1729741.1980332,
+    "release": 1729741.3696889
    },
    {
     "index": 47,
     "name": "sound editor: the kept segment slid",
     "input": "real OS drag",
-    "press": 734721.5969168,
-    "release": 734721.7681679
+    "press": 1729742.8942428,
+    "release": 1729743.0652443
    },
    {
     "index": 48,
     "name": "sound editor: a click on the envelope line adds a point",
     "input": "real OS drag",
-    "press": 734723.2848221,
-    "release": 734723.3955996
+    "press": 1729744.5815517,
+    "release": 1729744.6918693
    },
    {
     "index": 49,
     "name": "sound editor: an envelope point dragged",
     "input": "real OS drag",
-    "press": 734724.9113166,
-    "release": 734725.0826189
+    "press": 1729746.2186085,
+    "release": 1729746.3893666
    },
    {
     "index": 50,
     "name": "sound editor: an envelope point Shift-dragged keeps its time",
     "input": "real OS drag",
-    "press": 734726.6036449,
-    "release": 734726.7750139
+    "press": 1729747.9036932,
+    "release": 1729748.0741835
    },
    {
     "index": 51,
     "name": "sound editor: an envelope point dragged out of the panel is removed",
     "input": "real OS drag",
-    "press": 734728.2927189,
-    "release": 734728.4646327
+    "press": 1729749.594542,
+    "release": 1729749.7658093
    }
   ],
   "ok": true
@@ -136,13 +136,13 @@
  "raw": [
   {
    "file": "manifest.json",
-   "bytes": 3220,
-   "sha256": "92b757f4c271a8f53c84aff110f8fe90cdaa3335541f8b691937d63e82718286"
+   "bytes": 3250,
+   "sha256": "6a76fccf698b34177b6702ce3df7a625d76c2caa85f2c10f605d79e6d2793607"
   },
   {
    "file": "report.json",
-   "bytes": 22967,
-   "sha256": "6f96e57aea80609d07f79f6bb758fe84bee6553d43defb59010a99e76451b900"
+   "bytes": 22990,
+   "sha256": "8257c1383b62b977d14fe06f130e75c21c314fc26794a4e5d64e743e308d9ccf"
   }
  ]
 }

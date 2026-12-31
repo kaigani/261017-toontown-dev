@@ -619,6 +619,12 @@ fn apply_state(h: &ExecutorHandle, part: &str, vars: &mut BTreeMap<&'static str,
         // M8 C8.1a: the sample's sound element Dialogue locked; the sound element editor open on it, and with an edit.
         "locked-sound" => ok(h, "element.lock.set", json!({ "elementIds": [DIALOGUE], "locked": true })),
         "sound-editor-open" => ok(h, "sound.editor.open", json!({ "elementId": DIALOGUE })),
+        // M8 C8.1b: Dialogue's placement selected as cells (a click on its Timeline clip; 07 §7.2 Select Whole Sound).
+        "sound-cells-selected" => ok(
+            h,
+            "sound.range.select",
+            json!({ "placementId": format!("{DIALOGUE}/placement:#1"), "mode": "whole", "frame": 1 }),
+        ),
         // M8 C8.2a: Dialogue without lip-sync tracks; its placement past Bob's cells (frames 50-57).
         "no-track" => ok(h, "lipsync.track.clear", json!({ "elementId": DIALOGUE })),
         "dialogue-late" => ok(

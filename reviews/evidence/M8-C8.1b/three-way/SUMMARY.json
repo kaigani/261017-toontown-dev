@@ -6,7 +6,7 @@
   "kind": "toontown.c51b.timing-three-way",
   "external": false,
   "exitCode": 0,
-  "seconds": 172.3,
+  "seconds": 168.3,
   "rows": 52,
   "failed": [],
   "error": null,
@@ -19,12 +19,12 @@
   {
    "file": "manifest.json",
    "bytes": 206,
-   "sha256": "5bd036372d2d0c50f0217b048bc726fd9db8426ead16c39a7b439baa7324efa9"
+   "sha256": "6d3efb49857c0398e20f571e0fd53323dad89dd8bad7719c86056dc6e31ef8b0"
   },
   {
    "file": "report.json",
-   "bytes": 92296,
-   "sha256": "6d8ec0fbd0129b655500b799d876ca0ff300f04307e518c0af876803fd394e39"
+   "bytes": 92337,
+   "sha256": "b9809a634f9375a31a150a03b8ae1a888bfab9dd117863a9f995fe5a04aa7bf7"
   }
  ]
 }

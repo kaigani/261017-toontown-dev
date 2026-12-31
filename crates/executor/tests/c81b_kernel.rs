@@ -66,3 +66,26 @@ fn an_import_names_its_element_after_the_file_valid_and_unique_in_the_scene() {
     let _ = std::fs::remove_dir_all(&root);
     assert_eq!(names, ["voice", "voice-2", "take_01"]);
 }
+
+/// The main menu's Element › Edit Sound and Element › Import Sound… (07 lines 368 and 156): their references leave the
+/// target open, and the GUI's completion names the current element and the current scene, so the window neither asks
+/// for a parameter nor fills the current sound element; a target the reference names is kept.
+#[test]
+fn the_main_menus_edit_sound_and_import_sound_are_completed_with_the_current_element_and_scene() {
+    let h = fixture();
+    let sound = ok(&h, "doc.object.resolve", json!({ "refs": [SOUND] }))["items"][0]["id"].as_str().unwrap().to_owned();
+    let scene = ok(&h, "app.state.get", json!({}))["scene"]["id"].as_str().unwrap().to_owned();
+    ok(&h, "app.context.set", json!({ "elementId": SOUND, "frame": 1 }));
+    let completed = |command: &str, params: Value| match h
+        .complete_reference(command, params.as_object().cloned().unwrap())
+        .unwrap()
+    {
+        tt_executor::host::KeyResolution::Command { params, enabled, dialog, .. } => (params, enabled, dialog),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(completed("sound.editor.open", json!({})), (json!({ "elementId": sound }), true, false));
+    // The file is still to be chosen: the window's Import Sound flow asks for it with the file chooser.
+    assert_eq!(completed("sound.import", json!({})), (json!({ "sceneId": scene }), true, true));
+    assert_eq!(completed("sound.editor.open", json!({ "elementId": MUSIC })).0, json!({ "elementId": MUSIC }));
+    assert_eq!(completed("sound.import", json!({ "elementId": SOUND })).0, json!({ "elementId": SOUND }));
+}
