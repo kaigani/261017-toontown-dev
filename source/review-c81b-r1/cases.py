@@ -42,9 +42,11 @@ async def run(t,n):
             reach(t,'soundEditor.ok');before=await position(t);t.click('soundEditor.ok')
             t.check('OK one history step',await position(t)==before+1)
         else:
-            layout=await c('workspace.layout.get',{})
-            t.rec('layout',layout)
-            t.rec('remaining','160 px and 150 percent not exercised in this run.')
+            layout={'centralPanel':'cameraView','corners':'sides','docks':{'right':[{'tabs':['soundEditor','properties'],'current':'soundEditor','size':160}]},'floating':[],'toolPalettes':[{'id':'soundTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':['playStop']},'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}}}
+            await c('workspace.layout.set',{'layout':layout});await asyncio.sleep(.6)
+            t.rec('narrowControls',t.tree('soundEditor'))
+            await shot(t,'editor-narrow')
+            t.rec('remaining','Properties and palette at 160 px, and 150 percent matrix not fully exercised.')
     elif n==9:
         await editor(t)
         await c('sound.placement.move',{'placementId':t.ids['p'],'startFrame':4,'onOverlap':'clamp'})
