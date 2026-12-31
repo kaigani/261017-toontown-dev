@@ -265,6 +265,15 @@ fn every_path_into_the_font_list_waits_at_most_the_bound_or_not_at_all() {
         }
     }
     assert!(seen.contains(&json!({"waiting": true})) && seen.contains(&json!({"waiting": false})), "{seen:?}");
+    // Ruling G-70 item 3: the notice reaches every engine of the process, also one that made no call. The pure-query
+    // test of `c42b_r1_review` subscribed while the list was still being read and got it from another test's wait (run
+    // 52875910717, macOS); it now waits for the list first, and once the list is read nothing is told (below).
+    let other = fixture();
+    let bystander = other.subscribe();
+    let env = run(&h, "render.frame.run", json!({"scale": 0.1}));
+    assert_eq!(reason(&env).as_deref(), Some("fontsLoading"), "{env:?}");
+    let told: Vec<String> = bystander.try_iter().map(|e| e.name).collect();
+    assert!(told.iter().any(|n| n == "shell.fontsLoading"), "another engine's wait is told to this one: {told:?}");
     // Released: the list is read and every refused call succeeds on retry.
     let after = h.subscribe();
     tt_vector::fonts::release_scan();
@@ -286,5 +295,11 @@ fn every_path_into_the_font_list_waits_at_most_the_bound_or_not_at_all() {
             .is_ok_and(|e| e.name == "shell.fontsLoading" && e.payload == json!({"waiting": false}));
     }
     assert!(ready, "no shell.fontsLoading {{waiting: false}} within 30 s of the release");
+    // Once the list is read, a call that lays out text tells no engine.
+    let bystander = other.subscribe();
+    let env = run(&h, "render.frame.run", json!({"scale": 0.1}));
+    assert!(env.error.is_none(), "{env:?}");
+    let told: Vec<String> = bystander.try_iter().map(|e| e.name).collect();
+    assert!(told.is_empty(), "the list is read: nothing is told: {told:?}");
     println!("{}", report.join("\n"));
 }

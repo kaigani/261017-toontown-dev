@@ -1,0 +1,333 @@
+{
+ "ci-macos-e8e9f449": {
+  "platform": "macos",
+  "rows": 320,
+  "passed": 290,
+  "failed": [
+   {
+    "name": "Particle page, ten presets of rain, Properties alone in its column at 100 percent",
+    "error": "waited for the rain button to be pressed",
+    "problems": []
+   },
+   {
+    "name": "Particle page, ten presets of snow, Properties alone in its column at 100 percent",
+    "error": "waited for the snow button to be pressed",
+    "problems": []
+   },
+   {
+    "name": "Particle page, ten presets of hail, Properties alone in its column at 100 percent",
+    "error": "waited for the hail button to be pressed",
+    "problems": []
+   },
+   {
+    "name": "Particle page, ten presets of fog, Properties alone in its column at 100 percent",
+    "error": "waited for the fog button to be pressed",
+    "problems": []
+   },
+   {
+    "name": "Particle page, ten presets of cloud, Properties alone in its column at 100 percent",
+    "error": "waited for the cloud button to be pressed",
+    "problems": []
+   },
+   {
+    "name": "Particle page, ten presets of eruption, Properties alone in its column at 100 percent",
+    "error": "waited for the eruption button to be pressed",
+    "problems": []
+   },
+   {
+    "name": "Particle page, ten presets of shatter, Properties alone in its column at 100 percent",
+    "error": "waited for the shatter button to be pressed",
+    "problems": []
+   },
+   {
+    "name": "Particle page, ten presets of magic, Properties alone in its column at 100 percent",
+    "error": "waited for the magic button to be pressed",
+    "problems": []
+   },
+   {
+    "name": "Particle page, ten presets of explosion, Properties alone in its column at 100 percent",
+    "error": "waited for the explosion button to be pressed",
+    "problems": []
+   },
+   {
+    "name": "Particle page, ten presets of splash, Properties alone in its column at 100 percent",
+    "error": "waited for the splash button to be pressed",
+    "problems": []
+   },
+   {
+    "name": "Particle page, ten presets of fire, Properties alone in its column at 100 percent",
+    "error": "waited for the fire button to be pressed",
+    "problems": []
+   },
+   {
+    "name": "Particle page, ten presets of celestial, Properties alone in its column at 100 percent",
+    "error": "waited for the celestial button to be pressed",
+    "problems": []
+   },
+   {
+    "name": "Effect preview, a kept frame, docked at 150 percent",
+    "error": null,
+    "problems": [
+     "effectPreview.picture: outside, 531 325 834 425 (left top right bottom) in 523 325 853 408 (left top right bottom)"
+    ]
+   },
+   {
+    "name": "Effect preview, rendering, docked at 150 percent",
+    "error": null,
+    "problems": [
+     "effectPreview.picture: outside, 531 320 834 421 (left top right bottom) in 523 320 853 402 (left top right bottom)"
+    ]
+   },
+   {
+    "name": "Effect preview, a kept frame, 330 wide at 150 percent",
+    "error": null,
+    "problems": [
+     "effectPreview.picture: outside, 531 325 834 425 (left top right bottom) in 523 325 853 408 (left top right bottom)"
+    ]
+   },
+   {
+    "name": "Effect preview, rendering, 330 wide at 150 percent",
+    "error": null,
+    "problems": [
+     "effectPreview.picture: outside, 531 320 834 421 (left top right bottom) in 523 320 853 402 (left top right bottom)"
+    ]
+   },
+   {
+    "name": "Effect preview, a kept frame, 160 wide at 150 percent",
+    "error": null,
+    "problems": [
+     "effectPreview.picture: outside, 531 325 664 426 (left top right bottom) in 523 325 683 408 (left top right bottom)"
+    ]
+   },
+   {
+    "name": "Effect preview, rendering, 160 wide at 150 percent",
+    "error": null,
+    "problems": [
+     "effectPreview.picture: outside, 531 320 664 421 (left top right bottom) in 523 320 683 402 (left top right bottom)"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of rain, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.rain: ten, 5 of the first 10 presets show with its heading at the top, in a view 142 high, the window 853 x 428"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of snow, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.snow: ten, 5 of the first 10 presets show with its heading at the top, in a view 142 high, the window 853 x 428"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of hail, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.hail: ten, 5 of the first 10 presets show with its heading at the top, in a view 142 high, the window 853 x 428"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of fog, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.fog: ten, 5 of the first 10 presets show with its heading at the top, in a view 142 high, the window 853 x 428"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of cloud, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.cloud: ten, 5 of the first 10 presets show with its heading at the top, in a view 142 high, the window 853 x 428"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of eruption, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.eruption: ten, 5 of the first 10 presets show with its heading at the top, in a view 142 high, the window 853 x 428"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of shatter, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.shatter: ten, 5 of the first 9 presets show with its heading at the top, in a view 142 high, the window 853 x 428"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of magic, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.magic: ten, 5 of the first 10 presets show with its heading at the top, in a view 142 high, the window 853 x 428"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of explosion, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.explosion: ten, 5 of the first 9 presets show with its heading at the top, in a view 142 high, the window 853 x 428"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of splash, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.splash: ten, 5 of the first 9 presets show with its heading at the top, in a view 142 high, the window 853 x 428"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of fire, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.fire: ten, 5 of the first 9 presets show with its heading at the top, in a view 142 high, the window 853 x 428"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of celestial, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.celestial: ten, 5 of the first 9 presets show with its heading at the top, in a view 142 high, the window 853 x 428"
+    ]
+   }
+  ],
+  "viewRow": null
+ },
+ "windows-1280x640-before-layout-fix": {
+  "platform": "windows",
+  "rows": 321,
+  "passed": 305,
+  "failed": [
+   {
+    "name": "Effect preview, a kept frame, docked at 150 percent",
+    "error": null,
+    "problems": [
+     "effectPreview.picture: outside, 531 324 835 422 (left top right bottom) in 523 324 853 404 (left top right bottom)"
+    ]
+   },
+   {
+    "name": "Effect preview, a kept frame, 330 wide at 150 percent",
+    "error": null,
+    "problems": [
+     "effectPreview.picture: outside, 531 324 835 422 (left top right bottom) in 523 324 853 404 (left top right bottom)"
+    ]
+   },
+   {
+    "name": "Effect preview, rendering, 330 wide at 150 percent",
+    "error": null,
+    "problems": [
+     "effectPreview.picture: outside, 531 320 835 418 (left top right bottom) in 523 320 853 399 (left top right bottom)"
+    ]
+   },
+   {
+    "name": "Effect preview, a kept frame, 160 wide at 150 percent",
+    "error": null,
+    "problems": [
+     "effectPreview.picture: outside, 531 324 665 422 (left top right bottom) in 523 324 683 404 (left top right bottom)"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of rain, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.rain: ten, 5 of the first 10 presets show with its heading at the top, in a view 136 high, the window 853 x 427"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of snow, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.snow: ten, 5 of the first 10 presets show with its heading at the top, in a view 136 high, the window 853 x 427"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of hail, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.hail: ten, 5 of the first 10 presets show with its heading at the top, in a view 136 high, the window 853 x 427"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of fog, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.fog: ten, 5 of the first 10 presets show with its heading at the top, in a view 136 high, the window 853 x 427"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of cloud, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.cloud: ten, 5 of the first 10 presets show with its heading at the top, in a view 136 high, the window 853 x 427"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of eruption, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.eruption: ten, 5 of the first 10 presets show with its heading at the top, in a view 136 high, the window 853 x 427"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of shatter, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.shatter: ten, 5 of the first 9 presets show with its heading at the top, in a view 136 high, the window 853 x 427"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of magic, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.magic: ten, 5 of the first 10 presets show with its heading at the top, in a view 136 high, the window 853 x 427"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of explosion, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.explosion: ten, 5 of the first 9 presets show with its heading at the top, in a view 136 high, the window 853 x 427"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of splash, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.splash: ten, 5 of the first 9 presets show with its heading at the top, in a view 136 high, the window 853 x 427"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of fire, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.fire: ten, 5 of the first 9 presets show with its heading at the top, in a view 136 high, the window 853 x 427"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of celestial, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.celestial: ten, 5 of the first 9 presets show with its heading at the top, in a view 136 high, the window 853 x 427"
+    ]
+   }
+  ],
+  "viewRow": {
+   "controls": 1,
+   "problems": [],
+   "name": "The main window at 1280 x 640",
+   "ok": true
+  }
+ },
+ "windows-1280x640-after": {
+  "platform": "windows",
+  "rows": 321,
+  "passed": 321,
+  "failed": [],
+  "viewRow": {
+   "controls": 1,
+   "problems": [],
+   "name": "The main window's view at 1280 x 640",
+   "ok": true
+  }
+ }
+}

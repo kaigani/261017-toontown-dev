@@ -241,13 +241,33 @@ export function tenInView(
   view.scrollTop = was;
   if (ten.length >= Math.min(10, buttons.length) && inside === ten.length && ten.length > 0) return [];
   const where = at === 'top' ? 'with the page at its top' : 'with its heading at the top';
+  // What the layout gave, so that a failure on a runner says why (ruling G-70 item 4).
+  const tops = ten.map((el) => Math.round(el.getBoundingClientRect().top));
+  const rowsOf = new Set(tops).size;
+  const first = ten[0]?.getBoundingClientRect();
+  const picture = ten[0]?.querySelector('img, .preset-blank');
+  const gave = `${String(rowsOf)} rows, a button ${String(Math.round(first?.height ?? 0))} high, the heading ${String(Math.round(heading.getBoundingClientRect().height))}, pictures ${picture ? getComputedStyle(picture).width : 'none'} wide, the panel ${String(Math.round(view.clientHeight))} high`;
   return [
     {
       id: name,
       rule: 'ten',
-      detail: `${String(inside)} of the first ${String(ten.length)} presets show ${where}, in a view ${String(Math.round(c.bottom - c.top))} high, the window ${String(window.innerWidth)} x ${String(window.innerHeight)}`,
+      detail: `${String(inside)} of the first ${String(ten.length)} presets show ${where}, in a view ${String(Math.round(c.bottom - c.top))} high and ${String(Math.round(c.right - c.left))} wide, the window ${String(window.innerWidth)} x ${String(window.innerHeight)}; ${gave}`,
     },
   ];
+}
+
+/** The main window's view as the layout check's rows need it (rulings G-69 item 4, G-70 item 4): `height` high, which
+ *  is judged; the width it was given is said, not judged. */
+export function mainViewProblems(given: { width: number; height: number }, height: number): LayoutProblem[] {
+  return given.height === height
+    ? []
+    : [
+        {
+          id: 'main',
+          rule: 'size',
+          detail: `${String(given.width)} x ${String(given.height)}, not ${String(height)} high`,
+        },
+      ];
 }
 
 /** The boxes to tick whose own words do not start beside them (ruling G-47 item 11). */

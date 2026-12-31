@@ -1,0 +1,144 @@
+{
+ "ci-macos-06d6a081": {
+  "platform": "macos",
+  "rows": 321,
+  "passed": 308,
+  "failed": [
+   {
+    "name": "The main window's view at 1280 x 640",
+    "error": null,
+    "problems": [
+     "main: size, 1024 x 640"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of rain, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.rain: ten, 5 of the first 10 presets show with its heading at the top, in a view 141 high, the window 682 x 426"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of snow, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.snow: ten, 5 of the first 10 presets show with its heading at the top, in a view 141 high, the window 682 x 426"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of hail, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.hail: ten, 5 of the first 10 presets show with its heading at the top, in a view 141 high, the window 682 x 426"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of fog, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.fog: ten, 5 of the first 10 presets show with its heading at the top, in a view 141 high, the window 682 x 426"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of cloud, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.cloud: ten, 5 of the first 10 presets show with its heading at the top, in a view 141 high, the window 682 x 426"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of eruption, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.eruption: ten, 5 of the first 10 presets show with its heading at the top, in a view 141 high, the window 682 x 426"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of shatter, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.shatter: ten, 5 of the first 9 presets show with its heading at the top, in a view 141 high, the window 682 x 426"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of magic, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.magic: ten, 5 of the first 10 presets show with its heading at the top, in a view 141 high, the window 682 x 426"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of explosion, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.explosion: ten, 5 of the first 9 presets show with its heading at the top, in a view 141 high, the window 682 x 426"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of splash, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.splash: ten, 5 of the first 9 presets show with its heading at the top, in a view 141 high, the window 682 x 426"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of fire, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.fire: ten, 5 of the first 9 presets show with its heading at the top, in a view 141 high, the window 682 x 426"
+    ]
+   },
+   {
+    "name": "Particle page, ten presets of celestial, the Default workspace at 150 percent",
+    "error": null,
+    "problems": [
+     "properties.effect.presets.type.celestial: ten, 5 of the first 9 presets show with its heading at the top, in a view 141 high, the window 682 x 426"
+    ]
+   }
+  ],
+  "viewRow": {
+   "controls": 1,
+   "problems": [
+    {
+     "id": "main",
+     "rule": "size",
+     "detail": "1024 x 640"
+    }
+   ],
+   "name": "The main window's view at 1280 x 640",
+   "ok": false
+  }
+ },
+ "windows-1024x640-size-query-only": {
+  "platform": "windows",
+  "rows": 321,
+  "passed": 321,
+  "failed": [],
+  "viewRow": {
+   "controls": 1,
+   "problems": [],
+   "view": {
+    "width": 1024,
+    "height": 640
+   },
+   "name": "The main window's view, 640 high",
+   "ok": true
+  }
+ },
+ "windows-1024x640-window-height-query-only": {
+  "platform": "windows",
+  "rows": 321,
+  "passed": 321,
+  "failed": [],
+  "viewRow": {
+   "controls": 1,
+   "problems": [],
+   "view": {
+    "width": 1024,
+    "height": 640
+   },
+   "name": "The main window's view, 640 high",
+   "ok": true
+  }
+ }
+}

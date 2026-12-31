@@ -52,8 +52,8 @@ export interface BenchApi {
   /** The colour editor window's answer, left for the main window (`put`) and read by it (`get`). */
   layoutCheckPut(answer: unknown): Promise<void>;
   layoutCheckGet(): Promise<unknown>;
-  /** The main window's zoom; the editor's window at its least size. */
-  layoutCheckView(view: { zoom?: number; editor?: 'least' }): Promise<void>;
+  /** The main window's size (logical pixels) and zoom; the editor's window at its least size. */
+  layoutCheckView(view: { zoom?: number; editor?: 'least'; size?: readonly [number, number] }): Promise<void>;
 }
 
 /** What the audio output reports at one instant (`ExecutorHandle::sound_heard`), with the host's clock. */

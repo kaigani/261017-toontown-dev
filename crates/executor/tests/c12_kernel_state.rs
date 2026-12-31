@@ -135,25 +135,35 @@ fn the_application_context_follows_commands() {
 fn jobs_run_off_the_document_thread() {
     let h = fixture();
     let events = h.subscribe();
+    // The job runs until the test lets it go: what the document thread answers while a caller waits is judged by order,
+    // not by a clock (M7 ruling G-69 item 2). A Windows CI runner once took 1,916 ms for the answer below against a
+    // bound of 250 ms (run 52809834970), where a 300 ms job had been waited for; that figure alone cannot tell a
+    // blocked document thread from a stalled runner. Here a blocked thread could not answer before the job ends.
+    let (release, held) = std::sync::mpsc::channel::<()>();
     let started = h
         .jobs()
-        .submit("test.job", "user", |p| {
+        .submit("test.job", "user", move |p| {
             p.report(0.5, "half");
-            std::thread::sleep(Duration::from_millis(300));
+            let _ = held.recv_timeout(Duration::from_secs(60));
             Ok(json!({ "done": true }))
         })
         .unwrap();
     let waiter = {
         let h = h.clone();
         let id = started.clone();
-        std::thread::spawn(move || run(&h, "job.wait", json!({ "jobId": id, "timeoutMs": 10_000 })))
+        std::thread::spawn(move || run(&h, "job.wait", json!({ "jobId": id, "timeoutMs": 60_000 })))
     };
-    // While a caller waits, the document thread answers others at once.
+    // While a caller waits, the document thread answers others, and the job is still held when it does.
     std::thread::sleep(Duration::from_millis(30));
     let t = Instant::now();
     assert!(run(&h, "app.state.get", json!({})).is_ok());
-    crate::common::timing::record("c12_kernel_state.rs:154", t.elapsed(), Duration::from_millis(250));
-    assert!(t.elapsed() < Duration::from_millis(250), "the document thread is not blocked by job.wait");
+    // The receipt, with a bound for a slow runner: an answer, not a wait for the job (which is held for 60 s).
+    crate::common::timing::record("c12_kernel_state.rs:154", t.elapsed(), Duration::from_secs(10));
+    assert!(t.elapsed() < Duration::from_secs(10), "the document thread is not blocked by job.wait");
+    let jobs = ok(&h, "job.list", json!({}));
+    let state = jobs.as_array().and_then(|a| a.iter().find(|j| j["jobId"] == started)).map(|j| j["state"].clone());
+    assert_eq!(state, Some(json!("running")), "answered while the waited job still runs: {jobs}");
+    release.send(()).unwrap();
     let env = waiter.join().unwrap();
     assert!(env.is_ok(), "{:?}", env.error);
     assert_eq!(env.result.as_ref().unwrap()["state"], "succeeded");

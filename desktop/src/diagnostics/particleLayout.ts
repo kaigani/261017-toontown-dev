@@ -42,6 +42,31 @@ export async function presetsOf(type: string): Promise<{ heading: Element; butto
   });
 }
 
+/** The frame the row "a value refused" leaves the page at. */
+export const REFUSED_FRAME = 2;
+
+/** The rows whose page is given the kernel's answer with other facts, and the frames each moves the current frame to
+ *  (ruling G-70 item 5). Each row ends at a frame other than the one the row before left, so the page reads it: two
+ *  frame changes in a row that end where the page already is can be drawn as one with nothing to read (the macOS
+ *  runner, run 52899782744: 6 then 7 after a row that ended at 7, "waited for the page to be read"). */
+export const SUPPLIED_ROWS = [
+  { name: 'a type of a later version', frames: [6] },
+  { name: 'drawings for sprites', frames: [7] },
+] as const;
+
+/** The block's type pressed on the Element page of Properties. Every change of the arrangement rebuilds the dock
+ *  (`applyPlan`), and Properties mounts again on its first page; the command's answer can come before the rebuild (the
+ *  macOS runner, run 52809834970: the twelve rows of Properties alone in its column waited for the button), so a page
+ *  chosen at once can be the page of the panel about to go. The Element page is chosen again while the panel that is
+ *  there does not show it, as a person would after the panels moved. */
+export function typePressed(type: string): Promise<Element> {
+  return until(`the ${type} button to be pressed`, () => {
+    const tab = el('properties.page.element');
+    if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
+    return document.querySelector(`[data-tt-id="properties.effect.type.${type}"][aria-pressed="true"]`);
+  });
+}
+
 /** Ten presets of the block's type without scrolling (06 §3.7, ruling G-64 item 2). `top`: with the page as it opens;
  *  `heading`: once the page is scrolled to the type's heading, the group needs no more. */
 export async function tenPresets(type: string, at: 'top' | 'heading'): Promise<LayoutProblem[]> {
@@ -113,9 +138,7 @@ export async function particleLayoutRows(
           await t.row(`Particle page, ${type}${where}`, async () => {
             await t.run('app.context.set', { elementId: e.id, frame: 4 * i + 2 });
             await placed(`Block ${String(i + 1)} of`);
-            await until(`the ${type} button to be pressed`, () =>
-              document.querySelector(`[data-tt-id="properties.effect.type.${type}"][aria-pressed="true"]`),
-            );
+            await typePressed(type);
             return judged('properties.effect');
           });
       }
@@ -127,7 +150,7 @@ export async function particleLayoutRows(
         return judged('properties.effect');
       });
       await t.row(`Particle page, a value refused${where}`, async () => {
-        await t.run('app.context.set', { elementId: nature.id, frame: 2 });
+        await t.run('app.context.set', { elementId: nature.id, frame: REFUSED_FRAME });
         await until('the note to go', () => !el('properties.effect.note'));
         const field = await t.settled('properties.effect.areaWidth');
         if (!(field instanceof HTMLInputElement)) throw new Error('areaWidth is no field');
@@ -140,28 +163,28 @@ export async function particleLayoutRows(
       });
       // No command makes these two on their own: a type of a later version comes from a file, and drawings on the
       // Sprites row would change the other rows. The page is given the kernel's answer with the facts of each.
-      for (const [name, change] of [
+      for (const [{ name, frames }, change] of [
         [
-          'a type of a later version',
+          SUPPLIED_ROWS[0],
           (p: Record<string, unknown>) => ({
             ...p,
             known: false,
             block: { ...(p['block'] as object), type: 'aurora borealis' },
           }),
         ],
-        ['drawings for sprites', (p: Record<string, unknown>) => ({ ...p, drawings: 12 })],
+        [SUPPLIED_ROWS[1], (p: Record<string, unknown>) => ({ ...p, drawings: 12 })],
       ] as const)
         await t.row(`Particle page, ${name}${where}`, async () => {
           if (!original) throw new Error('this window has no page read');
+          const last = frames[frames.length - 1];
           let given = false;
           engine.effectPage = async (request) => {
             const page = change((await original(request)) as Record<string, unknown>);
-            given = true;
+            if (request.frame === last) given = true;
             return page;
           };
           try {
-            await t.run('app.context.set', { elementId: nature.id, frame: 6 });
-            await t.run('app.context.set', { elementId: nature.id, frame: 7 });
+            for (const frame of frames) await t.run('app.context.set', { elementId: nature.id, frame });
             await until('the page to be read', () => given);
             return await judged('properties.effect');
           } finally {
@@ -189,9 +212,7 @@ export async function particleLayoutRows(
       for (const [i, type] of e.types.entries())
         await t.row(`Particle page, ten presets of ${type}, ${layout}${at}`, async () => {
           await t.run('app.context.set', { elementId: e.id, frame: 4 * i + 2 });
-          await until(`the ${type} button to be pressed`, () =>
-            document.querySelector(`[data-tt-id="properties.effect.type.${type}"][aria-pressed="true"]`),
-          );
+          await typePressed(type);
           await t.settled('properties.effect');
           const problems = await tenPresets(type, mode);
           return { controls: Math.min(10, (await presetsOf(type)).buttons.length), problems };

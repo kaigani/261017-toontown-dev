@@ -338,6 +338,11 @@ select:focus-visible {
   overflow: auto;
   box-sizing: border-box;
 }
+/* The presets ask how high the panel's view is (below). The panel alone: the Cells page within it has no height of its
+   own to be measured by. */
+.properties-panel {
+  container: properties-view / size;
+}
 
 .history-panel {
   padding: 12px 16px;
@@ -736,7 +741,8 @@ select:focus-visible {
   grid-column: 3;
 }
 /* The Effect preview panel (06 §5.2; M7 design note 7 §8): the controls wrap, each label whole beside or above its
-   control; the picture has the rest, as large as it is at most. */
+   control; the picture has the rest, as large as it is at most. The panel is the size its dock gives it (its height
+   is the picture area's bound below). */
 .effect-preview {
   display: flex;
   flex-direction: column;
@@ -746,6 +752,7 @@ select:focus-visible {
   padding: 6px 8px;
   gap: 6px;
   overflow: auto;
+  container-type: size;
 }
 .effect-preview-controls {
   display: flex;
@@ -789,11 +796,13 @@ select:focus-visible {
   width: 60px;
   min-width: 40px;
 }
+/* At least 120 px when the controls leave less, by scrolling, and never taller than the panel, so that once scrolled
+   to, the picture and its caption show whole in a short panel too (ruling G-69 item 4: 83 px at 150 percent). */
 .effect-preview-area {
   display: flex;
   flex: 1 1 120px;
   flex-direction: column;
-  min-height: 120px;
+  min-height: min(120px, 100cqh);
 }
 .effect-preview-picture {
   display: grid;
@@ -885,6 +894,30 @@ select:focus-visible {
   text-align: center;
   font-size: 11px;
   line-height: 13px;
+}
+/* A short view of Properties (a low window, or 150 percent: 136 px in a window 640 high, ruling G-69 item 4): a name
+   takes one line and the pictures are smaller, so that ten presets of a type still show under their heading. The
+   window's own height says so too (ruling G-70 item 4: the macOS runner's Properties, 141 px in a view 426 high, kept
+   the large presets): Properties shares the right column, so a view under 520 px leaves it under 180. */
+@container properties-view (max-height: 200px) {
+  .preset-button > img,
+  .preset-blank {
+    max-width: 36px;
+  }
+  .preset-name {
+    -webkit-line-clamp: 1;
+    min-height: 13px;
+  }
+}
+@media (max-height: 519px) {
+  .preset-button > img,
+  .preset-blank {
+    max-width: 36px;
+  }
+  .preset-name {
+    -webkit-line-clamp: 1;
+    min-height: 13px;
+  }
 }
 .effect-keys {
   display: flex;
