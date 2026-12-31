@@ -334,7 +334,10 @@ export function TimelinePanel() {
   const visibleKey = visible.map((r) => r.elementId).join('|');
   // M8 C8.1b: the waveforms of the sound clips in view (07 §6.1), while Waveform Display is on.
   const clips = useMemo(() => visible.flatMap((r) => r.clips ?? []), [visible]);
-  const waveforms = useWaveforms(engine, clips);
+  // Per pixel column at the zoom (07 lines 231-233; C81B-R1S-03): a frame's pixels, read again when the zoom changes.
+  const waveZoom = LAYOUT.zoomLevels[Math.min(position.zoomLevel, maxZoom())];
+  const wavePx = (waveZoom?.cellWidth ?? 16) / Math.max(1, waveZoom?.framesPerCell ?? 1);
+  const waveforms = useWaveforms(engine, clips, true, wavePx);
   useEffect(() => {
     if (!open || visible.length === 0) return;
     const ids = visible.filter((r) => CELL_BASED.has(r.type)).map((r) => r.elementId);

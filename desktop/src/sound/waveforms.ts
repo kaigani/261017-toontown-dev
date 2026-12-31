@@ -1,8 +1,10 @@
 // The waveforms the Timeline and the Exposure Sheet draw in a sound clip (07 §6.1, §7.1; M8 C8.1b, design note 1 §7):
-// the kernel's per-frame summary of each placement's mix (`sound.waveform.get`, min and max of the frame's samples after
-// the placement's gain), read once a clip is shown and again when it changes: its span or file (the rows' answer), or a
-// `sound.element.changed` naming it (its in-point, envelope or volume), an undo or redo, a project opened. The bar is
-// drawn solid while a read is out, when a read fails, and when Waveform Display is off (`sound.waveforms.set`, 07 §8).
+// the kernel's summary of each placement's mix (`sound.waveform.get`, min and max of the samples after the placement's
+// gain), per pixel column where a frame is wider than a pixel (07 lines 231-233: `bucketsPerFrame` from the zoom, up to
+// the kernel's 32; C81B-R1S-03), read once a clip is shown and again when it changes: the zoom's buckets, its span or
+// file (the rows' answer), or a `sound.element.changed` naming it (its in-point, envelope or volume), an undo or redo, a
+// project opened. The bar is drawn solid while a read is out, when a read fails, and when Waveform Display is off
+// (`sound.waveforms.set`, 07 §8).
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { EngineApi } from '../ipc';
@@ -11,6 +13,8 @@ import type { EngineApi } from '../ipc';
  *  gain takes it past full scale (the kernel reads before the limiter, SI-286); drawings clamp it. */
 export interface WaveFrame {
   readonly frame: number;
+  /** The bucket within the frame (0-based) when the frame was read in several (`bucketsPerFrame` above 1). */
+  readonly bucket?: number;
   readonly min: number;
   readonly max: number;
 }
@@ -42,7 +46,12 @@ export function parseWaveform(v: unknown): WaveFrame[] | null {
     if (typeof f !== 'object' || f === null) return null;
     const r = f as Record<string, unknown>;
     if (!num(r['frame']) || !num(r['min']) || !num(r['max'])) return null;
-    out.push({ frame: r['frame'], min: r['min'], max: r['max'] });
+    const bucket = r['bucket'];
+    out.push(
+      num(bucket)
+        ? { frame: r['frame'], bucket, min: r['min'], max: r['max'] }
+        : { frame: r['frame'], min: r['min'], max: r['max'] },
+    );
   }
   return out;
 }
@@ -50,8 +59,22 @@ export function parseWaveform(v: unknown): WaveFrame[] | null {
 /** Whether a waveform's peak passes full scale (07 §9.5: the editor's clip indicator). */
 export const clips = (frames: readonly WaveFrame[]): boolean => frames.some((f) => f.max > 1 || f.min < -1);
 
-/** What a clip's waveform is read again on. */
-export const clipKey = (c: WaveClip): string => `${c.clipId}|${c.from}|${c.to}|${c.file}|${c.rev ?? ''}`;
+/** What a clip's waveform is read again on (with its buckets a frame, `perFrame`). */
+export const clipKey = (c: WaveClip, perFrame = 1): string =>
+  `${c.clipId}|${c.from}|${c.to}|${c.file}|${c.rev ?? ''}|${perFrame}`;
+
+/** The most records one `sound.waveform.get` answers (SI-286). */
+export const MAX_RECORDS = 100_000;
+/** The kernel's most buckets a frame. */
+export const MAX_PER_FRAME = 32;
+
+/** A clip's buckets a frame at `pxPerFrame` pixels a frame: one a pixel column (07 lines 231-233), at least one (a
+ *  column of several frames draws each at its column, so their union), at most the kernel's 32, and few enough that the
+ *  clip's frames fit one answer. */
+export function bucketsPerFrame(pxPerFrame: number, frames: number): number {
+  const fit = Math.floor(MAX_RECORDS / Math.max(1, frames));
+  return Math.max(1, Math.min(MAX_PER_FRAME, Math.round(pxPerFrame), fit));
+}
 
 /** The events after which every shown waveform is read again. */
 const ALL = new Set(['doc.undone', 'doc.redone', 'project.opened', 'project.closed']);
@@ -61,7 +84,12 @@ const ALL = new Set(['doc.undone', 'doc.redone', 'project.opened', 'project.clos
  *  `sound.settings.get` and followed by the view notice's `soundWaveforms` (`shell.timelineView`, sent when it changes;
  *  `sound.waveforms.set` and `timeline.soundWaveforms.set` are one state); until the read answers it is taken as on, its
  *  default. The sound element editor's panels always show theirs (07 §9.2). */
-export function useWaveforms(engine: EngineApi, clips: readonly WaveClip[], switchable = true): Waveforms {
+export function useWaveforms(
+  engine: EngineApi,
+  clips: readonly WaveClip[],
+  switchable = true,
+  pxPerFrame = 1,
+): Waveforms {
   const [switchOn, setEnabled] = useState(true);
   const enabled = !switchable || switchOn;
   // Every answer kept, by clip id with the key it was read for; what is returned is the shown clips' current ones.
@@ -71,7 +99,7 @@ export function useWaveforms(engine: EngineApi, clips: readonly WaveClip[], swit
   // The key each clip was last asked for (one read a clip and key), and the clips an event made stale.
   const asked = useRef(new Map<string, string>());
   const [stale, setStale] = useState(0);
-  const keys = clips.map(clipKey).join('\n');
+  const keys = clips.map((c) => clipKey(c, bucketsPerFrame(pxPerFrame, c.to - c.from + 1))).join('\n');
 
   useEffect(() => {
     let off: (() => void) | null = null;
@@ -128,8 +156,9 @@ export function useWaveforms(engine: EngineApi, clips: readonly WaveClip[], swit
       const id = key.slice(0, key.indexOf('|'));
       if (asked.current.get(id) === key) continue;
       asked.current.set(id, key);
+      const per = Number(key.slice(key.lastIndexOf('|') + 1));
       void engine
-        .run('sound.waveform.get', { placementId: id })
+        .run('sound.waveform.get', per > 1 ? { placementId: id, bucketsPerFrame: per } : { placementId: id })
         .done.then((env) => {
           // A newer read for this clip: the answer is dropped.
           if (asked.current.get(id) !== key) return;
@@ -159,7 +188,8 @@ export function useWaveforms(engine: EngineApi, clips: readonly WaveClip[], swit
 }
 
 /** Draws a clip's waveform over its bar: each frame in view a vertical span from its lowest to its highest sample,
- *  about the bar's middle. `x` is a frame's left edge, `cw` a frame's width; frames the waveform lacks are left solid. */
+ *  about the bar's middle, or each of its buckets in its own column when it was read in several (C81B-R1S-03). `x` is a
+ *  frame's left edge, `cw` a frame's width; frames the waveform lacks are left solid. */
 export function drawWave(
   ctx: {
     fillStyle: string | CanvasGradient | CanvasPattern;
@@ -176,13 +206,16 @@ export function drawWave(
 ): void {
   const mid = top + height / 2;
   const half = height / 2;
+  const per = frames.reduce((n, f) => Math.max(n, (f.bucket ?? 0) + 1), 1);
+  const bw = cw / per;
   ctx.fillStyle = colour;
   for (const f of frames) {
     if (f.frame < first || f.frame > last) continue;
     const y0 = mid - clamp(f.max) * half;
     const y1 = mid - clamp(f.min) * half;
-    // At least a line, so a silent frame shows as the middle line.
-    ctx.fillRect(x(f.frame), y0, Math.max(1, cw - (cw > 3 ? 1 : 0)), Math.max(1, y1 - y0));
+    // At least a line, so a silent frame shows as the middle line; a frame in one span keeps a gap before the next.
+    const w = per > 1 ? Math.max(1, bw) : Math.max(1, cw - (cw > 3 ? 1 : 0));
+    ctx.fillRect(x(f.frame) + (f.bucket ?? 0) * bw, y0, w, Math.max(1, y1 - y0));
   }
 }
 
@@ -234,8 +267,9 @@ export interface AssetWave {
   readonly frames: readonly WaveFrame[];
 }
 
-/** The most buckets read for the current-sound panel (about 8,000 pixels at two a bucket; the panel is not scrolled). */
-export const MAX_BUCKETS = 4000;
+/** The most buckets read for the current-sound panel: the kernel's most records an answer (the panel scrolls,
+ *  C81B-R1S-02, so a source's later seconds are drawn too: at zoom 100 about 156 s of it). */
+export const MAX_BUCKETS = MAX_RECORDS;
 
 /** The bucket of a zoom: about two pixels (at least 1 ms, the kernel's least). */
 export const bucketOf = (pxPerSecond: number): number => Math.max(0.001, 2 / Math.max(1e-6, pxPerSecond));

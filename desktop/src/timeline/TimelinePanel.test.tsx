@@ -1132,8 +1132,9 @@ describe("the sound clips' waveforms", () => {
     const h = await timeline({}, () => [SND, BOB]);
     h.handlers['sound.waveform.get'] = () =>
       ok({ fps: 24, startFrame: 1, endFrame: 8, frames: [{ frame: 1, min: -0.5, max: 0.5, rms: 0.2 }] });
+    // Zoom level 6: 16 pixels a frame, a bucket a pixel column (C81B-R1S-03).
     await waitFor(() => {
-      expect(reads(h)).toEqual([{ placementId: 'pl_1' }]);
+      expect(reads(h)).toEqual([{ placementId: 'pl_1', bucketsPerFrame: 16 }]);
     });
     act(() => {
       h.event('sound.element.changed', { elementId: 'el_snd', placementIds: ['pl_1'] });
@@ -1154,6 +1155,36 @@ describe("the sound clips' waveforms", () => {
     });
     await quiet(h);
     expect(reads(h)).toHaveLength(2);
+  });
+
+  it('reads a bucket a pixel column, again when the zoom changes (07 lines 231-233; C81B-R1S-03)', async () => {
+    const h = await timeline({}, () => [SND, BOB]);
+    h.handlers['sound.waveform.get'] = () => ok({ fps: 24, startFrame: 1, endFrame: 8, frames: [] });
+    await waitFor(() => {
+      expect(reads(h)).toEqual([{ placementId: 'pl_1', bucketsPerFrame: 16 }]);
+    });
+    const zoomTo = (zoomLevel: number) => {
+      act(() => {
+        h.event('shell.timelineView', {
+          sceneId: 'sc_1',
+          view: { zoomLevel, firstFrame: 1, lastFrame: 40 },
+          soundWaveforms: true,
+        });
+      });
+    };
+    // 48 pixels a frame: the kernel's most, 32; 6 pixels: 6; 2 pixels a cell of 5 frames: one a frame.
+    zoomTo(9);
+    await waitFor(() => {
+      expect(reads(h).at(-1)).toEqual({ placementId: 'pl_1', bucketsPerFrame: 32 });
+    });
+    zoomTo(3);
+    await waitFor(() => {
+      expect(reads(h).at(-1)).toEqual({ placementId: 'pl_1', bucketsPerFrame: 6 });
+    });
+    zoomTo(1);
+    await waitFor(() => {
+      expect(reads(h).at(-1)).toEqual({ placementId: 'pl_1' });
+    });
   });
 
   it('reads none when Waveform Display was saved off, and reads once it is turned on', async () => {

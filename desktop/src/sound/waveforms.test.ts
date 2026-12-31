@@ -2,7 +2,15 @@
 // from its lowest to its highest sample about the bar's middle.
 import { describe, expect, it } from 'vitest';
 
-import { clipKey, clips, drawWave, drawWaveAcross, frameAt, parseWaveform } from './waveforms';
+import {
+  bucketsPerFrame,
+  clipKey,
+  clips,
+  drawWave,
+  drawWaveAcross,
+  frameAt,
+  parseWaveform,
+} from './waveforms';
 
 describe('the waveform answer', () => {
   it('keeps each frame with its lowest and highest sample, a peak past full scale too (the clip indicator)', () => {
@@ -40,6 +48,32 @@ describe('the waveform answer', () => {
     expect(clipKey(c)).not.toBe(clipKey({ ...c, to: 9 }));
     expect(clipKey(c)).not.toBe(clipKey({ ...c, file: 'b.wav' }));
     expect(clipKey(c).startsWith('pl_1|')).toBe(true);
+    // And when the zoom's buckets a frame change (C81B-R1S-03).
+    expect(clipKey(c, 16)).not.toBe(clipKey(c, 8));
+  });
+
+  it('keeps the bucket within the frame of an answer read in several a frame', () => {
+    expect(
+      parseWaveform({
+        frames: [
+          { frame: 1, bucket: 0, min: 0, max: 0 },
+          { frame: 1, bucket: 1, min: -0.9, max: 0.9 },
+        ],
+      }),
+    ).toEqual([
+      { frame: 1, bucket: 0, min: 0, max: 0 },
+      { frame: 1, bucket: 1, min: -0.9, max: 0.9 },
+    ]);
+  });
+
+  it('asks a bucket a pixel column: at least one, at most 32, and few enough for one answer (C81B-R1S-03)', () => {
+    expect(bucketsPerFrame(16, 8)).toBe(16);
+    expect(bucketsPerFrame(48, 8)).toBe(32);
+    expect(bucketsPerFrame(0.2, 8)).toBe(1);
+    expect(bucketsPerFrame(6, 8)).toBe(6);
+    // 10,000 frames at 16 pixels: 160,000 records; 10 a frame fit the kernel's 100,000.
+    expect(bucketsPerFrame(16, 10_000)).toBe(10);
+    expect(bucketsPerFrame(16, 1_000_000)).toBe(1);
   });
 });
 
@@ -71,6 +105,20 @@ describe('the drawn waveform', () => {
       // From +0.25 (y 7.5) down to -1 (y 20).
       [120, 7.5, 9, 12.5, '#000'],
     ]);
+  });
+
+  it('draws each bucket of a frame read in several in its own column: an impulse paints one column (C81B-R1S-03)', () => {
+    const { ctx, rects } = recorder();
+    // Frame 2 at 16 pixels, read in 16 buckets: silence except bucket 5.
+    const frames = Array.from({ length: 16 }, (_, k) =>
+      k === 5 ? { frame: 2, bucket: k, min: -1, max: 1 } : { frame: 2, bucket: k, min: 0, max: 0 },
+    );
+    drawWave(ctx, frames, 1, 4, (f) => (f - 1) * 16, 16, 0, 20, '#000');
+    expect(rects).toHaveLength(16);
+    const tall = rects.filter((r) => r[3] > 1);
+    expect(tall).toEqual([[16 + 5, 0, 1, 20, '#000']]);
+    // Every column one pixel wide, side by side across the frame.
+    expect(rects.map((r) => r[0])).toEqual(Array.from({ length: 16 }, (_, k) => 16 + k));
   });
 
   it('turned for the Exposure Sheet: a cell spans the frame across the band, from its lowest to its highest sample', () => {

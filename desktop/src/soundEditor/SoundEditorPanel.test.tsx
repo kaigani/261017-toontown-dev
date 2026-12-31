@@ -209,7 +209,8 @@ describe("the sound element editor's waveforms", () => {
     );
     const placementReads = () => sent(h, 'sound.waveform.get').filter((p) => 'placementId' in p);
     await waitFor(() => {
-      expect(placementReads()).toEqual([{ placementId: 'pl_1' }]);
+      // 16 pixels a frame at zoom 50: a bucket a pixel column (C81B-R1S-03).
+      expect(placementReads()).toEqual([{ placementId: 'pl_1', bucketsPerFrame: 16 }]);
       // 160 pixels a second at zoom 50: a bucket of 2 pixels is 0.0125 s; 2.5 s is 200 of them.
       expect(sent(h, 'sound.waveform.get').filter((p) => 'assetId' in p)).toEqual([
         { assetId: 'as_1', bucketSeconds: 0.0125, startFrame: 1, endFrame: 200 },

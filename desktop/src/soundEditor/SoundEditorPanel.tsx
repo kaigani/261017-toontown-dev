@@ -40,6 +40,7 @@ import {
   ELEMENT,
   elementDrag,
   elementTarget,
+  framePx,
   secondPx,
   sendPlanned,
   SOURCE_HEIGHT,
@@ -296,7 +297,8 @@ export function SoundEditorPanel() {
       })),
     [placements],
   );
-  const waveforms = useWaveforms(engine, clips, false);
+  // Per pixel column at the editor's zoom (C81B-R1S-03).
+  const waveforms = useWaveforms(engine, clips, false, framePx(zoom));
   const sourceWave = useAssetWave(
     engine,
     selected && !selected.missing ? selected.assetId || null : null,
