@@ -11914,9 +11914,9 @@ async def sound_rows(t: Table, bob: str) -> list:
     rows.append({**timeline, "name": "Timeline sound clip › a drag, then Ctrl+Z puts it back in one step (H-25)",
                  "spec": f"{sp('sound.placement.move')}; {sp('edit.undo')}; 07 §6.2; H-25", "action": ("none",),
                  "custom": clip_drag_then_undo, "expect": None,
-                 "sentMatch": lambda sent, before: (
-                     [c.get("command") for c in sent].count("sound.placement.move") == 1
-                     and [c.get("command") for c in sent][-1:] == ["edit.undo"]),
+                 # The drag commits through the kernel's gesture planner (timing_gesture.rs: one sound.placement.move,
+                 # checked above as the move to frame 4), not a command the window sends; the key sends edit.undo.
+                 "sentMatch": lambda sent, before: [c.get("command") for c in sent] == ["edit.undo"],
                  "osOnly": True,
                  "mcpReason": "the drag and the key are the person's; an agent sends sound.placement.move and edit.undo",
                  "effect": lambda b, a, k: mine(b) is not None and mine(a) == mine(b)})

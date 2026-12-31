@@ -1,0 +1,3916 @@
+{
+ "receipt": "reviews/evidence/M8-C8.1b-r1/d39-sound-os",
+ "verdict": "pass",
+ "regenerate": "python scripts/c43-d39-bindings.py \"$(pwd)/target/release/toontown.exe\" reviews/evidence/M8-C8.1b-r1/d39-sound-os --mode os --share sound",
+ "manifest": {
+  "kind": "toontown.c43b.d39-bindings",
+  "mode": "os",
+  "share": "sound",
+  "seconds": 241.5,
+  "rows": 52,
+  "failed": [],
+  "failures": []
+ },
+ "checks": [
+  {
+   "ok": true,
+   "check": "the IPC recorder sees the page's commands"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound tools › Import Sound…: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:888; 07 line 156, §2.1)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound tools › Edit Sound: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:920; 07 line 369)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound tools › Sound Playback: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:916; 07 §8)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound tools › Scrubbing: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:917; 07 §8)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Element menu › Import Sound…: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:888; 07 line 156)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 View menu › Sound Waveforms: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:918; 07 §8.1)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Element menu › Edit Sound: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:920; 07 line 368)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › First Frame: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:923; 07 §9.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › Previous Frame: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:923; 07 §9.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › Next Frame: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:923; 07 §9.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › Last Frame: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:923; 07 §9.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › Loop: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:923; 07 §9.2, §9.4)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › Scrubbing: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:923; 07 §9.2, §9.4)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › Play: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:914; 07 §9.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › Streamed: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:911; 07 §9.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › startFrame (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:898; 07 §9.2, §9.3)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › stopFrame (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:899; 07 §9.2, §9.3)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › inPoint (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:900; 07 §9.2, §9.3)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › outPoint (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:900; 07 §9.2, §9.3)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › loops (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:900; 07 §9.2, §9.3)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › volume (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:900; 07 §9.2, §9.3)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › Zoom (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:923; 07 §9.4)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › Rewind: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:923; 07 §9.3)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › Play Sound: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:914; 07 §9.3)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor menu › Fade In: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:910; 07 §9.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor menu › Fade Out: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:910; 07 §9.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor menu › Fade In and Out: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:910; 07 §9.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor menu › Remove Envelope: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:909; 07 §9.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › Import…: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:888; 07 §9.7, §4.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › Delete: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:897; 07 §9.7)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › OK: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:921; 07 §9.1)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound element editor › Cancel: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:921; 07 §9.1)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties sound page › Edit Sound: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:920; 07 §5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties sound page › Import…: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:888; 07 §5, §4.1)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Timeline row menu › Edit Sound: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:920; 07 line 369)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Timeline row menu › Sound Waveforms: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1445; 07 §8.1)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Timeline row menu › Import Sound…: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:888; 07 line 156)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Timeline cell menu › Edit Sound: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:920; 07 line 369)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Timeline cell menu › Split Sound Here: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:901; 07 §6.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Timeline sound clip › click, then Delete removes the placement (C81B-R1L-01): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/01_application_shell.md:1098; 04 line 640; 07 §6.2; C81B-R1L-01)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Timeline sound clip › a drag, then Ctrl+Z puts it back in one step (H-25): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:898; spec/01_application_shell.md:1090; 07 §6.2; H-25)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Timeline ruler menu › Sound Playback: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:916; 07 §8)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Timeline ruler menu › Sound Scrubbing: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:917; 07 §8)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Timeline ruler menu › Sound Waveforms: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1445; 07 §8)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Exposure Sheet sound cell menu › Select Whole Sound: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:903; 07 §7.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Exposure Sheet sound cell menu › Select to Sound Start: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:903; 07 §7.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Exposure Sheet sound cell menu › Select to Sound End: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:903; 07 §7.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Exposure Sheet sound cell menu › Delete Sound: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:897; 07 §7.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Exposure Sheet sound cell menu › Play: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:914; 07 §7.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Exposure Sheet sound cell menu › Stop: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:915; 07 §7.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Escape › Stop Sound (07 D12): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:915; 07 D12)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Exposure Sheet sound cell menu › Import Sound…: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/07_sound_lipsync.md:888; 07 line 177, §4.2)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound tools › Edit Sound: disabled while the precheck refuses (no project, 01 §1.3 lines 71-75)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound tools › Sound Playback: disabled while the precheck refuses (no project, 01 §1.3 lines 71-75)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Sound tools › Scrubbing: disabled while the precheck refuses (no project, 01 §1.3 lines 71-75)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Element menu › Edit Sound: disabled while the precheck refuses (no project, 01 §1.3 lines 71-75)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 coverage (sound): every commanded control has its rows or a reason, every row named in this job's share ran, no row is in both shares and none ran outside its share"
+  }
+ ],
+ "rows": [
+  {
+   "name": "Sound tools › Import Sound…",
+   "spec": "spec/07_sound_lipsync.md:888; 07 line 156, §2.1",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.94
+    ],
+    [
+     "0.stateBefore",
+     0.06
+    ],
+    [
+     "0.position",
+     0.02
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     4.51
+    ],
+    [
+     "0.observed",
+     1.71
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click, then the take's path typed in the system's dialog and Enter",
+     "expected": {
+      "command": "sound.import",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "sound.import",
+       "params": {
+        "sceneId": "sc_01MB691659C8CMS47RG57TANGY",
+        "path": "C:\\Users\\kaiga\\AppData\\Local\\Temp\\tt-d39-hqzo2g7w\\d39-take.wav"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Import Sound",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound tools › Edit Sound",
+   "spec": "spec/07_sound_lipsync.md:920; 07 line 369",
+   "action": [
+    "dom",
+    "soundTools.edit"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.69
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.79
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.editor.open",
+      "params": {
+       "elementId": "el_01K7JJN800W40SMZXWP7SZY1MG"
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.open",
+       "params": {
+        "elementId": "el_01K7JJN800W40SMZXWP7SZY1MG"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": [
+    "dom",
+    "soundTools.edit"
+   ],
+   "disabled": {
+    "target": [
+     "dom",
+     "soundTools.edit"
+    ],
+    "ok": true,
+    "unchanged": true
+   }
+  },
+  {
+   "name": "Sound tools › Sound Playback",
+   "spec": "spec/07_sound_lipsync.md:916; 07 §8",
+   "action": [
+    "dom",
+    "soundTools.playback"
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.playback.set",
+      "params": {
+       "enabled": false
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.playback.set",
+       "params": {
+        "enabled": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    },
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.playback.set",
+      "params": {
+       "enabled": true
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.playback.set",
+       "params": {
+        "enabled": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": [
+    "dom",
+    "soundTools.playback"
+   ],
+   "disabled": {
+    "target": [
+     "dom",
+     "soundTools.playback"
+    ],
+    "ok": true,
+    "unchanged": true
+   }
+  },
+  {
+   "name": "Sound tools › Scrubbing",
+   "spec": "spec/07_sound_lipsync.md:917; 07 §8",
+   "action": [
+    "dom",
+    "soundTools.scrubbing"
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.scrubbing.set",
+      "params": {
+       "enabled": true
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.scrubbing.set",
+       "params": {
+        "enabled": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    },
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.scrubbing.set",
+      "params": {
+       "enabled": false
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.scrubbing.set",
+       "params": {
+        "enabled": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": [
+    "dom",
+    "soundTools.scrubbing"
+   ],
+   "disabled": {
+    "target": [
+     "dom",
+     "soundTools.scrubbing"
+    ],
+    "ok": true,
+    "unchanged": true
+   }
+  },
+  {
+   "name": "Element menu › Import Sound…",
+   "spec": "spec/07_sound_lipsync.md:888; 07 line 156",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.64
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     4.75
+    ],
+    [
+     "0.observed",
+     1.71
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real native menu clicks on Element › Import Sound…, then the take's path typed in the system's dialog and Enter",
+     "expected": {
+      "command": "sound.import",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "sound.import",
+       "params": {
+        "sceneId": "sc_01MB691659C8CMS47RG57TANGY",
+        "path": "C:\\Users\\kaiga\\AppData\\Local\\Temp\\tt-d39-hqzo2g7w\\d39-take.wav"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Import Sound",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "View menu › Sound Waveforms",
+   "spec": "spec/07_sound_lipsync.md:918; 07 §8.1",
+   "action": [
+    "menu",
+    [
+     "View",
+     "Sound Waveforms"
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real native menu clicks (the item enabled before: True)",
+     "expected": {
+      "command": "sound.waveforms.set",
+      "params": {
+       "enabled": false
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.waveforms.set",
+       "params": {
+        "enabled": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    },
+    {
+     "input": "real native menu clicks (the item enabled before: True)",
+     "expected": {
+      "command": "sound.waveforms.set",
+      "params": {
+       "enabled": true
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.waveforms.set",
+       "params": {
+        "enabled": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Element menu › Edit Sound",
+   "spec": "spec/07_sound_lipsync.md:920; 07 line 368",
+   "action": [
+    "menu",
+    [
+     "Element",
+     "Edit Sound"
+    ]
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.64
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.54
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real native menu clicks (the item enabled before: True)",
+     "expected": {
+      "command": "sound.editor.open",
+      "params": {
+       "elementId": "el_01K7JJN8003SPD9VMFR92JV6JK"
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.open",
+       "params": {
+        "elementId": "el_01K7JJN8003SPD9VMFR92JV6JK"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": [
+    "menu",
+    [
+     "Element",
+     "Edit Sound"
+    ]
+   ],
+   "disabled": {
+    "target": [
+     "menu",
+     [
+      "Element",
+      "Edit Sound"
+     ]
+    ],
+    "ok": true,
+    "nativeEnabled": false,
+    "treeEnabled": false
+   }
+  },
+  {
+   "name": "Sound element editor › First Frame",
+   "spec": "spec/07_sound_lipsync.md:923; 07 §9.2",
+   "action": [
+    "dom",
+    "soundEditor.first"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.91
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.78
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.editor.state.set",
+      "params": {
+       "currentFrame": 1
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.state.set",
+       "params": {
+        "currentFrame": 1
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › Previous Frame",
+   "spec": "spec/07_sound_lipsync.md:923; 07 §9.2",
+   "action": [
+    "dom",
+    "soundEditor.previous"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.91
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.78
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.editor.state.set",
+      "params": {
+       "currentFrame": 2
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.state.set",
+       "params": {
+        "currentFrame": 2
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › Next Frame",
+   "spec": "spec/07_sound_lipsync.md:923; 07 §9.2",
+   "action": [
+    "dom",
+    "soundEditor.next"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.89
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.77
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.editor.state.set",
+      "params": {
+       "currentFrame": 4
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.state.set",
+       "params": {
+        "currentFrame": 4
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › Last Frame",
+   "spec": "spec/07_sound_lipsync.md:923; 07 §9.2",
+   "action": [
+    "dom",
+    "soundEditor.last"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.9
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.78
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.editor.state.set",
+      "params": {
+       "currentFrame": 48
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.state.set",
+       "params": {
+        "currentFrame": 48
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › Loop",
+   "spec": "spec/07_sound_lipsync.md:923; 07 §9.2, §9.4",
+   "action": [
+    "dom",
+    "soundEditor.loop"
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.editor.state.set",
+      "params": {
+       "loop": true
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.state.set",
+       "params": {
+        "loop": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    },
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.editor.state.set",
+      "params": {
+       "loop": false
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.state.set",
+       "params": {
+        "loop": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › Scrubbing",
+   "spec": "spec/07_sound_lipsync.md:923; 07 §9.2, §9.4",
+   "action": [
+    "dom",
+    "soundEditor.scrubbing"
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.editor.state.set",
+      "params": {
+       "scrubbing": true
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.state.set",
+       "params": {
+        "scrubbing": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    },
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.editor.state.set",
+      "params": {
+       "scrubbing": false
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.state.set",
+       "params": {
+        "scrubbing": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › Play",
+   "spec": "spec/07_sound_lipsync.md:914; 07 §9.2",
+   "action": [
+    "dom",
+    "soundEditor.play"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.9
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.78
+    ],
+    [
+     "0.observed",
+     0.61
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.play",
+      "params": {
+       "elementId": "el_01K7JJN800DETR1GDQZKRZ084A",
+       "fromFrame": 3,
+       "loop": false
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.play",
+       "params": {
+        "elementId": "el_01K7JJN800DETR1GDQZKRZ084A",
+        "fromFrame": 3,
+        "loop": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › Streamed",
+   "spec": "spec/07_sound_lipsync.md:911; 07 §9.2",
+   "action": [
+    "dom",
+    "soundEditor.streamed"
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.element.streamed.set",
+      "params": {
+       "elementId": "el_01K7JJN800CDV8544JC54EM3KE",
+       "enabled": true
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.element.streamed.set",
+       "params": {
+        "elementId": "el_01K7JJN800CDV8544JC54EM3KE",
+        "enabled": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    },
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.element.streamed.set",
+      "params": {
+       "elementId": "el_01K7JJN800CDV8544JC54EM3KE",
+       "enabled": false
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.element.streamed.set",
+       "params": {
+        "elementId": "el_01K7JJN800CDV8544JC54EM3KE",
+        "enabled": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › startFrame (typed)",
+   "spec": "spec/07_sound_lipsync.md:898; 07 §9.2, §9.3",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.91
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.04
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on soundEditor.startFrame, '5' typed over its text, Enter",
+     "expected": {
+      "command": "sound.placement.move",
+      "params": {
+       "placementId": "pl_01K7JJN8014YN6M977FNVJZ190",
+       "startFrame": 5,
+       "onOverlap": "clamp"
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.placement.move",
+       "params": {
+        "placementId": "pl_01K7JJN8014YN6M977FNVJZ190",
+        "startFrame": 5,
+        "onOverlap": "clamp"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › stopFrame (typed)",
+   "spec": "spec/07_sound_lipsync.md:899; 07 §9.2, §9.3",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.92
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.06
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on soundEditor.stopFrame, '30' typed over its text, Enter",
+     "expected": {
+      "command": "sound.placement.trim",
+      "params": {
+       "placementId": "pl_01K7JJN801ZHQHDANTY94VZW22",
+       "stopFrame": 30
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.placement.trim",
+       "params": {
+        "placementId": "pl_01K7JJN801ZHQHDANTY94VZW22",
+        "stopFrame": 30
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › inPoint (typed)",
+   "spec": "spec/07_sound_lipsync.md:900; 07 §9.2, §9.3",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.9
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.06
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on soundEditor.inPoint, '0.5' typed over its text, Enter",
+     "expected": {
+      "command": "sound.placement.set",
+      "params": {
+       "placementId": "pl_01K7JJN801TBJTTQSEHGRXMGSG",
+       "inPoint": 0.5
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.placement.set",
+       "params": {
+        "placementId": "pl_01K7JJN801TBJTTQSEHGRXMGSG",
+        "inPoint": 0.5
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › outPoint (typed)",
+   "spec": "spec/07_sound_lipsync.md:900; 07 §9.2, §9.3",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.9
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.06
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on soundEditor.outPoint, '1.5' typed over its text, Enter",
+     "expected": {
+      "command": "sound.placement.set",
+      "params": {
+       "placementId": "pl_01K7JJN801WQ2M4AC0AJHDFVZ8",
+       "outPoint": 1.5
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.placement.set",
+       "params": {
+        "placementId": "pl_01K7JJN801WQ2M4AC0AJHDFVZ8",
+        "outPoint": 1.5
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › loops (typed)",
+   "spec": "spec/07_sound_lipsync.md:900; 07 §9.2, §9.3",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.91
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on soundEditor.loops, '2' typed over its text, Enter",
+     "expected": {
+      "command": "sound.placement.set",
+      "params": {
+       "placementId": "pl_01K7JJN801TARN5XMW95T23AK7",
+       "loops": 2
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.placement.set",
+       "params": {
+        "placementId": "pl_01K7JJN801TARN5XMW95T23AK7",
+        "loops": 2
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › volume (typed)",
+   "spec": "spec/07_sound_lipsync.md:900; 07 §9.2, §9.3",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.89
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on soundEditor.volume, '-6' typed over its text, Enter",
+     "expected": {
+      "command": "sound.placement.set",
+      "params": {
+       "placementId": "pl_01K7JJN801YFM9HXRXMQMEB08M",
+       "volume": -6
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.placement.set",
+       "params": {
+        "placementId": "pl_01K7JJN801YFM9HXRXMQMEB08M",
+        "volume": -6
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › Zoom (typed)",
+   "spec": "spec/07_sound_lipsync.md:923; 07 §9.4",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.91
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on soundEditor.zoom, '70' typed over its text, Enter",
+     "expected": {
+      "command": "sound.editor.state.set",
+      "params": {
+       "zoom": 70
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.state.set",
+       "params": {
+        "zoom": 70
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › Rewind",
+   "spec": "spec/07_sound_lipsync.md:923; 07 §9.3",
+   "action": [
+    "dom",
+    "soundEditor.rewind"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.9
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.78
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.editor.state.set",
+      "params": {
+       "pointer": 0.0
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.state.set",
+       "params": {
+        "pointer": 0
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › Play Sound",
+   "spec": "spec/07_sound_lipsync.md:914; 07 §9.3",
+   "action": [
+    "dom",
+    "soundEditor.playSound"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.91
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.78
+    ],
+    [
+     "0.observed",
+     0.61
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.play",
+      "params": {
+       "placementId": "pl_01K7JJN801F5DT9GJVSKMN3C2S",
+       "fromFrame": 25
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.play",
+       "params": {
+        "placementId": "pl_01K7JJN801F5DT9GJVSKMN3C2S",
+        "fromFrame": 25
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor menu › Fade In",
+   "spec": "spec/07_sound_lipsync.md:910; 07 §9.5",
+   "action": [
+    "context",
+    "soundEditor.sourcePanel",
+    "soundEditor.contextMenu.soundEditor.fadeIn"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.88
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.79
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on soundEditor.sourcePanel, then real OS click on the item",
+     "expected": {
+      "command": "sound.fade.apply",
+      "params": {
+       "placementId": "pl_01K7JJN801KPRZ9XRQEVWNX9S0",
+       "type": "in"
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.fade.apply",
+       "params": {
+        "placementId": "pl_01K7JJN801KPRZ9XRQEVWNX9S0",
+        "type": "in"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor menu › Fade Out",
+   "spec": "spec/07_sound_lipsync.md:910; 07 §9.5",
+   "action": [
+    "context",
+    "soundEditor.sourcePanel",
+    "soundEditor.contextMenu.soundEditor.fadeOut"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.9
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on soundEditor.sourcePanel, then real OS click on the item",
+     "expected": {
+      "command": "sound.fade.apply",
+      "params": {
+       "placementId": "pl_01K7JJN8012PJSJWPZ92F5SR7Q",
+       "type": "out"
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.fade.apply",
+       "params": {
+        "placementId": "pl_01K7JJN8012PJSJWPZ92F5SR7Q",
+        "type": "out"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor menu › Fade In and Out",
+   "spec": "spec/07_sound_lipsync.md:910; 07 §9.5",
+   "action": [
+    "context",
+    "soundEditor.sourcePanel",
+    "soundEditor.contextMenu.soundEditor.fadeInOut"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.91
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on soundEditor.sourcePanel, then real OS click on the item",
+     "expected": {
+      "command": "sound.fade.apply",
+      "params": {
+       "placementId": "pl_01K7JJN801CM309XC9FE4JD17Z",
+       "type": "inOut"
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.fade.apply",
+       "params": {
+        "placementId": "pl_01K7JJN801CM309XC9FE4JD17Z",
+        "type": "inOut"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor menu › Remove Envelope",
+   "spec": "spec/07_sound_lipsync.md:909; 07 §9.5",
+   "action": [
+    "context",
+    "soundEditor.sourcePanel",
+    "soundEditor.contextMenu.soundEditor.removeEnvelope"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.71
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.79
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on soundEditor.sourcePanel, then real OS click on the item",
+     "expected": {
+      "command": "sound.envelope.clear",
+      "params": {
+       "placementId": "pl_01K7JJN801Q1EMVKSAEY1QZTCN"
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.envelope.clear",
+       "params": {
+        "placementId": "pl_01K7JJN801Q1EMVKSAEY1QZTCN"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › Import…",
+   "spec": "spec/07_sound_lipsync.md:888; 07 §9.7, §4.2",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.91
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     4.02
+    ],
+    [
+     "0.observed",
+     1.71
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click, then the take's path typed in the system's dialog and Enter",
+     "expected": {
+      "command": "sound.import",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "sound.import",
+       "params": {
+        "elementId": "el_01K7JJN800XGT3GY4PH11783HG",
+        "frame": 3,
+        "onOverlap": "nextFree",
+        "path": "C:\\Users\\kaiga\\AppData\\Local\\Temp\\tt-d39-hqzo2g7w\\d39-take.wav"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › Delete",
+   "spec": "spec/07_sound_lipsync.md:897; 07 §9.7",
+   "action": [
+    "dom",
+    "soundEditor.delete"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.89
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.78
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.placement.remove",
+      "params": {
+       "placementId": "pl_01K7JJN80166X01S691MHNT6Q6"
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.placement.remove",
+       "params": {
+        "placementId": "pl_01K7JJN80166X01S691MHNT6Q6"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › OK",
+   "spec": "spec/07_sound_lipsync.md:921; 07 §9.1",
+   "action": [
+    "dom",
+    "soundEditor.ok"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.91
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.77
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.editor.close",
+      "params": {
+       "commit": true
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.close",
+       "params": {
+        "commit": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Edit Sound",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Sound element editor › Cancel",
+   "spec": "spec/07_sound_lipsync.md:921; 07 §9.1",
+   "action": [
+    "dom",
+    "soundEditor.cancel"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.9
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.79
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "sound.editor.close",
+      "params": {
+       "commit": false
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.close",
+       "params": {
+        "commit": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties sound page › Edit Sound",
+   "spec": "spec/07_sound_lipsync.md:920; 07 §5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     1.86
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.77
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click on properties.sound.edit",
+     "expected": {
+      "command": "sound.editor.open",
+      "params": {
+       "elementId": "el_01K7JJN800KPYA98QH969GQFBR"
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.open",
+       "params": {
+        "elementId": "el_01K7JJN800KPYA98QH969GQFBR"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties sound page › Import…",
+   "spec": "spec/07_sound_lipsync.md:888; 07 §5, §4.1",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     1.87
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     4.02
+    ],
+    [
+     "0.observed",
+     1.72
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click, then the take's path typed in the system's dialog and Enter",
+     "expected": {
+      "command": "sound.import",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "sound.import",
+       "params": {
+        "elementId": "el_01K7JJN800F9W490KE833AQY9B",
+        "path": "C:\\Users\\kaiga\\AppData\\Local\\Temp\\tt-d39-hqzo2g7w\\d39-take.wav"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Import Sound",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Timeline row menu › Edit Sound",
+   "spec": "spec/07_sound_lipsync.md:920; 07 line 369",
+   "action": [
+    "context",
+    "timeline.row.el_01K7JJN800NNFPMQWN370EEZT9",
+    "timeline.rowMenu.timeline.row.editSound",
+    null
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.71
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on timeline.row.el_01K7JJN800NNFPMQWN370EEZT9, then real OS click on the item",
+     "expected": {
+      "command": "sound.editor.open",
+      "params": {
+       "elementId": "el_01K7JJN800NNFPMQWN370EEZT9"
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.open",
+       "params": {
+        "elementId": "el_01K7JJN800NNFPMQWN370EEZT9"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Timeline row menu › Sound Waveforms",
+   "spec": "spec/04_timeline_xsheet.md:1445; 07 §8.1",
+   "action": [
+    "context",
+    "timeline.row.el_01K7JJN800PR9ZRQHFWHAB43CT",
+    "timeline.rowMenu.timeline.row.waveforms",
+    null
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on timeline.row.el_01K7JJN800PR9ZRQHFWHAB43CT, then real OS click on the item",
+     "expected": {
+      "command": "timeline.soundWaveforms.set",
+      "params": {
+       "enabled": false
+      }
+     },
+     "sent": [
+      {
+       "command": "timeline.soundWaveforms.set",
+       "params": {
+        "enabled": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    },
+    {
+     "input": "a real secondary click on timeline.row.el_01K7JJN800PR9ZRQHFWHAB43CT, then real OS click on the item",
+     "expected": {
+      "command": "timeline.soundWaveforms.set",
+      "params": {
+       "enabled": true
+      }
+     },
+     "sent": [
+      {
+       "command": "timeline.soundWaveforms.set",
+       "params": {
+        "enabled": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Timeline row menu › Import Sound…",
+   "spec": "spec/07_sound_lipsync.md:888; 07 line 156",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.67
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     5.09
+    ],
+    [
+     "0.observed",
+     1.71
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on the row, real OS click on Import Sound…, then the take's path typed in the system's dialog and Enter",
+     "expected": {
+      "command": "sound.import",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "sound.import",
+       "params": {
+        "sceneId": "sc_01MB691659C8CMS47RG57TANGY",
+        "path": "C:\\Users\\kaiga\\AppData\\Local\\Temp\\tt-d39-hqzo2g7w\\d39-take.wav"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Import Sound",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Timeline cell menu › Edit Sound",
+   "spec": "spec/07_sound_lipsync.md:920; 07 line 369",
+   "action": [
+    "context",
+    "timeline.tracks",
+    "timeline.cellMenu.timeline.cell.editSound",
+    {
+     "x_of": "timeline.tracks",
+     "x": 72,
+     "y_of": "timeline.row.el_01K7JJN8005KB4B04Y5YETKVMV"
+    }
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.7
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on timeline.tracks, then real OS click on the item",
+     "expected": {
+      "command": "sound.editor.open",
+      "params": {
+       "elementId": "el_01K7JJN8005KB4B04Y5YETKVMV",
+       "placementId": "pl_01K7JJN801RTMMKJ59NKHE2JAA"
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.editor.open",
+       "params": {
+        "elementId": "el_01K7JJN8005KB4B04Y5YETKVMV",
+        "placementId": "pl_01K7JJN801RTMMKJ59NKHE2JAA"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Timeline cell menu › Split Sound Here",
+   "spec": "spec/07_sound_lipsync.md:901; 07 §6.2",
+   "action": [
+    "context",
+    "timeline.tracks",
+    "timeline.cellMenu.timeline.cell.splitSound",
+    {
+     "x_of": "timeline.tracks",
+     "x": 72,
+     "y_of": "timeline.row.el_01K7JJN800XXV2001S7Q8E44ZE"
+    }
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.67
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on timeline.tracks, then real OS click on the item",
+     "expected": {
+      "command": "sound.placement.split",
+      "params": {
+       "placementId": "pl_01K7JJN801RP17060SVZR7PSF1",
+       "frame": 5
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.placement.split",
+       "params": {
+        "placementId": "pl_01K7JJN801RP17060SVZR7PSF1",
+        "frame": 5
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Split Sound",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Timeline sound clip › click, then Delete removes the placement (C81B-R1L-01)",
+   "spec": "spec/01_application_shell.md:1098; 04 line 640; 07 §6.2; C81B-R1L-01",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.66
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     2.83
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.04
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on the sound clip at frame 5, the real Delete key",
+     "expected": null,
+     "sent": [
+      {
+       "command": "edit.delete",
+       "params": {}
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Delete",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Timeline sound clip › a drag, then Ctrl+Z puts it back in one step (H-25)",
+   "spec": "spec/07_sound_lipsync.md:898; spec/01_application_shell.md:1090; 07 §6.2; H-25",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.67
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     3.08
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real drag of the sound clip from frame 5 to 8 (moved to 4), the real Ctrl+Z",
+     "expected": null,
+     "sent": [
+      {
+       "command": "edit.undo",
+       "params": {}
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Timeline ruler menu › Sound Playback",
+   "spec": "spec/07_sound_lipsync.md:916; 07 §8",
+   "action": [
+    "context",
+    "timeline.ruler",
+    "timeline.rulerMenu.timeline.ruler.soundPlayback",
+    {
+     "x_of": "timeline.ruler",
+     "x": 60,
+     "y_of": "timeline.ruler"
+    }
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on timeline.ruler, then real OS click on the item",
+     "expected": {
+      "command": "sound.playback.set",
+      "params": {
+       "enabled": false
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.playback.set",
+       "params": {
+        "enabled": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    },
+    {
+     "input": "a real secondary click on timeline.ruler, then real OS click on the item",
+     "expected": {
+      "command": "sound.playback.set",
+      "params": {
+       "enabled": true
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.playback.set",
+       "params": {
+        "enabled": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Timeline ruler menu › Sound Scrubbing",
+   "spec": "spec/07_sound_lipsync.md:917; 07 §8",
+   "action": [
+    "context",
+    "timeline.ruler",
+    "timeline.rulerMenu.timeline.ruler.soundScrubbing",
+    {
+     "x_of": "timeline.ruler",
+     "x": 60,
+     "y_of": "timeline.ruler"
+    }
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on timeline.ruler, then real OS click on the item",
+     "expected": {
+      "command": "sound.scrubbing.set",
+      "params": {
+       "enabled": true
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.scrubbing.set",
+       "params": {
+        "enabled": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    },
+    {
+     "input": "a real secondary click on timeline.ruler, then real OS click on the item",
+     "expected": {
+      "command": "sound.scrubbing.set",
+      "params": {
+       "enabled": false
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.scrubbing.set",
+       "params": {
+        "enabled": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Timeline ruler menu › Sound Waveforms",
+   "spec": "spec/04_timeline_xsheet.md:1445; 07 §8",
+   "action": [
+    "context",
+    "timeline.ruler",
+    "timeline.rulerMenu.timeline.ruler.waveforms",
+    {
+     "x_of": "timeline.ruler",
+     "x": 60,
+     "y_of": "timeline.ruler"
+    }
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on timeline.ruler, then real OS click on the item",
+     "expected": {
+      "command": "timeline.soundWaveforms.set",
+      "params": {
+       "enabled": false
+      }
+     },
+     "sent": [
+      {
+       "command": "timeline.soundWaveforms.set",
+       "params": {
+        "enabled": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    },
+    {
+     "input": "a real secondary click on timeline.ruler, then real OS click on the item",
+     "expected": {
+      "command": "timeline.soundWaveforms.set",
+      "params": {
+       "enabled": true
+      }
+     },
+     "sent": [
+      {
+       "command": "timeline.soundWaveforms.set",
+       "params": {
+        "enabled": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Exposure Sheet sound cell menu › Select Whole Sound",
+   "spec": "spec/07_sound_lipsync.md:903; 07 §7.2",
+   "action": [
+    "context",
+    "xsheet.grid",
+    "xsheet.cellMenu.xsheet.cell.selectSound",
+    {
+     "elementId": "el_01K7JJN8008EAGEGJVAHKKHME6",
+     "frame": 2
+    }
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.85
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.79
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on xsheet.grid, then real OS click on the item",
+     "expected": {
+      "command": "sound.range.select",
+      "params": {
+       "placementId": "pl_01K7JJN801T69V604NFPFE20KX",
+       "mode": "whole",
+       "frame": 2
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.range.select",
+       "params": {
+        "placementId": "pl_01K7JJN801T69V604NFPFE20KX",
+        "mode": "whole",
+        "frame": 2
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Exposure Sheet sound cell menu › Select to Sound Start",
+   "spec": "spec/07_sound_lipsync.md:903; 07 §7.2",
+   "action": [
+    "context",
+    "xsheet.grid",
+    "xsheet.cellMenu.xsheet.cell.selectToStart",
+    {
+     "elementId": "el_01K7JJN800ZDBT370V5ZE6C9VA",
+     "frame": 2
+    }
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.66
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on xsheet.grid, then real OS click on the item",
+     "expected": {
+      "command": "sound.range.select",
+      "params": {
+       "placementId": "pl_01K7JJN801XCMNCAWT062R0AHB",
+       "mode": "fromStart",
+       "frame": 2
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.range.select",
+       "params": {
+        "placementId": "pl_01K7JJN801XCMNCAWT062R0AHB",
+        "mode": "fromStart",
+        "frame": 2
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Exposure Sheet sound cell menu › Select to Sound End",
+   "spec": "spec/07_sound_lipsync.md:903; 07 §7.2",
+   "action": [
+    "context",
+    "xsheet.grid",
+    "xsheet.cellMenu.xsheet.cell.selectToEnd",
+    {
+     "elementId": "el_01K7JJN800QC9JDWRZ0ETRF2R0",
+     "frame": 2
+    }
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.67
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.79
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on xsheet.grid, then real OS click on the item",
+     "expected": {
+      "command": "sound.range.select",
+      "params": {
+       "placementId": "pl_01K7JJN8019YRAN5934T0KYAPN",
+       "mode": "toEnd",
+       "frame": 2
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.range.select",
+       "params": {
+        "placementId": "pl_01K7JJN8019YRAN5934T0KYAPN",
+        "mode": "toEnd",
+        "frame": 2
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Exposure Sheet sound cell menu › Delete Sound",
+   "spec": "spec/07_sound_lipsync.md:897; 07 §7.2",
+   "action": [
+    "context",
+    "xsheet.grid",
+    "xsheet.cellMenu.xsheet.cell.deleteSound",
+    {
+     "elementId": "el_01K7JJN800MYAX1AVE3FTS0FAG",
+     "frame": 2
+    }
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.66
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on xsheet.grid, then real OS click on the item",
+     "expected": {
+      "command": "sound.placement.remove",
+      "params": {
+       "placementId": "pl_01K7JJN801V4NQZAC9KHMC74BD"
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.placement.remove",
+       "params": {
+        "placementId": "pl_01K7JJN801V4NQZAC9KHMC74BD"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Remove Sound",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Exposure Sheet sound cell menu › Play",
+   "spec": "spec/07_sound_lipsync.md:914; 07 §7.2",
+   "action": [
+    "context",
+    "xsheet.grid",
+    "xsheet.cellMenu.xsheet.cell.play",
+    {
+     "elementId": "el_01K7JJN8002N56Q18KX9K8XXA6",
+     "frame": 2
+    }
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.67
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     0.61
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on xsheet.grid, then real OS click on the item",
+     "expected": {
+      "command": "sound.play",
+      "params": {
+       "placementId": "pl_01K7JJN801DXT4FCDRDRGJ8ATJ"
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.play",
+       "params": {
+        "placementId": "pl_01K7JJN801DXT4FCDRDRGJ8ATJ"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Exposure Sheet sound cell menu › Stop",
+   "spec": "spec/07_sound_lipsync.md:915; 07 §7.2",
+   "action": [
+    "context",
+    "xsheet.grid",
+    "xsheet.cellMenu.xsheet.cell.stop",
+    {
+     "elementId": "el_01K7JJN80015TVQ6QRMDKJW732",
+     "frame": 2
+    },
+    {
+     "escape": false
+    }
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.68
+    ],
+    [
+     "0.stateBefore",
+     0.04
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.67
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on xsheet.grid, then real OS click on the item",
+     "expected": {
+      "command": "sound.stop",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "sound.stop",
+       "params": {}
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Escape › Stop Sound (07 D12)",
+   "spec": "spec/07_sound_lipsync.md:915; 07 D12",
+   "action": [
+    "key",
+    27,
+    "Escape"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.67
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.44
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "the real key Escape",
+     "expected": {
+      "command": "sound.stop",
+      "params": {
+       "all": true
+      }
+     },
+     "sent": [
+      {
+       "command": "sound.stop",
+       "params": {
+        "all": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Exposure Sheet sound cell menu › Import Sound…",
+   "spec": "spec/07_sound_lipsync.md:888; 07 line 177, §4.2",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.67
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     5.03
+    ],
+    [
+     "0.observed",
+     1.7
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on the sound's cell at frame 2, a real click on Import Sound…, then the take's path typed in the system's dialog and Enter",
+     "expected": {
+      "command": "sound.import",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "sound.import",
+       "params": {
+        "elementId": "el_01K7JJN800BHAWVTJ84QAVD7H4",
+        "frame": 2,
+        "path": "C:\\Users\\kaiga\\AppData\\Local\\Temp\\tt-d39-hqzo2g7w\\d39-take.wav"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Import Sound",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  }
+ ],
+ "kept": [],
+ "raw": [
+  {
+   "file": "manifest.json",
+   "bytes": 154,
+   "sha256": "90cf78b562612a5c5d036057280b65b8e79b6ef89c00fa315b438e6b58d285d9"
+  },
+  {
+   "file": "rows.json",
+   "bytes": 214927,
+   "sha256": "33ae5213b3753a7f7be010fda982301abbb2611efaafe3cd097f80d2ae46234d"
+  },
+  {
+   "file": "share.json",
+   "bytes": 4998,
+   "sha256": "af537b7c5c0cd95350d7350588067512850df9afa86452c5a909131081f65359"
+  },
+  {
+   "file": "transcript.json",
+   "bytes": 45812,
+   "sha256": "c8b84f525669104468515a863f0d984d4ac9911a13ce38a1baa7f84495897a0b"
+  }
+ ]
+}

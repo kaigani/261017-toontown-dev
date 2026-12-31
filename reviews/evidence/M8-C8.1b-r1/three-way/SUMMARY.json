@@ -1,0 +1,30 @@
+{
+ "receipt": "reviews/evidence/M8-C8.1b-r1/three-way",
+ "verdict": "see checks",
+ "regenerate": "python scripts/c51b-timing-three-way.py \"$(pwd)/target/release/toontown.exe (diagnostics build)\" reviews/evidence/M8-C8.1b-r1/three-way --only sound",
+ "manifest": {
+  "kind": "toontown.c51b.timing-three-way",
+  "external": false,
+  "exitCode": 0,
+  "seconds": 27.2,
+  "rows": 21,
+  "failed": [],
+  "error": null,
+  "platform": "windows",
+  "input": [],
+  "ok": true
+ },
+ "kept": [],
+ "raw": [
+  {
+   "file": "manifest.json",
+   "bytes": 205,
+   "sha256": "e85536abde87d9f341b7a567dee0762ecbb24647c239313b16242dfdfcc0a194"
+  },
+  {
+   "file": "report.json",
+   "bytes": 30165,
+   "sha256": "6a5f68de08d5a5eb50912abe430e675b8797e7710230179b870b175be001c2d3"
+  }
+ ]
+}

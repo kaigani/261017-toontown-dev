@@ -1,0 +1,37 @@
+{
+ "receipt": "reviews/evidence/M8-C8.1b-r1/layout",
+ "verdict": "see checks",
+ "regenerate": "python -I scripts/c71b-layout-check.py \"$(pwd)/target/release/toontown.exe (diagnostics build)\" reviews/evidence/M8-C8.1b-r1/layout",
+ "manifest": {
+  "kind": "toontown.c71b.layout",
+  "exitCode": 0,
+  "seconds": 167.9,
+  "rows": 327,
+  "failed": [],
+  "error": null,
+  "ok": true
+ },
+ "kept": [],
+ "raw": [
+  {
+   "file": "manifest.json",
+   "bytes": 138,
+   "sha256": "8077c5709bb6321f495ee0c9892b4c95a09f9b068ff8cca98c5b8084366d9c9a"
+  },
+  {
+   "file": "report.json",
+   "bytes": 56629,
+   "sha256": "65701519ea3d22f06eadb4521c2ec4b8b33a2dceafe1fb916d92b0719f639e6a"
+  },
+  {
+   "file": "sync-clicks.wav",
+   "bytes": 6240044,
+   "sha256": "162ba5053b2bd5815b21ff624b7929199c24dee13542e0b22458ae5982feae9f"
+  },
+  {
+   "file": "texture.png",
+   "bytes": 75,
+   "sha256": "b01c958284c8e0802104c777a83af53c27e18250d71de76cea2d3fe284417f89"
+  }
+ ]
+}

@@ -1,0 +1,426 @@
+{
+ "receipt": "reviews/evidence/M8-C8.1b-r1/d44-sound",
+ "verdict": "pass",
+ "regenerate": "python scripts/c43-d44-flows.py \"$(pwd)/target/release/toontown.exe\" reviews/evidence/M8-C8.1b-r1/d44-sound --only \"Edit Sound,sound editor\"",
+ "manifest": {
+  "kind": "toontown.c43b.d44-flows",
+  "seconds": 63.8,
+  "rows": 6,
+  "named": [],
+  "failed": [],
+  "failures": []
+ },
+ "checks": [
+  {
+   "ok": true,
+   "check": "D-44 Edit Sound (another element's edits) › Commit: the choice sends exactly its commands and has its effect (07 §9.1; SI-288; ruling H-9; D-49 item 2)"
+  },
+  {
+   "ok": true,
+   "check": "D-44 Edit Sound (another element's edits) › Discard: the choice sends exactly its commands and has its effect (07 §9.1; SI-288; ruling H-9; D-49 item 2)"
+  },
+  {
+   "ok": true,
+   "check": "D-44 Edit Sound (another element's edits) › Cancel: the choice sends exactly its commands and has its effect (07 §9.1; SI-288; ruling H-9; D-49 item 2)"
+  },
+  {
+   "ok": true,
+   "check": "D-44 Edit Sound (another element's edits) › Enter (default Cancel): the choice sends exactly its commands and has its effect (07 §9.1; SI-288; ruling H-9; D-49 item 2)"
+  },
+  {
+   "ok": true,
+   "check": "D-44 sound editor › Discard changes › Keep Editing: the choice sends exactly its commands and has its effect (07 §9.1; design note 6 §1)"
+  },
+  {
+   "ok": true,
+   "check": "D-44 sound editor › Discard changes › Discard: the choice sends exactly its commands and has its effect (07 §9.1; design note 6 §1)"
+  }
+ ],
+ "rows": [
+  {
+   "name": "Edit Sound (another element's edits) › Commit",
+   "spec": "07 §9.1; SI-288; ruling H-9; D-49 item 2",
+   "path": [
+    "Timeline row menu",
+    "Edit Sound"
+   ],
+   "choice": "Commit",
+   "input": "a real secondary click on the second sound's Timeline row, a real click on Edit Sound, then a real click on Commit",
+   "expected": [
+    {
+     "command": "sound.editor.open",
+     "must": {
+      "elementId": "el_01K7JJN8010FTBHVK56976PXQC"
+     },
+     "absent": []
+    },
+    {
+     "command": "sound.editor.close",
+     "must": {
+      "commit": true
+     },
+     "absent": []
+    },
+    {
+     "command": "sound.editor.open",
+     "must": {
+      "elementId": "el_01K7JJN8010FTBHVK56976PXQC"
+     },
+     "absent": []
+    }
+   ],
+   "sent": [
+    {
+     "command": "sound.editor.open",
+     "params": {
+      "elementId": "el_01K7JJN8010FTBHVK56976PXQC"
+     }
+    },
+    {
+     "command": "sound.editor.close",
+     "params": {
+      "commit": true
+     }
+    },
+    {
+     "command": "sound.editor.open",
+     "params": {
+      "elementId": "el_01K7JJN8010FTBHVK56976PXQC"
+     }
+    }
+   ],
+   "dryRuns": [],
+   "otherSent": [
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    },
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    },
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    },
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    },
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    }
+   ],
+   "exact": true,
+   "effect": true,
+   "before": {
+    "open": true,
+    "element": "el_01K7JJN8010JS9W48TEWVR683K",
+    "dirty": true,
+    "start": 5
+   },
+   "after": {
+    "open": true,
+    "element": "el_01K7JJN8010FTBHVK56976PXQC",
+    "dirty": false,
+    "start": 5
+   },
+   "ok": true,
+   "observed": {
+    "default": "message.cancel"
+   }
+  },
+  {
+   "name": "Edit Sound (another element's edits) › Discard",
+   "spec": "07 §9.1; SI-288; ruling H-9; D-49 item 2",
+   "path": [
+    "Timeline row menu",
+    "Edit Sound"
+   ],
+   "choice": "Discard",
+   "input": "a real secondary click on the second sound's Timeline row, a real click on Edit Sound, then a real click on Discard",
+   "expected": [
+    {
+     "command": "sound.editor.open",
+     "must": {
+      "elementId": "el_01K7JJN800XHVWQYHZWDDR2Y2F"
+     },
+     "absent": []
+    },
+    {
+     "command": "sound.editor.close",
+     "must": {
+      "commit": false
+     },
+     "absent": []
+    },
+    {
+     "command": "sound.editor.open",
+     "must": {
+      "elementId": "el_01K7JJN800XHVWQYHZWDDR2Y2F"
+     },
+     "absent": []
+    }
+   ],
+   "sent": [
+    {
+     "command": "sound.editor.open",
+     "params": {
+      "elementId": "el_01K7JJN800XHVWQYHZWDDR2Y2F"
+     }
+    },
+    {
+     "command": "sound.editor.close",
+     "params": {
+      "commit": false
+     }
+    },
+    {
+     "command": "sound.editor.open",
+     "params": {
+      "elementId": "el_01K7JJN800XHVWQYHZWDDR2Y2F"
+     }
+    }
+   ],
+   "dryRuns": [],
+   "otherSent": [
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    },
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    }
+   ],
+   "exact": true,
+   "effect": true,
+   "before": {
+    "open": true,
+    "element": "el_01K7JJN8004GKB8YVM8QK2DSG6",
+    "dirty": true,
+    "start": 5
+   },
+   "after": {
+    "open": true,
+    "element": "el_01K7JJN800XHVWQYHZWDDR2Y2F",
+    "dirty": false,
+    "start": 1
+   },
+   "ok": true,
+   "observed": {
+    "default": "message.cancel"
+   }
+  },
+  {
+   "name": "Edit Sound (another element's edits) › Cancel",
+   "spec": "07 §9.1; SI-288; ruling H-9; D-49 item 2",
+   "path": [
+    "Timeline row menu",
+    "Edit Sound"
+   ],
+   "choice": "Cancel",
+   "input": "a real secondary click on the second sound's Timeline row, a real click on Edit Sound, then a real click on Cancel",
+   "expected": [
+    {
+     "command": "sound.editor.open",
+     "must": {
+      "elementId": "el_01K7JJN8003KMAJE0K3C3281Z6"
+     },
+     "absent": []
+    }
+   ],
+   "sent": [
+    {
+     "command": "sound.editor.open",
+     "params": {
+      "elementId": "el_01K7JJN8003KMAJE0K3C3281Z6"
+     }
+    }
+   ],
+   "dryRuns": [],
+   "otherSent": [
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    },
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    }
+   ],
+   "exact": true,
+   "effect": true,
+   "before": {
+    "open": true,
+    "element": "el_01K7JJN800QPGGP58R0QGDK9WE",
+    "dirty": true,
+    "start": 5
+   },
+   "after": {
+    "open": true,
+    "element": "el_01K7JJN800QPGGP58R0QGDK9WE",
+    "dirty": true,
+    "start": 5
+   },
+   "ok": true,
+   "observed": {
+    "default": "message.cancel"
+   }
+  },
+  {
+   "name": "Edit Sound (another element's edits) › Enter (default Cancel)",
+   "spec": "07 §9.1; SI-288; ruling H-9; D-49 item 2",
+   "path": [
+    "Timeline row menu",
+    "Edit Sound"
+   ],
+   "choice": "Enter",
+   "input": "a real secondary click on the second sound's Timeline row, a real click on Edit Sound, then a real Enter on the focused default",
+   "expected": [
+    {
+     "command": "sound.editor.open",
+     "must": {
+      "elementId": "el_01K7JJN800B7TRP2BR8KEV33BD"
+     },
+     "absent": []
+    }
+   ],
+   "sent": [
+    {
+     "command": "sound.editor.open",
+     "params": {
+      "elementId": "el_01K7JJN800B7TRP2BR8KEV33BD"
+     }
+    }
+   ],
+   "dryRuns": [],
+   "otherSent": [
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    },
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    }
+   ],
+   "exact": true,
+   "effect": true,
+   "before": {
+    "open": true,
+    "element": "el_01K7JJN800N67JHYNYRKR5Y8H5",
+    "dirty": true,
+    "start": 5
+   },
+   "after": {
+    "open": true,
+    "element": "el_01K7JJN800N67JHYNYRKR5Y8H5",
+    "dirty": true,
+    "start": 5
+   },
+   "ok": true,
+   "observed": {
+    "default": "message.cancel"
+   }
+  },
+  {
+   "name": "sound editor › Discard changes › Keep Editing",
+   "spec": "07 §9.1; design note 6 §1",
+   "path": [
+    "Sound element editor",
+    "Cancel"
+   ],
+   "choice": "Keep Editing",
+   "input": "a real click on the editor's Cancel, then a real click on Keep Editing",
+   "expected": [],
+   "sent": [],
+   "dryRuns": [],
+   "otherSent": [],
+   "exact": true,
+   "effect": true,
+   "before": {
+    "open": true,
+    "element": "el_01K7JJN800EMMFV24AZJZYHKMP",
+    "dirty": true,
+    "start": 5
+   },
+   "after": {
+    "open": true,
+    "element": "el_01K7JJN800EMMFV24AZJZYHKMP",
+    "dirty": true,
+    "start": 5
+   },
+   "ok": true,
+   "observed": {
+    "default": "soundEditor.discard.keep"
+   }
+  },
+  {
+   "name": "sound editor › Discard changes › Discard",
+   "spec": "07 §9.1; design note 6 §1",
+   "path": [
+    "Sound element editor",
+    "Cancel"
+   ],
+   "choice": "Discard",
+   "input": "a real click on the editor's Cancel, then a real click on Discard",
+   "expected": [
+    {
+     "command": "sound.editor.close",
+     "must": {
+      "commit": false
+     },
+     "absent": []
+    }
+   ],
+   "sent": [
+    {
+     "command": "sound.editor.close",
+     "params": {
+      "commit": false
+     }
+    }
+   ],
+   "dryRuns": [],
+   "otherSent": [],
+   "exact": true,
+   "effect": true,
+   "before": {
+    "open": true,
+    "element": "el_01K7JJN800N1EZCRQSSHD1J40M",
+    "dirty": true,
+    "start": 5
+   },
+   "after": {
+    "open": false,
+    "element": null,
+    "dirty": false,
+    "start": 1
+   },
+   "ok": true,
+   "observed": {
+    "default": "soundEditor.discard.keep"
+   }
+  }
+ ],
+ "kept": [],
+ "raw": [
+  {
+   "file": "manifest.json",
+   "bytes": 127,
+   "sha256": "e861a5d6a15a633434a146fe05426407b6514db622a211485b4585bcd62eee55"
+  },
+  {
+   "file": "rows.json",
+   "bytes": 8623,
+   "sha256": "52452573e806bdca29455d5ffd6b7598abe103f5c987d4609b631fde27fcf85e"
+  },
+  {
+   "file": "transcript.json",
+   "bytes": 4894,
+   "sha256": "42766cc60067510e99fcbfe9450fbea91bb3f2e8fd5862a30e76f22155297584"
+  }
+ ]
+}

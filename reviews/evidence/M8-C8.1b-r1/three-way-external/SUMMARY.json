@@ -1,0 +1,176 @@
+{
+ "receipt": "reviews/evidence/M8-C8.1b-r1/three-way-external",
+ "verdict": "see checks",
+ "regenerate": "python scripts/c51b-timing-three-way.py \"$(pwd)/target/release/toontown.exe (diagnostics build)\" reviews/evidence/M8-C8.1b-r1/three-way-external --external --only sound",
+ "manifest": {
+  "kind": "toontown.c51b.timing-three-way",
+  "external": true,
+  "exitCode": 0,
+  "seconds": 98.4,
+  "rows": 21,
+  "failed": [],
+  "error": null,
+  "platform": "windows",
+  "input": [
+   {
+    "index": 35,
+    "name": "tracks: a click on a sound clip selects the row and the placement’s frames",
+    "input": "real OS drag",
+    "press": 1753537.3364497,
+    "release": 1753537.4472881
+   },
+   {
+    "index": 36,
+    "name": "tracks: a sound clip dragged",
+    "input": "real OS drag",
+    "press": 1753539.1698969,
+    "release": 1753539.3408836
+   },
+   {
+    "index": 37,
+    "name": "tracks: a sound clip’s end dragged",
+    "input": "real OS drag",
+    "press": 1753540.8605692,
+    "release": 1753541.0315588
+   },
+   {
+    "index": 38,
+    "name": "tracks: a sound clip clicked, then Delete removes the placement, not the element",
+    "input": "real OS drag",
+    "press": 1753542.5453861,
+    "release": 1753542.6558531
+   },
+   {
+    "index": 39,
+    "name": "tracks: a sound clip dragged onto the next is refused",
+    "input": "real OS drag",
+    "press": 1753545.4198125,
+    "release": 1753545.590819
+   },
+   {
+    "index": 40,
+    "name": "sound editor: a ruler click sets the current frame",
+    "input": "real OS drag",
+    "press": 1753547.1197236,
+    "release": 1753547.2306279
+   },
+   {
+    "index": 41,
+    "name": "sound editor: a click on a placement selects it",
+    "input": "real OS drag",
+    "press": 1753548.7537881,
+    "release": 1753548.8648546
+   },
+   {
+    "index": 42,
+    "name": "sound editor: a placement dragged",
+    "input": "real OS drag",
+    "press": 1753550.3835365,
+    "release": 1753550.5545378
+   },
+   {
+    "index": 43,
+    "name": "sound editor: a placement’s start handle dragged",
+    "input": "real OS drag",
+    "press": 1753552.0654223,
+    "release": 1753552.2359574
+   },
+   {
+    "index": 44,
+    "name": "sound editor: a placement’s stop handle dragged",
+    "input": "real OS drag",
+    "press": 1753553.7492937,
+    "release": 1753553.9202703
+   },
+   {
+    "index": 45,
+    "name": "sound editor: Escape during a placement drag sends nothing",
+    "input": "real OS drag"
+   },
+   {
+    "index": 46,
+    "name": "sound editor: the in-point handle dragged",
+    "input": "real OS drag",
+    "press": 1753557.2555391,
+    "release": 1753557.4262092
+   },
+   {
+    "index": 47,
+    "name": "sound editor: the out-point handle dragged",
+    "input": "real OS drag",
+    "press": 1753558.9536255,
+    "release": 1753559.1247198
+   },
+   {
+    "index": 48,
+    "name": "sound editor: the kept segment slid",
+    "input": "real OS drag",
+    "press": 1753560.6445535,
+    "release": 1753560.8156721
+   },
+   {
+    "index": 49,
+    "name": "sound editor: a click on the envelope line adds a point",
+    "input": "real OS drag",
+    "press": 1753562.3380812,
+    "release": 1753562.4483781
+   },
+   {
+    "index": 50,
+    "name": "sound editor: an envelope point dragged",
+    "input": "real OS drag",
+    "press": 1753563.9689039,
+    "release": 1753564.1400522
+   },
+   {
+    "index": 51,
+    "name": "sound editor: an envelope point Shift-dragged keeps its time",
+    "input": "real OS drag",
+    "press": 1753565.6698675,
+    "release": 1753565.8407989
+   },
+   {
+    "index": 52,
+    "name": "sound editor: an envelope point dragged out of the panel is removed",
+    "input": "real OS drag",
+    "press": 1753567.353126,
+    "release": 1753567.5239212
+   },
+   {
+    "index": 53,
+    "name": "sound editor: a placement at frame 1000 dragged, the axis following it",
+    "input": "real OS drag",
+    "press": 1753569.2530274,
+    "release": 1753569.4239999
+   },
+   {
+    "index": 54,
+    "name": "sound editor: a ruler click after a wheel turn sets that frame",
+    "input": "real OS drag",
+    "press": 1753570.952987,
+    "release": 1753571.0638916
+   },
+   {
+    "index": 55,
+    "name": "sound editor: the in-point handle past the first view dragged, the axis following the segment",
+    "input": "real OS drag",
+    "press": 1753572.5830412,
+    "release": 1753572.7544178
+   }
+  ],
+  "ok": true
+ },
+ "kept": [],
+ "raw": [
+  {
+   "file": "manifest.json",
+   "bytes": 4091,
+   "sha256": "6fa5d7cdedf35253d8e405cccd3327edd747529aa2f8b7f2bf218ec5c975f703"
+  },
+  {
+   "file": "report.json",
+   "bytes": 30811,
+   "sha256": "e4bf31bef2f61b9aeab54821ecd1a8bcac3944f905784f04b59e62e6015dc81b"
+  }
+ ]
+}
