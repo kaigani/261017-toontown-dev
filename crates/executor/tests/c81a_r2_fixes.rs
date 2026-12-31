@@ -12,8 +12,12 @@ use tt_executor::ExecutorHandle;
 struct Folder(PathBuf);
 impl Folder {
     fn new() -> Self {
+        // Ruling H-26: Windows' clock moves in 100 ns ticks, so two folders made in one process at once had one name, and
+        // one test's Drop removed the other's folder; a counter of the process's folders keeps each name its own.
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let k = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let p = std::env::temp_dir().join(format!(
-            "tt-r2-{}-{}",
+            "tt-r2-{}-{}-{k}",
             std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
         ));

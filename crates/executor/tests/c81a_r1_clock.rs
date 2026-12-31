@@ -19,8 +19,12 @@ struct Folder(PathBuf);
 
 impl Folder {
     fn new(tag: &str) -> Self {
+        // Ruling H-26: Windows' clock moves in 100 ns ticks, so two folders made in one process at once had one name, and
+        // one test's Drop removed the other's folder; a counter of the process's folders keeps each name its own.
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let k = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let n = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let p = std::env::temp_dir().join(format!("tt-c81a-{tag}-{}-{n}", std::process::id()));
+        let p = std::env::temp_dir().join(format!("tt-c81a-{tag}-{}-{n}-{k}", std::process::id()));
         std::fs::create_dir_all(&p).unwrap();
         Self(p)
     }
