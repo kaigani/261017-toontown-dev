@@ -109,8 +109,6 @@ async def main(n):
     (work/'discovery.json').unlink(missing_ok=True)
     args=[str(ROOT/'target/release/toontown.exe'),'--user-dir',str(user),'--mcp-http','127.0.0.1:0','--mcp-discovery',str(work/'discovery.json'),'--canvas-backend','webgl2']
     if n==104:args[-1]='webgpu'
-    if n in (8,108):
-        args[0]=str(ROOT/'target/debug/toontown.exe');os.environ['TT_TEST_DEGRADE_TRIGGER']=str(work/'degrade.trigger')
     proc=subprocess.Popen(args,stdout=open(work/'app.log','ab'),stderr=subprocess.STDOUT)
     e.APP_PID['pid']=proc.pid;t=None
     try:
@@ -134,9 +132,7 @@ async def main(n):
                     return env.get('result') or {}
                 return await t.t.cmd(name,params)
             t.c=command
-            if n in (7,107):
-                await t.c('project.open',{'path':str(RUNTIME/'baseline.animpkg'),'onUnsaved':'discard'});await asyncio.sleep(1)
-            else:await fixture(t)
+            await fixture(t)
             from cases import run
             await run(t,n)
     except Exception as ex:
