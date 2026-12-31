@@ -3574,6 +3574,24 @@ time stretch) is not stated.
 **Alternative:** a `sound.placement.fit {placementId}` that sets the stop frame to the last frame the source covers at
 its loop count (07 §1.2), undoable as one step.
 
+## SI-285 — How soon a scrub slice is heard (M8 C8.1b; interim)
+
+07 §8.3 (lines 338-341) plays the current frame's sound when the frame changes with Scrubbing on and gives no figure;
+07's 100 ms response rule covers a command's answer, not when its sound is heard. A slice can be heard no sooner than
+the device's lead: what the application has already handed to the output when the frame changes (the system's buffer
+and the latency it reports, plus a ring of at most one and a half of the device's requests, design note 1 §6). The
+lead is the device's: about 51 ms on the reference workstation's shared-mode output (the system reports 32 ms with
+10 ms requests), and 150 ms or more on a wireless one.
+
+**Interim:** the slice is heard at most 25 ms beyond the device's lead at the frame change, p95 over 40 changes; the
+whole latency is reported beside it. A one-shot's start after `sound.play` is bounded on the whole latency, p95 at most
+100 ms (plan §10). The diagnostics build's sync receipt measures both on the device (`desktop/src/diagnostics/syncCheck.ts`,
+`scripts/sync-receipt.ps1`, pinned both ways, F-39); in CI the capture output stands for the device and a slice is
+queued at the output's position plus its lead, and the output's report names where it begins
+(`crates/executor/tests/c81b_output.rs`).
+**Alternative:** a whole-latency figure the user names in 07 §8.3, with the device opened at a shorter buffer where the
+system allows one.
+
 ## SI-286 — What `sound.waveform.get` and `sound.silence.list` count (M8 C8.1a; interim)
 
 07 §15.3 gives an agent `sound.waveform.get` and `sound.silence.list` instead of listening and names their members

@@ -355,6 +355,11 @@ pub struct SoundHeard {
     pub run: bool,
     /// Times the device found nothing to play since the stream opened.
     pub underruns: u64,
+    /// The stream frame of the program's time 0 (a run's or a one-shot's start; a re-position never moves it), while
+    /// one plays: when it began to be heard (the start-latency receipt, M8 C8.1b).
+    pub program_start: Option<u64>,
+    /// The stream frame where the last scrub slice begins (the scrub-latency receipt, SI-285).
+    pub slice_start: Option<u64>,
 }
 
 impl std::fmt::Debug for ExecutorHandle {

@@ -57,18 +57,38 @@ impl Kernel {
     /// The interpolated value at `frac` of the 32 frames `taps` of one channel (frames `i − 15 … i + 16`, `stride`
     /// samples apart, channel offset applied by the caller).
     pub(crate) fn apply(&self, frac: f64, taps: &[f32], stride: usize) -> f32 {
+        sum(&self.coefficients(frac), taps, stride)
+    }
+
+    /// [`Kernel::apply`] for both channels of stereo frames `taps` (interleaved), the coefficients interpolated once.
+    pub(crate) fn apply_stereo(&self, frac: f64, taps: &[f32]) -> (f32, f32) {
+        let c = self.coefficients(frac);
+        (sum(&c, taps, 2), sum(&c, taps.get(1..).unwrap_or_default(), 2))
+    }
+
+    /// The 32 coefficients at `frac`: the two nearest phases' interpolated linearly (a missing one counts as 0).
+    fn coefficients(&self, frac: f64) -> [f32; TAPS] {
         let scaled = frac * PHASES as f64;
         let p = (scaled as usize).min(PHASES - 1);
         let w = (scaled - p as f64) as f32;
         let (a, b) = (self.row(p), self.row(p + 1));
-        let mut acc = 0.0_f32;
-        for k in 0..TAPS {
-            let (ca, cb) = (a.get(k).copied().unwrap_or(0.0), b.get(k).copied().unwrap_or(0.0));
-            let c = ca + w * (cb - ca);
-            acc += c * taps.get(k * stride).copied().unwrap_or(0.0);
+        let mut c = [0.0_f32; TAPS];
+        let zeros = || std::iter::repeat(0.0_f32);
+        for (c, (ca, cb)) in c.iter_mut().zip(a.iter().copied().chain(zeros()).zip(b.iter().copied().chain(zeros()))) {
+            *c = ca + w * (cb - ca);
         }
-        acc
+        c
     }
+}
+
+/// The taps summed in order, `stride` samples apart (a missing frame counts as 0).
+fn sum(c: &[f32; TAPS], taps: &[f32], stride: usize) -> f32 {
+    let taps = taps.iter().step_by(stride.max(1)).copied().chain(std::iter::repeat(0.0_f32));
+    let mut acc = 0.0_f32;
+    for (c, x) in c.iter().zip(taps) {
+        acc += c * x;
+    }
+    acc
 }
 
 /// The kernel for a source rate converted to `target`, built once per process.

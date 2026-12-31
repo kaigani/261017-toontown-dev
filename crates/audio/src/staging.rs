@@ -154,8 +154,9 @@ impl Staging {
                     for (t, pair) in taps.as_chunks_mut::<2>().0.iter_mut().enumerate() {
                         *pair = (i + t as u64).checked_sub(BEFORE).map_or([0.0, 0.0], |m| self.at(m));
                     }
-                    out.push(k.apply(frac, &taps, 2));
-                    out.push(k.apply(frac, taps.get(1..).unwrap_or_default(), 2));
+                    let (l, r) = k.apply_stereo(frac, &taps);
+                    out.push(l);
+                    out.push(r);
                 }
             }
             self.produced += 1;

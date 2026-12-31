@@ -11,6 +11,13 @@
 // The quantity SI-281 bounds: the distance between the mix sample heard at the present and the presented frame's
 // scene time `[(f - 1)/fps, f/fps)`, zero inside it. The bound: p95 at most half a frame and at most 22 ms, p99 at most
 // one frame. The offset from the frame's start is reported beside it.
+//
+// Then two start latencies, each read from one report of the output (the host's clock, the device's position and the
+// stream frame where the sound begins: the moment that frame is heard is exact, not a poll's): a one-shot's start
+// after `sound.play` (07's 100 ms response rule; plan §10: at most 100 ms), and a scrub slice's after the current frame
+// changes with Scrubbing on. Each is also reported beyond the device's lead at the request (what was already handed to
+// the device then: no sound can be heard sooner): SI-285's interim bounds that part, p95 at most 25 ms, since the lead
+// is the device's (about 51 ms on this workstation's shared-mode output, far more on a wireless one).
 import type { HostApi } from '../ipc';
 import type { SyncHeard } from '../ipc/spikeApi';
 
@@ -110,6 +117,66 @@ export function summarise(samples: readonly Sample[], fps: number): Json {
   };
 }
 
+/** The milliseconds from `t0Ns` (the host's clock) until stream frame `start` was heard, from one report: the report's
+ *  instant moved by the frames between its position and `start` (null without a stream). */
+export function heardAfterMs(t0Ns: number, report: SyncHeard, start: number): number | null {
+  const h = report.heard;
+  if (!h) return null;
+  const atStartNs = report.atNs + ((start - h.position) * 1e9) / MIX_RATE;
+  return (atStartNs - t0Ns) / 1e6;
+}
+
+/** One start: its latency and the device's lead at the request, in milliseconds. */
+export interface Start {
+  readonly ms: number;
+  readonly leadMs: number;
+}
+
+/** What a series is bounded on: the whole latency's p95, or its p95 beyond the device's lead. */
+export type StartBound = { readonly p95Ms: number } | { readonly p95BeyondLeadMs: number };
+
+/** A latency series against its bound. */
+export function latencies(starts: readonly Start[], tried: number, bound: StartBound): Json {
+  const ms = starts.map((s) => s.ms);
+  const beyond = starts.map((s) => s.ms - s.leadMs);
+  const leads = starts.map((s) => s.leadMs);
+  const spread = (v: readonly number[]) => ({
+    p50: quantile(v, 0.5),
+    p95: quantile(v, 0.95),
+    max: Math.max(...v, 0),
+  });
+  const p95 = 'p95Ms' in bound ? quantile(ms, 0.95) : quantile(beyond, 0.95);
+  const limit = 'p95Ms' in bound ? bound.p95Ms : bound.p95BeyondLeadMs;
+  return {
+    tried,
+    heard: starts.length,
+    ms: spread(ms),
+    leadMs: spread(leads),
+    beyondLeadMs: spread(beyond),
+    bound,
+    ok: starts.length === tried && tried > 0 && p95 <= limit,
+  };
+}
+
+/** The device's lead in a report, in milliseconds. */
+function leadMsOf(report: SyncHeard): number {
+  return ((report.heard?.lead ?? 0) * 1000) / MIX_RATE;
+}
+
+/** Reports until `ready` holds or 2 s pass (null then). */
+async function heardWhen(host: HostApi, ready: (h: NonNullable<SyncHeard['heard']>) => boolean) {
+  const until = performance.now() + 2000;
+  while (performance.now() < until) {
+    const r = await host.timingSyncHeard();
+    if (r.heard && ready(r.heard)) return r;
+    await sleep(2);
+  }
+  return null;
+}
+
+const ONE_SHOT_TRIES = 20;
+const SCRUB_TRIES = 40;
+
 export async function runSyncCheck(host: HostApi, workDir: string | null): Promise<Json> {
   const engine = host.engine;
   const run = async (command: string, params: Json): Promise<Json> => {
@@ -121,7 +188,8 @@ export async function runSyncCheck(host: HostApi, workDir: string | null): Promi
   const draws: Draw[] = [];
   (window as unknown as { __ttTimelineDraws?: Draw[] }).__ttTimelineDraws = draws;
   const path = await host.timingSyncPrepare(workDir ?? '.');
-  await run('sound.import', { path, frame: 1 });
+  const imported = await run('sound.import', { path, frame: 1 });
+  const elementId = typeof imported['elementId'] === 'string' ? imported['elementId'] : '';
   await run('window.panel.set', { panelId: 'timeline', visible: true, focus: true });
   await run('sound.playback.set', { enabled: true });
   await run('playback.rate.set', { fps: 'project' });
@@ -158,10 +226,46 @@ export async function runSyncCheck(host: HostApi, workDir: string | null): Promi
     rows.push({ name: c.name, warnings, ...summarise(samples, fps) });
     await sleep(500);
   }
+  // A one-shot's start: the element from its start, stopped again after each.
+  const oneShot: Start[] = [];
+  for (let i = 0; i < ONE_SHOT_TRIES; i++) {
+    await run('sound.stop', {});
+    await sleep(250);
+    const before = await host.timingSyncHeard();
+    await run('sound.play', { elementId });
+    const r = await heardWhen(host, (h) => h.programStart !== null && h.position >= h.programStart);
+    const start = r?.heard?.programStart ?? null;
+    const ms = r && start !== null ? heardAfterMs(before.atNs, r, start) : null;
+    if (ms !== null) oneShot.push({ ms, leadMs: leadMsOf(before) });
+  }
+  await run('sound.stop', {});
+  // A scrub slice's start: Scrubbing on, nothing playing, the current frame moved to another frame each time.
+  await run('sound.scrubbing.set', { enabled: true });
+  const scrub: Start[] = [];
+  for (let i = 0; i < SCRUB_TRIES; i++) {
+    await sleep(150);
+    const before = await host.timingSyncHeard();
+    const previous = before.heard?.sliceStart ?? null;
+    // Frames 2-21 in turn: each a change, inside the sample scene.
+    await run('timeline.currentFrame.set', { frame: 2 + (i % 20) });
+    const r = await heardWhen(
+      host,
+      (h) => h.sliceStart !== null && h.sliceStart !== previous && h.position >= h.sliceStart,
+    );
+    const start = r?.heard?.sliceStart ?? null;
+    const ms = r && start !== null ? heardAfterMs(before.atNs, r, start) : null;
+    if (ms !== null) scrub.push({ ms, leadMs: leadMsOf(before) });
+  }
+  await run('sound.scrubbing.set', { enabled: false });
+  const starts = {
+    oneShot: latencies(oneShot, ONE_SHOT_TRIES, { p95Ms: 100 }),
+    scrub: latencies(scrub, SCRUB_TRIES, { p95BeyondLeadMs: 25 }),
+  };
   return {
-    ok: rows.every((r) => r['ok'] === true),
+    ok: rows.every((r) => r['ok'] === true) && starts.oneShot['ok'] === true && starts.scrub['ok'] === true,
     fps,
     runMs: RUN_MS,
     rows,
+    starts,
   };
 }

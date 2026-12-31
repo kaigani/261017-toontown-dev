@@ -50,14 +50,17 @@ pub(crate) struct Window<'a> {
     start: i64,
     frames: usize,
     buf: Vec<f32>,
+    span: usize,
 }
 
-/// Frames read per refill.
+/// Frames read per refill at most.
 const SPAN: usize = 8_192;
 
 impl<'a> Window<'a> {
-    pub(crate) fn new(source: &'a dyn Source) -> Self {
-        Self { source, start: 0, frames: 0, buf: Vec::new() }
+    /// A window that reads `span` frames a refill (at most [`SPAN`]): what the caller expects to read, so a 10 ms block
+    /// reads its own frames rather than 8,192 (the mixer's budget at 32 voices, M8 C8.1b).
+    pub(crate) fn new(source: &'a dyn Source, span: usize) -> Self {
+        Self { source, start: 0, frames: 0, buf: Vec::new(), span: span.clamp(1, SPAN) }
     }
 
     /// The frames `[from, from + n)`, interleaved; refilled when they are not all in the window.
@@ -65,7 +68,7 @@ impl<'a> Window<'a> {
         let c = usize::from(self.source.channels().max(1));
         if from < self.start || from + n as i64 > self.start + self.frames as i64 {
             self.start = from;
-            self.frames = SPAN.max(n);
+            self.frames = self.span.max(n);
             self.buf.resize(self.frames * c, 0.0);
             self.source.read(from, &mut self.buf);
         }

@@ -295,6 +295,8 @@ impl Engine {
             mix_sample: program.and_then(|p| p.mix_at(position)),
             run: program.is_some_and(|p| matches!(p.key, Key::Run(_))),
             underruns: st.out.underruns(),
+            program_start: program.map(|p| p.zero),
+            slice_start: st.slice.map(|(a, _)| a),
         }
     }
 

@@ -64,19 +64,44 @@ pub struct Mix {
 /// Where a voice plays at mix sample `n`: its source time, or `None` when it is silent there.
 #[must_use]
 pub fn source_time(v: &Voice, fps: f64, n: u64) -> Option<f64> {
-    let t = n as f64 / f64::from(MIX_RATE);
-    let begin = f64::from(v.start_frame.saturating_sub(1)) / fps;
-    let end = f64::from(v.stop_frame) / fps;
-    let seg = v.out_point - v.in_point;
-    if t < begin || t >= end || seg <= 0.0 || !seg.is_finite() {
-        return None;
+    Times::of(v, fps).at(n)
+}
+
+/// What [`source_time`] needs of a voice that does not change from sample to sample, worked out once a block (the
+/// same expressions, so the same values).
+struct Times {
+    begin: f64,
+    end: f64,
+    seg: f64,
+    played: f64,
+    in_point: f64,
+}
+
+impl Times {
+    fn of(v: &Voice, fps: f64) -> Self {
+        let seg = v.out_point - v.in_point;
+        Self {
+            begin: f64::from(v.start_frame.saturating_sub(1)) / fps,
+            end: f64::from(v.stop_frame) / fps,
+            seg,
+            played: seg * f64::from(v.loops),
+            in_point: v.in_point,
+        }
     }
-    let r = t - begin;
-    if r >= seg * f64::from(v.loops) {
-        return None;
+
+    fn at(&self, n: u64) -> Option<f64> {
+        let t = n as f64 / f64::from(MIX_RATE);
+        let seg = self.seg;
+        if t < self.begin || t >= self.end || seg <= 0.0 || !seg.is_finite() {
+            return None;
+        }
+        let r = t - self.begin;
+        if r >= self.played {
+            return None;
+        }
+        let wrapped = r - (r / seg).floor() * seg;
+        Some(self.in_point + wrapped.clamp(0.0, seg))
     }
-    let wrapped = r - (r / seg).floor() * seg;
-    Some(v.in_point + wrapped.clamp(0.0, seg))
 }
 
 /// The scene frame span `[first, last]` of mix samples a voice can sound in (for skipping silent voices).
@@ -99,9 +124,12 @@ pub fn add_voice(v: &Voice, fps: f64, from: u64, acc: &mut [f32]) {
     let channels = usize::from(src.channels().max(1));
     let gain = volume_gain(v.volume);
     let kernel = (rate != MIX_RATE).then(|| resample::kernel(rate, MIX_RATE));
-    let mut window = Window::new(src);
+    // The source frames one block reads within one loop: its length at the source's rate and the filter's taps.
+    let span = (n as f64 * f64::from(rate) / f64::from(MIX_RATE)).ceil() as usize + TAPS + 4;
+    let mut window = Window::new(src, span);
+    let times = Times::of(v, fps);
     for (i, [l, r]) in acc.as_chunks_mut::<2>().0.iter_mut().enumerate() {
-        let Some(t) = source_time(v, fps, from + i as u64) else { continue };
+        let Some(t) = times.at(from + i as u64) else { continue };
         let (gl, gr) = level(&v.envelope, t);
         let (gl, gr) = ((gl * gain) as f32, (gr * gain) as f32);
         let pos = t * f64::from(rate);
@@ -115,9 +143,12 @@ pub fn add_voice(v: &Voice, fps: f64, from: u64, acc: &mut [f32]) {
                 let base = pos.floor();
                 let frac = pos - base;
                 let taps = window.frames(base as i64 - (TAPS as i64 / 2 - 1), TAPS);
-                let l = k.apply(frac, taps, channels);
-                let r = if channels == 2 { k.apply(frac, taps.get(1..).unwrap_or_default(), 2) } else { l };
-                (l, r)
+                if channels == 2 {
+                    k.apply_stereo(frac, taps)
+                } else {
+                    let l = k.apply(frac, taps, channels);
+                    (l, l)
+                }
             }
         };
         // Mono sources take the left level for both outputs (07 line 449).
@@ -231,5 +262,47 @@ mod tests {
         let mut out = vec![0.0; 2 * 100];
         render(&mix, 0, &mut out);
         assert!(out.iter().all(|s| *s < 1.0 && *s > 0.9));
+    }
+
+    /// A source that counts the frames read from it.
+    struct Counted(Pcm, std::sync::atomic::AtomicU64);
+
+    impl Source for Counted {
+        fn channels(&self) -> u16 {
+            self.0.channels
+        }
+        fn rate(&self) -> u32 {
+            self.0.rate
+        }
+        fn frames(&self) -> u64 {
+            self.0.frames()
+        }
+        fn read(&self, from: i64, out: &mut [f32]) {
+            let c = usize::from(self.0.channels.max(1));
+            self.1.fetch_add((out.len() / c) as u64, std::sync::atomic::Ordering::Relaxed);
+            self.0.read(from, out);
+        }
+    }
+
+    #[test]
+    fn a_block_reads_its_own_frames_of_each_source() {
+        // M8 C8.1b: the feeder's 10 ms block at 32 voices fits a quarter of its time only when each voice reads the
+        // frames the block needs (it read 8,192 a voice a block before).
+        let sources: Vec<Arc<Counted>> = [(44_100, 2), (48_000, 1)]
+            .into_iter()
+            .map(|(rate, channels)| {
+                let samples = vec![0.25; 48_000 * usize::from(channels)];
+                Arc::new(Counted(Pcm { channels, rate, samples }, std::sync::atomic::AtomicU64::new(0)))
+            })
+            .collect();
+        let voices = sources.iter().map(|s| voice(s.clone(), 1, 24, 0.0, 1.0, 1)).collect();
+        let mix = Mix { fps: 24.0, voices };
+        let mut out = vec![0.0; 2 * 480];
+        render(&mix, 4_800, &mut out);
+        for s in &sources {
+            let read = s.1.load(std::sync::atomic::Ordering::Relaxed);
+            let need = 480 * u64::from(s.0.rate) / u64::from(MIX_RATE);
+            assert!(read >= need && read <= need + 2 * TAPS as u64, "{} Hz: {read} frames read for {need}", s.0.rate);
+        }
     }
 }

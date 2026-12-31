@@ -66,6 +66,10 @@ export interface SyncHeard {
     mixSample: number | null;
     run: boolean;
     underruns: number;
+    /** Stream frame of the playing program's time 0 (a run's or a one-shot's start), or null. */
+    programStart: number | null;
+    /** Stream frame where the last scrub slice begins, or null. */
+    sliceStart: number | null;
   } | null;
 }
 

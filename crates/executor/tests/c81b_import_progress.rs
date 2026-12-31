@@ -1,5 +1,5 @@
 //! M8 C8.1b (F-134; design note 1 §3.6): a sound import's preparation on the caller's thread can take seconds (a
-//! 60-minute WAV took 4.6 s cold in release, `c81b_import_timing`), so it tells its progress under the call's
+//! 60-minute WAV took 4.6 s cold in release, the `c81b_budgets` example), so it tells its progress under the call's
 //! `progress_key` and stops when its caller cancels: the window shows the progress beside Cancel.
 #![cfg(feature = "test-hooks")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "test")]

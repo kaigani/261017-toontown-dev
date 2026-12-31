@@ -1,0 +1,34 @@
+{
+  "cores": "ecores",
+  "mixer": {
+    "voices": 32,
+    "blockMs": 10.0,
+    "blocks": 2000,
+    "renderMs": {
+      "p50": 1.8836,
+      "p99": 3.3390999999999997,
+      "max": 5.3807
+    },
+    "shareOfBlockP99": 0.33391,
+    "bound": {
+      "shareOfBlock": 0.25
+    },
+    "ok": false
+  },
+  "imports": {
+    "wav60MinStereo48k": {
+      "coldMs": 10267.882800000001,
+      "warmMs": 915.4945,
+      "bytes": 691200044
+    },
+    "mp310Min": {
+      "coldMs": 955.6343,
+      "warmMs": 16.0137,
+      "bytes": 7211808,
+      "copiesOfTheClip": 491
+    },
+    "worstMs": 10267.882800000001,
+    "jobBoundMs": 100,
+    "progressShown": true
+  }
+}

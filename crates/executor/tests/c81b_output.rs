@@ -289,3 +289,31 @@ fn the_editors_scrubbing_plays_around_the_indicator_and_the_pointer() {
     ok(&h, "sound.editor.state.set", json!({ "currentFrame": 20 }));
     assert_eq!((c.seen().blocks.len(), c.seen().flushes.len()), (before, flushes), "nothing queued");
 }
+
+#[test]
+fn a_scrub_slice_and_a_one_shot_start_past_the_device_lead_and_the_report_names_where() {
+    let (h, _f, r, c) = with_sound();
+    // A scrub slice (SI-285): where the device can still be changed, the frame's own samples there. The first change
+    // opens the stream (its position starts at 0); the second comes once that slice has played.
+    ok(&h, "sound.scrubbing.set", json!({ "enabled": true }));
+    ok(&h, "timeline.currentFrame.set", json!({ "frame": 4 }));
+    c.set_position(4_800);
+    ok(&h, "timeline.currentFrame.set", json!({ "frame": 5 }));
+    let heard = h.sound_heard().unwrap();
+    assert_eq!(heard.slice_start, Some(4_800 + LEAD), "{heard:?}");
+    assert_eq!(heard.lead, LEAD);
+    let (at, _) = c.seen().blocks.last().cloned().unwrap();
+    assert_eq!(at, 4_800 + LEAD);
+    assert_samples(&c, at + 240, 1_000, |k| value(start(5) + 240 + k), "the slice's middle, past the lead");
+    // A one-shot's start (plan §10): its time 0 is past the lead too, and the report names it while it plays.
+    ok(&h, "sound.scrubbing.set", json!({ "enabled": false }));
+    c.set_position(48_000);
+    ok(&h, "sound.play", json!({ "elementId": r["elementId"] }));
+    h.sound_feed_now();
+    let heard = h.sound_heard().unwrap();
+    assert_eq!(heard.program_start, Some(48_000 + LEAD), "{heard:?}");
+    assert!(!heard.run);
+    assert_samples(&c, 48_000 + LEAD, 1_000, value, "the element from its start, where it is heard");
+    ok(&h, "sound.stop", json!({}));
+    assert_eq!(h.sound_heard().unwrap().program_start, None);
+}

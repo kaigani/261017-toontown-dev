@@ -1,0 +1,102 @@
+{
+  "host": {
+    "name": "Toontown",
+    "version": "0.0.1",
+    "platform": "windows",
+    "arch": "x86_64",
+    "formatVersion": "1.0",
+    "registryVersion": "0.1.0",
+    "runMode": "attached"
+  },
+  "frontend": {
+    "ok": true,
+    "budgets": {
+      "ok": true,
+      "fps": 23.976,
+      "runMs": 60000,
+      "rows": [
+        {
+          "name": "cold, Force Frame Rate on",
+          "warnings": [],
+          "presented": 1431,
+          "withSound": 1431,
+          "distanceMs": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "offsetFromFrameStartMs": {
+            "p1": 3.75,
+            "p50": 13.041666666666666,
+            "p99": 23.208333333333332
+          },
+          "leadMs": {
+            "p50": 50.4375,
+            "max": 56.895833333333336
+          },
+          "underruns": 0,
+          "bound": {
+            "p95Ms": 20.85418752085419,
+            "p99Ms": 41.70837504170838
+          },
+          "ok": true
+        },
+        {
+          "name": "warm, Force Frame Rate on",
+          "warnings": [],
+          "presented": 1437,
+          "withSound": 1437,
+          "distanceMs": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "offsetFromFrameStartMs": {
+            "p1": 4.083333333333333,
+            "p50": 12.979166666666666,
+            "p99": 22.875
+          },
+          "leadMs": {
+            "p50": 50.791666666666664,
+            "max": 56.833333333333336
+          },
+          "underruns": 0,
+          "bound": {
+            "p95Ms": 20.85418752085419,
+            "p99Ms": 41.70837504170838
+          },
+          "ok": true
+        },
+        {
+          "name": "warm, Force Frame Rate off",
+          "warnings": [],
+          "presented": 1437,
+          "withSound": 1437,
+          "distanceMs": {
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "offsetFromFrameStartMs": {
+            "p1": 3.9583333333333335,
+            "p50": 12.875,
+            "p99": 23.25
+          },
+          "leadMs": {
+            "p50": 50.8125,
+            "max": 56.75
+          },
+          "underruns": 0,
+          "bound": {
+            "p95Ms": 20.85418752085419,
+            "p99Ms": 41.70837504170838
+          },
+          "ok": true
+        }
+      ]
+    }
+  }
+}
