@@ -19037,7 +19037,7 @@
         "sound.play"
       ],
       "params": {
-        "elementId": "el_snd"
+        "placementId": "pl_1"
       }
     },
     {
@@ -46104,6 +46104,12 @@
       ]
     },
     {
+      "command": "soundEditor.elementScroll",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
       "command": "soundEditor.empty",
       "files": [
         "desktop/src/soundEditor/SoundEditorPanel.tsx"
@@ -46183,6 +46189,12 @@
     },
     {
       "command": "soundEditor.sourcePanel",
+      "files": [
+        "desktop/src/soundEditor/SoundEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "soundEditor.sourceScroll",
       "files": [
         "desktop/src/soundEditor/SoundEditorPanel.tsx"
       ]
