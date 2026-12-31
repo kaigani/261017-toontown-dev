@@ -42,6 +42,19 @@ export async function presetsOf(type: string): Promise<{ heading: Element; butto
   });
 }
 
+/** The block's type pressed on the Element page of Properties. Every change of the arrangement rebuilds the dock
+ *  (`applyPlan`), and Properties mounts again on its first page; the command's answer can come before the rebuild (the
+ *  macOS runner, run 52809834970: the twelve rows of Properties alone in its column waited for the button), so a page
+ *  chosen at once can be the page of the panel about to go. The Element page is chosen again while the panel that is
+ *  there does not show it, as a person would after the panels moved. */
+export function typePressed(type: string): Promise<Element> {
+  return until(`the ${type} button to be pressed`, () => {
+    const tab = el('properties.page.element');
+    if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
+    return document.querySelector(`[data-tt-id="properties.effect.type.${type}"][aria-pressed="true"]`);
+  });
+}
+
 /** Ten presets of the block's type without scrolling (06 §3.7, ruling G-64 item 2). `top`: with the page as it opens;
  *  `heading`: once the page is scrolled to the type's heading, the group needs no more. */
 export async function tenPresets(type: string, at: 'top' | 'heading'): Promise<LayoutProblem[]> {
@@ -113,9 +126,7 @@ export async function particleLayoutRows(
           await t.row(`Particle page, ${type}${where}`, async () => {
             await t.run('app.context.set', { elementId: e.id, frame: 4 * i + 2 });
             await placed(`Block ${String(i + 1)} of`);
-            await until(`the ${type} button to be pressed`, () =>
-              document.querySelector(`[data-tt-id="properties.effect.type.${type}"][aria-pressed="true"]`),
-            );
+            await typePressed(type);
             return judged('properties.effect');
           });
       }
@@ -189,9 +200,7 @@ export async function particleLayoutRows(
       for (const [i, type] of e.types.entries())
         await t.row(`Particle page, ten presets of ${type}, ${layout}${at}`, async () => {
           await t.run('app.context.set', { elementId: e.id, frame: 4 * i + 2 });
-          await until(`the ${type} button to be pressed`, () =>
-            document.querySelector(`[data-tt-id="properties.effect.type.${type}"][aria-pressed="true"]`),
-          );
+          await typePressed(type);
           await t.settled('properties.effect');
           const problems = await tenPresets(type, mode);
           return { controls: Math.min(10, (await presetsOf(type)).buttons.length), problems };
