@@ -2,7 +2,7 @@
 // of the arrangement rebuilds the dock and Properties mounts again on its first page; here the panel is rebuilt after
 // the page was chosen, as on the macOS runner in run 52809834970, where all twelve rows waited for the button.
 import { afterEach, describe, expect, it } from 'vitest';
-import { typePressed } from './particleLayout';
+import { REFUSED_FRAME, SUPPLIED_ROWS, typePressed } from './particleLayout';
 
 /** A Properties panel on `page`; its Element page shows the snow block, its tab chooses the page. */
 function mount(page: 'toolOptions' | 'element', onChoose: () => void): HTMLElement {
@@ -47,5 +47,16 @@ describe('the wait for a type to be pressed', () => {
     mount('element', () => (chosen += 1));
     await typePressed('snow');
     expect(chosen).toBe(0);
+  });
+});
+
+describe('the rows whose page is given other facts (ruling G-70 item 5)', () => {
+  it('each moves the page to a frame other than the one the row before left', () => {
+    let left: number = REFUSED_FRAME;
+    for (const { name, frames } of SUPPLIED_ROWS) {
+      const last = frames[frames.length - 1];
+      expect(last, name).not.toBe(left);
+      left = last ?? left;
+    }
   });
 });

@@ -42,6 +42,18 @@ export async function presetsOf(type: string): Promise<{ heading: Element; butto
   });
 }
 
+/** The frame the row "a value refused" leaves the page at. */
+export const REFUSED_FRAME = 2;
+
+/** The rows whose page is given the kernel's answer with other facts, and the frames each moves the current frame to
+ *  (ruling G-70 item 5). Each row ends at a frame other than the one the row before left, so the page reads it: two
+ *  frame changes in a row that end where the page already is can be drawn as one with nothing to read (the macOS
+ *  runner, run 52899782744: 6 then 7 after a row that ended at 7, "waited for the page to be read"). */
+export const SUPPLIED_ROWS = [
+  { name: 'a type of a later version', frames: [6] },
+  { name: 'drawings for sprites', frames: [7] },
+] as const;
+
 /** The block's type pressed on the Element page of Properties. Every change of the arrangement rebuilds the dock
  *  (`applyPlan`), and Properties mounts again on its first page; the command's answer can come before the rebuild (the
  *  macOS runner, run 52809834970: the twelve rows of Properties alone in its column waited for the button), so a page
@@ -138,7 +150,7 @@ export async function particleLayoutRows(
         return judged('properties.effect');
       });
       await t.row(`Particle page, a value refused${where}`, async () => {
-        await t.run('app.context.set', { elementId: nature.id, frame: 2 });
+        await t.run('app.context.set', { elementId: nature.id, frame: REFUSED_FRAME });
         await until('the note to go', () => !el('properties.effect.note'));
         const field = await t.settled('properties.effect.areaWidth');
         if (!(field instanceof HTMLInputElement)) throw new Error('areaWidth is no field');
@@ -151,28 +163,28 @@ export async function particleLayoutRows(
       });
       // No command makes these two on their own: a type of a later version comes from a file, and drawings on the
       // Sprites row would change the other rows. The page is given the kernel's answer with the facts of each.
-      for (const [name, change] of [
+      for (const [{ name, frames }, change] of [
         [
-          'a type of a later version',
+          SUPPLIED_ROWS[0],
           (p: Record<string, unknown>) => ({
             ...p,
             known: false,
             block: { ...(p['block'] as object), type: 'aurora borealis' },
           }),
         ],
-        ['drawings for sprites', (p: Record<string, unknown>) => ({ ...p, drawings: 12 })],
+        [SUPPLIED_ROWS[1], (p: Record<string, unknown>) => ({ ...p, drawings: 12 })],
       ] as const)
         await t.row(`Particle page, ${name}${where}`, async () => {
           if (!original) throw new Error('this window has no page read');
+          const last = frames[frames.length - 1];
           let given = false;
           engine.effectPage = async (request) => {
             const page = change((await original(request)) as Record<string, unknown>);
-            given = true;
+            if (request.frame === last) given = true;
             return page;
           };
           try {
-            await t.run('app.context.set', { elementId: nature.id, frame: 6 });
-            await t.run('app.context.set', { elementId: nature.id, frame: 7 });
+            for (const frame of frames) await t.run('app.context.set', { elementId: nature.id, frame });
             await until('the page to be read', () => given);
             return await judged('properties.effect');
           } finally {
