@@ -63,6 +63,10 @@ interface Case {
   readonly refused?: string;
   /** Commands run after the case (a preference the case set: the sample document's reopening keeps preferences). */
   readonly teardown?: (ids: Ids) => [string, Json][];
+  /** The Delete key after the release (C81B-R1L-01, H-25): dispatched, or the real key with `external`. The press
+   *  made the Timeline the panel Delete acts in, so the window's Delete is the direct run's `edit.delete` in the
+   *  Timeline's context; `kept` names the elements that must still be there after it. */
+  readonly then?: { readonly key: 'Delete'; readonly kept: readonly string[] };
 }
 
 type Ids = Readonly<Record<string, string>>;
@@ -568,6 +572,18 @@ const CASES: readonly Case[] = [
     ],
   },
   {
+    name: 'tracks: a sound clip clicked, then Delete removes the placement, not the element',
+    spec: '04 line 640; 07 §6.2; C81B-R1L-01',
+    surface: 'tracks',
+    command: 'sound.range.select',
+    scrollTo: ['Dialogue'],
+    then: { key: 'Delete', kept: ['Dialogue'] },
+    points: (g) => [
+      { x: g.frame(3), y: g.y('Dialogue', 'middle') },
+      { x: g.frame(3), y: g.y('Dialogue', 'middle') },
+    ],
+  },
+  {
     name: 'tracks: a sound clip dragged onto the next is refused',
     spec: '07 §6.2 (sound.overlap); design note 5 of M8 §3',
     surface: 'tracks',
@@ -940,6 +956,7 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
           }),
           modifiers: keys,
           escape: c.escape === true,
+          then: c.then?.key ?? null,
           done: index - 1,
         };
       } else {
@@ -991,6 +1008,30 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
         row['unchanged'] = same(before, after);
         row['ok'] = !answered && row['unchanged'] === true;
       } else {
+        if (c.then) {
+          // The key after the release: dispatched here (the real key is the driver's), then its change awaited (a
+          // wait for a state, D-45; the bound guards a hang).
+          if (!external) {
+            await sleep(200);
+            (document.activeElement ?? document.body).dispatchEvent(
+              new KeyboardEvent('keydown', {
+                key: c.then.key,
+                code: c.then.key,
+                bubbles: true,
+                cancelable: true,
+              }),
+            );
+          }
+          const t0 = performance.now();
+          let hist = before.history;
+          while (same(hist, before.history) && performance.now() - t0 < (external ? 20_000 : 5_000)) {
+            await sleep(100);
+            const h = await run('edit.history.get', { limit: 1000 });
+            const entries = Array.isArray(h['entries']) ? (h['entries'] as Json[]) : [];
+            hist = { position: h['position'], labels: entries.map((e) => e['label']) };
+          }
+          await sleep(200);
+        }
         const r = rec;
         const value = r.answer?.ok ? (r.answer.value as Json) : null;
         const windowPlan = value?.['plan'];
@@ -1048,6 +1089,7 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
             row['directError'] = env.status === 'ok' ? null : (env.error?.code ?? 'error');
           } else await run(name, params);
         }
+        if (c.then) await run('edit.delete', { context: 'timeline' });
         const directState = await state();
         row['planEqual'] = planOk;
         row['hitsTheGesture'] = hits;
@@ -1055,6 +1097,14 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
         row['stateEqual'] = same(windowState, directState);
         if (row['stateEqual'] !== true) row['difference'] = { window: windowState, direct: directState };
         row['ok'] = planOk && hits && committed && row['stateEqual'] === true;
+        if (c.then) {
+          // The key changed the document (a placement went), and the elements it must keep are still rows.
+          const shown = ((windowState.rows['rows'] as Json[] | undefined) ?? []).map((x) => x['elementId']);
+          const missing = c.then.kept.filter((n) => !shown.includes(caseIds[n] ?? ''));
+          row['keyChangedDocument'] = changedDocument;
+          row['keptElements'] = missing.length === 0 ? true : { missing };
+          row['ok'] = row['ok'] === true && changedDocument && missing.length === 0;
+        }
         if (c.refused) {
           row['refused'] = c.refused;
           row['unchanged'] = !changedDocument && same(before.history, windowState.history);

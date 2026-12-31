@@ -11859,6 +11859,34 @@ async def sound_rows(t: Table, bob: str) -> list:
                  "action": lambda: ("context", "timeline.tracks", "timeline.cellMenu.timeline.cell.splitSound", at_cell(5)()),
                  "undoOf": "sound.placement.split", "expect": lambda b: ("sound.placement.split", {**pid(), "frame": 5}),
                  "effect": lambda b, a, k: sorted(p[1] for p in a["placements"]) == [1, 5]})
+    async def clip_then_delete():
+        # C81B-R1L-01 (H-25): a real click on the clip at frame 5 (it selects the placement's frames, and the press
+        # makes the Timeline the panel Delete acts in), then the real Delete key: the placement goes, the element stays.
+        r = t.cdp.js("(() => { const box = id => document.querySelector('[data-tt-id=' + JSON.stringify(id) + ']')"
+                     "?.getBoundingClientRect(); const a = box('timeline.tracks'), b = box(%s); if (!a || !b) return null;"
+                     " return [a.x + %d, b.y + b.height / 2, window.devicePixelRatio || 1]; })()"
+                     % (json.dumps(f"timeline.row.{ctx['snd']}"), 4 * cell + cell // 2))
+        if not r:
+            raise RuntimeError("the sound's Timeline row is absent")
+        h = front()
+        origin = wintypes.POINT(0, 0)
+        u32.ClientToScreen(h, ctypes.byref(origin))
+        click_screen(int(origin.x + r[0] * r[2]), int(origin.y + r[1] * r[2]))
+        await asyncio.sleep(0.8)
+        front()
+        key(0x2E)  # Delete
+        await asyncio.sleep(0.8)
+        return "a real click on the sound clip at frame 5, the real Delete key"
+
+    rows.append({**timeline, "name": "Timeline sound clip › click, then Delete removes the placement (C81B-R1L-01)",
+                 "spec": f"{sp('edit.delete')}; 04 line 640; 07 §6.2; C81B-R1L-01", "action": ("none",),
+                 "custom": clip_then_delete, "expect": None,
+                 "sentMatch": lambda sent, before: [c.get("command") for c in sent][-1:] == ["edit.delete"],
+                 "undoOf": "edit.delete", "osOnly": True,
+                 "mcpReason": "the press and the key are the person's: the press makes the Timeline the panel Delete acts "
+                              "in (the pressedPanel report); an agent names the context in edit.delete",
+                 # It deleted the element the click had made current (the Staging context): the element must stay.
+                 "effect": lambda b, a, k: mine(b) is not None and mine(a) is None and ctx["snd"] in a["sounds"]})
     for item, command, field, label in (("soundPlayback", "sound.playback.set", "playback", "Sound Playback"),
                                         ("soundScrubbing", "sound.scrubbing.set", "scrubbing", "Sound Scrubbing"),
                                         ("waveforms", "timeline.soundWaveforms.set", "waveforms", "Sound Waveforms")):

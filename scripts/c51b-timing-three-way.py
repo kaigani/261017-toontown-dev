@@ -107,6 +107,11 @@ def real_gestures(proc: subprocess.Popen, report: Path) -> list:
         finally:
             for vk in reversed(vks):
                 d39.u32.keybd_event(vk, 0, 2, 0)
+        if case.get("then") == "Delete":
+            # C81B-R1L-01: the real Delete key after the release (the window awaits its change).
+            time.sleep(0.6)
+            d39.front()
+            d39.key(0x2E)
         done_cases.append({"index": case["index"], "name": case.get("name"), "input": "real OS drag", **times})
         print(f"input {case['index']}: {case.get('name')} {times.get('error') or 'made'} under {case.get('under')}", flush=True)
         handled = case["index"]
