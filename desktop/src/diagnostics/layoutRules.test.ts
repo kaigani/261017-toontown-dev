@@ -2,7 +2,7 @@
 // (`data-box="left top right bottom"`) and what lies at a point is the last element in the page whose box holds it.
 // The check itself runs in the application (`LayoutCheck.tsx`), whose last row puts the first build's defects back.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cutWords, layoutProblems, partedTicks, sideways } from './layoutRules';
+import { cutWords, layoutProblems, mainViewProblems, partedTicks, sideways } from './layoutRules';
 
 const rectOf = (el: Element | null): DOMRect => {
   const [l = 0, t = 0, r = 0, b = 0] = (el?.closest('[data-box]')?.getAttribute('data-box') ?? '')
@@ -172,5 +172,17 @@ describe('words that cannot be read whole (ruling G-47 item 11)', () => {
     const root = document.getElementById('d');
     if (!root) throw new Error('no page');
     expect(partedTicks(root).map((p) => `${p.id}: ${p.detail}`)).toEqual(expected);
+  });
+});
+
+describe("the main window's view (rulings G-69 item 4, G-70 item 4)", () => {
+  it.each([
+    ['as asked', { width: 1280, height: 640 }, []],
+    // The Windows runner, run 52875910717: wider than asked, as high as the rows need.
+    ['wider, as high', { width: 1536, height: 640 }, []],
+    // The macOS runner's view before the height is asked again with the difference.
+    ['lower', { width: 1280, height: 608 }, ['main: 1280 x 608, not 640 high']],
+  ])('%s', (_case, given, expected) => {
+    expect(mainViewProblems(given, 640).map((p) => `${p.id}: ${p.detail}`)).toEqual(expected);
   });
 });

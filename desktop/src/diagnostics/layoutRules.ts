@@ -250,6 +250,20 @@ export function tenInView(
   ];
 }
 
+/** The main window's view as the layout check's rows need it (rulings G-69 item 4, G-70 item 4): `height` high, which
+ *  is judged; the width it was given is said, not judged. */
+export function mainViewProblems(given: { width: number; height: number }, height: number): LayoutProblem[] {
+  return given.height === height
+    ? []
+    : [
+        {
+          id: 'main',
+          rule: 'size',
+          detail: `${String(given.width)} x ${String(given.height)}, not ${String(height)} high`,
+        },
+      ];
+}
+
 /** The boxes to tick whose own words do not start beside them (ruling G-47 item 11). */
 export function partedTicks(root: Element): LayoutProblem[] {
   const ticks = Array.from(root.querySelectorAll('label input[type="checkbox"], label input[type="radio"]'));
